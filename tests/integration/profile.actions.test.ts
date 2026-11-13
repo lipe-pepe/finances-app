@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TEST_MONTH_DATE,
   TEST_PASSWORD,
   TEST_USERS,
   createExpenseRow,
@@ -252,7 +253,7 @@ describe("updateCurrency (feature 008, US2)", () => {
   it("não converte nem altera nenhum valor registrado (FR-018)", async () => {
     const category = await getAnyCategory();
     await prisma.income.create({
-      data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
     });
     await createExpenseRow(users.userA, {
       name: "Aluguel",

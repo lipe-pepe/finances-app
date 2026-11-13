@@ -144,6 +144,8 @@ export const enUS: Dictionary = {
   },
   planning: {
     title: "Planning",
+    monthLabel: "{month}",
+    planMonth: "Plan {month}",
     subtitle: "Set your income and split it between the Present Moment and the Future Moment.",
     sections: {
       expenses: "Present Moment",

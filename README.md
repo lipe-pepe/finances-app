@@ -7,6 +7,12 @@ Plataforma de finanças pessoais com duas partes, acessadas pelos botões no top
   duas cores (laranja e azul), com o valor de cada lado abaixo do rótulo, e acompanha alertas
   quando o planejamento é excedido. Três abas: Receita, Momento Presente e
   Momento Futuro (`?tab=present|future`).
+- **Planejamento por mês** (feature 010): ganhos, divisão da receita, partes, gastos planejados e
+  metas pertencem a um mês. O Planejamento edita sempre o **mês atual** (fuso `America/Sao_Paulo`)
+  e mostra o nome dele abaixo do título. Um mês novo começa vazio, com a divisão padrão (50%), e
+  mostra "Faça o planejamento de <mês>" até o primeiro ganho; nada é copiado do mês anterior. Meses
+  fechados (anteriores ao atual) não podem ser alterados, nem pela API do Supabase (RLS). Os dados
+  que existiam antes da feature foram atribuídos a novembro de 2026.
 - **Partes do Momento Presente**: na aba Momento Presente, um slider com duas divisões reparte o
   Momento Presente em **Gastos Essenciais**, **Educação** e **Livre** (porcentagens inteiras da
   Receita que somam o Momento Presente), nas cores laranja, ciano e roxo. Um seletor mostra uma

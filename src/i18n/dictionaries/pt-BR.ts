@@ -145,6 +145,8 @@ export const ptBR = {
   },
   planning: {
     title: "Planejamento",
+    monthLabel: "{month}",
+    planMonth: "Faça o planejamento de {month}",
     subtitle: "Defina sua receita e divida entre o Momento Presente e o Momento Futuro.",
     sections: {
       expenses: "Momento Presente",

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { vi } from "vitest";
 import { toDbDate } from "@/lib/calendar";
 import type { Currency } from "@/lib/currency";
 import { centsToDecimalString } from "@/lib/money";
@@ -93,14 +94,65 @@ export async function createActualExpenseRow(
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Planejamento por mês (feature 010)
+// ---------------------------------------------------------------------------------------------
+
+/** Mês padrão dos dados de planejamento nos testes ("hoje" = 13/11/2026). */
+export const TEST_MONTH = "2026-11-01";
+export const TEST_MONTH_DATE = toDbDate(TEST_MONTH);
+
+/**
+ * Congela o relógio (só `Date`) para as actions calcularem o mês atual de forma determinística.
+ * Padrão: 13/11/2026, meio-dia em São Paulo.
+ */
+export function freezeTestClock(iso = "2026-11-13T15:00:00Z"): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(iso));
+}
+
+/** Grava um ganho direto no banco. */
+export async function createIncomeRow(
+  userId: string,
+  row: { name: string; amountCents: number; month?: string },
+): Promise<{ id: string }> {
+  return prisma.income.create({
+    data: {
+      userId,
+      month: toDbDate(row.month ?? TEST_MONTH),
+      name: row.name,
+      amount: centsToDecimalString(row.amountCents),
+    },
+    select: { id: true },
+  });
+}
+
+/** Grava uma meta direto no banco. */
+export async function createGoalRow(
+  userId: string,
+  row: { name: string; amountCents: number; categoryId?: string | null; month?: string },
+): Promise<{ id: string }> {
+  return prisma.goal.create({
+    data: {
+      userId,
+      month: toDbDate(row.month ?? TEST_MONTH),
+      name: row.name,
+      amount: centsToDecimalString(row.amountCents),
+      categoryId: row.categoryId ?? null,
+    },
+    select: { id: true },
+  });
+}
+
 /** Grava um gasto planejado direto no banco (feature 006: `part` opcional, padrão essentials). */
 export async function createExpenseRow(
   userId: string,
-  row: { name: string; amountCents: number; categoryId: string; part?: PresentPart },
+  row: { name: string; amountCents: number; categoryId: string; part?: PresentPart; month?: string },
 ): Promise<{ id: string }> {
   return prisma.expense.create({
     data: {
       userId,
+      month: toDbDate(row.month ?? TEST_MONTH),
       name: row.name,
       amount: centsToDecimalString(row.amountCents),
       categoryId: row.categoryId,
@@ -113,14 +165,24 @@ export async function createExpenseRow(
 /** Grava a divisão da receita e das partes do Momento Presente (feature 006). */
 export async function setAllocation(
   userId: string,
-  row: { essentialPercentage: number; educationPercentage?: number; freePercentage?: number },
+  row: {
+    essentialPercentage: number;
+    educationPercentage?: number;
+    freePercentage?: number;
+    month?: string;
+  },
 ): Promise<void> {
+  const month = toDbDate(row.month ?? TEST_MONTH);
   const data = {
     essentialPercentage: row.essentialPercentage,
     educationPercentage: row.educationPercentage ?? 0,
     freePercentage: row.freePercentage ?? 0,
   };
-  await prisma.allocation.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+  await prisma.allocation.upsert({
+    where: { userId_month: { userId, month } },
+    create: { userId, month, ...data },
+    update: data,
+  });
 }
 
 // ---------------------------------------------------------------------------------------------

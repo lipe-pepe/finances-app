@@ -1,7 +1,21 @@
 import { revalidatePath } from "next/cache";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTestUsers, getAnyCategory, prisma, resetDatabase, type TestUsers } from "../setup/db";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  TEST_MONTH,
+  TEST_MONTH_DATE,
+  freezeTestClock,
+  createTestUsers,
+  getAnyCategory,
+  prisma,
+  resetDatabase,
+  type TestUsers,
+  createExpenseRow,
+} from "../setup/db";
 import { mockAuthenticatedUser } from "../setup/mocks";
+
+// O mês atual das actions é calculado com o relógio: 13/11/2026 (feature 010)
+beforeEach(() => freezeTestClock());
+afterEach(() => vi.useRealTimers());
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
@@ -85,7 +99,7 @@ describe("Server Actions de gastos essenciais", () => {
   it("edita todos os campos de um gasto", async () => {
     const other = await getAnyCategory("Alimentação");
     const expense = await prisma.expense.create({
-      data: { userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
     });
     const result = await updateExpense(expense.id, {
       name: "Mercado",
@@ -100,7 +114,7 @@ describe("Server Actions de gastos essenciais", () => {
 
   it("apaga um gasto", async () => {
     const expense = await prisma.expense.create({
-      data: { userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
     });
     await expect(deleteExpense(expense.id)).resolves.toEqual({ ok: true, data: undefined });
     expect(await prisma.expense.count()).toBe(0);
@@ -108,7 +122,7 @@ describe("Server Actions de gastos essenciais", () => {
 
   it("retorna NOT_FOUND ao alterar ou apagar gasto de outro usuário", async () => {
     const expenseOfB = await prisma.expense.create({
-      data: { userId: users.userB, name: "Gasto de B", amount: "10.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userB, name: "Gasto de B", amount: "10.00", categoryId },
     });
     await expect(
       updateExpense(expenseOfB.id, { name: "Invadido", amount: "1", categoryId }),
@@ -149,5 +163,43 @@ describe("Server Actions de gastos essenciais", () => {
     });
     expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["validation.partRequired"] } } });
     expect(await prisma.expense.count()).toBe(0);
+  });
+});
+
+describe("gastos planejados por mês (feature 010)", () => {
+  let users: TestUsers;
+  let categoryId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    categoryId = (await getAnyCategory()).id;
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("grava o gasto planejado no mês atual (caso 1)", async () => {
+    await createExpense({ name: "Aluguel", amount: "1500", categoryId, part: "essentials" });
+    expect((await prisma.expense.findFirstOrThrow()).month).toEqual(TEST_MONTH_DATE);
+  });
+
+  it("não altera nem apaga gasto planejado de mês fechado (caso 3, FR-009)", async () => {
+    const { id } = await createExpenseRow(users.userA, {
+      name: "Aluguel",
+      amountCents: 150000,
+      categoryId,
+      month: TEST_MONTH,
+    });
+    freezeTestClock("2026-12-02T15:00:00Z");
+    await expect(updateExpense(id, { name: "Outro", amount: "1", categoryId })).resolves.toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    await expect(deleteExpense(id)).resolves.toEqual({ ok: false, error: { code: "NOT_FOUND" } });
+    expect(await prisma.expense.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      name: "Aluguel",
+    });
   });
 });

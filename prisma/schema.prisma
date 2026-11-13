@@ -14,12 +14,14 @@ datasource db {
 model Income {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId    String   @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month     DateTime @db.Date
   name      String   @db.VarChar(100)
   amount    Decimal  @db.Decimal(12, 2)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("incomes")
 }
 
@@ -32,16 +34,19 @@ enum PresentPart {
   @@map("present_part")
 }
 
-// Divisão da receita: uma linha por usuário; metas futuras = 100 - essentialPercentage.
+// Divisão da receita: uma linha por usuário e mês (feature 010); metas futuras = 100 - essentialPercentage.
 // essentialPercentage é a porcentagem do Momento Presente inteiro (nome legado). A parte Gastos
 // Essenciais não é gravada: vale essentialPercentage - educationPercentage - freePercentage.
 model Allocation {
-  userId              String   @id @map("user_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): uma divisão por usuário e mês
+  month               DateTime @db.Date
   essentialPercentage Int      @map("essential_percentage") @db.SmallInt
   educationPercentage Int      @default(0) @map("education_percentage") @db.SmallInt
   freePercentage      Int      @default(0) @map("free_percentage") @db.SmallInt
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  @@id([userId, month])
   @@map("allocations")
 }
 
@@ -60,6 +65,8 @@ model Category {
 model Expense {
   id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String      @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month      DateTime    @db.Date
   name       String      @db.VarChar(100)
   amount     Decimal     @db.Decimal(12, 2)
   categoryId String      @map("category_id") @db.Uuid
@@ -68,7 +75,7 @@ model Expense {
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("expenses")
 }
 
@@ -76,6 +83,8 @@ model Expense {
 model Goal {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String    @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month      DateTime  @db.Date
   name       String    @db.VarChar(100)
   amount     Decimal   @db.Decimal(12, 2)
   categoryId String?   @map("category_id") @db.Uuid
@@ -83,7 +92,7 @@ model Goal {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("goals")
 }
 

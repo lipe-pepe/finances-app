@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TEST_MONTH_DATE,
   createActualExpenseRow,
   createTestUsers,
   getAnyCategory,
@@ -190,7 +191,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
 
   it("não cria, altera nem apaga gastos planejados (FR-010)", async () => {
     await prisma.expense.create({
-      data: { userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
     });
     const created = await createActualExpense({
       name: "Aluguel pago",
