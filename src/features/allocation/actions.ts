@@ -2,6 +2,7 @@
 
 import { fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { DEFAULT_ESSENTIAL_PERCENTAGE } from "@/lib/planning";
+import { currentPlanningMonthDate } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
 import { rescaleParts, toPartPercentages, type PartPercentages } from "@/lib/present-parts";
 import { authenticatedAction } from "@/lib/server-action";
@@ -13,9 +14,15 @@ import {
   type PresentSplitInput,
 } from "@/features/allocation/schemas";
 
-/** Partes gravadas do usuário (ou o padrão: 50% de Momento Presente, tudo em Gastos Essenciais). */
-async function readCurrentSplit(userId: string): Promise<{ present: number; parts: PartPercentages }> {
-  const row = await prisma.allocation.findUnique({ where: { userId } });
+/**
+ * Partes gravadas do usuário no mês (ou o padrão: 50% de Momento Presente, tudo em Gastos
+ * Essenciais). Sem divisão no mês atual, um mês novo parte do padrão (feature 010, FR-005).
+ */
+async function readCurrentSplit(
+  userId: string,
+  month: Date,
+): Promise<{ present: number; parts: PartPercentages }> {
+  const row = await prisma.allocation.findUnique({ where: { userId_month: { userId, month } } });
   const present = row?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
   return {
     present,
@@ -38,7 +45,9 @@ export async function saveAllocation(
     if (!parsed.success) return validationError(parsed.error);
 
     const { essentialPercentage } = parsed.data;
-    const current = await readCurrentSplit(userId);
+    // Só o mês atual é planejado (feature 010, FR-003)
+    const month = currentPlanningMonthDate();
+    const current = await readCurrentSplit(userId, month);
     const parts = rescaleParts(current.parts, essentialPercentage);
     const data = {
       essentialPercentage,
@@ -46,8 +55,8 @@ export async function saveAllocation(
       freePercentage: parts.free,
     };
     await prisma.allocation.upsert({
-      where: { userId },
-      create: { userId, ...data },
+      where: { userId_month: { userId, month } },
+      create: { userId, month, ...data },
       update: data,
     });
     return ok({ essentialPercentage, parts });
@@ -67,14 +76,15 @@ export async function savePresentSplit(
     if (!parsed.success) return validationError(parsed.error);
 
     const { educationPercentage, freePercentage } = parsed.data;
-    const { present } = await readCurrentSplit(userId);
+    const month = currentPlanningMonthDate();
+    const { present } = await readCurrentSplit(userId, month);
     if (educationPercentage + freePercentage > present) {
       return fieldError("freePercentage", PRESENT_SPLIT_EXCEEDED_MESSAGE);
     }
 
     await prisma.allocation.upsert({
-      where: { userId },
-      create: { userId, essentialPercentage: present, educationPercentage, freePercentage },
+      where: { userId_month: { userId, month } },
+      create: { userId, month, essentialPercentage: present, educationPercentage, freePercentage },
       update: { educationPercentage, freePercentage },
     });
     return ok({ parts: toPartPercentages(present, educationPercentage, freePercentage) });

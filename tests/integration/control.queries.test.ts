@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
+  TEST_MONTH_DATE,
   createActualExpenseRow,
   createTestUsers,
   getAnyCategory,
@@ -7,6 +8,7 @@ import {
   resetDatabase,
   setAllocation,
   type TestUsers,
+  createIncomeRow,
 } from "../setup/db";
 import { getControlData } from "@/features/control/queries";
 
@@ -54,8 +56,8 @@ describe("getControlData", () => {
   it("calcula o limite do Momento Presente e de cada parte (feature 006, FR-018/029)", async () => {
     await prisma.income.createMany({
       data: [
-        { userId: users.userA, name: "Salário", amount: "10000.00" },
-        { userId: users.userB, name: "De B", amount: "99999.00" },
+        { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "10000.00" },
+        { month: TEST_MONTH_DATE, userId: users.userB, name: "De B", amount: "99999.00" },
       ],
     });
     await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5, freePercentage: 5 });
@@ -69,7 +71,7 @@ describe("getControlData", () => {
   });
 
   it("sem divisão gravada, usa 50% com tudo em Gastos Essenciais", async () => {
-    await prisma.income.create({ data: { userId: users.userA, name: "Salário", amount: "1000.00" } });
+    await prisma.income.create({ data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "1000.00" } });
     const data = await getControlData(users.userA, "2026-11-09");
     expect(data.partPercentages).toEqual({ essentials: 50, education: 0, free: 0 });
     expect(data.partLimitCents).toEqual({ essentials: 50000, education: 0, free: 0 });
@@ -92,5 +94,37 @@ describe("getControlData", () => {
     const names = data.categories.map((category) => category.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "pt-BR")));
     expect(names).toContain("Moradia");
+  });
+});
+
+describe("limites do Controle por mês (feature 010)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  it("usa só a receita e a divisão do mês de hoje (T009)", async () => {
+    await createIncomeRow(users.userA, { name: "Novembro", amountCents: 1000000 });
+    await createIncomeRow(users.userA, { name: "Outubro", amountCents: 9900000, month: "2026-10-01" });
+    await setAllocation(users.userA, { essentialPercentage: 80, month: "2026-10-01" });
+
+    const data = await getControlData(users.userA, "2026-11-09");
+    expect(data.presentPercentage).toBe(50);
+    expect(data.presentLimitCents).toBe(500000);
+  });
+
+  it("mês sem planejamento tem limites zerados (T017, caso 6)", async () => {
+    await createIncomeRow(users.userA, { name: "Novembro", amountCents: 1000000 });
+    const december = await getControlData(users.userA, "2026-12-02");
+    expect(december.presentLimitCents).toBe(0);
+    expect(december.partLimitCents).toEqual({ essentials: 0, education: 0, free: 0 });
+
+    await createIncomeRow(users.userA, { name: "Dezembro", amountCents: 200000, month: "2026-12-01" });
+    expect((await getControlData(users.userA, "2026-12-02")).presentLimitCents).toBe(100000);
   });
 });

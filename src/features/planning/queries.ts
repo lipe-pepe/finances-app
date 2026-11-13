@@ -1,8 +1,16 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { decimalToCents } from "@/lib/money";
-import { DEFAULT_ESSENTIAL_PERCENTAGE, sumCents } from "@/lib/planning";
-import { sumByPart, type PartCents, type PresentPart } from "@/lib/present-parts";
+import { fromDbDate, toDbDate } from "@/lib/calendar";
+import { DEFAULT_ESSENTIAL_PERCENTAGE, calculatePlannedCents, sumCents } from "@/lib/planning";
+import {
+  getPartCents,
+  sumByPart,
+  toPartPercentages,
+  type PartCents,
+  type PartPercentages,
+  type PresentPart,
+} from "@/lib/present-parts";
 
 // Dados da tela de planejamento já convertidos para tipos serializáveis (centavos em number),
 // prontos para Server e Client Components.
@@ -27,6 +35,10 @@ export type GoalItem = {
 };
 
 export type PlanningData = {
+  /** Mês do planejamento, "YYYY-MM-01" (feature 010) */
+  month: string;
+  /** O mês tem ao menos um ganho (feature 010, FR-006) */
+  hasPlanning: boolean;
   incomes: IncomeItem[];
   expenses: ExpenseItem[];
   goals: GoalItem[];
@@ -42,22 +54,26 @@ export type PlanningData = {
   goalsTotalCents: number;
 };
 
-/** Lê todos os dados do planejamento de um usuário. Toda consulta é filtrada por userId. */
-export async function getPlanningData(userId: string): Promise<PlanningData> {
+/**
+ * Lê o planejamento de um usuário num mês ("YYYY-MM-01", feature 010). Toda consulta é filtrada
+ * por userId e pelo mês; sem divisão gravada no mês, vale o padrão de uma conta nova.
+ */
+export async function getPlanningData(userId: string, month: string): Promise<PlanningData> {
+  const monthDate = toDbDate(month);
   const [incomeRows, expenseRows, goalRows, categoryRows, allocation] = await Promise.all([
-    prisma.income.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    prisma.income.findMany({ where: { userId, month: monthDate }, orderBy: { createdAt: "asc" } }),
     prisma.expense.findMany({
-      where: { userId },
+      where: { userId, month: monthDate },
       orderBy: { createdAt: "asc" },
       include: { category: true },
     }),
     prisma.goal.findMany({
-      where: { userId },
+      where: { userId, month: monthDate },
       orderBy: { createdAt: "asc" },
       include: { category: true },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
-    prisma.allocation.findUnique({ where: { userId } }),
+    prisma.allocation.findUnique({ where: { userId_month: { userId, month: monthDate } } }),
   ]);
 
   const incomes = incomeRows.map((row) => ({
@@ -86,6 +102,8 @@ export async function getPlanningData(userId: string): Promise<PlanningData> {
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
   return {
+    month,
+    hasPlanning: incomes.length > 0,
     incomes,
     expenses,
     goals,
@@ -98,4 +116,57 @@ export async function getPlanningData(userId: string): Promise<PlanningData> {
     expensesTotalCentsByPart: sumByPart(expenses),
     goalsTotalCents: sumCents(goals.map((goal) => goal.amountCents)),
   };
+}
+
+/** Receita, divisão e limites de um mês (feature 010): usado pelo Controle e pela Home (009). */
+export type MonthLimits = {
+  month: string;
+  hasPlanning: boolean;
+  revenueCents: number;
+  /** Porcentagem da Receita destinada ao Momento Presente */
+  presentPercentage: number;
+  partPercentages: PartPercentages;
+  /** Receita × Momento Presente (feature 006, FR-029) */
+  presentLimitCents: number;
+  /** Receita × porcentagem de cada parte (feature 006, FR-018) */
+  partLimitCents: PartCents;
+};
+
+/** Limites do mês com o planejamento daquele mês; sem ganho, tudo zerado (FR-008, FR-010). */
+export async function getMonthLimits(userId: string, month: string): Promise<MonthLimits> {
+  const monthDate = toDbDate(month);
+  const [incomeRows, allocation] = await Promise.all([
+    prisma.income.findMany({ where: { userId, month: monthDate }, select: { amount: true } }),
+    prisma.allocation.findUnique({ where: { userId_month: { userId, month: monthDate } } }),
+  ]);
+  const revenueCents = sumCents(incomeRows.map((row) => decimalToCents(row.amount)));
+  const presentPercentage = allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
+  const partPercentages = toPartPercentages(
+    presentPercentage,
+    allocation?.educationPercentage ?? 0,
+    allocation?.freePercentage ?? 0,
+  );
+  return {
+    month,
+    hasPlanning: incomeRows.length > 0,
+    revenueCents,
+    presentPercentage,
+    partPercentages,
+    presentLimitCents: calculatePlannedCents(revenueCents, presentPercentage),
+    partLimitCents: getPartCents(revenueCents, partPercentages),
+  };
+}
+
+/** Meses com planejamento (com ganho), do mais recente ao mais antigo, e o primeiro deles. */
+export type PlanningMonths = { months: string[]; firstPlannedMonth: string | null };
+
+export async function getPlanningMonths(userId: string): Promise<PlanningMonths> {
+  const rows = await prisma.income.findMany({
+    where: { userId },
+    distinct: ["month"],
+    select: { month: true },
+    orderBy: { month: "desc" },
+  });
+  const months = rows.map((row) => fromDbDate(row.month));
+  return { months, firstPlannedMonth: months.at(-1) ?? null };
 }

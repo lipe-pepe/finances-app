@@ -7,7 +7,9 @@ import { AppHeader } from "@/features/planning/components/app-header";
 import { PlanningTabs } from "@/features/planning/components/planning-tabs";
 import { getPlanningData } from "@/features/planning/queries";
 import { requireUserId } from "@/lib/auth";
-import { getI18n } from "@/i18n/dictionaries";
+import { PlanMonthNotice } from "@/features/planning/components/plan-month-notice";
+import { PlanningHeading } from "@/features/planning/components/planning-heading";
+import { getCurrentPlanningMonth } from "@/lib/planning-month";
 import { PLANNING_TAB_PARAM, parsePlanningTab } from "@/lib/planning-tab";
 
 type PlanningPageProps = {
@@ -20,11 +22,9 @@ type PlanningPageProps = {
 // PlanningTabs (cliente), que só controla qual delas aparece.
 export default async function PlanningPage({ searchParams }: PlanningPageProps) {
   const userId = await requireUserId();
-  const [data, params, { t }] = await Promise.all([
-    getPlanningData(userId),
-    searchParams,
-    getI18n(),
-  ]);
+  // O Planejamento sempre planeja o mês atual (feature 010, FR-002)
+  const month = getCurrentPlanningMonth(new Date());
+  const [data, params] = await Promise.all([getPlanningData(userId, month), searchParams]);
   const initialTab = parsePlanningTab(params[PLANNING_TAB_PARAM]);
 
   return (
@@ -36,10 +36,8 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
         initialFreePercentage={data.freePercentage}
       >
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-4xl font-bold tracking-tight">{t("planning.title")}</h2>
-            <p className="text-muted-foreground">{t("planning.subtitle")}</p>
-          </div>
+          <PlanningHeading month={month} />
+          {!data.hasPlanning && <PlanMonthNotice month={month} />}
           <PlanningTabs
             initialTab={initialTab}
             revenueCents={data.revenueCents}

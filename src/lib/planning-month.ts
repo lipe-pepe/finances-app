@@ -46,3 +46,8 @@ export function lowerFirstInSentence(text: string, locale: Locale): string {
   if (locale !== "pt-BR") return text;
   return `${text.charAt(0).toLocaleLowerCase("pt-BR")}${text.slice(1)}`;
 }
+
+/** Mês atual como o Date que o Prisma grava numa coluna DATE (filtro das Server Actions). */
+export function currentPlanningMonthDate(now: Date = new Date()): Date {
+  return toDbDate(getCurrentPlanningMonth(now));
+}

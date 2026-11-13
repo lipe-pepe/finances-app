@@ -1,16 +1,10 @@
 import "server-only";
-import type { CategoryOption } from "@/features/planning/queries";
+import { getMonthLimits, type CategoryOption } from "@/features/planning/queries";
 import { fromDbDate, getMonthRange, toDbDate } from "@/lib/calendar";
 import { decimalToCents } from "@/lib/money";
-import { DEFAULT_ESSENTIAL_PERCENTAGE, calculatePlannedCents, sumCents } from "@/lib/planning";
+import { toPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
-import {
-  getPartCents,
-  toPartPercentages,
-  type PartCents,
-  type PartPercentages,
-  type PresentPart,
-} from "@/lib/present-parts";
+import type { PartCents, PartPercentages, PresentPart } from "@/lib/present-parts";
 
 // Dados da página Controle já convertidos para tipos serializáveis (centavos em number e datas
 // "YYYY-MM-DD"), prontos para Server e Client Components.
@@ -46,24 +40,16 @@ export type ControlData = {
 /** Lê os dados do Controle de um usuário para o mês de `today`. Toda consulta filtra por userId. */
 export async function getControlData(userId: string, today: string): Promise<ControlData> {
   const { first, last } = getMonthRange(today);
-  const [actualRows, incomeRows, allocation, categoryRows] = await Promise.all([
+  const [actualRows, limits, categoryRows] = await Promise.all([
     prisma.actualExpense.findMany({
       where: { userId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
       include: { category: true },
       orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
     }),
-    prisma.income.findMany({ where: { userId }, select: { amount: true } }),
-    prisma.allocation.findUnique({ where: { userId } }),
+    // Limites do planejamento do mês de `today` (feature 010)
+    getMonthLimits(userId, toPlanningMonth(today)),
     prisma.category.findMany(),
   ]);
-
-  const revenueCents = sumCents(incomeRows.map((row) => decimalToCents(row.amount)));
-  const presentPercentage = allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
-  const partPercentages = toPartPercentages(
-    presentPercentage,
-    allocation?.educationPercentage ?? 0,
-    allocation?.freePercentage ?? 0,
-  );
 
   return {
     today,
@@ -80,9 +66,9 @@ export async function getControlData(userId: string, today: string): Promise<Con
       spentOn: fromDbDate(row.spentOn),
       part: row.part,
     })),
-    presentPercentage,
-    partPercentages,
-    presentLimitCents: calculatePlannedCents(revenueCents, presentPercentage),
-    partLimitCents: getPartCents(revenueCents, partPercentages),
+    presentPercentage: limits.presentPercentage,
+    partPercentages: limits.partPercentages,
+    presentLimitCents: limits.presentLimitCents,
+    partLimitCents: limits.partLimitCents,
   };
 }

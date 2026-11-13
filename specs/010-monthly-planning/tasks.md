@@ -53,10 +53,10 @@ integração só rodam com o Supabase local (Docker); sem ele, registrar isso no
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T003 Em `prisma/schema.prisma`, acrescentar `month DateTime @db.Date` (comentário em português: "dia 1 do mês do planejamento") em `Income`, `Expense`, `Goal` e `Allocation`; em `Allocation`, trocar `@id` de `userId` por `@@id([userId, month])`; em `Income`, `Expense` e `Goal`, trocar `@@index([userId, createdAt])` por `@@index([userId, month])`; rodar `npx prisma generate`
-- [ ] T004 Escrever `prisma/migrations/20261114000000_monthly_planning/migration.sql` (data-model.md): `ADD COLUMN "month" DATE NOT NULL DEFAULT '2026-11-01'` nas 4 tabelas e depois `ALTER COLUMN "month" DROP DEFAULT`; troca da PK de `allocations` para `("user_id", "month")`; troca dos índices; `CHECK (EXTRACT(DAY FROM "month") = 1)` nas 4 tabelas; função `current_planning_month()` `STABLE` = `date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date`; `DROP POLICY` + `CREATE POLICY` das 12 políticas de escrita (`*_insert_own`, `*_update_own`, `*_delete_own` de `incomes`, `expenses`, `goals`, `allocations`) com `auth.uid() = "user_id" AND "month" >= current_planning_month()`; políticas de SELECT inalteradas; comentários em português explicando a data fixa (todos os dados atuais são de novembro de 2026). Aplicar com `npm run db:migrate` e `npm run db:deploy:test` quando houver banco local
-- [ ] T005 Atualizar os helpers de `tests/setup/db.ts`: `createExpenseRow`, `setAllocation` e novos `createIncomeRow`/`createGoalRow` aceitam `month` (padrão `"2026-11-01"`), gravando com `toDbDate`; ajustar os testes de integração existentes que criam linhas direto pelo Prisma (`tests/integration/*.test.ts`) para informar `month`
-- [ ] T006 Rodar `npx tsc --noEmit` e corrigir todos os pontos que o novo campo obrigatório quebra **sem mudar comportamento ainda** (as actions passam a gravar `month: getCurrentPlanningMonth(new Date())`; consultas ainda sem filtro por mês), com testes unitários verdes
+- [X] T003 Em `prisma/schema.prisma`, acrescentar `month DateTime @db.Date` (comentário em português: "dia 1 do mês do planejamento") em `Income`, `Expense`, `Goal` e `Allocation`; em `Allocation`, trocar `@id` de `userId` por `@@id([userId, month])`; em `Income`, `Expense` e `Goal`, trocar `@@index([userId, createdAt])` por `@@index([userId, month])`; rodar `npx prisma generate`
+- [X] T004 Escrever `prisma/migrations/20261114000000_monthly_planning/migration.sql` (data-model.md): `ADD COLUMN "month" DATE NOT NULL DEFAULT '2026-11-01'` nas 4 tabelas e depois `ALTER COLUMN "month" DROP DEFAULT`; troca da PK de `allocations` para `("user_id", "month")`; troca dos índices; `CHECK (EXTRACT(DAY FROM "month") = 1)` nas 4 tabelas; função `current_planning_month()` `STABLE` = `date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date`; `DROP POLICY` + `CREATE POLICY` das 12 políticas de escrita (`*_insert_own`, `*_update_own`, `*_delete_own` de `incomes`, `expenses`, `goals`, `allocations`) com `auth.uid() = "user_id" AND "month" >= current_planning_month()`; políticas de SELECT inalteradas; comentários em português explicando a data fixa (todos os dados atuais são de novembro de 2026). Aplicar com `npm run db:migrate` e `npm run db:deploy:test` quando houver banco local
+- [X] T005 Atualizar os helpers de `tests/setup/db.ts`: `createExpenseRow`, `setAllocation` e novos `createIncomeRow`/`createGoalRow` aceitam `month` (padrão `"2026-11-01"`), gravando com `toDbDate`; ajustar os testes de integração existentes que criam linhas direto pelo Prisma (`tests/integration/*.test.ts`) para informar `month`
+- [X] T006 Rodar `npx tsc --noEmit` e corrigir todos os pontos que o novo campo obrigatório quebra **sem mudar comportamento ainda** (as actions passam a gravar `month: getCurrentPlanningMonth(new Date())`; consultas ainda sem filtro por mês), com testes unitários verdes
 
 **Checkpoint**: banco com `month`; app funcionando como antes.
 
@@ -70,18 +70,18 @@ integração só rodam com o Supabase local (Docker); sem ele, registrar isso no
 
 ### Tests
 
-- [ ] T007 [P] [US1] Em `tests/integration/planning.queries.test.ts`: `getPlanningData(user, "2026-11-01")` traz só itens e divisão de novembro (criar também itens de outubro com `month: "2026-10-01"` e conferir que não aparecem); devolve `month` e `hasPlanning`; sem linha em `allocations` → `essentialPercentage` 50, educação 0, livre 0
-- [ ] T008 [P] [US1] Em `tests/integration/incomes.actions.test.ts`, `expenses.actions.test.ts`, `goals.actions.test.ts` e `allocation.actions.test.ts` (com `vi.setSystemTime(new Date("2026-11-13T12:00:00-03:00"))`): criar grava `month = 2026-11-01` (caso 1 do contrato); `saveAllocation`/`savePresentSplit` fazem upsert em `(userId, "2026-11-01")`
-- [ ] T009 [P] [US1] Em `tests/integration/control.queries.test.ts`: `getControlData(user, "2026-11-13")` usa só ganhos e divisão de novembro (ganho de outubro não entra na receita)
-- [ ] T010 [P] [US1] Em `tests/unit/components/planning-month-header.test.tsx` (ou no teste da página): o mês planejado aparece abaixo do título como "Novembro de 2026" em pt-BR e "November 2026" em en-US
+- [X] T007 [P] [US1] Em `tests/integration/planning.queries.test.ts`: `getPlanningData(user, "2026-11-01")` traz só itens e divisão de novembro (criar também itens de outubro com `month: "2026-10-01"` e conferir que não aparecem); devolve `month` e `hasPlanning`; sem linha em `allocations` → `essentialPercentage` 50, educação 0, livre 0
+- [X] T008 [P] [US1] Em `tests/integration/incomes.actions.test.ts`, `expenses.actions.test.ts`, `goals.actions.test.ts` e `allocation.actions.test.ts` (com `vi.setSystemTime(new Date("2026-11-13T12:00:00-03:00"))`): criar grava `month = 2026-11-01` (caso 1 do contrato); `saveAllocation`/`savePresentSplit` fazem upsert em `(userId, "2026-11-01")`
+- [X] T009 [P] [US1] Em `tests/integration/control.queries.test.ts`: `getControlData(user, "2026-11-13")` usa só ganhos e divisão de novembro (ganho de outubro não entra na receita)
+- [X] T010 [P] [US1] Em `tests/unit/components/planning-month-header.test.tsx` (ou no teste da página): o mês planejado aparece abaixo do título como "Novembro de 2026" em pt-BR e "November 2026" em en-US
 
 ### Implementation
 
-- [ ] T011 [US1] Em `src/features/planning/queries.ts`: `getPlanningData(userId, month)` filtra `incomes`, `expenses`, `goals` por `{ userId, month }` e lê `allocations` por `userId_month`; acrescenta `month` e `hasPlanning` (ao menos um ganho) a `PlanningData`; criar `getMonthLimits(userId, month)` com o cálculo de receita, porcentagens e limites hoje em `src/features/control/queries.ts` (`MonthLimits` de data-model.md); até T007 passar
-- [ ] T012 [US1] Em `src/features/control/queries.ts`, obter os limites com `getMonthLimits(userId, toPlanningMonth(today))`; até T009 passar
-- [ ] T013 [US1] Em `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts`, `src/features/goals/actions.ts`: `create*` grava `month: toDbDate(getCurrentPlanningMonth(new Date()))`; em `src/features/allocation/actions.ts`, `readCurrentSplit` e os dois `upsert` usam a chave `userId_month` do mês atual; até T008 passar
-- [ ] T014 [US1] Em `src/app/[lang]/planning/page.tsx`: chamar `getPlanningData(userId, getCurrentPlanningMonth(new Date()))` e mostrar abaixo do título o mês com `planning.monthLabel` (`{month}` = `formatPlanningMonth`, `text-muted-foreground`); acrescentar `planning.monthLabel` aos dois dicionários; até T010 passar
-- [ ] T015 [US1] Conferir que nenhuma outra leitura de `incomes`/`expenses`/`goals`/`allocations` ficou sem filtro de mês: `grep -rn "prisma\.\(income\|expense\|goal\|allocation\)" src` só mostra chamadas com `month`
+- [X] T011 [US1] Em `src/features/planning/queries.ts`: `getPlanningData(userId, month)` filtra `incomes`, `expenses`, `goals` por `{ userId, month }` e lê `allocations` por `userId_month`; acrescenta `month` e `hasPlanning` (ao menos um ganho) a `PlanningData`; criar `getMonthLimits(userId, month)` com o cálculo de receita, porcentagens e limites hoje em `src/features/control/queries.ts` (`MonthLimits` de data-model.md); até T007 passar
+- [X] T012 [US1] Em `src/features/control/queries.ts`, obter os limites com `getMonthLimits(userId, toPlanningMonth(today))`; até T009 passar
+- [X] T013 [US1] Em `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts`, `src/features/goals/actions.ts`: `create*` grava `month: toDbDate(getCurrentPlanningMonth(new Date()))`; em `src/features/allocation/actions.ts`, `readCurrentSplit` e os dois `upsert` usam a chave `userId_month` do mês atual; até T008 passar
+- [X] T014 [US1] Em `src/app/[lang]/planning/page.tsx`: chamar `getPlanningData(userId, getCurrentPlanningMonth(new Date()))` e mostrar abaixo do título o mês com `planning.monthLabel` (`{month}` = `formatPlanningMonth`, `text-muted-foreground`); acrescentar `planning.monthLabel` aos dois dicionários; até T010 passar
+- [X] T015 [US1] Conferir que nenhuma outra leitura de `incomes`/`expenses`/`goals`/`allocations` ficou sem filtro de mês: `grep -rn "prisma\.\(income\|expense\|goal\|allocation\)" src` só mostra chamadas com `month`
 
 **Checkpoint**: US1 completa.
 
@@ -94,12 +94,12 @@ limites zerados.
 
 **Independent Test**: quickstart passos 3–4.
 
-- [ ] T016 [P] [US2] Teste de integração da virada em `tests/integration/planning.queries.test.ts` (caso 2 do contrato): dados em novembro; com `vi.setSystemTime` em `2026-12-02T12:00:00-03:00`, `getPlanningData(user, "2026-12-01")` sem itens, divisão 50/0/0 e `hasPlanning = false`; novembro inalterado; `createIncome` em dezembro grava `month = 2026-12-01` e torna `hasPlanning` verdadeiro (FR-006)
-- [ ] T017 [P] [US2] Teste de integração em `tests/integration/control.queries.test.ts` (caso 6): `getControlData` em dezembro sem ganhos → `presentLimitCents` e limites das partes = 0; com ganho em dezembro → limites do mês
-- [ ] T018 [P] [US2] Teste de integração em `tests/integration/allocation.actions.test.ts` (caso 4): em dezembro, `saveAllocation({ essentialPercentage: 60 })` cria a linha de dezembro sem alterar a de novembro; o reajuste das partes parte do padrão (sem linha de dezembro)
-- [ ] T019 [P] [US2] Teste unitário em `tests/unit/components/plan-month-notice.test.tsx`: o aviso mostra "Faça o planejamento de dezembro" (pt-BR) e "Plan December" (en-US), tem `role="status"` e **nenhum** botão
-- [ ] T020 [US2] Criar o aviso em `src/features/planning/components/plan-month-notice.tsx` (Server Component, `async`, usa `getI18n` e `monthInSentence`; bloco com borda tracejada neutra por tokens, `role="status"`) e acrescentar `planning.planMonth` (`"Faça o planejamento de {month}"` / `"Plan {month}"`) aos dois dicionários; até T019 passar
-- [ ] T021 [US2] Em `src/app/[lang]/planning/page.tsx`, renderizar o aviso entre o título e as abas quando `!data.hasPlanning`; conferir T016–T018 verdes
+- [X] T016 [P] [US2] Teste de integração da virada em `tests/integration/planning.queries.test.ts` (caso 2 do contrato): dados em novembro; com `vi.setSystemTime` em `2026-12-02T12:00:00-03:00`, `getPlanningData(user, "2026-12-01")` sem itens, divisão 50/0/0 e `hasPlanning = false`; novembro inalterado; `createIncome` em dezembro grava `month = 2026-12-01` e torna `hasPlanning` verdadeiro (FR-006)
+- [X] T017 [P] [US2] Teste de integração em `tests/integration/control.queries.test.ts` (caso 6): `getControlData` em dezembro sem ganhos → `presentLimitCents` e limites das partes = 0; com ganho em dezembro → limites do mês
+- [X] T018 [P] [US2] Teste de integração em `tests/integration/allocation.actions.test.ts` (caso 4): em dezembro, `saveAllocation({ essentialPercentage: 60 })` cria a linha de dezembro sem alterar a de novembro; o reajuste das partes parte do padrão (sem linha de dezembro)
+- [X] T019 [P] [US2] Teste unitário em `tests/unit/components/plan-month-notice.test.tsx`: o aviso mostra "Faça o planejamento de dezembro" (pt-BR) e "Plan December" (en-US), tem `role="status"` e **nenhum** botão
+- [X] T020 [US2] Criar o aviso em `src/features/planning/components/plan-month-notice.tsx` (Server Component, `async`, usa `getI18n` e `monthInSentence`; bloco com borda tracejada neutra por tokens, `role="status"`) e acrescentar `planning.planMonth` (`"Faça o planejamento de {month}"` / `"Plan {month}"`) aos dois dicionários; até T019 passar
+- [X] T021 [US2] Em `src/app/[lang]/planning/page.tsx`, renderizar o aviso entre o título e as abas quando `!data.hasPlanning`; conferir T016–T018 verdes
 
 **Checkpoint**: US2 completa.
 
@@ -111,9 +111,9 @@ limites zerados.
 
 **Independent Test**: quickstart passo 5.
 
-- [ ] T022 [P] [US3] Testes de integração (caso 3 do contrato) em `tests/integration/incomes.actions.test.ts`, `expenses.actions.test.ts` e `goals.actions.test.ts`: com o relógio em dezembro, `update*` e `delete*` de um item de novembro → `NOT_FOUND` e a linha continua igual; o mesmo item editado em novembro funciona
-- [ ] T023 [P] [US3] Teste de integração do RLS em `tests/integration/planning.rls.test.ts` (novo): com o cliente Supabase da sessão do usuário A (como em `tests/integration/profile.actions.test.ts`), inserir em `incomes` com `month` de um mês anterior ao mês real do banco e alterar/apagar uma linha de mês anterior → recusado; no mês real → aceito; usuário A não altera linha de B em nenhum mês (caso 8)
-- [ ] T024 [US3] Em `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts` e `src/features/goals/actions.ts`, `update*`/`delete*` usam `where: { id, userId, month: toDbDate(getCurrentPlanningMonth(new Date())) }` (0 linhas → `NOT_FOUND`, comentário em português citando FR-009); até T022 passar; T023 passa com a migração de T004
+- [X] T022 [P] [US3] Testes de integração (caso 3 do contrato) em `tests/integration/incomes.actions.test.ts`, `expenses.actions.test.ts` e `goals.actions.test.ts`: com o relógio em dezembro, `update*` e `delete*` de um item de novembro → `NOT_FOUND` e a linha continua igual; o mesmo item editado em novembro funciona
+- [X] T023 [P] [US3] Teste de integração do RLS em `tests/integration/planning.rls.test.ts` (novo): com o cliente Supabase da sessão do usuário A (como em `tests/integration/profile.actions.test.ts`), inserir em `incomes` com `month` de um mês anterior ao mês real do banco e alterar/apagar uma linha de mês anterior → recusado; no mês real → aceito; usuário A não altera linha de B em nenhum mês (caso 8)
+- [X] T024 [US3] Em `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts` e `src/features/goals/actions.ts`, `update*`/`delete*` usam `where: { id, userId, month: toDbDate(getCurrentPlanningMonth(new Date())) }` (0 linhas → `NOT_FOUND`, comentário em português citando FR-009); até T022 passar; T023 passa com a migração de T004
 
 **Checkpoint**: US3 completa.
 
@@ -125,7 +125,7 @@ limites zerados.
 
 **Independent Test**: quickstart passo 1 e a conferência abaixo.
 
-- [ ] T025 [US4] Teste de integração em `tests/integration/monthly-planning.migration.test.ts`: depois de `db:deploy:test`, conferir no banco de teste que `incomes`, `expenses`, `goals` e `allocations` têm a coluna `month` `NOT NULL`, sem default, a PK de `allocations` é `(user_id, month)` e a CHECK de dia 1 recusa `2026-11-15`
+- [X] T025 [US4] Teste de integração em `tests/integration/monthly-planning.migration.test.ts`: depois de `db:deploy:test`, conferir no banco de teste que `incomes`, `expenses`, `goals` e `allocations` têm a coluna `month` `NOT NULL`, sem default, a PK de `allocations` é `(user_id, month)` e a CHECK de dia 1 recusa `2026-11-15`
 - [ ] T026 [US4] Validar a migração num banco de dev com dados reais de antes (quickstart, pré-requisitos): `SELECT MIN(created_at), MAX(created_at)` nas três tabelas confirma novembro de 2026; depois de migrar, contagens e somas de `amount` por usuário iguais às de antes; nenhuma linha criada para usuários sem dados (FR-012–FR-014). Registrar o resultado no relatório final
 
 **Checkpoint**: US4 completa.
@@ -138,8 +138,8 @@ limites zerados.
 
 **Independent Test**: caso 5 do contrato.
 
-- [ ] T027 [P] [US5] Teste de integração em `tests/integration/planning.queries.test.ts` (caso 5): ganhos em novembro e dezembro → `getPlanningMonths(user)` = `{ months: ["2026-12-01", "2026-11-01"], firstPlannedMonth: "2026-11-01" }`; mês só com gastos planejados (sem ganho) não aparece; sem ganhos → `{ months: [], firstPlannedMonth: null }`; usuário B não vê meses de A
-- [ ] T028 [US5] Implementar `getPlanningMonths(userId)` em `src/features/planning/queries.ts` (`groupBy`/`findMany distinct` de `incomes.month` com `where: { userId }`, ordem decrescente, convertido com `fromDbDate`) até T027 passar
+- [X] T027 [P] [US5] Teste de integração em `tests/integration/planning.queries.test.ts` (caso 5): ganhos em novembro e dezembro → `getPlanningMonths(user)` = `{ months: ["2026-12-01", "2026-11-01"], firstPlannedMonth: "2026-11-01" }`; mês só com gastos planejados (sem ganho) não aparece; sem ganhos → `{ months: [], firstPlannedMonth: null }`; usuário B não vê meses de A
+- [X] T028 [US5] Implementar `getPlanningMonths(userId)` em `src/features/planning/queries.ts` (`groupBy`/`findMany distinct` de `incomes.month` com `where: { userId }`, ordem decrescente, convertido com `fromDbDate`) até T027 passar
 
 **Checkpoint**: US5 completa.
 
