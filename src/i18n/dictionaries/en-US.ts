@@ -142,6 +142,25 @@ export const enUS: Dictionary = {
     add: "Add expense",
     overLimit: "Above the limit by {amount}",
   },
+  home: {
+    monthLabel: "Month",
+    closedBadge: "CLOSED",
+    closedNotice: "This month is closed. Expenses can only be recorded in the current month.",
+    goToCurrent: "Go to {month}",
+    notPlanned: "This month was not planned.",
+    planButton: "Plan",
+    loading: "Loading month…",
+    shortcutsLabel: "Shortcuts",
+    shortcuts: {
+      planning: "Open planning",
+      control: "See full control",
+    },
+    tabsLabel: "View",
+    tabs: {
+      couple: "Couple",
+      individual: "Individual",
+    },
+  },
   planning: {
     title: "Planning",
     monthLabel: "{month}",

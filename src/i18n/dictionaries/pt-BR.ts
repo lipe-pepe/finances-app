@@ -143,6 +143,25 @@ export const ptBR = {
     add: "Adicionar gasto",
     overLimit: "Acima do limite em {amount}",
   },
+  home: {
+    monthLabel: "Mês",
+    closedBadge: "FECHADO",
+    closedNotice: "Este mês está fechado. Os gastos são registrados só no mês atual.",
+    goToCurrent: "Ir para {month}",
+    notPlanned: "Este mês não foi planejado.",
+    planButton: "Planejar",
+    loading: "Carregando o mês…",
+    shortcutsLabel: "Atalhos",
+    shortcuts: {
+      planning: "Acessar planejamento",
+      control: "Ver controle completo",
+    },
+    tabsLabel: "Visão",
+    tabs: {
+      couple: "Casal",
+      individual: "Individual",
+    },
+  },
   planning: {
     title: "Planejamento",
     monthLabel: "{month}",

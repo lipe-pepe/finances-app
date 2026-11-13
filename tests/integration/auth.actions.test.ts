@@ -21,9 +21,9 @@ describe("signIn / signOut", () => {
     resetCookies();
   });
 
-  it("entra com credenciais corretas, grava a sessão e redireciona para /control", async () => {
+  it("entra com credenciais corretas, grava a sessão e redireciona para a Home (feature 009)", async () => {
     await expect(signIn({ email: TEST_USERS.a, password: TEST_PASSWORD })).rejects.toEqual(
-      new RedirectError("/control"),
+      new RedirectError("/"),
     );
     expect(getStoredCookies().length).toBeGreaterThan(0);
     await expect(getCurrentUserId()).resolves.toBe(users.userA);

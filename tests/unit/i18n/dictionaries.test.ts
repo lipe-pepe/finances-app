@@ -53,6 +53,7 @@ describe("dicionários pt-BR e en-US", () => {
       "currency.names.EUR",
       // Só o placeholder do mês, já formatado no idioma
       "planning.monthLabel",
+      "home.tabs.individual",
       // Nomes e siglas dos idiomas ficam sempre no próprio idioma
       "languageSwitcher.options.pt-BR",
       "languageSwitcher.options.en-US",
