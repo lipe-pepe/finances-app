@@ -18,6 +18,18 @@ planejado e se o mês tem planejamento).
 `specs/006-present-moment-parts` e `specs/007-planning-adjustments` (o que o Planejamento cadastra
 hoje) e `specs/003-spending-control` (o Controle usa os limites do planejamento).
 
+## Clarifications
+
+### Session 2026-11-13
+
+- Q: Ao começar um mês novo, o que o usuário encontra no Planejamento? → A: O mês vazio, com a
+  divisão no padrão, e só a mesma mensagem da Home ("Faça o planejamento de <mês>"); nada é
+  copiado e não há opção de copiar o mês anterior.
+- Q: Quais meses recebem o planejamento que cada usuário já tem quando a mudança entrar no ar? → A:
+  Todos os dados existentes são de novembro de 2026; o planejamento atual de cada usuário passa a
+  ser o planejamento de novembro de 2026, sem preencher meses anteriores.
+- Q: Quando um mês é considerado "planejado"? → A: Quando tem ao menos um ganho cadastrado.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Planejar o mês atual (Priority: P1)
@@ -63,8 +75,8 @@ que o mês anterior não muda.
 1. **Given** um usuário com planejamento em novembro, **When** chega dezembro, **Then** o
    Planejamento de dezembro abre sem ganhos, sem gastos planejados e sem metas, com a divisão da
    receita e das partes no padrão de uma conta nova.
-2. **Given** o mês atual sem nenhum ganho, **When** o Planejamento é exibido, **Then** ele indica que
-   o mês ainda não foi planejado e convida a cadastrar o primeiro ganho.
+2. **Given** o mês atual sem nenhum ganho, **When** o Planejamento é exibido, **Then** ele mostra a
+   mensagem "Faça o planejamento de <mês>" (a mesma da Home), sem opção de copiar o mês anterior.
 3. **Given** o mês atual sem planejamento, **When** o usuário abre o Controle, **Then** pode
    registrar gastos normalmente e os limites aparecem zerados (gastos acima do limite).
 4. **Given** o mês atual sem planejamento, **When** o usuário cadastra o primeiro ganho, **Then** o
@@ -95,25 +107,26 @@ planejamento do mês anterior continua igual e que não há como editá-lo.
 
 ### User Story 4 - Manter o que cada usuário já planejou (Priority: P1)
 
-Quando a mudança entra no ar, ninguém perde nada: o planejamento que cada usuário tem hoje passa a
-ser o planejamento de cada mês, desde o primeiro mês em que ele registrou algum dado até o mês
-atual. O mês atual continua editável, igual a antes.
+Quando a mudança entra no ar, ninguém perde nada: todos os dados existentes são de novembro de
+2026, então o planejamento que cada usuário tem hoje passa a ser o planejamento de novembro de
+2026. O mês continua editável, igual a antes.
 
-**Why this priority**: evita perda de dados e mantém o histórico de gastos realizados comparável com
-limites.
+**Why this priority**: evita perda de dados e mantém o mês atual exatamente como o usuário deixou.
 
-**Independent Test**: com um usuário que tem dados desde setembro, aplicar a mudança e conferir que
-setembro, outubro e novembro têm o mesmo planejamento de antes e que o Controle de novembro mostra os
+**Independent Test**: com um usuário que tem ganhos, divisão, gastos planejados e metas, aplicar a
+mudança e conferir que tudo aparece no Planejamento de novembro de 2026 e que o Controle mostra os
 mesmos limites de antes.
 
 **Acceptance Scenarios**:
 
-1. **Given** um usuário com planejamento e com o primeiro dado registrado em setembro, **When** a
-   mudança é aplicada em novembro, **Then** setembro, outubro e novembro passam a ter o mesmo
-   planejamento que ele tinha antes.
+1. **Given** um usuário com planejamento, **When** a mudança é aplicada, **Then** seus ganhos,
+   divisão da receita, divisão das partes, gastos planejados e metas passam a pertencer a novembro
+   de 2026.
 2. **Given** a mudança aplicada, **When** o usuário abre o Planejamento e o Controle, **Then** vê
    exatamente os mesmos valores, limites e itens de antes.
-3. **Given** um usuário sem nenhum dado, **When** a mudança é aplicada, **Then** nenhum mês é criado
+3. **Given** a mudança aplicada, **When** os meses planejados do usuário são consultados, **Then** o
+   primeiro (e único) mês planejado é novembro de 2026, se ele tiver ao menos um ganho.
+4. **Given** um usuário sem nenhum dado, **When** a mudança é aplicada, **Then** nenhum mês é criado
    para ele e o mês atual fica sem planejamento.
 
 ---
@@ -174,8 +187,9 @@ lista de meses com e sem planejamento estão corretos.
   com a divisão da receita e das partes no padrão de uma conta nova. Nada MUST ser copiado
   automaticamente do mês anterior.
 - **FR-006**: Um mês MUST ser considerado "com planejamento" quando tem ao menos um ganho cadastrado.
-- **FR-007**: Com o mês atual sem planejamento, o Planejamento MUST indicar que o mês ainda não foi
-  planejado e convidar a cadastrar o primeiro ganho.
+- **FR-007**: Com o mês atual sem planejamento, o Planejamento MUST mostrar a mensagem "Faça o
+  planejamento de <mês>" (nome do mês no idioma atual), a mesma da Home (feature 009), e nada mais
+  além dos campos normais do Planejamento; MUST NOT oferecer cópia do mês anterior.
 - **FR-008**: Com o mês atual sem planejamento, o Controle MUST continuar permitindo registrar gastos
   realizados, com os limites zerados.
 
@@ -194,9 +208,9 @@ lista de meses com e sem planejamento estão corretos.
 
 **Dados existentes**
 
-- **FR-012**: O planejamento que cada usuário tem hoje MUST ser preservado e passar a valer para cada
-  mês desde o primeiro mês em que o usuário registrou algum dado (ganho, gasto planejado, meta ou
-  gasto realizado) até o mês atual.
+- **FR-012**: O planejamento que cada usuário tem hoje MUST ser preservado e passar a ser o
+  planejamento de novembro de 2026 (todos os dados existentes são desse mês); nenhum mês anterior
+  MUST ser preenchido.
 - **FR-013**: Depois da mudança, o Planejamento e o Controle do mês atual MUST mostrar exatamente os
   mesmos valores, limites e itens de antes.
 - **FR-014**: Usuários sem nenhum dado MUST NOT ganhar planejamento em nenhum mês.
@@ -205,7 +219,7 @@ lista de meses com e sem planejamento estão corretos.
 
 - **FR-015**: O planejamento de cada mês MUST continuar visível e alterável só pelo próprio usuário,
   como hoje.
-- **FR-016**: Os textos novos (nome do mês no Planejamento, aviso de mês sem planejamento) MUST
+- **FR-016**: Os textos novos (nome do mês no Planejamento, mensagem de mês sem planejamento) MUST
   existir em pt-BR e en-US e seguir os temas claro e escuro, a largura mínima de 360 px e o
   contraste AA, como o resto da plataforma.
 
@@ -223,8 +237,8 @@ lista de meses com e sem planejamento estão corretos.
 
 ### Measurable Outcomes
 
-- **SC-001**: Depois da mudança, 100% dos usuários veem no Planejamento e no Controle do mês atual os
-  mesmos valores de antes.
+- **SC-001**: Depois da mudança, 100% dos usuários veem no Planejamento e no Controle de novembro de
+  2026 os mesmos valores de antes.
 - **SC-002**: 100% das alterações feitas no Planejamento afetam só o mês atual; nenhuma altera um mês
   fechado.
 - **SC-003**: 100% das tentativas de alterar o planejamento de um mês fechado são recusadas.
@@ -237,7 +251,8 @@ lista de meses com e sem planejamento estão corretos.
 - Planejar meses futuros está fora do escopo: o Planejamento edita só o mês atual.
 - Ver o planejamento de meses fechados numa tela está fora do escopo desta feature; a Home (009)
   mostra os limites desses meses.
-- Copiar o planejamento do mês anterior para o mês novo está fora do escopo (melhoria futura).
+- Copiar o planejamento do mês anterior para o mês novo está fora do escopo (confirmado na
+  clarificação).
 - A divisão padrão de um mês novo é a mesma de uma conta nova hoje (50% para o Momento Presente,
   Educação e Livre em 0%).
 - A regra "com planejamento = ao menos um ganho" vale para todo o sistema; a Home (009) a usa para
