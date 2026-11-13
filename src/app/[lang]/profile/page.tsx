@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/dictionaries";
 import { AppHeader } from "@/features/planning/components/app-header";
+import { Card } from "@/components/ui/card";
+import { CurrencySelect } from "@/features/profile/components/currency-select";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import { getProfile } from "@/features/profile/queries";
 import { APP_NAME } from "@/lib/app-name";
@@ -24,6 +26,10 @@ export default async function ProfilePage() {
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
         <h1 className="text-3xl font-bold tracking-tight">{t("profile.title")}</h1>
         <ProfileEditor profile={profile} />
+        {/* Moeda fora do formulário de nome e sobrenome, sempre editável (feature 008, FR-015) */}
+        <Card className="p-6">
+          <CurrencySelect currency={profile.currency} />
+        </Card>
       </main>
     </>
   );

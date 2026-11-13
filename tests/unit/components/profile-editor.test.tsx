@@ -2,10 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/features/profile/actions", () => ({ updateProfile: vi.fn() }));
+vi.mock("@/features/profile/actions", () => ({ updateProfile: vi.fn(), updateCurrency: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
-import { updateProfile } from "@/features/profile/actions";
+import { updateCurrency, updateProfile } from "@/features/profile/actions";
+import { CurrencySelect } from "@/features/profile/components/currency-select";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import type { ProfileView } from "@/features/profile/queries";
 import { renderWithI18n } from "../../setup/i18n";
@@ -272,5 +273,27 @@ describe("ProfileEditor em inglês (feature 008)", () => {
     expect(screen.getByRole("textbox", { name: "First name" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     expect(screen.getByText("The email cannot be changed.")).toBeInTheDocument();
+  });
+});
+
+describe("ProfileEditor e moeda independentes (feature 008, FR-015)", () => {
+  it("trocar a moeda não sai do modo de edição nem perde o nome digitado", async () => {
+    vi.mocked(updateCurrency).mockResolvedValue({ ok: true, data: { currency: "USD" } });
+    const user = userEvent.setup();
+    render(
+      <>
+        <ProfileEditor profile={fullProfile} />
+        <CurrencySelect currency="BRL" />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Editar perfil" }));
+    await user.type(screen.getByRole("textbox", { name: "Nome" }), "na");
+    await user.click(screen.getByRole("combobox", { name: "Moeda" }));
+    await user.click(await screen.findByRole("option", { name: "Dólar americano (US$)" }));
+    await user.click(await screen.findByRole("button", { name: "Trocar moeda" }));
+    await waitFor(() => expect(updateCurrency).toHaveBeenCalledWith("USD"));
+    expect(updateProfile).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Anana");
+    expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
   });
 });

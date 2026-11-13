@@ -68,6 +68,25 @@ export const ptBR = {
     discardDescription: "As alterações que você fez no perfil não foram salvas.",
     keepEditing: "Continuar editando",
     discard: "Descartar",
+    currency: {
+      title: "Moeda",
+      field: "Moeda",
+      help: "Usada para exibir todos os valores. Trocar a moeda não converte os valores.",
+      confirmTitle: "Trocar a moeda para {currency}?",
+      confirmDescription:
+        "Os valores já registrados não serão convertidos: os números continuam os mesmos e passam a ser exibidos em {currency}.",
+      confirm: "Trocar moeda",
+      saved: "Moeda atualizada.",
+    },
+  },
+  currency: {
+    names: {
+      BRL: "Real brasileiro",
+      USD: "Dólar americano",
+      CAD: "Dólar canadense",
+      GBP: "Libra esterlina",
+      EUR: "Euro",
+    },
   },
   incomes: {
     title: "Ganhos",

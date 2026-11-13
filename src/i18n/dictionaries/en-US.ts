@@ -67,6 +67,25 @@ export const enUS: Dictionary = {
     discardDescription: "The changes you made to your profile were not saved.",
     keepEditing: "Keep editing",
     discard: "Discard",
+    currency: {
+      title: "Currency",
+      field: "Currency",
+      help: "Used to display all amounts. Changing the currency does not convert any amount.",
+      confirmTitle: "Change the currency to {currency}?",
+      confirmDescription:
+        "Amounts already recorded will not be converted: the numbers stay the same and will be shown in {currency}.",
+      confirm: "Change currency",
+      saved: "Currency updated.",
+    },
+  },
+  currency: {
+    names: {
+      BRL: "Brazilian real",
+      USD: "US dollar",
+      CAD: "Canadian dollar",
+      GBP: "British pound",
+      EUR: "Euro",
+    },
   },
   incomes: {
     title: "Earnings",

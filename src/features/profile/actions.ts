@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ROOT_LAYOUT_ROUTE } from "@/lib/app-routes";
 import { fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { AVATAR_FILE_ERROR, AVATAR_MAX_BYTES, detectAvatarType, type AvatarType } from "@/lib/avatar-file";
+import { currencySchema, type Currency } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -82,5 +83,30 @@ export async function updateProfile(formData: FormData): Promise<ActionResult> {
     // O cabeçalho de todas as páginas mostra o perfil: revalida o layout inteiro (FR-021)
     revalidatePath(ROOT_LAYOUT_ROUTE, "layout");
     return ok();
+  });
+}
+
+/**
+ * Troca a moeda de exibição do usuário autenticado (feature 008, contracts/server-actions.md).
+ * Só grava a coluna `currency`: nenhum valor registrado é lido ou convertido (FR-018). O perfil é
+ * criado se ainda não existir (contas que nunca salvaram o perfil).
+ */
+export async function updateCurrency(
+  currency: unknown,
+): Promise<ActionResult<{ currency: Currency }>> {
+  return authenticatedAction(async (userId) => {
+    const parsed = currencySchema.safeParse(currency);
+    if (!parsed.success) {
+      return fieldError("currency", "validation.currencyInvalid");
+    }
+
+    await prisma.profile.upsert({
+      where: { userId },
+      create: { userId, currency: parsed.data },
+      update: { currency: parsed.data },
+    });
+    // Todas as telas e o I18nProvider passam a usar a nova moeda
+    revalidatePath(ROOT_LAYOUT_ROUTE, "layout");
+    return ok({ currency: parsed.data });
   });
 }

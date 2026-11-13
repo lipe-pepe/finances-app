@@ -4,8 +4,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   TEST_PASSWORD,
   TEST_USERS,
+  createExpenseRow,
   createProfileRow,
   createTestUsers,
+  getAnyCategory,
   jpegBytes,
   listAvatarObjects,
   pngBytes,
@@ -15,7 +17,7 @@ import {
   type TestUsers,
 } from "../setup/db";
 import { resetCookies } from "../setup/mocks";
-import { updateProfile } from "@/features/profile/actions";
+import { updateCurrency, updateProfile } from "@/features/profile/actions";
 import { AVATAR_FILE_ERROR, AVATAR_MAX_BYTES } from "@/lib/avatar-file";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -192,5 +194,89 @@ describe("updateProfile — foto (US4)", () => {
       contentType: "image/png",
     });
     expect(upload.error).not.toBeNull();
+  });
+});
+
+describe("updateCurrency (feature 008, US2)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    await signInAs(TEST_USERS.a);
+  });
+
+  it("sem sessão devolve UNAUTHENTICATED e não grava nada", async () => {
+    resetCookies();
+    await expect(updateCurrency("USD")).resolves.toEqual({
+      ok: false,
+      error: { code: "UNAUTHENTICATED" },
+    });
+    expect(await profileOf(users.userA)).toBeNull();
+  });
+
+  it("cria o perfil com a moeda quando ele ainda não existe", async () => {
+    await expect(updateCurrency("USD")).resolves.toEqual({ ok: true, data: { currency: "USD" } });
+    expect(await profileOf(users.userA)).toMatchObject({
+      currency: "USD",
+      firstName: null,
+      lastName: null,
+      avatarPath: null,
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "layout");
+  });
+
+  it("troca só a moeda de um perfil existente", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", lastName: "Souza" });
+    await updateCurrency("EUR");
+    expect(await profileOf(users.userA)).toMatchObject({
+      currency: "EUR",
+      firstName: "Ana",
+      lastName: "Souza",
+    });
+  });
+
+  it.each(["JPY", "", null, 42])("rejeita a moeda %j e mantém a atual (FR-022)", async (value) => {
+    await createProfileRow(users.userA, { firstName: "Ana", currency: "CAD" });
+    await expect(updateCurrency(value)).resolves.toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { currency: ["validation.currencyInvalid"] } },
+    });
+    expect((await profileOf(users.userA))?.currency).toBe("CAD");
+  });
+
+  it("não converte nem altera nenhum valor registrado (FR-018)", async () => {
+    const category = await getAnyCategory();
+    await prisma.income.create({
+      data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+    });
+    await createExpenseRow(users.userA, {
+      name: "Aluguel",
+      amountCents: 150000,
+      categoryId: category.id,
+    });
+    const snapshot = async () => ({
+      incomes: (await prisma.income.findMany()).map((row) => row.amount.toString()),
+      expenses: (await prisma.expense.findMany()).map((row) => row.amount.toString()),
+    });
+    const before = await snapshot();
+    await updateCurrency("GBP");
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("não troca a moeda de outro usuário", async () => {
+    await createProfileRow(users.userB, { firstName: "Bia", currency: "BRL" });
+    await updateCurrency("USD");
+    expect((await profileOf(users.userB))?.currency).toBe("BRL");
+  });
+
+  it("updateProfile ignora uma moeda enviada no formulário (FR-015)", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", currency: "BRL" });
+    await updateProfile(form({ firstName: "Ana", lastName: "", currency: "USD" }));
+    expect((await profileOf(users.userA))?.currency).toBe("BRL");
   });
 });

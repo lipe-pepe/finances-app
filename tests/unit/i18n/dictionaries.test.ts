@@ -50,6 +50,7 @@ describe("dicionários pt-BR e en-US", () => {
       "profile.email",
       "parts.splitValue",
       "goals.namePlaceholder",
+      "currency.names.EUR",
       // Nomes e siglas dos idiomas ficam sempre no próprio idioma
       "languageSwitcher.options.pt-BR",
       "languageSwitcher.options.en-US",
