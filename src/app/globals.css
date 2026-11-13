@@ -327,4 +327,25 @@
     @apply font-sans;
     color-scheme: light dark;
   }
+  /* Cursor de mão em tudo que é clicável (feature 008, FR-025); o Tailwind 4 deixa os botões com
+     o cursor padrão. Elementos desabilitados não sugerem clique. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="tab"],
+  [role="slider"],
+  [role="combobox"],
+  a[href],
+  summary,
+  label[for],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
 }
