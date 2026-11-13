@@ -147,11 +147,11 @@ limites zerados.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T029 [P] Rodar a varredura de textos fixos e a paridade de dicionários (`tests/unit/i18n/`) com as chaves novas; temas claro/escuro e 360 px do aviso conferidos no código (tokens e `flex-wrap`)
-- [ ] T030 [P] Atualizar o README: planejamento por mês, mês atual editável, meses fechados só leitura, migração para novembro de 2026
-- [ ] T031 [P] Atualizar `specs/009-home-dashboard/spec.md` (seção Depends on) só se algum nome de consulta mudou em relação a contracts/server-actions.md desta feature
+- [X] T029 [P] Rodar a varredura de textos fixos e a paridade de dicionários (`tests/unit/i18n/`) com as chaves novas; temas claro/escuro e 360 px do aviso conferidos no código (tokens e `flex-wrap`)
+- [X] T030 [P] Atualizar o README: planejamento por mês, mês atual editável, meses fechados só leitura, migração para novembro de 2026
+- [X] T031 [P] Atualizar `specs/009-home-dashboard/spec.md` (seção Depends on) só se algum nome de consulta mudou em relação a contracts/server-actions.md desta feature
 - [ ] T032 Revisar a migração com `npx prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma` (quando houver shadow database) para confirmar que o schema e a migração batem
-- [ ] T033 Criar `tests/unit/specs/010-monthly-planning.spec.test.ts` (rastreável à spec): FR-001/002 (`toPlanningMonth`, `formatPlanningMonth`), FR-005 (divisão padrão 50/0/0 via `DEFAULT_ESSENTIAL_PERCENTAGE`), FR-006 (regra de ganho, em função pura `hasPlanningFromIncomes(count)` se útil), FR-007 (`planning.planMonth` nos dois idiomas, sem chave de cópia), FR-009 (`isClosedMonth`), FR-012 (a migração usa `2026-11-01`: ler o arquivo SQL)
+- [X] T033 Criar `tests/unit/specs/010-monthly-planning.spec.test.ts` (rastreável à spec): FR-001/002 (`toPlanningMonth`, `formatPlanningMonth`), FR-005 (divisão padrão 50/0/0 via `DEFAULT_ESSENTIAL_PERCENTAGE`), FR-006 (regra de ganho, em função pura `hasPlanningFromIncomes(count)` se útil), FR-007 (`planning.planMonth` nos dois idiomas, sem chave de cópia), FR-009 (`isClosedMonth`), FR-012 (a migração usa `2026-11-01`: ler o arquivo SQL)
 - [ ] T034 Rodar `npm run test:unit`, `npm run test:integration`, `npx tsc --noEmit`, `npm run lint`, `npm run build` e o quickstart (passos 1–6); registrar no relatório o que não pôde ser executado
 
 ---
