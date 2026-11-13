@@ -5,7 +5,7 @@ import type { ActualExpenseItem } from "@/features/control/queries";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import { PartBadge } from "@/features/planning/components/part-badge";
 import type { CategoryOption } from "@/features/planning/queries";
-import { formatDateBr } from "@/lib/calendar";
+import { formatDate } from "@/lib/calendar";
 import { EMPTY_ACTUAL_EXPENSES } from "@/lib/control-labels";
 import { formatBrl } from "@/lib/money";
 
@@ -34,7 +34,7 @@ export function ActualExpenseList({
           <div className="flex min-w-0 flex-1 basis-40 flex-col">
             <span className="truncate font-semibold">{item.name}</span>
             <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              <time dateTime={item.spentOn}>{formatDateBr(item.spentOn)}</time>
+              <time dateTime={item.spentOn}>{formatDate(item.spentOn, "pt-BR")}</time>
               {showCategory && (
                 <>
                   <span aria-hidden="true">·</span>

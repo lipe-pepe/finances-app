@@ -84,7 +84,7 @@ export function ControlDashboard({
       <section aria-labelledby={headingId} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
-            {formatMonthLabel(today)}
+            {formatMonthLabel(today, "pt-BR")}
           </h2>
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
             <Label htmlFor={selectId}>Categoria</Label>
@@ -109,7 +109,7 @@ export function ControlDashboard({
           series={view.series}
           parts={activePart ? [activePart] : PRESENT_PARTS}
           limits={partLimitCents}
-          monthLabel={formatMonthLabel(today)}
+          monthLabel={formatMonthLabel(today, "pt-BR")}
         />
       </section>
       <section aria-labelledby={listHeadingId} className="flex flex-col gap-2 border-t pt-7">

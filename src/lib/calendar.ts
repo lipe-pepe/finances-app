@@ -1,24 +1,11 @@
+import type { Locale } from "@/i18n/locales";
+
 // Datas de calendário (dia, sem horário) como strings "YYYY-MM-DD".
 // O "hoje" e o "mês atual" usam o fuso da aplicação, igual no cliente e no servidor (research R3).
 
 export const APP_TIME_ZONE = "America/Sao_Paulo";
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-const MONTH_NAMES = [
-  "Janeiro",
-  "Fevereiro",
-  "Março",
-  "Abril",
-  "Maio",
-  "Junho",
-  "Julho",
-  "Agosto",
-  "Setembro",
-  "Outubro",
-  "Novembro",
-  "Dezembro",
-];
 
 // "en-CA" formata como YYYY-MM-DD
 const todayFormatter = new Intl.DateTimeFormat("en-CA", {
@@ -97,16 +84,38 @@ export function getDayOfMonth(date: string): number {
   return requireParts(date).day;
 }
 
-/** Ex.: "2026-11-09" → "Novembro de 2026". */
-export function formatMonthLabel(date: string): string {
-  const { year, month } = requireParts(date);
-  return `${MONTH_NAMES[month - 1]} de ${year}`;
+// Formatadores de mês e data por idioma, em UTC: a data já é um dia de calendário
+const monthFormatters = new Map<Locale, Intl.DateTimeFormat>();
+const dateFormatters = new Map<Locale, Intl.DateTimeFormat>();
+
+function getFormatter(
+  cache: Map<Locale, Intl.DateTimeFormat>,
+  locale: Locale,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  let formatter = cache.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    cache.set(locale, formatter);
+  }
+  return formatter;
 }
 
-/** Ex.: "2026-11-09" → "09/11/2026". */
-export function formatDateBr(date: string): string {
-  const { year, month, day } = requireParts(date);
-  return `${pad(day)}/${pad(month)}/${year}`;
+/** Ex.: "2026-11-09" → "Novembro de 2026" (pt-BR) ou "November 2026" (en-US). */
+export function formatMonthLabel(date: string, locale: Locale): string {
+  const label = getFormatter(monthFormatters, locale, { month: "long", year: "numeric" }).format(
+    toDbDate(date),
+  );
+  return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+}
+
+/** Ex.: "2026-11-09" → "09/11/2026" (pt-BR) ou "11/09/2026" (en-US). */
+export function formatDate(date: string, locale: Locale): string {
+  return getFormatter(dateFormatters, locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(toDbDate(date));
 }
 
 /** Converte para o Date que o Prisma grava em uma coluna DATE (meia-noite UTC). */

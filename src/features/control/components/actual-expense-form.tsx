@@ -199,7 +199,7 @@ function ActualExpenseFormFields(
             {...register("spentOn")}
           />
           <p id={`${dateId}-hint`} className="text-xs text-muted-foreground">
-            {dateHint(formatMonthLabel(today))}
+            {dateHint(formatMonthLabel(today, "pt-BR"))}
           </p>
           <FormFieldError id={`${dateId}-error`} message={errors.spentOn?.message} />
         </div>

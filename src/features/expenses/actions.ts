@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CONTROL_PATH, PLANNING_PATH } from "@/lib/app-routes";
+import { CONTROL_ROUTE, PLANNING_ROUTE } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
@@ -33,8 +33,8 @@ export async function createExpense(input: ExpenseInput): Promise<ActionResult<{
       select: { id: true },
     });
     // O planejado por categoria também aparece no Controle
-    revalidatePath(PLANNING_PATH);
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(PLANNING_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ id: expense.id });
   });
 }
@@ -64,8 +64,8 @@ export async function updateExpense(
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     // O planejado por categoria também aparece no Controle
-    revalidatePath(PLANNING_PATH);
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(PLANNING_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -78,8 +78,8 @@ export async function deleteExpense(id: string): Promise<ActionResult> {
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     // O planejado por categoria também aparece no Controle
-    revalidatePath(PLANNING_PATH);
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(PLANNING_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok();
   });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   APP_TIME_ZONE,
-  formatDateBr,
+  formatDate,
   formatMonthLabel,
   fromDbDate,
   getDaysInMonth,
@@ -49,8 +49,14 @@ describe("calendar", () => {
   });
 
   it("formata mês e data em pt-BR", () => {
-    expect(formatMonthLabel("2026-11-09")).toBe("Novembro de 2026");
-    expect(formatDateBr("2026-11-09")).toBe("09/11/2026");
+    expect(formatMonthLabel("2026-11-09", "pt-BR")).toBe("Novembro de 2026");
+    expect(formatDate("2026-11-09", "pt-BR")).toBe("09/11/2026");
+  });
+
+  it("formata mês e data em en-US (feature 008, FR-010)", () => {
+    expect(formatMonthLabel("2026-11-13", "en-US")).toBe("November 2026");
+    expect(formatDate("2026-11-13", "en-US")).toBe("11/13/2026");
+    expect(formatMonthLabel("2026-03-01", "pt-BR")).toBe("Março de 2026");
   });
 
   it("converte de e para a data do banco sem deslocar o dia", () => {

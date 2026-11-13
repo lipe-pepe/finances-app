@@ -1,6 +1,7 @@
 import { CONTROL_PATH } from "@/lib/app-routes";
 
-// Regra de redirecionamento por autenticação (função pura, usada pelo proxy)
+// Regra de redirecionamento por autenticação (função pura, usada pelo proxy). Opera sobre o
+// caminho sem o prefixo de idioma; o proxy acrescenta o idioma ao destino (feature 008).
 
 export const LOGIN_PATH = "/login";
 /** Destino do usuário logado ao abrir a plataforma ou após o login: a página Controle (FR-003). */

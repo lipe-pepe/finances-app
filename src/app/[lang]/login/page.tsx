@@ -1,5 +1,7 @@
 import { PieChart } from "lucide-react";
 import { redirect } from "next/navigation";
+import { getLocale } from "@/i18n/dictionaries";
+import { localizePath } from "@/i18n/locale-routing";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getCurrentUserId } from "@/lib/auth";
 import { HOME_PATH } from "@/lib/auth-redirect";
@@ -7,7 +9,7 @@ import { HOME_PATH } from "@/lib/auth-redirect";
 export default async function LoginPage() {
   // Usuário já logado não precisa ver o login
   if (await getCurrentUserId()) {
-    redirect(HOME_PATH);
+    redirect(localizePath(await getLocale(), HOME_PATH));
   }
 
   return (

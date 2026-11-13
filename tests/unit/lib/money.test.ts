@@ -4,7 +4,10 @@ import {
   centsToDecimalString,
   centsToInputString,
   decimalToCents,
+  currencySymbol,
   formatBrl,
+  formatMoney,
+  parseAmountToCents,
   parseBrlToCents,
 } from "@/lib/money";
 
@@ -63,5 +66,80 @@ describe("formatBrl", () => {
 
   it("soma centavos exatamente (R$ 0,10 + R$ 0,20 = R$ 0,30)", () => {
     expect(formatBrl(10 + 20)).toBe("R$ 0,30");
+  });
+});
+
+describe("formatMoney (feature 008, research R5)", () => {
+  it.each([
+    ["pt-BR", "BRL", "R$ 1.500,00"],
+    ["pt-BR", "USD", "US$ 1.500,00"],
+    ["pt-BR", "CAD", "CA$ 1.500,00"],
+    ["pt-BR", "GBP", "£ 1.500,00"],
+    ["pt-BR", "EUR", "€ 1.500,00"],
+    ["en-US", "BRL", "R$1,500.00"],
+    ["en-US", "USD", "$1,500.00"],
+    ["en-US", "CAD", "CA$1,500.00"],
+    ["en-US", "GBP", "£1,500.00"],
+    ["en-US", "EUR", "€1,500.00"],
+  ] as const)("%s + %s → %s", (locale, currency, expected) => {
+    expect(formatMoney(150000, locale, currency)).toBe(expected);
+  });
+
+  it("formata valores negativos e zero", () => {
+    expect(formatMoney(0, "en-US", "USD")).toBe("$0.00");
+    expect(formatMoney(-1050, "pt-BR", "BRL")).toBe("-R$ 10,50");
+  });
+});
+
+describe("currencySymbol", () => {
+  it("devolve o símbolo da moeda no idioma", () => {
+    expect(currencySymbol("pt-BR", "USD")).toBe("US$");
+    expect(currencySymbol("en-US", "USD")).toBe("$");
+    expect(currencySymbol("en-US", "CAD")).toBe("CA$");
+    expect(currencySymbol("pt-BR", "BRL")).toBe("R$");
+    expect(currencySymbol("en-US", "EUR")).toBe("€");
+  });
+});
+
+describe("parseAmountToCents (research R6)", () => {
+  it.each([
+    ["1.234,56", 123456],
+    ["1234,56", 123456],
+    ["1234.56", 123456],
+    ["1.234", 123400],
+    ["R$ 10", 1000],
+    ["US$ 1.500,00", 150000],
+  ])("pt-BR: %s → %i", (input, expected) => {
+    expect(parseAmountToCents(input, "pt-BR")).toBe(expected);
+  });
+
+  it.each(["1,234", "1,234.56", "abc"])("pt-BR rejeita %j", (input) => {
+    expect(parseAmountToCents(input, "pt-BR")).toBeNull();
+  });
+
+  it.each([
+    ["1,234.56", 123456],
+    ["1234.56", 123456],
+    ["1,234", 123400],
+    ["1234", 123400],
+    ["$10", 1000],
+    ["US$ 10", 1000],
+    ["CA$ 2.5", 250],
+    ["€10", 1000],
+    ["£ 0.10", 10],
+    ["999,999,999.99", 99_999_999_999],
+  ])("en-US: %s → %i", (input, expected) => {
+    expect(parseAmountToCents(input, "en-US")).toBe(expected);
+  });
+
+  it.each(["1.234", "1234,56", "1,23", "-1", "1,2345", "1.2.3", ""])("en-US rejeita %j", (input) => {
+    expect(parseAmountToCents(input, "en-US")).toBeNull();
+  });
+});
+
+describe("centsToInputString por idioma", () => {
+  it("usa o separador decimal do idioma", () => {
+    expect(centsToInputString(125050, "pt-BR")).toBe("1250,50");
+    expect(centsToInputString(125050, "en-US")).toBe("1250.50");
   });
 });

@@ -17,6 +17,7 @@ const fullProfile: ProfileView = {
   avatarUrl: null,
   initials: "AS",
   displayName: "Ana Souza",
+  currency: "BRL",
 };
 
 const emptyProfile: ProfileView = {
@@ -26,6 +27,7 @@ const emptyProfile: ProfileView = {
   avatarUrl: null,
   initials: "N",
   displayName: "novo@teste.local",
+  currency: "BRL",
 };
 
 describe("ProfileEditor — leitura (US2)", () => {
@@ -135,6 +137,7 @@ describe("ProfileEditor — edição de nome (US3)", () => {
     const user = userEvent.setup();
     render(
       <>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- o guarda intercepta qualquer <a> interno; o teste usa um link simples */}
         <a href="/planning">Planejamento</a>
         <ProfileEditor profile={fullProfile} />
       </>,
@@ -224,6 +227,7 @@ describe("ProfileEditor — foto (US4)", () => {
     const user = userEvent.setup();
     render(
       <>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- o guarda intercepta qualquer <a> interno; o teste usa um link simples */}
         <a href="/control">Controle</a>
         <ProfileEditor profile={fullProfile} />
       </>,

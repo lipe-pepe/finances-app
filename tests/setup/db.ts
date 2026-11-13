@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { toDbDate } from "@/lib/calendar";
+import type { Currency } from "@/lib/currency";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { PresentPart } from "@/lib/present-parts";
@@ -158,7 +159,12 @@ export async function uploadAvatarObject(path: string, bytes: Uint8Array, type: 
 /** Grava um perfil direto no banco (preparação dos testes). */
 export async function createProfileRow(
   userId: string,
-  row: { firstName?: string | null; lastName?: string | null; avatarPath?: string | null },
+  row: {
+    firstName?: string | null;
+    lastName?: string | null;
+    avatarPath?: string | null;
+    currency?: Currency;
+  },
 ): Promise<void> {
   await prisma.profile.create({
     data: {
@@ -166,6 +172,7 @@ export async function createProfileRow(
       firstName: row.firstName ?? null,
       lastName: row.lastName ?? null,
       avatarPath: row.avatarPath ?? null,
+      currency: row.currency ?? "BRL",
     },
   });
 }

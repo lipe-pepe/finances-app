@@ -10,7 +10,7 @@ import {
   type ActionError,
   type ActionResult,
 } from "@/lib/action-result";
-import { CONTROL_PATH } from "@/lib/app-routes";
+import { CONTROL_ROUTE } from "@/lib/app-routes";
 import { getToday, toDbDate } from "@/lib/calendar";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
@@ -63,7 +63,7 @@ export async function createActualExpense(
       data: { userId, ...parsed.data },
       select: { id: true },
     });
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ id: actualExpense.id });
   });
 }
@@ -84,7 +84,7 @@ export async function updateActualExpense(
     });
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -96,7 +96,7 @@ export async function deleteActualExpense(id: string): Promise<ActionResult> {
     const { count } = await prisma.actualExpense.deleteMany({ where: { id, userId } });
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
-    revalidatePath(CONTROL_PATH);
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok();
   });
 }

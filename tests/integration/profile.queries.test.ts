@@ -33,7 +33,13 @@ describe("getProfile", () => {
       avatarUrl: null,
       initials: "U",
       displayName: TEST_USERS.a,
+      currency: "BRL",
     });
+  });
+
+  it("devolve a moeda salva no perfil (feature 008)", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", currency: "USD" });
+    await expect(getProfile(users.userA)).resolves.toMatchObject({ currency: "USD" });
   });
 
   it("monta iniciais e nome exibido a partir do perfil salvo", async () => {
