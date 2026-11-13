@@ -1,6 +1,11 @@
 # finances
 
-Plataforma de finanças pessoais com duas partes, acessadas pelos botões no topo:
+Plataforma de finanças pessoais. Ao entrar, o usuário cai na **Home** (`/pt-BR`, feature 009): o
+resumo do mês escolhido num select (do primeiro mês planejado até o atual; meses passados aparecem
+como FECHADO), o mesmo painel do Controle (barra por parte, Disponível, Gasto, Limite, Usado e
+gráfico), o formulário de registrar gasto ao lado e atalhos para as duas partes abaixo. Num mês sem
+planejamento, a Home convida a planejar. O cabeçalho tem só o nome **finances** (que leva à Home),
+o seletor de idioma e o avatar. As duas partes:
 
 - **Planejamento** (`/planning`): o usuário cadastra seus ganhos (receita total), divide a receita
   entre **Momento Presente** (gastos planejados) e **Momento Futuro** (metas) com um slider em
@@ -20,7 +25,7 @@ Plataforma de finanças pessoais com duas partes, acessadas pelos botões no top
   o total; as partes excedidas aparecem como "— excedida" no seletor. O gasto planejado é criado
   na parte selecionada e não muda de parte depois. Cada gasto realizado (Controle) também tem uma
   parte. Mudar o Momento Presente na aba Receita reajusta as partes na mesma proporção.
-- **Controle** (`/control`, página inicial): o usuário registra os gastos que de fato fez (nome,
+- **Controle** (`/control`): o usuário registra os gastos que de fato fez (nome,
   valor, categoria, parte e data dentro do mês atual) e acompanha um dashboard do mês. A barra de
   uso tem um trecho por parte; ativar uma parte (na barra ou na legenda) filtra todo o dashboard.
   O resumo mostra o **Limite** (valor da parte ativa ou de todo o Momento Presente), o gasto, o

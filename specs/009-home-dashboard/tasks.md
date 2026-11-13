@@ -164,12 +164,12 @@ sem ele, registrar no commit e no relatório.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T035 [P] Varredura de textos fixos e paridade de dicionários verdes (`tests/unit/i18n/`); sem `cursor-default` novo (`tests/unit/design/cursor.test.ts`)
-- [ ] T036 [P] Conferir no código os 360 px (grids com `flex-wrap`/1 coluna, atalhos empilhados) e os tokens (sem cores brutas; `tests/unit/design/` verdes)
-- [ ] T037 [P] Atualizar o README: a Home como página inicial, cabeçalho sem navegação, Parte em select no formulário de gasto realizado
-- [ ] T038 [P] Registrar em `docs/design/home/README.md` as divergências da implementação em relação ao canvas, se houver
-- [ ] T039 Revisar `src/features/home/components/home-view.tsx` e o `ControlDashboard` para garantir um único cálculo do painel (sem lógica duplicada entre Home e Controle)
-- [ ] T040 Criar `tests/unit/specs/009-home-dashboard.spec.test.ts` (rastreável à spec): FR-001 (`HOME_PATH`, `resolveAuthRedirect`), FR-005 (chaves das abas), FR-007 (regra de meses em função pura, se extraída; senão o contrato de `getHomeMonths` via mock), FR-008 (`isClosedMonth`), FR-015 (o formulário não importa mais `PartPicker`: ler o arquivo), FR-018/019/019a (chaves `home.closedNotice`, `planning.planMonth`, `home.notPlanned` nos dois idiomas)
+- [X] T035 [P] Varredura de textos fixos e paridade de dicionários verdes (`tests/unit/i18n/`); sem `cursor-default` novo (`tests/unit/design/cursor.test.ts`)
+- [X] T036 [P] Conferir no código os 360 px (grids com `flex-wrap`/1 coluna, atalhos empilhados) e os tokens (sem cores brutas; `tests/unit/design/` verdes)
+- [X] T037 [P] Atualizar o README: a Home como página inicial, cabeçalho sem navegação, Parte em select no formulário de gasto realizado
+- [X] T038 [P] Registrar em `docs/design/home/README.md` as divergências da implementação em relação ao canvas, se houver
+- [X] T039 Revisar `src/features/home/components/home-view.tsx` e o `ControlDashboard` para garantir um único cálculo do painel (sem lógica duplicada entre Home e Controle)
+- [X] T040 Criar `tests/unit/specs/009-home-dashboard.spec.test.ts` (rastreável à spec): FR-001 (`HOME_PATH`, `resolveAuthRedirect`), FR-005 (chaves das abas), FR-007 (regra de meses em função pura, se extraída; senão o contrato de `getHomeMonths` via mock), FR-008 (`isClosedMonth`), FR-015 (o formulário não importa mais `PartPicker`: ler o arquivo), FR-018/019/019a (chaves `home.closedNotice`, `planning.planMonth`, `home.notPlanned` nos dois idiomas)
 - [ ] T041 Rodar `npm run test:unit`, `npm run test:integration`, `npx tsc --noEmit`, `npm run lint`, `npm run build` e o quickstart (passos 1–8); registrar no relatório o que não pôde ser executado
 
 ---

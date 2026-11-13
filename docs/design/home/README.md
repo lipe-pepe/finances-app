@@ -49,3 +49,14 @@ Os dados neles são fictícios. Tokens, cores das partes, ícones e regras gerai
 - No mês sem planejamento não há formulário de registro.
 - O mês na mensagem fica em minúsculas, no meio da frase ("Faça o planejamento de dezembro").
 - As abas Casal e Individual ainda não têm comportamento.
+
+## Divergências da implementação (feature 009)
+
+- O cartão "Faça o planejamento de <mês>" não tem a frase de apoio do canvas ("Defina a receita do
+  mês…"): a spec pede só a mensagem e o botão Planejar.
+- O mês fechado que nunca foi planejado (clarificação da spec) não tem tela no canvas: mostra o selo
+  FECHADO e o aviso "Este mês não foi planejado.", sem botão.
+- O gráfico, a barra por parte e o resumo são os componentes reais do Controle (não a versão
+  simplificada do canvas), como pedido na aprovação do design.
+- O select de mês e o campo Parte usam o `Select` do shadcn/ui do app, e os ícones dos atalhos são os
+  do lucide usados no restante da plataforma.
