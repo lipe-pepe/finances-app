@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Resolved on 2026-11-13: planning becomes monthly in this feature (FR-020 to FR-025).
+- Resolved on 2026-11-13: planning becomes monthly in a separate feature that comes first
+  (`specs/010-monthly-planning`); this feature depends on it (FR-020).
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

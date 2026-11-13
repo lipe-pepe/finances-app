@@ -25,7 +25,9 @@ Planejar, que leva ao Planejamento. Embaixo, dois links lado a lado (empilhados 
 perfil. Fora de escopo: comportamento das abas Casal e Individual; lista de gastos e select de
 categoria na Home."
 
-**Depends on**: `specs/008-i18n-currency` (idiomas, moeda do perfil, cabeçalho com seletor de
+**Depends on**: `specs/010-monthly-planning` (planejamento por mês: o que é "mês com
+planejamento", os limites de cada mês e o primeiro mês planejado — MUST ser implementada antes),
+`specs/008-i18n-currency` (idiomas, moeda do perfil, cabeçalho com seletor de
 idioma), `specs/006-present-moment-parts` e `specs/007-planning-adjustments` (partes do Momento
 Presente, barra de uso e gráfico do Controle), `specs/003-spending-control` (registro de gastos
 realizados).
@@ -35,8 +37,9 @@ realizados).
 ### Session 2026-11-13
 
 - Q: Esta feature passa a ter planejamento por mês ou mantém o planejamento único por usuário? →
-  A: Planejamento por mês, nesta feature: cada mês tem sua receita, divisão e gastos planejados, e
-  um mês novo começa sem planejamento.
+  A: Planejamento por mês, mas em uma feature separada que vem antes:
+  `specs/010-monthly-planning` (cada mês com seu planejamento, mês novo sem planejamento, meses
+  fechados só leitura). Esta feature usa esse planejamento por mês.
 
 **Visual reference**: [`docs/design/home/`](../../docs/design/home/README.md) — telas do mês
 atual, mês fechado, mês sem planejamento e celular.
@@ -160,13 +163,10 @@ Planejamento.
    levado à página Planejamento.
 3. **Given** um mês sem planejamento, **When** a Home é exibida, **Then** os links "Acessar
    planejamento" e "Ver controle completo" continuam visíveis.
-4. **Given** o mês atual sem planejamento, **When** o usuário cadastra o primeiro ganho no
-   Planejamento e volta à Home, **Then** a Home mostra o painel e o formulário do mês atual.
-5. **Given** o Planejamento aberto, **When** ele é exibido, **Then** indica o mês que está sendo
-   planejado (o mês atual), e ganhos, divisões, gastos planejados e metas cadastrados ali valem só
-   para esse mês.
-6. **Given** um mês fechado, **When** o usuário o consulta na Home, **Then** os limites são os do
-   planejamento daquele mês, inalterados por mudanças feitas depois no mês atual.
+4. **Given** o mês atual sem planejamento, **When** o usuário planeja o mês no Planejamento e volta
+   à Home, **Then** a Home mostra o painel e o formulário do mês atual.
+5. **Given** um mês fechado, **When** o usuário o consulta na Home, **Then** os limites são os do
+   planejamento daquele mês (feature 010), inalterados por mudanças feitas depois no mês atual.
 
 ---
 
@@ -217,9 +217,8 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 
 ### Edge Cases
 
-- **Virada do mês com planejamento anterior**: o mês novo começa sem planejamento; a Home mostra
-  "Faça o planejamento de <mês>" e o Controle, sem limites, mostra Limite zerado até o usuário
-  planejar.
+- **Virada do mês com planejamento anterior**: o mês novo começa sem planejamento (feature 010); a
+  Home mostra "Faça o planejamento de <mês>".
 - **Mês atual sem planejamento, mas com gastos realizados** (ex.: registrados pelo Controle antes de
   planejar): a Home mostra a mensagem de planejar; os gastos continuam no Controle e entram no
   painel assim que o mês for planejado.
@@ -308,31 +307,15 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
   formulário, a mensagem "Faça o planejamento de <mês>" (nome do mês no idioma atual) e o botão
   "Planejar", que leva ao Planejamento.
 
-**Planejamento por mês**
-
-- **FR-020**: O planejamento MUST passar a ser por mês: cada mês de cada usuário tem seus próprios
-  ganhos (receita), divisão entre Momento Presente e Momento Futuro, divisão do Momento Presente em
-  partes, gastos planejados e metas.
-- **FR-021**: Um mês MUST ser considerado "com planejamento" quando tem ao menos um ganho
-  cadastrado; sem nenhum ganho, o mês está "sem planejamento". Um mês novo MUST começar sem
-  planejamento (nada é copiado automaticamente do mês anterior).
-- **FR-022**: A página Planejamento MUST planejar sempre o mês atual e mostrar o nome desse mês
-  (ex.: "Planejamento de novembro de 2026"); tudo o que o usuário cadastra ou altera ali MUST valer
-  só para o mês atual.
-- **FR-023**: O planejamento de meses fechados MUST permanecer como estava quando o mês fechou e
-  MUST NOT poder ser alterado; é ele que define os limites exibidos na Home para aquele mês.
-- **FR-024**: O Controle e a Home MUST usar, para o mês atual, os limites do planejamento do mês
-  atual; para um mês fechado, a Home MUST usar o planejamento daquele mês.
-- **FR-025**: O planejamento que cada usuário já tem hoje MUST ser preservado: ele passa a valer
-  para cada mês desde o primeiro mês em que o usuário registrou algum dado (ganho, gasto planejado,
-  meta ou gasto realizado) até o mês atual, para que o histórico da Home mostre esses meses com os
-  limites que estavam em vigor.
+- **FR-020**: O que é "mês com planejamento", quais limites valem para cada mês e qual é o primeiro
+  mês planejado do usuário MUST seguir a feature 010 (planejamento por mês); a Home só lê esses
+  dados.
 
 **Idioma, moeda e acessibilidade**
 
-- **FR-026**: Todos os textos da Home MUST existir em pt-BR e en-US e todos os valores MUST usar a
+- **FR-021**: Todos os textos da Home MUST existir em pt-BR e en-US e todos os valores MUST usar a
   moeda do perfil, conforme a feature 008.
-- **FR-027**: A Home MUST funcionar nos temas claro e escuro, a partir de 360 px de largura, com
+- **FR-022**: A Home MUST funcionar nos temas claro e escuro, a partir de 360 px de largura, com
   alvos de toque de no mínimo 44 × 44 px; as abas MUST ser anunciadas como abas e o select de mês
   e o formulário MUST ser operáveis por teclado; o gráfico MUST ter resumo em texto para leitores
   de tela, como no Controle.
@@ -342,10 +325,8 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 - **Mês de referência**: o mês exibido na Home (mês e ano). É "atual" quando corresponde ao mês de
   hoje (no fuso da aplicação) e "fechado" quando é anterior. Não é guardado: a Home sempre abre no
   mês atual.
-- **Planejamento do mês**: pertence a um usuário e a um mês (mês e ano). Reúne os ganhos (receita),
-  a divisão entre Momento Presente e Momento Futuro, a divisão do Momento Presente em partes, os
-  gastos planejados e as metas daquele mês. Só o do mês atual é editável; os de meses fechados são
-  só leitura. Um mês sem nenhum ganho está "sem planejamento".
+- **Planejamento do mês**: definido na feature 010; a Home lê os limites de cada mês e se o mês
+  tem planejamento.
 - **Gasto realizado**: já existente (feature 003/006); a Home lê os do mês selecionado e registra
   novos no mês atual.
 - **Visão (Casal / Individual)**: só visual nesta feature; não é guardada.
@@ -377,15 +358,8 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
   o formulário, que passa a ser compartilhado.
 - O Controle continua mostrando só o mês atual; seleção de mês no Controle e no Planejamento está
   fora do escopo.
-- Planejar meses futuros (antes de o mês começar) está fora do escopo: o Planejamento sempre edita
-  o mês atual.
-- Copiar o planejamento do mês anterior para um mês novo está fora do escopo desta feature (fica
-  como melhoria futura); o usuário cadastra o mês novo a partir do zero.
+- A página Planejamento não muda nesta feature (mudanças de planejamento por mês ficam na 010).
 - Gastos realizados de meses anteriores não podem ser criados, editados ou apagados pela Home.
 - A escolha de mês na Home não vai para o endereço e não é lembrada (FR-006).
-- O planejamento migrado (FR-025) repete o planejamento atual em todos os meses desde o primeiro
-  dado do usuário; os limites históricos ficam iguais aos de hoje, que é o que o usuário de fato
-  tinha.
 - Fora de escopo: comportamento das abas Casal e Individual; lista de gastos e filtro de categoria
-  na Home; seleção de mês no Controle e no Planejamento; planejar meses futuros; copiar o mês
-  anterior.
+  na Home; seleção de mês no Controle e no Planejamento; o planejamento por mês em si (feature 010).
