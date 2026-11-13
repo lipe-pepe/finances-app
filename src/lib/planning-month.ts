@@ -1,0 +1,48 @@
+import type { Locale } from "@/i18n/locales";
+import { formatMonthLabel, getToday, toDbDate } from "@/lib/calendar";
+
+// Mês do planejamento (feature 010): sempre o dia 1 do mês, como "YYYY-MM-01". O mês atual usa o
+// fuso da aplicação, o mesmo "hoje" do Controle; meses anteriores estão fechados.
+
+/** Ex.: "2026-11-13" → "2026-11-01". */
+export function toPlanningMonth(date: string): string {
+  return `${date.slice(0, 7)}-01`;
+}
+
+/** Mês que pode ser planejado agora (fuso America/Sao_Paulo). */
+export function getCurrentPlanningMonth(now: Date): string {
+  return toPlanningMonth(getToday(now));
+}
+
+/** Mês anterior ao atual: o planejamento dele não pode mais mudar (FR-009). */
+export function isClosedMonth(month: string, currentMonth: string): boolean {
+  // Strings ISO "YYYY-MM-01" comparam na ordem cronológica
+  return month < currentMonth;
+}
+
+/** Ex.: "Novembro de 2026" / "November 2026". */
+export function formatPlanningMonth(month: string, locale: Locale): string {
+  return formatMonthLabel(month, locale);
+}
+
+// Formatadores do nome do mês sozinho, por idioma
+const monthNameFormatters = new Map<Locale, Intl.DateTimeFormat>();
+
+/**
+ * Nome do mês para o meio de uma frase: "dezembro" (pt-BR, minúscula) / "December" (en-US).
+ * Usado em "Faça o planejamento de dezembro".
+ */
+export function monthInSentence(month: string, locale: Locale): string {
+  let formatter = monthNameFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+    monthNameFormatters.set(locale, formatter);
+  }
+  return lowerFirstInSentence(formatter.format(toDbDate(month)), locale);
+}
+
+/** Em português, nomes de mês ficam em minúscula no meio da frase; em inglês, não. */
+export function lowerFirstInSentence(text: string, locale: Locale): string {
+  if (locale !== "pt-BR") return text;
+  return `${text.charAt(0).toLocaleLowerCase("pt-BR")}${text.slice(1)}`;
+}
