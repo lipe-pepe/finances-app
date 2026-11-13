@@ -40,6 +40,11 @@ realizados).
   A: Planejamento por mês, mas em uma feature separada que vem antes:
   `specs/010-monthly-planning` (cada mês com seu planejamento, mês novo sem planejamento, meses
   fechados só leitura). Esta feature usa esse planejamento por mês.
+- Q: Num mês passado que nunca foi planejado (mês pulado), o que a Home mostra? → A: O mês aparece no
+  select com o selo FECHADO e a Home mostra o aviso "Este mês não foi planejado.", sem botão
+  Planejar e sem painel nem formulário.
+- Q: A Home fica no endereço inicial da plataforma ou num endereço próprio? → A: No endereço inicial
+  (`/pt-BR`, `/en-US`); após o login o usuário cai direto nele.
 
 **Visual reference**: [`docs/design/home/`](../../docs/design/home/README.md) — telas do mês
 atual, mês fechado, mês sem planejamento e celular.
@@ -156,7 +161,7 @@ Planejamento.
 
 **Acceptance Scenarios**:
 
-1. **Given** um mês sem planejamento selecionado, **When** a Home é exibida, **Then** no lugar do
+1. **Given** o mês atual sem planejamento selecionado, **When** a Home é exibida, **Then** no lugar do
    painel e do formulário aparece "Faça o planejamento de <mês>" (ex.: "Faça o planejamento de
    dezembro") e o botão "Planejar".
 2. **Given** a mensagem de mês sem planejamento, **When** o usuário toca em "Planejar", **Then** é
@@ -167,6 +172,9 @@ Planejamento.
    à Home, **Then** a Home mostra o painel e o formulário do mês atual.
 5. **Given** um mês fechado, **When** o usuário o consulta na Home, **Then** os limites são os do
    planejamento daquele mês (feature 010), inalterados por mudanças feitas depois no mês atual.
+6. **Given** um mês fechado que nunca foi planejado, **When** o usuário o escolhe no select, **Then**
+   a Home mostra o selo FECHADO e o aviso "Este mês não foi planejado.", sem botão Planejar, sem
+   painel e sem formulário.
 
 ---
 
@@ -229,6 +237,8 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 - **Mês atual com planejamento, mas sem nenhum gasto**: o painel mostra Gasto zerado, Disponível
   igual ao Limite e o gráfico sem curvas além das linhas de limite.
 - **Mês fechado sem nenhum gasto**: o painel mostra os limites daquele mês com Gasto zerado.
+- **Mês fechado que nunca foi planejado** (mês pulado entre o primeiro mês planejado e o atual):
+  aparece no select com FECHADO e mostra só o aviso "Este mês não foi planejado." (FR-019a).
 - **Data do formulário**: só aceita dias do mês atual, como no Controle; com a Home aberta na
   virada do mês, a validação usa o "hoje" do momento do registro.
 - **Falha ao registrar** (ex.: sem conexão): mesma mensagem do Controle; o que foi digitado é
@@ -246,8 +256,9 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 
 **Página inicial e navegação**
 
-- **FR-001**: Após o login e ao abrir o endereço inicial da plataforma, o usuário MUST ser levado
-  à Home (antes era o Controle).
+- **FR-001**: A Home MUST ser o endereço inicial da plataforma no idioma atual (ex.: `/pt-BR`,
+  `/en-US`), que deixa de redirecionar para o Controle; após o login, o usuário MUST ser levado a
+  esse endereço.
 - **FR-002**: O cabeçalho de todas as páginas logadas MUST mostrar apenas o nome "finances" com o
   ícone de carteira, o seletor de idioma e o avatar; os links Planejamento e Controle MUST NOT
   aparecer no cabeçalho.
@@ -303,9 +314,12 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 
 **Mês sem planejamento**
 
-- **FR-019**: Para um mês sem planejamento, a Home MUST mostrar, no lugar do painel e do
+- **FR-019**: Para o **mês atual** sem planejamento, a Home MUST mostrar, no lugar do painel e do
   formulário, a mensagem "Faça o planejamento de <mês>" (nome do mês no idioma atual) e o botão
   "Planejar", que leva ao Planejamento.
+- **FR-019a**: Para um **mês fechado** sem planejamento (mês pulado), a Home MUST mostrar o selo
+  "FECHADO" e, no lugar do painel e do formulário, o aviso "Este mês não foi planejado.", sem botão
+  Planejar (um mês fechado não pode mais ser planejado, feature 010).
 
 - **FR-020**: O que é "mês com planejamento", quais limites valem para cada mês e qual é o primeiro
   mês planejado do usuário MUST seguir a feature 010 (planejamento por mês); a Home só lê esses
