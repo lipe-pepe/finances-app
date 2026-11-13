@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calculatePlannedCents } from "@/lib/planning";
 import {
+  parsePresentPart,
   PRESENT_PARTS,
   buildPartSeries,
   getPartBarWidths,
@@ -135,5 +136,14 @@ describe("present-parts", () => {
         free: 0,
       });
     });
+  });
+});
+
+describe("parsePresentPart (feature 008)", () => {
+  it("aceita só as três partes", () => {
+    expect(parsePresentPart("education")).toBe("education");
+    expect(parsePresentPart("Education")).toBeNull();
+    expect(parsePresentPart("xyz")).toBeNull();
+    expect(parsePresentPart(null)).toBeNull();
   });
 });

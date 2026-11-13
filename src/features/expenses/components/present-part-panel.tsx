@@ -18,9 +18,16 @@ import { PartBudget } from "@/features/expenses/components/part-budget";
 import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
+import { useLocaleSwitchCarry } from "@/i18n/locale-switch-carry";
 import { partOptionLabel } from "@/lib/part-labels";
 import { isOverBudget } from "@/lib/planning";
-import { PRESENT_PARTS, getPartCents, type PartCents, type PresentPart } from "@/lib/present-parts";
+import {
+  PRESENT_PARTS,
+  getPartCents,
+  parsePresentPart,
+  type PartCents,
+  type PresentPart,
+} from "@/lib/present-parts";
 
 type PresentPartPanelProps = {
   /** Lista e total de cada parte, renderizados no servidor */
@@ -38,6 +45,11 @@ export function PresentPartPanel({ panels, categories, revenueCents, plannedCent
   const i18n = useI18n();
   const selectId = useId();
   const [selectedPart, setSelectedPart] = useState<PresentPart>("essentials");
+  // Na troca de idioma, a parte escolhida continua selecionada (feature 008, FR-003)
+  useLocaleSwitchCarry("planning.part", selectedPart, (carried) => {
+    const part = parsePresentPart(carried);
+    if (part) setSelectedPart(part);
+  });
   const { parts } = useAllocation();
   const limits = getPartCents(revenueCents, parts);
   const optionLabel = (part: PresentPart) =>

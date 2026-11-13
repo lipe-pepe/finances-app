@@ -1,8 +1,9 @@
-import { PieChart } from "lucide-react";
+import { Wallet } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getI18n } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/locale-routing";
 import { LoginForm } from "@/features/auth/components/login-form";
+import { APP_NAME } from "@/lib/app-name";
 import { getCurrentUserId } from "@/lib/auth";
 import { HOME_PATH } from "@/lib/auth-redirect";
 
@@ -21,10 +22,10 @@ export default async function LoginPage() {
             aria-hidden="true"
             className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"
           >
-            <PieChart className="size-6" strokeWidth={2.2} />
+            <Wallet className="size-6" strokeWidth={2.2} />
           </span>
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold tracking-tight">Finanças Pessoais</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{APP_NAME}</h1>
             <p className="text-muted-foreground">{t("auth.subtitle")}</p>
           </div>
         </div>

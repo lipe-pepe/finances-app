@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -136,5 +136,13 @@ describe("ControlDashboard", () => {
     expect(summaryValue("Gasto")).toBe("R$ 7.100,00");
     expect(summaryValue("Disponível")).toBe("-R$ 100,00");
     expect(screen.getByText("Acima do limite em R$ 100,00")).toBeInTheDocument();
+  });
+});
+
+describe("ControlDashboard na troca de idioma (feature 008, FR-003)", () => {
+  it("mantém a parte ativa que veio da página no outro idioma", async () => {
+    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "control.part": "free" }));
+    renderDashboard();
+    await waitFor(() => expect(partButton("Livre")).toHaveAttribute("aria-pressed", "true"));
   });
 });

@@ -12,9 +12,11 @@ import type { ActualExpenseItem } from "@/features/control/queries";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
+import { useLocaleSwitchCarry } from "@/i18n/locale-switch-carry";
 import {
   PRESENT_PARTS,
   buildPartSeries,
+  parsePresentPart,
   sumByPart,
   type PartCents,
   type PartPercentages,
@@ -55,6 +57,10 @@ export function ControlDashboard({
   const [selected, setSelected] = useState<CategorySelection>(ALL_CATEGORIES);
   // Parte ativa: começa sem nenhuma e não fica no endereço (FR-031)
   const [activePart, setActivePart] = useState<PresentPart | null>(null);
+  // Na troca de idioma, a parte ativa continua ativa, sem ir para o endereço (feature 008)
+  useLocaleSwitchCarry("control.part", activePart, (carried) => {
+    setActivePart(parsePresentPart(carried));
+  });
 
   // Se a categoria selecionada deixar de existir, volta para "Todos"
   const selection =

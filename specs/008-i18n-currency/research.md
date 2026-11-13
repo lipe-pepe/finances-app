@@ -209,10 +209,13 @@ faz `router.push(switchLocalePath(pathname, search, target))` — mesmo caminho,
 (FR-003). Se houver alterações não salvas no perfil, o `useUnsavedChangesGuard` existente já
 intercepta a navegação.
 
-Para preservar a **parte selecionada** (US1, cenário 2), `PresentPartPanel` (Planejamento) e
-`ControlDashboard` (Controle) passam a refletir a parte no endereço com `?part=<part>` via
-`window.history.replaceState`, como a aba já faz com `?tab=`; as páginas leem o valor inicial de
-`searchParams` com `parsePresentPart`.
+Para preservar a **parte selecionada** (US1, cenário 2) **sem** colocá-la no endereço — as
+features 006 (FR-031) e 007 definem que a parte não fica na URL e volta ao padrão ao recarregar —,
+`PresentPartPanel` (Planejamento) e `ControlDashboard` (Controle) registram a parte atual em
+`src/i18n/locale-switch-carry.ts`. Ao trocar de idioma, o seletor grava esses valores uma única vez
+no `sessionStorage`; a página no novo idioma os consome ao montar (depois da hidratação). Recarregar
+ou navegar normalmente não encontra valor guardado e mantém os padrões. *(Revisado na implementação:
+a primeira versão previa `?part=` no endereço, o que contrariava as features 006 e 007.)*
 
 **Rationale**: navegação comum = layout raiz re-renderiza no novo idioma em < 1 s (SC-003); a
 query carrega aba e parte.

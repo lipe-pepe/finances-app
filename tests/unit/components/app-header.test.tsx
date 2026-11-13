@@ -2,6 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/auth/actions", () => ({ signOut: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/pt-BR/control",
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/profile/queries", () => ({
@@ -46,10 +51,17 @@ describe("AppHeader", () => {
 
   it("mantém o título e troca o botão Sair pelo avatar da conta (FR-001/006)", async () => {
     render(await AppHeader({ current: "control" }));
-    expect(screen.getByRole("heading", { name: "Finanças Pessoais" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu da conta de Ana Souza" })).toBeInTheDocument();
     expect(screen.getByText("AS")).toBeInTheDocument();
+  });
+
+  it("mostra o seletor de idioma antes do avatar (feature 008, FR-002)", async () => {
+    render(await AppHeader({ current: "control" }));
+    const language = screen.getByRole("button", { name: "Idioma: Português (Brasil)" });
+    const avatar = screen.getByRole("button", { name: "Menu da conta de Ana Souza" });
+    expect(language.compareDocumentPosition(avatar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("não destaca nenhuma seção quando não há página atual (perfil)", async () => {
@@ -62,7 +74,11 @@ describe("AppHeader", () => {
 
   it("mostra o logo da marca e sublinha a página atual", async () => {
     const { container } = render(await AppHeader({ current: "control" }));
-    expect(container.querySelector('[aria-hidden="true"].bg-primary')).not.toBeNull();
+    const logo = container.querySelector('[aria-hidden="true"].bg-primary');
+    expect(logo).not.toBeNull();
+    // Ícone de carteira (Wallet) no lugar do gráfico de pizza (feature 008, FR-024)
+    expect(logo?.querySelector("svg.lucide-wallet")).not.toBeNull();
+    expect(container.querySelector("svg.lucide-chart-pie, svg.lucide-pie-chart")).toBeNull();
     expect(screen.getByRole("link", { name: "Controle" })).toHaveClass("border-primary");
     expect(screen.getByRole("link", { name: "Planejamento" })).toHaveClass("border-transparent");
   });
@@ -83,6 +99,8 @@ describe("AppHeader em inglês (feature 008)", () => {
         "/en-US/control",
       );
       expect(screen.getByRole("button", { name: "Account menu for Ana Souza" })).toBeInTheDocument();
+      // O nome da plataforma não é traduzido (FR-005)
+      expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
     } finally {
       serverI18nState.locale = undefined;
     }

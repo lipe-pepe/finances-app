@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useI18n } from "@/i18n/i18n-provider"
 import { XIcon } from "lucide-react"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -56,6 +57,8 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  // Nome acessível do botão de fechar no idioma atual (feature 008)
+  const { t } = useI18n()
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -78,7 +81,7 @@ function SheetContent({
             >
               <XIcon
               />
-              <span className="sr-only">Fechar</span>
+              <span className="sr-only">{t("common.close")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

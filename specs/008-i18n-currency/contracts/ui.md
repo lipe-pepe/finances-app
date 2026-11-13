@@ -50,11 +50,13 @@ Todos os componentes seguem os tokens do tema, funcionam nos temas claro e escur
 - O `FormData` enviado inclui `locale`.
 - Valores carregados para edição usam `centsToInputString(cents, locale)`.
 
-## Partes no endereço
+## Parte selecionada na troca de idioma
 
-- Planejamento, aba Momento Presente: `?tab=present&part=<essentials|education|free>`.
-- Controle: `?part=<...>` quando uma parte está ativa; ausente = todas.
-- Valor inválido → padrão atual (Planejamento: `essentials`; Controle: nenhuma).
+- A parte selecionada (Planejamento, aba Momento Presente) e a parte ativa (Controle) **não** vão
+  para o endereço (features 006 FR-031 e 007).
+- Na troca de idioma, o `LanguageSwitcher` guarda essas escolhas uma única vez no
+  `sessionStorage` (`locale-switch-carry`); a página no novo idioma as aplica ao montar e apaga o
+  registro. Recarregar a página volta aos padrões (Planejamento: `essentials`; Controle: nenhuma).
 
 ## Cursor
 

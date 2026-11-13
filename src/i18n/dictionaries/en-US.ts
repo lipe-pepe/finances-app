@@ -14,6 +14,17 @@ export const enUS: Dictionary = {
     submit: "Sign in",
     submitting: "Signing in…",
   },
+  languageSwitcher: {
+    label: "Language: {language}",
+    options: {
+      "pt-BR": "Português (Brasil)",
+      "en-US": "English (US)",
+    },
+    short: {
+      "pt-BR": "PT",
+      "en-US": "EN",
+    },
+  },
   header: {
     sections: "Sections",
   },
@@ -21,6 +32,7 @@ export const enUS: Dictionary = {
     save: "Save",
     saving: "Saving…",
     cancel: "Cancel",
+    close: "Close",
     edit: "Edit",
     saved: "Saved",
     retry: "Try again",
@@ -152,6 +164,7 @@ export const enUS: Dictionary = {
     },
     field: "Part",
     select: "Part",
+    usageBarLabel: "Present Moment parts",
     presentZeroHint: "Set the Present Moment percentage in the Income tab.",
     percentOfRevenue: "{part} · {percentage}% of Income",
     presentTotal: "{percentage}% of Income · {amount}",

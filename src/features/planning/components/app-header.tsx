@@ -1,10 +1,12 @@
-import { PieChart } from "lucide-react";
+import { Wallet } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
 import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
+import { APP_NAME } from "@/lib/app-name";
 import { requireUserId } from "@/lib/auth";
 import { CONTROL_PATH, PLANNING_PATH, type AppSection } from "@/lib/app-routes";
+import { LanguageSwitcher } from "@/i18n/components/language-switcher";
 import { getI18n } from "@/i18n/dictionaries";
 
 const SECTION_LINKS: { section: AppSection; href: string }[] = [
@@ -18,8 +20,8 @@ type AppHeaderProps = {
 };
 
 /**
- * Cabeçalho da área logada: logo, menu Planejamento/Controle e, no canto direito, o avatar que
- * abre o menu da conta com "Perfil" e "Sair" (feature 005, FR-001/006).
+ * Cabeçalho da área logada: logo, menu Planejamento/Controle e, no canto direito, o seletor de
+ * idioma (feature 008) e o avatar que abre o menu da conta com "Perfil" e "Sair" (feature 005).
  */
 export async function AppHeader({ current }: AppHeaderProps) {
   const userId = await requireUserId();
@@ -33,9 +35,9 @@ export async function AppHeader({ current }: AppHeaderProps) {
             aria-hidden="true"
             className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground"
           >
-            <PieChart className="size-4" strokeWidth={2.2} />
+            <Wallet className="size-4" strokeWidth={2.2} />
           </span>
-          <h1 className="text-base">Finanças Pessoais</h1>
+          <h1 className="text-base">{APP_NAME}</h1>
         </span>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <nav aria-label={t("header.sections")} className="flex items-center gap-5">
@@ -58,7 +60,10 @@ export async function AppHeader({ current }: AppHeaderProps) {
               );
             })}
           </nav>
-          <AccountMenu profile={profile} />
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher />
+            <AccountMenu profile={profile} />
+          </div>
         </div>
       </div>
     </header>

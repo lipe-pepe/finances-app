@@ -3,11 +3,12 @@ import { getI18n } from "@/i18n/dictionaries";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import { getProfile } from "@/features/profile/queries";
+import { APP_NAME } from "@/lib/app-name";
 import { requireUserId } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t("profile.pageTitle", { app: "Finanças Pessoais" }) };
+  return { title: t("profile.pageTitle", { app: APP_NAME }) };
 }
 
 // Página de perfil (feature 005): dados do usuário logado, renderizados no servidor a cada

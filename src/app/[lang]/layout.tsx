@@ -4,6 +4,7 @@ import { DM_Sans } from "next/font/google";
 import { getI18n } from "@/i18n/dictionaries";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { LOCALES } from "@/i18n/locales";
+import { APP_NAME } from "@/lib/app-name";
 import "../globals.css";
 
 // Fonte da identidade visual (feature 004), servida pela própria aplicação via next/font
@@ -21,7 +22,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return {
-    title: "Finanças Pessoais",
+    title: APP_NAME,
     description: t("metadata.description"),
   };
 }

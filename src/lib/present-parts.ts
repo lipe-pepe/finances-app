@@ -136,3 +136,10 @@ export function getPartBarWidths(spentByPart: PartCents, limitCents: number): Pa
   }
   return widths;
 }
+
+/** Converte um valor qualquer (ex.: lido do armazenamento) em parte; inválido → null. */
+export function parsePresentPart(value: unknown): PresentPart | null {
+  return typeof value === "string" && (PRESENT_PARTS as readonly string[]).includes(value)
+    ? (value as PresentPart)
+    : null;
+}

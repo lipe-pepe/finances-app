@@ -61,7 +61,7 @@ export function PartUsageBar({ spentByPart, limitCents, percentages, activePart,
             ) : null,
           )}
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Partes do Momento Presente">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={i18n.t("parts.usageBarLabel")}>
           {PRESENT_PARTS.map((part) => {
             const active = activePart === part;
             return (

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -92,5 +92,16 @@ describe("PresentPartPanel (feature 007, US3)", () => {
   it("o seletor tem alvo de toque de 44 px (FR-017)", () => {
     renderPanel();
     expect(screen.getByRole("combobox", { name: "Parte" })).toHaveClass("min-h-11");
+  });
+});
+
+describe("PresentPartPanel na troca de idioma (feature 008, FR-003)", () => {
+  it("abre na parte que estava selecionada antes da troca, sem usar o endereço", async () => {
+    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "planning.part": "education" }));
+    renderPanel();
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Parte" })).toHaveTextContent("Educação"),
+    );
+    expect(sessionStorage.getItem("locale-switch-carry")).toBeNull();
   });
 });

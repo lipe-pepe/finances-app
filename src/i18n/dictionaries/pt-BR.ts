@@ -14,6 +14,18 @@ export const ptBR = {
     submit: "Entrar",
     submitting: "Entrando…",
   },
+  languageSwitcher: {
+    label: "Idioma: {language}",
+    // Nomes dos idiomas sempre no próprio idioma (iguais nos dois dicionários)
+    options: {
+      "pt-BR": "Português (Brasil)",
+      "en-US": "English (US)",
+    },
+    short: {
+      "pt-BR": "PT",
+      "en-US": "EN",
+    },
+  },
   header: {
     sections: "Seções",
   },
@@ -21,6 +33,7 @@ export const ptBR = {
     save: "Salvar",
     saving: "Salvando…",
     cancel: "Cancelar",
+    close: "Fechar",
     edit: "Editar",
     saved: "Salvo",
     retry: "Tentar novamente",
@@ -152,6 +165,7 @@ export const ptBR = {
     },
     field: "Parte",
     select: "Parte",
+    usageBarLabel: "Partes do Momento Presente",
     presentZeroHint: "Defina a porcentagem do Momento Presente na aba Receita.",
     percentOfRevenue: "{part} · {percentage}% da Receita",
     presentTotal: "{percentage}% da Receita · {amount}",
