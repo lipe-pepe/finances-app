@@ -13,7 +13,8 @@ import {
   Zap,
 } from "lucide-react";
 import { describe, expect, it } from "vitest";
-import { getCategoryStyle } from "@/lib/category-style";
+import { categoryDisplayName, getCategoryStyle } from "@/lib/category-style";
+import { getTestTranslator } from "../../setup/i18n";
 
 describe("getCategoryStyle", () => {
   it.each([
@@ -38,5 +39,21 @@ describe("getCategoryStyle", () => {
 
   it("usa o alvo para meta sem categoria", () => {
     expect(getCategoryStyle(null)).toEqual({ key: "none", Icon: Target });
+  });
+});
+
+describe("categoryDisplayName (feature 008, research R9)", () => {
+  const pt = getTestTranslator();
+  const en = getTestTranslator({ locale: "en-US" });
+
+  it("traduz as categorias do seed pela chave", () => {
+    expect(categoryDisplayName(pt.t, "Moradia")).toBe("Moradia");
+    expect(categoryDisplayName(en.t, "Moradia")).toBe("Housing");
+    expect(categoryDisplayName(en.t, "Reserva de Emergência")).toBe("Emergency Fund");
+    expect(categoryDisplayName(en.t, null)).toBe("No category");
+  });
+
+  it("mostra o nome do banco para categorias desconhecidas", () => {
+    expect(categoryDisplayName(en.t, "Pets")).toBe("Pets");
   });
 });

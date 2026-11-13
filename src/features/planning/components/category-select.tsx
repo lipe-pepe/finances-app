@@ -9,6 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/i18n/i18n-provider";
+import { categoryDisplayName } from "@/lib/category-style";
 import type { CategoryOption } from "@/features/planning/queries";
 
 type CategorySelectProps = {
@@ -35,6 +37,7 @@ export function CategorySelect({
   describedBy,
   disabled,
 }: CategorySelectProps) {
+  const { t } = useI18n();
   return (
     <Select
       value={value || undefined}
@@ -48,13 +51,13 @@ export function CategorySelect({
         aria-invalid={invalid}
         aria-describedby={describedBy}
       >
-        <SelectValue placeholder="Selecione" />
+        <SelectValue placeholder={t("categories.placeholder")} />
       </SelectTrigger>
       <SelectContent>
         {emptyOption && <SelectItem value={emptyOption.value}>{emptyOption.label}</SelectItem>}
         {categories.map((category) => (
           <SelectItem key={category.id} value={category.id}>
-            {category.name}
+            {categoryDisplayName(t, category.name)}
           </SelectItem>
         ))}
       </SelectContent>

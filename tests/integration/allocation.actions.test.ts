@@ -99,7 +99,7 @@ describe("partes do Momento Presente (feature 006)", () => {
       ok: false,
       error: {
         code: "VALIDATION",
-        fieldErrors: { freePercentage: ["A soma das partes não pode passar do Momento Presente."] },
+        fieldErrors: { freePercentage: ["validation.presentSplitExceeded"] },
       },
     });
     await expect(prisma.allocation.findUnique({ where: { userId: users.userA } })).resolves.toMatchObject({

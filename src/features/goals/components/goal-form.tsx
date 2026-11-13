@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGoal, updateGoal } from "@/features/goals/actions";
-import { NO_CATEGORY, goalSchema, type GoalInput } from "@/features/goals/schemas";
+import { NO_CATEGORY, createGoalSchema, type GoalInput } from "@/features/goals/schemas";
+import { useI18n } from "@/i18n/i18n-provider";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
@@ -24,6 +25,7 @@ type GoalFormProps = { categories: CategoryOption[] } & (
 );
 
 export function GoalForm(props: GoalFormProps) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
 
   if (props.mode === "edit" && !editing) {
@@ -31,7 +33,7 @@ export function GoalForm(props: GoalFormProps) {
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={`Editar ${props.goal.name}`}
+        aria-label={t("common.editLabel", { name: props.goal.name })}
         onClick={() => setEditing(true)}
       >
         <Pencil />
@@ -47,6 +49,7 @@ const EMPTY_VALUES: GoalInput = { name: "", amount: "", categoryId: NO_CATEGORY 
 
 function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
   const router = useRouter();
+  const { t, locale, currencySymbol } = useI18n();
   const fieldId = useId();
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const isEdit = props.mode === "edit";
@@ -59,11 +62,11 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<GoalInput>({
-    resolver: zodResolver(goalSchema, undefined, { raw: true }),
+    resolver: zodResolver(createGoalSchema(locale), undefined, { raw: true }),
     defaultValues: isEdit
       ? {
           name: props.goal.name,
-          amount: centsToInputString(props.goal.amountCents),
+          amount: centsToInputString(props.goal.amountCents, locale),
           categoryId: props.goal.categoryId ?? NO_CATEGORY,
         }
       : EMPTY_VALUES,
@@ -72,14 +75,18 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
   const onSubmit = handleSubmit(async (values) => {
     setFormMessage(null);
     const outcome = await runAction(
-      () => (isEdit ? updateGoal(props.goal.id, values) : createGoal(values)),
+      () => {
+        // O idioma acompanha o valor para o servidor interpretar o número (feature 008)
+        const input = { ...values, locale };
+        return isEdit ? updateGoal(props.goal.id, input) : createGoal(input);
+      },
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
         onSuccess: () => (isEdit ? props.onDone() : reset(EMPTY_VALUES)),
       },
     );
-    setFormMessage(outcome.message);
+    setFormMessage(outcome.messageKey);
   });
 
   const nameId = `${fieldId}-name`;
@@ -90,10 +97,10 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
     <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_9rem_11rem]">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={nameId}>Nome da meta</Label>
+          <Label htmlFor={nameId}>{t("goals.nameLabel")}</Label>
           <Input
             id={nameId}
-            placeholder="Ex.: Viagem"
+            placeholder={t("goals.namePlaceholder")}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${nameId}-error` : undefined}
             {...register("name")}
@@ -101,11 +108,11 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
           <FormFieldError id={`${nameId}-error`} message={errors.name?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={amountId}>Valor (R$)</Label>
+          <Label htmlFor={amountId}>{t("common.amountLabel", { symbol: currencySymbol() })}</Label>
           <Input
             id={amountId}
             inputMode="decimal"
-            placeholder="0,00"
+            placeholder={t("common.amountPlaceholder")}
             aria-invalid={Boolean(errors.amount)}
             aria-describedby={errors.amount ? `${amountId}-error` : undefined}
             {...register("amount")}
@@ -113,7 +120,7 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
           <FormFieldError id={`${amountId}-error`} message={errors.amount?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={categoryId}>Categoria (opcional)</Label>
+          <Label htmlFor={categoryId}>{t("goals.categoryLabel")}</Label>
           <Controller
             control={control}
             name="categoryId"
@@ -124,7 +131,7 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
                 onChange={field.onChange}
                 onBlur={field.onBlur}
                 categories={props.categories}
-                emptyOption={{ value: NO_CATEGORY, label: "Sem categoria" }}
+                emptyOption={{ value: NO_CATEGORY, label: t("categories.none") }}
                 invalid={Boolean(errors.categoryId)}
                 describedBy={errors.categoryId ? `${categoryId}-error` : undefined}
               />
@@ -135,16 +142,16 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
       </div>
       {formMessage && (
         <p role="alert" className="text-sm text-destructive">
-          {formMessage}
+          {t(formMessage)}
         </p>
       )}
       <div className="flex gap-2">
         <Button type="submit" variant="section" disabled={isSubmitting}>
-          {isSubmitting ? "Salvando…" : isEdit ? "Salvar" : "Adicionar meta"}
+          {isSubmitting ? t("common.saving") : isEdit ? t("common.save") : t("goals.add")}
         </Button>
         {isEdit && (
           <Button type="button" variant="outline" onClick={props.onDone} disabled={isSubmitting}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         )}
       </div>

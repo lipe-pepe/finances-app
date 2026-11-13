@@ -8,7 +8,7 @@ import { useId } from "react";
 import { cn } from "cn";
 import { UsageBar } from "@/components/usage-bar";
 import type { PlanningTab } from "@/lib/planning-tab";
-import { TAB_ALERT_SR_TEXT } from "@/lib/planning-labels";
+import { useI18n } from "@/i18n/i18n-provider";
 
 /** Parte do planejamento; define a cor do card (tokens income/present/future). */
 export type PlanningPart = "income" | "present" | "future";
@@ -68,6 +68,7 @@ export function SummaryTabCard({
   alert,
   selected,
 }: SummaryTabCardProps) {
+  const { t } = useI18n();
   const id = useId();
   const style = PART_STYLES[part];
   const Icon = style.icon;
@@ -96,7 +97,7 @@ export function SummaryTabCard({
           </span>
           <span id={`${id}-label`} className="text-base font-semibold text-foreground">
             {label}
-            {alert && <span className="sr-only">{TAB_ALERT_SR_TEXT}</span>}
+            {alert && <span className="sr-only">{t("planning.tabAlertSr")}</span>}
           </span>
         </span>
         {alert && <TriangleAlert aria-hidden="true" className="size-4 text-destructive" />}

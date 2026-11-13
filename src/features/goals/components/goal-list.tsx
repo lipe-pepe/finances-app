@@ -3,7 +3,8 @@ import { deleteGoal } from "@/features/goals/actions";
 import { GoalForm } from "@/features/goals/components/goal-form";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
-import { formatBrl } from "@/lib/money";
+import { getI18n } from "@/i18n/dictionaries";
+import { categoryDisplayName } from "@/lib/category-style";
 
 type GoalListProps = {
   goals: GoalItem[];
@@ -11,9 +12,10 @@ type GoalListProps = {
 };
 
 /** Lista de metas do Momento Futuro (renderizada no servidor), com editar e apagar por item. */
-export function GoalList({ goals, categories }: GoalListProps) {
+export async function GoalList({ goals, categories }: GoalListProps) {
+  const { t, formatMoney } = await getI18n();
   if (goals.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nenhuma meta cadastrada.</p>;
+    return <p className="text-sm text-muted-foreground">{t("goals.empty")}</p>;
   }
 
   return (
@@ -24,10 +26,10 @@ export function GoalList({ goals, categories }: GoalListProps) {
           <div className="flex min-w-0 flex-1 basis-40 flex-col">
             <span className="truncate font-semibold">{goal.name}</span>
             <span className="text-sm text-muted-foreground">
-              {goal.categoryName ?? "Sem categoria"}
+              {categoryDisplayName(t, goal.categoryName)}
             </span>
           </div>
-          <span className="font-semibold tabular-nums">{formatBrl(goal.amountCents)}</span>
+          <span className="font-semibold tabular-nums">{formatMoney(goal.amountCents)}</span>
           <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
             <GoalForm mode="edit" goal={goal} categories={categories} />
             <DeleteConfirmDialog itemName={goal.name} action={deleteGoal.bind(null, goal.id)} />

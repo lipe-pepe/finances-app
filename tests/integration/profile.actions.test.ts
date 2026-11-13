@@ -65,7 +65,7 @@ describe("updateProfile — nome e sobrenome (US3)", () => {
       data: undefined,
     });
     await expect(profileOf(users.userA)).resolves.toMatchObject({ firstName: "Ana", lastName: null });
-    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "layout");
   });
 
   it("atualiza a mesma linha nas próximas vezes (upsert)", async () => {
@@ -78,7 +78,7 @@ describe("updateProfile — nome e sobrenome (US3)", () => {
   it("recusa nome vazio ou longo demais sem gravar (FR-015/020)", async () => {
     await expect(updateProfile(form({ firstName: "", lastName: "" }))).resolves.toMatchObject({
       ok: false,
-      error: { code: "VALIDATION", fieldErrors: { firstName: ["Informe o nome."] } },
+      error: { code: "VALIDATION", fieldErrors: { firstName: ["validation.nameRequired"] } },
     });
     await expect(
       updateProfile(form({ firstName: "a".repeat(51), lastName: "" })),

@@ -18,7 +18,8 @@ import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/c
 import { CategorySelect } from "@/features/planning/components/category-select";
 import { PartPicker } from "@/features/planning/components/part-picker";
 import type { CategoryOption } from "@/features/planning/queries";
-import { formatMonthLabel, getMonthRange, getToday } from "@/lib/calendar";
+import { useI18n } from "@/i18n/i18n-provider";
+import { getMonthRange, getToday } from "@/lib/calendar";
 import { dateHint } from "@/lib/control-labels";
 import { useIsNarrow } from "@/hooks/use-is-narrow";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
@@ -41,6 +42,7 @@ type ActualExpenseFormProps = {
 );
 
 export function ActualExpenseForm(props: ActualExpenseFormProps) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const sheet = useActualExpenseSheet();
   const narrow = useIsNarrow();
@@ -52,7 +54,7 @@ export function ActualExpenseForm(props: ActualExpenseFormProps) {
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={`Editar ${actualExpense.name}`}
+        aria-label={t("common.editLabel", { name: actualExpense.name })}
         // No celular, a edição abre no painel do Controle (FR-015a); senão, na própria linha
         onClick={() => (sheet && narrow ? sheet.openEdit(actualExpense) : setEditing(true))}
       >
@@ -80,6 +82,8 @@ function ActualExpenseFormFields(
   props: ActualExpenseFormProps & { onDone: () => void },
 ) {
   const router = useRouter();
+  const i18n = useI18n();
+  const { t, locale, currencySymbol } = i18n;
   const fieldId = useId();
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const isEdit = props.mode === "edit";
@@ -88,7 +92,7 @@ function ActualExpenseFormFields(
   // "Hoje" no fuso da aplicação, igual ao usado pelo servidor ao validar (research R3)
   const today = getToday(new Date());
   const { first, last } = getMonthRange(today);
-  const schema = useMemo(() => createActualExpenseSchema(today), [today]);
+  const schema = useMemo(() => createActualExpenseSchema(today, locale), [today, locale]);
 
   const {
     register,
@@ -102,7 +106,7 @@ function ActualExpenseFormFields(
     defaultValues: isEdit
       ? {
           name: props.actualExpense.name,
-          amount: centsToInputString(props.actualExpense.amountCents),
+          amount: centsToInputString(props.actualExpense.amountCents, locale),
           categoryId: props.actualExpense.categoryId,
           spentOn: props.actualExpense.spentOn,
           part: props.actualExpense.part,
@@ -115,8 +119,8 @@ function ActualExpenseFormFields(
     const outcome = await runAction(
       () =>
         isEdit
-          ? updateActualExpense(props.actualExpense.id, values)
-          : createActualExpense(values),
+          ? updateActualExpense(props.actualExpense.id, { ...values, locale })
+          : createActualExpense({ ...values, locale }),
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
@@ -130,7 +134,7 @@ function ActualExpenseFormFields(
         },
       },
     );
-    setFormMessage(outcome.message);
+    setFormMessage(outcome.messageKey);
   });
 
   const nameId = `${fieldId}-name`;
@@ -142,10 +146,10 @@ function ActualExpenseFormFields(
     <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
       <div className="grid gap-3.5">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={nameId}>Nome do gasto</Label>
+          <Label htmlFor={nameId}>{t("control.nameLabel")}</Label>
           <Input
             id={nameId}
-            placeholder="Ex.: Mercado"
+            placeholder={t("control.namePlaceholder")}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${nameId}-error` : undefined}
             {...register("name")}
@@ -153,11 +157,11 @@ function ActualExpenseFormFields(
           <FormFieldError id={`${nameId}-error`} message={errors.name?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={amountId}>Valor (R$)</Label>
+          <Label htmlFor={amountId}>{t("common.amountLabel", { symbol: currencySymbol() })}</Label>
           <Input
             id={amountId}
             inputMode="decimal"
-            placeholder="0,00"
+            placeholder={t("common.amountPlaceholder")}
             aria-invalid={Boolean(errors.amount)}
             aria-describedby={errors.amount ? `${amountId}-error` : undefined}
             {...register("amount")}
@@ -165,7 +169,7 @@ function ActualExpenseFormFields(
           <FormFieldError id={`${amountId}-error`} message={errors.amount?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={categoryId}>Categoria</Label>
+          <Label htmlFor={categoryId}>{t("control.categoryLabel")}</Label>
           <Controller
             control={control}
             name="categoryId"
@@ -186,7 +190,7 @@ function ActualExpenseFormFields(
         </div>
         <PartPicker registration={register("part")} error={errors.part?.message} />
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={dateId}>Data</Label>
+          <Label htmlFor={dateId}>{t("control.dateLabel")}</Label>
           <Input
             id={dateId}
             type="date"
@@ -199,26 +203,26 @@ function ActualExpenseFormFields(
             {...register("spentOn")}
           />
           <p id={`${dateId}-hint`} className="text-xs text-muted-foreground">
-            {dateHint(formatMonthLabel(today, "pt-BR"))}
+            {dateHint(i18n, today)}
           </p>
           <FormFieldError id={`${dateId}-error`} message={errors.spentOn?.message} />
         </div>
       </div>
       {!hasCategories && (
-        <p className="text-sm text-muted-foreground">Nenhuma categoria disponível.</p>
+        <p className="text-sm text-muted-foreground">{t("expenses.noCategories")}</p>
       )}
       {formMessage && (
         <p role="alert" className="text-sm text-destructive">
-          {formMessage}
+          {t(formMessage)}
         </p>
       )}
       <div className="flex gap-2">
         <Button type="submit" disabled={isSubmitting || !hasCategories}>
-          {isSubmitting ? "Salvando…" : isEdit ? "Salvar" : "Adicionar gasto"}
+          {isSubmitting ? t("common.saving") : isEdit ? t("common.save") : t("control.add")}
         </Button>
         {isEdit && (
           <Button type="button" variant="outline" onClick={props.onDone} disabled={isSubmitting}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         )}
       </div>

@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useI18n } from "@/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/action-result";
 import { runAction } from "@/lib/handle-action-result";
@@ -27,6 +28,7 @@ type DeleteConfirmDialogProps = {
 
 export function DeleteConfirmDialog({ itemName, action }: DeleteConfirmDialogProps) {
   const router = useRouter();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function DeleteConfirmDialog({ itemName, action }: DeleteConfirmDialogPro
     if (outcome.ok) {
       setOpen(false);
     } else {
-      setMessage(outcome.message);
+      setMessage(outcome.messageKey);
     }
   }
 
@@ -52,25 +54,25 @@ export function DeleteConfirmDialog({ itemName, action }: DeleteConfirmDialogPro
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Apagar ${itemName}`}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("common.deleteLabel", { name: itemName })}>
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Apagar &quot;{itemName}&quot;?</AlertDialogTitle>
-          <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+          <AlertDialogTitle>{t("common.deleteTitle", { name: itemName })}</AlertDialogTitle>
+          <AlertDialogDescription>{t("common.deleteDescription")}</AlertDialogDescription>
         </AlertDialogHeader>
         {message && (
           <p role="alert" className="text-sm text-destructive">
-            {message}
+            {t(message)}
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("common.cancel")}</AlertDialogCancel>
           {/* Botão comum (não AlertDialogAction) para manter o diálogo aberto até concluir */}
           <Button variant="destructive" onClick={handleConfirm} disabled={pending}>
-            {pending ? "Apagando…" : "Apagar"}
+            {pending ? t("common.deleting") : t("common.delete")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

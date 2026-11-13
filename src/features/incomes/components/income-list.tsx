@@ -3,12 +3,13 @@ import { deleteIncome } from "@/features/incomes/actions";
 import { IncomeForm } from "@/features/incomes/components/income-form";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import type { IncomeItem } from "@/features/planning/queries";
-import { formatBrl } from "@/lib/money";
+import { getI18n } from "@/i18n/dictionaries";
 
 /** Lista de ganhos (renderizada no servidor), com ações de editar e apagar por item. */
-export function IncomeList({ incomes }: { incomes: IncomeItem[] }) {
+export async function IncomeList({ incomes }: { incomes: IncomeItem[] }) {
+  const { t, formatMoney } = await getI18n();
   if (incomes.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nenhum ganho cadastrado.</p>;
+    return <p className="text-sm text-muted-foreground">{t("incomes.empty")}</p>;
   }
 
   return (
@@ -22,7 +23,7 @@ export function IncomeList({ incomes }: { incomes: IncomeItem[] }) {
             <Wallet className="size-5" />
           </span>
           <span className="min-w-0 flex-1 basis-40 truncate font-semibold">{income.name}</span>
-          <span className="font-semibold tabular-nums">{formatBrl(income.amountCents)}</span>
+          <span className="font-semibold tabular-nums">{formatMoney(income.amountCents)}</span>
           <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
             <IncomeForm mode="edit" income={income} />
             <DeleteConfirmDialog

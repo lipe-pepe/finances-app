@@ -11,10 +11,9 @@ import { savePresentSplit } from "@/features/allocation/actions";
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
 import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
 import { runAction } from "@/lib/handle-action-result";
-import { formatBrl } from "@/lib/money";
+import { useI18n } from "@/i18n/i18n-provider";
 import {
-  PART_LABELS,
-  PRESENT_ZERO_HINT,
+  partName,
   partSplitValueText,
   presentTotalLabel,
   thumbLabel,
@@ -38,6 +37,8 @@ type PresentSplitSliderProps = {
  */
 export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
   const router = useRouter();
+  const i18n = useI18n();
+  const { t, formatMoney } = i18n;
   const { essentialPercentage: present, parts, setParts, splitSaveStatus, setSplitSaveStatus } =
     useAllocation();
   // Identifica o salvamento mais recente: respostas de salvamentos antigos são ignoradas
@@ -62,16 +63,16 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm font-semibold">
-        {presentTotalLabel(present, calculatePlannedCents(revenueCents, present))}
+        {presentTotalLabel(i18n, present, calculatePlannedCents(revenueCents, present))}
       </p>
       <ul className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
         {PRESENT_PARTS.map((part) => (
           <li key={part} data-testid={`split-${part}`} className="flex min-w-0 flex-col">
             <span className="flex items-center gap-2 font-semibold">
               <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", PART_DOT_CLASSES[part])} />
-              {PART_LABELS[part]} {parts[part]}%
+              {partName(i18n, part)} {parts[part]}%
             </span>
-            <span className="pl-4.5 tabular-nums text-muted-foreground">{formatBrl(partCents[part])}</span>
+            <span className="pl-4.5 tabular-nums text-muted-foreground">{formatMoney(partCents[part])}</span>
           </li>
         ))}
       </ul>
@@ -95,24 +96,27 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
           value={disabled ? [0, 0] : [first, second]}
           disabled={disabled}
           className="[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent"
-          thumbLabels={[thumbLabel("essentials", "education"), thumbLabel("education", "free")]}
+          thumbLabels={[
+            thumbLabel(i18n, "essentials", "education"),
+            thumbLabel(i18n, "education", "free"),
+          ]}
           thumbValueTexts={[
-            partSplitValueText({ essentials: parts.essentials, education: parts.education }),
-            partSplitValueText({ education: parts.education, free: parts.free }),
+            partSplitValueText(i18n, { essentials: parts.essentials, education: parts.education }),
+            partSplitValueText(i18n, { education: parts.education, free: parts.free }),
           ]}
           onValueChange={(values) => setParts(splitFromThumbs(values, present))}
           onValueCommit={(values) => void save(splitFromThumbs(values, present))}
         />
       </div>
-      {disabled && <p className="text-sm text-muted-foreground">{PRESENT_ZERO_HINT}</p>}
+      {disabled && <p className="text-sm text-muted-foreground">{t("parts.presentZeroHint")}</p>}
       <div className="flex min-h-7 items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-        {splitSaveStatus === "saving" && <span>Salvando…</span>}
-        {splitSaveStatus === "saved" && <span>Salvo</span>}
+        {splitSaveStatus === "saving" && <span>{t("common.saving")}</span>}
+        {splitSaveStatus === "saved" && <span>{t("common.saved")}</span>}
         {splitSaveStatus === "error" && (
           <>
-            <span className="text-destructive">Divisão não salva</span>
+            <span className="text-destructive">{t("allocation.notSaved")}</span>
             <Button variant="outline" size="xs" onClick={() => void save(parts)}>
-              Tentar novamente
+              {t("common.retry")}
             </Button>
           </>
         )}

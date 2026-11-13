@@ -18,7 +18,7 @@ describe("runAction", () => {
       router,
       onSuccess,
     });
-    expect(result).toEqual({ ok: true, message: null });
+    expect(result).toEqual({ ok: true, messageKey: null });
     expect(onSuccess).toHaveBeenCalledWith({ id: "1" });
   });
 
@@ -29,7 +29,7 @@ describe("runAction", () => {
       },
       { router: createRouter() },
     );
-    expect(result).toEqual({ ok: false, message: CONNECTION_ERROR_MESSAGE });
+    expect(result).toEqual({ ok: false, messageKey: CONNECTION_ERROR_MESSAGE });
   });
 
   it("redireciona para /login quando a sessão expirou", async () => {
@@ -39,7 +39,7 @@ describe("runAction", () => {
       { router },
     );
     expect(router.push).toHaveBeenCalledWith("/login");
-    expect(result).toEqual({ ok: false, message: null });
+    expect(result).toEqual({ ok: false, messageKey: null });
   });
 
   it("repassa os erros de validação por campo", async () => {
@@ -50,7 +50,7 @@ describe("runAction", () => {
       { router: createRouter(), onValidationError },
     );
     expect(onValidationError).toHaveBeenCalledWith(fieldErrors);
-    expect(result).toEqual({ ok: false, message: null });
+    expect(result).toEqual({ ok: false, messageKey: null });
   });
 
   it("usa mensagem genérica para NOT_FOUND e UNKNOWN", async () => {
@@ -58,7 +58,7 @@ describe("runAction", () => {
       const result = await runAction(async () => ({ ok: false as const, error: { code } }), {
         router: createRouter(),
       });
-      expect(result).toEqual({ ok: false, message: GENERIC_ERROR_MESSAGE });
+      expect(result).toEqual({ ok: false, messageKey: GENERIC_ERROR_MESSAGE });
     }
   });
 
@@ -67,11 +67,19 @@ describe("runAction", () => {
       async () => ({ ok: false as const, error: { code: "INVALID_CREDENTIALS" as const } }),
       { router: createRouter() },
     );
-    expect(result).toEqual({ ok: false, message: INVALID_CREDENTIALS_MESSAGE });
+    expect(result).toEqual({ ok: false, messageKey: INVALID_CREDENTIALS_MESSAGE });
   });
 
   it("trata retorno vazio (action que redirecionou) como sucesso", async () => {
     const result = await runAction(async () => undefined as never, { router: createRouter() });
-    expect(result).toEqual({ ok: true, message: null });
+    expect(result).toEqual({ ok: true, messageKey: null });
+  });
+});
+
+describe("mensagens como chaves (feature 008, research R7)", () => {
+  it("as mensagens gerais são chaves errors.* do dicionário", () => {
+    expect(CONNECTION_ERROR_MESSAGE).toBe("errors.connection");
+    expect(GENERIC_ERROR_MESSAGE).toBe("errors.generic");
+    expect(INVALID_CREDENTIALS_MESSAGE).toBe("errors.invalidCredentials");
   });
 });

@@ -13,8 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/features/auth/actions";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
-import { MENU_PROFILE, MENU_SIGN_OUT, accountMenuLabel, avatarAlt } from "@/features/profile/labels";
 import type { ProfileView } from "@/features/profile/queries";
+import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { PROFILE_PATH } from "@/lib/app-routes";
 
 type AccountMenuProps = {
@@ -23,16 +23,18 @@ type AccountMenuProps = {
 
 /** Avatar do cabeçalho que abre o menu "Perfil" / "Sair" (FR-003 a FR-008). */
 export function AccountMenu({ profile }: AccountMenuProps) {
+  const { t } = useI18n();
+  const localizedPath = useLocalizedPath();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={accountMenuLabel(profile.displayName)}
+        aria-label={t("profile.accountMenuLabel", { name: profile.displayName })}
         className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <UserAvatar
           avatarUrl={profile.avatarUrl}
           initials={profile.initials}
-          alt={avatarAlt(profile.displayName)}
+          alt={t("profile.avatarAlt", { name: profile.displayName })}
           size="sm"
         />
       </DropdownMenuTrigger>
@@ -43,16 +45,16 @@ export function AccountMenu({ profile }: AccountMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-11">
-          <Link href={PROFILE_PATH}>
+          <Link href={localizedPath(PROFILE_PATH)}>
             <User aria-hidden="true" />
-            {MENU_PROFILE}
+            {t("profile.menuProfile")}
           </Link>
         </DropdownMenuItem>
         <form action={signOut}>
           <DropdownMenuItem asChild className="min-h-11 w-full">
             <button type="submit">
               <LogOut aria-hidden="true" />
-              {MENU_SIGN_OUT}
+              {t("profile.menuSignOut")}
             </button>
           </DropdownMenuItem>
         </form>

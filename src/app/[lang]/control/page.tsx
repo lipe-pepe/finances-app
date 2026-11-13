@@ -8,7 +8,7 @@ import { getControlData } from "@/features/control/queries";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { requireUserId } from "@/lib/auth";
 import { getToday } from "@/lib/calendar";
-import { REGISTER_SHEET_TITLE } from "@/lib/control-labels";
+import { getI18n } from "@/i18n/dictionaries";
 
 // Página Controle: gastos realizados do mês atual, renderizada no servidor a cada requisição.
 // Desktop: dashboard à esquerda e formulário de registro num card à direita (FR-012).
@@ -16,7 +16,7 @@ import { REGISTER_SHEET_TITLE } from "@/lib/control-labels";
 export default async function ControlPage() {
   const userId = await requireUserId();
   const today = getToday(new Date());
-  const data = await getControlData(userId, today);
+  const [data, { t }] = await Promise.all([getControlData(userId, today), getI18n()]);
 
   return (
     <>
@@ -38,7 +38,7 @@ export default async function ControlPage() {
             className="hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
           >
             <h2 id="register-expense-title" className="font-semibold">
-              {REGISTER_SHEET_TITLE}
+              {t("control.registerSheetTitle")}
             </h2>
             <ActualExpenseForm mode="create" categories={data.categories} />
           </aside>

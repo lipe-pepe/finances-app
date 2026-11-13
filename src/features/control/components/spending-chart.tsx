@@ -1,7 +1,7 @@
 "use client";
 // Client Component: o Recharts mede o layout e desenha o gráfico no navegador.
 
-import { useId } from "react";
+import { useId, useMemo } from "react";
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from "recharts";
 import {
   ChartContainer,
@@ -9,9 +9,8 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { CHART_LIMIT_LABEL, SUMMARY_LABELS } from "@/lib/control-labels";
-import { formatBrl } from "@/lib/money";
-import { PART_LABELS, partChartSummary } from "@/lib/part-labels";
+import { useI18n } from "@/i18n/i18n-provider";
+import { partChartSummary, partName } from "@/lib/part-labels";
 import {
   PRESENT_PARTS,
   type PartCents,
@@ -31,10 +30,6 @@ const PART_BORDER_CLASSES: Record<PresentPart, string> = {
   education: "border-part-education",
   free: "border-part-free",
 };
-
-const chartConfig = Object.fromEntries(
-  PRESENT_PARTS.map((part) => [part, { label: PART_LABELS[part], color: PART_STROKES[part] }]),
-) satisfies ChartConfig;
 
 type SpendingChartProps = {
   series: PartSeriesPoint[];
@@ -61,13 +56,30 @@ function lastValue(series: PartSeriesPoint[], part: PresentPart): number {
  * isso a camada de navegação por teclado do Recharts não é usada.
  */
 export function SpendingChart({ series, parts, limits, monthLabel }: SpendingChartProps) {
+  const i18n = useI18n();
+  const { t, formatMoney } = i18n;
   const captionId = useId();
+  // Nomes das séries no idioma atual (legenda e tooltip do Recharts)
+  const chartConfig = useMemo(
+    () =>
+      Object.fromEntries(
+        PRESENT_PARTS.map((part) => [
+          part,
+          { label: partName(i18n, part), color: PART_STROKES[part] },
+        ]),
+      ) satisfies ChartConfig,
+    [i18n],
+  );
   const single = parts.length === 1;
   const maxLimit = Math.max(0, ...parts.map((part) => limits[part]));
   const summary = [
     monthLabel,
     ...parts.map((part) =>
-      partChartSummary({ part, spentCents: lastValue(series, part), limitCents: limits[part] }),
+      partChartSummary(i18n, {
+        part,
+        spentCents: lastValue(series, part),
+        limitCents: limits[part],
+      }),
     ),
   ].join(". ");
 
@@ -82,15 +94,21 @@ export function SpendingChart({ series, parts, limits, monthLabel }: SpendingCha
               tickLine={false}
               axisLine={false}
               width={80}
-              tickFormatter={(value: number) => formatBrl(value)}
+              tickFormatter={(value: number) => formatMoney(value)}
               domain={[0, (dataMax: number) => Math.max(dataMax, maxLimit)]}
             />
             <ChartTooltip
               content={
                 <ChartTooltipContent
-                  labelFormatter={(_, payload) => `Dia ${payload?.[0]?.payload?.day ?? ""}`}
+                  labelFormatter={(_, payload) =>
+                    t("control.chartDay", { day: payload?.[0]?.payload?.day ?? "" })
+                  }
                   formatter={(value, name) =>
-                    `${PART_LABELS[name as PresentPart] ?? SUMMARY_LABELS.spent}: ${formatBrl(Number(value))}`
+                    `${
+                      PRESENT_PARTS.includes(name as PresentPart)
+                        ? partName(i18n, name as PresentPart)
+                        : t("control.summary.spent")
+                    }: ${formatMoney(Number(value))}`
                   }
                 />
               }
@@ -138,10 +156,10 @@ export function SpendingChart({ series, parts, limits, monthLabel }: SpendingCha
         {parts.map((part) => (
           <li key={part} data-testid={`chart-legend-${part}`} className="flex items-center gap-2">
             <span aria-hidden="true" className={`w-4 border-t-4 ${PART_BORDER_CLASSES[part]}`} />
-            <span className="font-medium text-foreground">{PART_LABELS[part]}</span>
+            <span className="font-medium text-foreground">{partName(i18n, part)}</span>
             <span aria-hidden="true" className={`w-4 border-t-2 border-dashed ${PART_BORDER_CLASSES[part]}`} />
             <span>
-              {CHART_LIMIT_LABEL} {formatBrl(limits[part])}
+              {t("control.chartLimit")} {formatMoney(limits[part])}
             </span>
           </li>
         ))}

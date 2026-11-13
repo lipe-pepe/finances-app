@@ -13,6 +13,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }
 
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { CONNECTION_ERROR_MESSAGE } from "@/lib/handle-action-result";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 const CATEGORIES = [
   { id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Moradia" },
@@ -53,6 +56,7 @@ describe("ExpenseForm", () => {
     await chooseCategory("Moradia");
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
     expect(createExpense).toHaveBeenCalledWith({
+      locale: "pt-BR",
       name: "Aluguel",
       amount: "1.500,00",
       categoryId: CATEGORIES[0].id,
@@ -87,6 +91,7 @@ describe("ExpenseForm", () => {
     await chooseCategory("Transporte");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(updateExpense).toHaveBeenCalledWith("e1", {
+      locale: "pt-BR",
       name: "Aluguel",
       amount: "1500,00",
       categoryId: CATEGORIES[1].id,
@@ -99,7 +104,7 @@ describe("ExpenseForm", () => {
     await fill("Aluguel", "10");
     await chooseCategory("Moradia");
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
-    expect(await screen.findByText(CONNECTION_ERROR_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText(pt.t(CONNECTION_ERROR_MESSAGE))).toBeInTheDocument();
   });
 
   it("redireciona para /login quando a sessão expirou", async () => {
@@ -125,6 +130,7 @@ describe("ExpenseForm", () => {
     await chooseCategory("Moradia");
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
     expect(createExpense).toHaveBeenCalledWith({
+      locale: "pt-BR",
       name: "Curso",
       amount: "400",
       categoryId: CATEGORIES[0].id,
@@ -152,6 +158,7 @@ describe("ExpenseForm", () => {
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(updateExpense).toHaveBeenCalledWith("e2", {
+      locale: "pt-BR",
       name: "Livro",
       amount: "50,00",
       categoryId: CATEGORIES[0].id,

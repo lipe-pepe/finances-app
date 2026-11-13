@@ -1,15 +1,16 @@
 import { PieChart } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getLocale } from "@/i18n/dictionaries";
+import { getI18n } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/locale-routing";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getCurrentUserId } from "@/lib/auth";
 import { HOME_PATH } from "@/lib/auth-redirect";
 
 export default async function LoginPage() {
+  const { locale, t } = await getI18n();
   // Usuário já logado não precisa ver o login
   if (await getCurrentUserId()) {
-    redirect(localizePath(await getLocale(), HOME_PATH));
+    redirect(localizePath(locale, HOME_PATH));
   }
 
   return (
@@ -24,17 +25,13 @@ export default async function LoginPage() {
           </span>
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-bold tracking-tight">Finanças Pessoais</h1>
-            <p className="text-muted-foreground">
-              Entre com seu email e senha para acessar seu planejamento.
-            </p>
+            <p className="text-muted-foreground">{t("auth.subtitle")}</p>
           </div>
         </div>
         <div className="rounded-xl border bg-card p-6">
           <LoginForm />
         </div>
-        <p className="text-center text-sm text-muted-foreground">
-          O acesso é criado pelo administrador da plataforma.
-        </p>
+        <p className="text-center text-sm text-muted-foreground">{t("auth.accessNote")}</p>
       </div>
     </main>
   );

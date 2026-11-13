@@ -25,25 +25,7 @@ import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/features/profile/actions";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
 import { useUnsavedChangesGuard } from "@/features/profile/hooks/use-unsaved-changes-guard";
-import {
-  CANCEL,
-  CHOOSE_PHOTO,
-  COMPLETE_PROFILE_HINT,
-  DISCARD,
-  DISCARD_DESCRIPTION,
-  DISCARD_TITLE,
-  EDIT_PROFILE,
-  EMAIL_READ_ONLY_NOTE,
-  FIELD_LABELS,
-  KEEP_EDITING,
-  NAME_NOT_SET,
-  PROFILE_SAVED,
-  REMOVE_PHOTO,
-  SAVE,
-  SAVING,
-  VALUE_NOT_SET,
-  avatarAlt,
-} from "@/features/profile/labels";
+import { useI18n } from "@/i18n/i18n-provider";
 import type { ProfileView } from "@/features/profile/queries";
 import {
   PROFILE_NAME_MAX_LENGTH,
@@ -67,6 +49,7 @@ function formValues(profile: ProfileView): ProfileFormValues {
 /** Perfil do usuário: modo leitura (padrão) e, pelo botão "Editar perfil", modo edição. */
 export function ProfileEditor({ profile }: ProfileEditorProps) {
   const router = useRouter();
+  const { t } = useI18n();
   const fieldId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -171,10 +154,10 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
       onSuccess: () => {
         reset(values);
         stopEditing();
-        setSavedMessage(PROFILE_SAVED);
+        setSavedMessage(t("profile.saved"));
       },
     });
-    setFormMessage(outcome.message);
+    setFormMessage(outcome.messageKey);
   });
 
   const hasName = Boolean(profile.firstName);
@@ -193,7 +176,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
           <UserAvatar
             avatarUrl={shownAvatarUrl}
             initials={profile.initials}
-            alt={avatarAlt(profile.displayName)}
+            alt={t("profile.avatarAlt", { name: profile.displayName })}
             size="lg"
           />
           {isEditing && (
@@ -217,7 +200,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                 disabled={isSubmitting}
               >
                 <Camera aria-hidden="true" />
-                {CHOOSE_PHOTO}
+                {t("profile.choosePhoto")}
               </Button>
               {canRemovePhoto && (
                 <Button
@@ -228,7 +211,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                   disabled={isSubmitting}
                 >
                   <Trash2 aria-hidden="true" />
-                  {REMOVE_PHOTO}
+                  {t("profile.removePhoto")}
                 </Button>
               )}
               <FormFieldError id={photoErrorId} message={photoError ?? undefined} />
@@ -240,7 +223,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
           {isEditing ? (
             <form onSubmit={onSubmit} noValidate className="flex w-full min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={firstNameId}>{FIELD_LABELS.firstName}</Label>
+                <Label htmlFor={firstNameId}>{t("profile.firstName")}</Label>
                 <Input
                   id={firstNameId}
                   maxLength={PROFILE_NAME_MAX_LENGTH}
@@ -252,7 +235,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                 <FormFieldError id={`${firstNameId}-error`} message={errors.firstName?.message} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={lastNameId}>{FIELD_LABELS.lastName}</Label>
+                <Label htmlFor={lastNameId}>{t("profile.lastName")}</Label>
                 <Input
                   id={lastNameId}
                   maxLength={PROFILE_NAME_MAX_LENGTH}
@@ -264,18 +247,18 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                 <FormFieldError id={`${lastNameId}-error`} message={errors.lastName?.message} />
               </div>
               <div className="min-w-0 text-sm">
-                <p className="text-muted-foreground">{FIELD_LABELS.email}</p>
+                <p className="text-muted-foreground">{t("profile.email")}</p>
                 <p className="truncate font-medium">{profile.email}</p>
-                <p className="text-xs text-muted-foreground">{EMAIL_READ_ONLY_NOTE}</p>
+                <p className="text-xs text-muted-foreground">{t("profile.emailReadOnly")}</p>
               </div>
               {formMessage && (
                 <p role="alert" className="text-sm text-destructive">
-                  {formMessage}
+                  {t(formMessage)}
                 </p>
               )}
               <div className="flex flex-col gap-2 tablet:flex-row">
                 <Button type="submit" className="w-full tablet:w-fit" disabled={isSubmitting}>
-                  {isSubmitting ? SAVING : SAVE}
+                  {isSubmitting ? t("common.saving") : t("common.save")}
                 </Button>
                 <Button
                   type="button"
@@ -284,7 +267,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                   onClick={handleCancel}
                   disabled={isSubmitting}
                 >
-                  {CANCEL}
+                  {t("common.cancel")}
                 </Button>
               </div>
             </form>
@@ -298,16 +281,16 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                       : "text-xl font-semibold text-muted-foreground"
                   }
                 >
-                  {hasName ? profile.displayName : NAME_NOT_SET}
+                  {hasName ? profile.displayName : t("profile.nameNotSet")}
                 </h2>
                 {!hasName ? (
-                  <p className="text-sm text-muted-foreground">{COMPLETE_PROFILE_HINT}</p>
+                  <p className="text-sm text-muted-foreground">{t("profile.completeHint")}</p>
                 ) : null}
               </div>
               <dl className="grid min-w-0 gap-3 text-sm">
-                <ProfileField label={FIELD_LABELS.firstName} value={profile.firstName} />
-                <ProfileField label={FIELD_LABELS.lastName} value={profile.lastName} />
-                <ProfileField label={FIELD_LABELS.email} value={profile.email} />
+                <ProfileField label={t("profile.firstName")} value={profile.firstName} />
+                <ProfileField label={t("profile.lastName")} value={profile.lastName} />
+                <ProfileField label={t("profile.email")} value={profile.email} />
               </dl>
               <Button
                 type="button"
@@ -317,7 +300,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                 onClick={startEditing}
               >
                 <Pencil aria-hidden="true" />
-                {EDIT_PROFILE}
+                {t("profile.edit")}
               </Button>
             </>
           )}
@@ -330,12 +313,12 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
       <AlertDialog open={pendingHref !== null} onOpenChange={(open) => !open && cancelDiscard()}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{DISCARD_TITLE}</AlertDialogTitle>
-            <AlertDialogDescription>{DISCARD_DESCRIPTION}</AlertDialogDescription>
+            <AlertDialogTitle>{t("profile.discardTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("profile.discardDescription")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{KEEP_EDITING}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDiscard}>{DISCARD}</AlertDialogAction>
+            <AlertDialogCancel>{t("profile.keepEditing")}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDiscard}>{t("profile.discard")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -344,11 +327,12 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
 }
 
 function ProfileField({ label, value }: { label: string; value: string | null }) {
+  const { t } = useI18n();
   return (
     <div className="min-w-0">
       <dt className="text-muted-foreground">{label}</dt>
       <dd className={value ? "truncate font-medium" : "text-muted-foreground"}>
-        {value ?? VALUE_NOT_SET}
+        {value ?? t("profile.valueNotSet")}
       </dd>
     </div>
   );

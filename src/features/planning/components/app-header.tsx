@@ -5,7 +5,7 @@ import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
 import { requireUserId } from "@/lib/auth";
 import { CONTROL_PATH, PLANNING_PATH, type AppSection } from "@/lib/app-routes";
-import { SECTION_NAV_LABELS } from "@/lib/control-labels";
+import { getI18n } from "@/i18n/dictionaries";
 
 const SECTION_LINKS: { section: AppSection; href: string }[] = [
   { section: "planning", href: PLANNING_PATH },
@@ -23,7 +23,7 @@ type AppHeaderProps = {
  */
 export async function AppHeader({ current }: AppHeaderProps) {
   const userId = await requireUserId();
-  const profile = await getProfile(userId);
+  const [profile, { t, localizePath }] = await Promise.all([getProfile(userId), getI18n()]);
 
   return (
     <header className="border-b">
@@ -38,13 +38,13 @@ export async function AppHeader({ current }: AppHeaderProps) {
           <h1 className="text-base">Finanças Pessoais</h1>
         </span>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <nav aria-label="Seções" className="flex items-center gap-5">
+          <nav aria-label={t("header.sections")} className="flex items-center gap-5">
             {SECTION_LINKS.map(({ section, href }) => {
               const isCurrent = section === current;
               return (
                 <Link
                   key={section}
-                  href={href}
+                  href={localizePath(href)}
                   aria-current={isCurrent ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 items-center border-b-2 text-sm transition-colors",
@@ -53,7 +53,7 @@ export async function AppHeader({ current }: AppHeaderProps) {
                       : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {SECTION_NAV_LABELS[section]}
+                  {t(`nav.${section}`)}
                 </Link>
               );
             })}

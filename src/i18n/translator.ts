@@ -31,6 +31,9 @@ export type Translator = {
   formatPercent: (value: number) => string;
 };
 
+/** O mínimo que as funções de rótulos (src/lib/*-labels.ts) precisam do tradutor. */
+export type LabelI18n = Pick<Translator, "t" | "formatMoney">;
+
 function lookup(dict: Dictionary, key: string): string | null {
   let node: unknown = dict;
   for (const part of key.split(".")) {

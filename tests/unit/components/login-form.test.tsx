@@ -7,6 +7,7 @@ vi.mock("@/features/auth/actions", () => ({ signIn: (...args: unknown[]) => sign
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 import { LoginForm } from "@/features/auth/components/login-form";
+import { renderWithI18n } from "../../setup/i18n";
 
 describe("LoginForm", () => {
   beforeEach(() => {
@@ -48,5 +49,15 @@ describe("LoginForm", () => {
   it("usa botão de largura total com alvo de toque de 44 px", () => {
     render(<LoginForm />);
     expect(screen.getByRole("button", { name: "Entrar" })).toHaveClass("w-full", "h-11");
+  });
+});
+
+describe("LoginForm em inglês (feature 008)", () => {
+  it("mostra rótulos, botão e erros em inglês", async () => {
+    renderWithI18n(<LoginForm />, { locale: "en-US" });
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Enter a valid email.")).toBeInTheDocument();
+    expect(screen.getByText("Enter your password.")).toBeInTheDocument();
   });
 });

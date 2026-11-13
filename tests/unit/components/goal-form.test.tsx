@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }
 import { GoalForm } from "@/features/goals/components/goal-form";
 import { NO_CATEGORY } from "@/features/goals/schemas";
 import { CONNECTION_ERROR_MESSAGE } from "@/lib/handle-action-result";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Viagem" }];
 
@@ -39,7 +42,12 @@ describe("GoalForm", () => {
     );
     await fill("Viagem", "500");
     await userEvent.click(screen.getByRole("button", { name: "Adicionar meta" }));
-    expect(createGoal).toHaveBeenCalledWith({ name: "Viagem", amount: "500", categoryId: NO_CATEGORY });
+    expect(createGoal).toHaveBeenCalledWith({
+      name: "Viagem",
+      amount: "500",
+      categoryId: NO_CATEGORY,
+      locale: "pt-BR",
+    });
   });
 
   it("exige nome e valor", async () => {
@@ -70,6 +78,7 @@ describe("GoalForm", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Sem categoria" }));
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(updateGoal).toHaveBeenCalledWith("g1", {
+      locale: "pt-BR",
       name: "Viagem",
       amount: "500,00",
       categoryId: NO_CATEGORY,
@@ -81,7 +90,7 @@ describe("GoalForm", () => {
     render(<GoalForm mode="create" categories={CATEGORIES} />);
     await fill("Viagem", "500");
     await userEvent.click(screen.getByRole("button", { name: "Adicionar meta" }));
-    expect(await screen.findByText(CONNECTION_ERROR_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText(pt.t(CONNECTION_ERROR_MESSAGE))).toBeInTheDocument();
   });
 
   it("redireciona para /login quando a sessão expirou", async () => {

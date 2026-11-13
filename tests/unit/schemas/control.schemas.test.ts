@@ -34,24 +34,24 @@ describe("createActualExpenseSchema", () => {
   });
 
   it("exige a data", () => {
-    expect(errorsFor({ ...VALID, spentOn: "", part: "essentials" }).spentOn).toEqual(["Informe a data."]);
+    expect(errorsFor({ ...VALID, spentOn: "", part: "essentials" }).spentOn).toEqual(["validation.dateRequired"]);
   });
 
   it.each(["2026-02-30", "09/11/2026"])("recusa a data inválida %s", (spentOn) => {
-    expect(errorsFor({ ...VALID, spentOn }).spentOn).toEqual(["Data inválida."]);
+    expect(errorsFor({ ...VALID, spentOn }).spentOn).toEqual(["validation.dateInvalid"]);
   });
 
   it.each(["2026-10-31", "2026-12-01"])("recusa %s, fora do mês atual", (spentOn) => {
     expect(errorsFor({ ...VALID, spentOn }).spentOn).toEqual([
-      "A data deve estar dentro do mês atual.",
+      "validation.dateOutOfMonth",
     ]);
   });
 
   it("usa as mesmas mensagens dos gastos planejados para nome, valor e categoria", () => {
     const errors = errorsFor({ name: "", amount: "0", categoryId: "", spentOn: TODAY });
-    expect(errors.name).toEqual(["Informe o nome."]);
-    expect(errors.amount).toEqual(["O valor deve ser maior que zero."]);
-    expect(errors.categoryId).toEqual(["Selecione uma categoria."]);
+    expect(errors.name).toEqual(["validation.nameRequired"]);
+    expect(errors.amount).toEqual(["validation.amountPositive"]);
+    expect(errors.categoryId).toEqual(["validation.categoryRequired"]);
   });
 
   it("considera o mês do dia informado como atual", () => {
@@ -67,6 +67,6 @@ describe("createActualExpenseSchema", () => {
   it("exige a parte (FR-015)", () => {
     const { part: _part, ...withoutPart } = VALID;
     void _part;
-    expect(errorsFor(withoutPart).part).toEqual(["Selecione a parte."]);
+    expect(errorsFor(withoutPart).part).toEqual(["validation.partRequired"]);
   });
 });

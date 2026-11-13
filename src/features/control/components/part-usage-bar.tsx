@@ -4,7 +4,8 @@
 import { cn } from "cn";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
-import { PART_LABELS, partPercentLabel, partToggleLabel } from "@/lib/part-labels";
+import { useI18n } from "@/i18n/i18n-provider";
+import { partName, partPercentLabel, partToggleLabel } from "@/lib/part-labels";
 import {
   PRESENT_PARTS,
   getPartBarWidths,
@@ -29,6 +30,7 @@ type PartUsageBarProps = {
  * os mesmos botões alternáveis e alvos de 44 px (research R10).
  */
 export function PartUsageBar({ spentByPart, limitCents, percentages, activePart, onToggle }: PartUsageBarProps) {
+  const i18n = useI18n();
   const widths = getPartBarWidths(spentByPart, limitCents);
 
   return (
@@ -54,7 +56,7 @@ export function PartUsageBar({ spentByPart, limitCents, percentages, activePart,
                     style={{ width: `${widths[part]}%` }}
                   />
                 </TooltipTrigger>
-                <TooltipContent>{partPercentLabel(part, percentages[part])}</TooltipContent>
+                <TooltipContent>{partPercentLabel(i18n, part, percentages[part])}</TooltipContent>
               </Tooltip>
             ) : null,
           )}
@@ -68,7 +70,7 @@ export function PartUsageBar({ spentByPart, limitCents, percentages, activePart,
                   <button
                     type="button"
                     aria-pressed={active}
-                    aria-label={partToggleLabel(part, percentages[part], spentByPart[part])}
+                    aria-label={partToggleLabel(i18n, part, percentages[part], spentByPart[part])}
                     onClick={() => onToggle(part)}
                     className={cn(
                       "flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm transition-colors hover:bg-muted",
@@ -76,11 +78,11 @@ export function PartUsageBar({ spentByPart, limitCents, percentages, activePart,
                     )}
                   >
                     <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", PART_DOT_CLASSES[part])} />
-                    <span className="text-foreground">{PART_LABELS[part]}</span>
+                    <span className="text-foreground">{partName(i18n, part)}</span>
                     <span className="tabular-nums">{percentages[part]}%</span>
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>{partPercentLabel(part, percentages[part])}</TooltipContent>
+                <TooltipContent>{partPercentLabel(i18n, part, percentages[part])}</TooltipContent>
               </Tooltip>
             );
           })}

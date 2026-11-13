@@ -19,13 +19,13 @@ describe("expenseSchema", () => {
   it("exige a parte (FR-011)", () => {
     const result = expenseSchema.safeParse({ name: "Curso", amount: "10", categoryId: CATEGORY_ID });
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("Selecione a parte.");
+    expect(result.error?.issues[0]?.message).toBe("validation.partRequired");
   });
 
   it("exige categoria (uuid obrigatório)", () => {
     const empty = expenseSchema.safeParse({ name: "Aluguel", amount: "10", categoryId: "" });
     expect(empty.success).toBe(false);
-    expect(empty.error?.issues[0]?.message).toBe("Selecione uma categoria.");
+    expect(empty.error?.issues[0]?.message).toBe("validation.categoryRequired");
     expect(
       expenseSchema.safeParse({ name: "Aluguel", amount: "10", categoryId: "x" }).success,
     ).toBe(false);

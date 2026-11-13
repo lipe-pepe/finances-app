@@ -20,7 +20,7 @@ import {
 import { fromDbDate } from "@/lib/calendar";
 
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
-const OUT_OF_MONTH = { code: "VALIDATION", fieldErrors: { spentOn: ["A data deve estar dentro do mês atual."] } };
+const OUT_OF_MONTH = { code: "VALIDATION", fieldErrors: { spentOn: ["validation.dateOutOfMonth"] } };
 
 describe("Server Actions do Controle (gastos realizados)", () => {
   let users: TestUsers;
@@ -44,6 +44,20 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     mockAuthenticatedUser(users.userA);
   });
 
+  it("interpreta o valor no idioma informado (feature 008)", async () => {
+    const input = {
+      name: "Groceries",
+      amount: "1,230.50",
+      categoryId,
+      spentOn: "2026-11-09",
+      part: "essentials" as const,
+    };
+    expect((await createActualExpense({ ...input, locale: "en-US" })).ok).toBe(true);
+    const row = await prisma.actualExpense.findFirstOrThrow();
+    expect(row.amount.toString()).toBe("1230.5");
+    expect(await createActualExpense({ ...input, locale: "pt-BR" })).toEqual({ ok: false, error: { code: "VALIDATION", fieldErrors: { amount: ["validation.amountInvalid"] } } });
+  });
+
   it("registra um gasto do usuário logado e revalida o Controle", async () => {
     const result = await createActualExpense({
       name: "Mercado",
@@ -58,7 +72,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(rows[0]).toMatchObject({ userId: users.userA, name: "Mercado", categoryId });
     expect(rows[0].amount.toString()).toBe("230.5");
     expect(fromDbDate(rows[0].spentOn)).toBe("2026-11-09");
-    expect(revalidatePath).toHaveBeenCalledWith("/control");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
   });
 
   it("recusa data fora do mês atual sem gravar nada", async () => {
@@ -83,7 +97,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     });
     expect(result).toEqual({
       ok: false,
-      error: { code: "VALIDATION", fieldErrors: { categoryId: ["Categoria inexistente."] } },
+      error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
     });
   });
 
@@ -125,7 +139,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(row).toMatchObject({ name: "Feira", categoryId: other.id });
     expect(row.amount.toString()).toBe("45.1");
     expect(fromDbDate(row.spentOn)).toBe("2026-11-08");
-    expect(revalidatePath).toHaveBeenCalledWith("/control");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
   });
 
   it("recusa edição com data fora do mês atual", async () => {
@@ -153,7 +167,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     });
     await expect(deleteActualExpense(id)).resolves.toEqual({ ok: true, data: undefined });
     expect(await prisma.actualExpense.count()).toBe(0);
-    expect(revalidatePath).toHaveBeenCalledWith("/control");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
   });
 
   it("retorna NOT_FOUND para gasto de outro usuário ou id malformado, sem alterar nada", async () => {
@@ -223,7 +237,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
       spentOn: "2026-11-09",
       part: "outra" as "free",
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["Selecione a parte."] } } });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["validation.partRequired"] } } });
     expect(await prisma.actualExpense.count()).toBe(0);
   });
 });

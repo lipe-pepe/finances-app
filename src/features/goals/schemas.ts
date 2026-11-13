@@ -1,19 +1,25 @@
 import { z } from "zod";
-import { amountSchema, nameSchema } from "@/lib/validation";
+import type { Locale } from "@/i18n/locales";
+import { createAmountSchema, nameSchema } from "@/lib/validation";
 
 /** Valor da opção "Sem categoria" no seletor (o Radix Select não aceita valor vazio). */
 export const NO_CATEGORY = "none";
 
 // Meta futura: nome, valor e categoria opcional (vazia/"sem categoria" vira null)
-export const goalSchema = z.object({
-  name: nameSchema,
-  amount: amountSchema,
-  categoryId: z
-    .union([z.literal(""), z.literal(NO_CATEGORY), z.uuid(), z.null()], {
-      error: "Categoria inválida.",
-    })
-    .optional()
-    .transform((value) => (value && value !== NO_CATEGORY ? value : null)),
-});
+export function createGoalSchema(locale: Locale) {
+  return z.object({
+    name: nameSchema,
+    amount: createAmountSchema(locale),
+    categoryId: z
+      .union([z.literal(""), z.literal(NO_CATEGORY), z.uuid(), z.null()], {
+        error: "validation.categoryInvalid",
+      })
+      .optional()
+      .transform((value) => (value && value !== NO_CATEGORY ? value : null)),
+  });
+}
+
+/** Schema em pt-BR (padrão das chamadas sem idioma). */
+export const goalSchema = createGoalSchema("pt-BR");
 
 export type GoalInput = z.input<typeof goalSchema>;

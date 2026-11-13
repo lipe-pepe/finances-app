@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
+import { inputLocale, type WithLocale } from "@/i18n/locales";
 import {
   fail,
   fieldError,
@@ -33,9 +34,13 @@ type ParsedInput =
   | { valid: true; data: ActualExpenseData }
   | { valid: false; failure: { ok: false; error: ActionError } };
 
-/** Valida a entrada com o "hoje" do momento da chamada (cobre a virada do mês). */
-async function parseInput(input: ActualExpenseInput): Promise<ParsedInput> {
-  const parsed = createActualExpenseSchema(getToday(new Date())).safeParse(input);
+/**
+ * Valida a entrada com o "hoje" do momento da chamada (cobre a virada do mês) e o valor no formato
+ * do idioma de quem digitou (feature 008).
+ */
+async function parseInput(input: WithLocale<ActualExpenseInput>): Promise<ParsedInput> {
+  const schema = createActualExpenseSchema(getToday(new Date()), inputLocale(input));
+  const parsed = schema.safeParse(input);
   if (!parsed.success) return { valid: false, failure: validationError(parsed.error) };
   if (!(await categoryExists(parsed.data.categoryId))) {
     return { valid: false, failure: fieldError("categoryId", MISSING_CATEGORY_MESSAGE) };
@@ -53,7 +58,7 @@ async function parseInput(input: ActualExpenseInput): Promise<ParsedInput> {
 }
 
 export async function createActualExpense(
-  input: ActualExpenseInput,
+  input: WithLocale<ActualExpenseInput>,
 ): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
     const parsed = await parseInput(input);
@@ -70,7 +75,7 @@ export async function createActualExpense(
 
 export async function updateActualExpense(
   id: string,
-  input: ActualExpenseInput,
+  input: WithLocale<ActualExpenseInput>,
 ): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
     if (!isValidId(id)) return fail({ code: "NOT_FOUND" });

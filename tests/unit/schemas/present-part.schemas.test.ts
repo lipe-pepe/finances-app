@@ -12,7 +12,7 @@ describe("presentPartSchema", () => {
     for (const value of ["", "livre", undefined]) {
       const result = presentPartSchema.safeParse(value);
       expect(result.success).toBe(false);
-      expect(result.error?.issues[0].message).toBe("Selecione a parte.");
+      expect(result.error?.issues[0].message).toBe("validation.partRequired");
     }
   });
 });

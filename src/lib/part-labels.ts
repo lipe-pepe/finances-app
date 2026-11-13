@@ -1,80 +1,98 @@
-import { formatBrl } from "@/lib/money";
+import type { LabelI18n } from "@/i18n/translator";
 import type { PresentPart } from "@/lib/present-parts";
 
-// Nomes e textos das partes do Momento Presente (specs/006-present-moment-parts/contracts/ui.md)
+// Textos das partes do Momento Presente (specs/006-present-moment-parts/contracts/ui.md). Os
+// textos ficam no dicionário (parts.*); estas funções só montam as frases com os valores.
 
-export const PART_LABELS: Record<PresentPart, string> = {
-  essentials: "Gastos Essenciais",
-  education: "Educação",
-  free: "Livre",
-};
-
-export const PART_FIELD_LABEL = "Parte";
-
-export const PRESENT_ZERO_HINT = "Defina a porcentagem do Momento Presente na aba Receita.";
+/** Nome da parte no idioma atual (ex.: "Gastos Essenciais" / "Essentials"). */
+export function partName(i18n: LabelI18n, part: PresentPart): string {
+  return i18n.t(`parts.names.${part}`);
+}
 
 /** Tooltip da barra de uso. Ex.: "Educação · 5% da Receita". */
-export function partPercentLabel(part: PresentPart, percentage: number): string {
-  return `${PART_LABELS[part]} · ${percentage}% da Receita`;
+export function partPercentLabel(i18n: LabelI18n, part: PresentPart, percentage: number): string {
+  return i18n.t("parts.percentOfRevenue", { part: partName(i18n, part), percentage });
 }
 
 /** Total do Momento Presente na aba. Ex.: "70% da Receita · R$ 7.000,00". */
-export function presentTotalLabel(percentage: number, cents: number): string {
-  return `${percentage}% da Receita · ${formatBrl(cents)}`;
+export function presentTotalLabel(i18n: LabelI18n, percentage: number, cents: number): string {
+  return i18n.t("parts.presentTotal", { percentage, amount: i18n.formatMoney(cents) });
 }
 
 /** Nome acessível de uma divisão do slider. */
-export function thumbLabel(left: PresentPart, right: PresentPart): string {
-  return `Divisão entre ${PART_LABELS[left]} e ${PART_LABELS[right]}`;
+export function thumbLabel(i18n: LabelI18n, left: PresentPart, right: PresentPart): string {
+  return i18n.t("parts.thumb", { left: partName(i18n, left), right: partName(i18n, right) });
 }
 
 /** Valor anunciado de uma divisão do slider. Ex.: "Gastos Essenciais 60%, Educação 5%". */
-export function partSplitValueText(values: Partial<Record<PresentPart, number>>): string {
+export function partSplitValueText(
+  i18n: LabelI18n,
+  values: Partial<Record<PresentPart, number>>,
+): string {
   return Object.entries(values)
-    .map(([part, percentage]) => `${PART_LABELS[part as PresentPart]} ${percentage}%`)
+    .map(([part, percentage]) =>
+      i18n.t("parts.splitValue", { part: partName(i18n, part as PresentPart), percentage }),
+    )
     .join(", ");
 }
 
 /** Planejado da parte em relação ao seu valor. */
-export function partPlannedLabel(plannedCents: number, limitCents: number): string {
-  return `Planejado ${formatBrl(plannedCents)} de ${formatBrl(limitCents)}`;
+export function partPlannedLabel(i18n: LabelI18n, plannedCents: number, limitCents: number): string {
+  return i18n.t("parts.planned", {
+    planned: i18n.formatMoney(plannedCents),
+    limit: i18n.formatMoney(limitCents),
+  });
 }
 
 /** Alerta de parte excedida (FR-014). */
-export function partExcessMessage(part: PresentPart, excessCents: number): string {
-  return `${PART_LABELS[part]} excede o valor da parte em ${formatBrl(excessCents)}`;
+export function partExcessMessage(i18n: LabelI18n, part: PresentPart, excessCents: number): string {
+  return i18n.t("parts.excess", {
+    part: partName(i18n, part),
+    amount: i18n.formatMoney(excessCents),
+  });
 }
 
 /** Frase do resumo textual do gráfico para uma parte (FR-020). */
-export function partChartSummary(input: {
-  part: PresentPart;
-  spentCents: number;
-  limitCents: number;
-}): string {
-  const base = `${PART_LABELS[input.part]}: gasto acumulado de ${formatBrl(input.spentCents)} de um limite de ${formatBrl(input.limitCents)}.`;
-  return input.spentCents > input.limitCents ? `${base} Acima do limite.` : base;
+export function partChartSummary(
+  i18n: LabelI18n,
+  input: { part: PresentPart; spentCents: number; limitCents: number },
+): string {
+  const base = i18n.t("parts.chartSummary", {
+    part: partName(i18n, input.part),
+    spent: i18n.formatMoney(input.spentCents),
+    limit: i18n.formatMoney(input.limitCents),
+  });
+  return input.spentCents > input.limitCents ? `${base} ${i18n.t("parts.aboveLimit")}` : base;
 }
 
 /** Nome acessível do botão da legenda da barra de uso. */
-export function partToggleLabel(part: PresentPart, percentage: number, spentCents: number): string {
-  return `${PART_LABELS[part]}, ${percentage}% da Receita, gasto ${formatBrl(spentCents)}`;
+export function partToggleLabel(
+  i18n: LabelI18n,
+  part: PresentPart,
+  percentage: number,
+  spentCents: number,
+): string {
+  return i18n.t("parts.toggle", {
+    part: partName(i18n, part),
+    percentage,
+    spent: i18n.formatMoney(spentCents),
+  });
 }
 
 // Aba Momento Presente uma parte por vez (feature 007)
 
-export const PART_SELECT_LABEL = "Parte";
-
 /** Opção do seletor de parte; indica em texto a parte excedida (FR-013). */
-export function partOptionLabel(part: PresentPart, exceeded: boolean): string {
-  return exceeded ? `${PART_LABELS[part]} — excedida` : PART_LABELS[part];
+export function partOptionLabel(i18n: LabelI18n, part: PresentPart, exceeded: boolean): string {
+  const name = partName(i18n, part);
+  return exceeded ? i18n.t("parts.optionExceeded", { part: name }) : name;
 }
 
 /** Lista vazia da parte selecionada (FR-015). */
-export function partEmptyMessage(part: PresentPart): string {
-  return `Nenhum gasto em ${PART_LABELS[part]}.`;
+export function partEmptyMessage(i18n: LabelI18n, part: PresentPart): string {
+  return i18n.t("parts.empty", { part: partName(i18n, part) });
 }
 
 /** Rótulo do total da parte selecionada. */
-export function partTotalLabel(part: PresentPart): string {
-  return `Total de ${PART_LABELS[part]}`;
+export function partTotalLabel(i18n: LabelI18n, part: PresentPart): string {
+  return i18n.t("parts.total", { part: partName(i18n, part) });
 }

@@ -32,8 +32,19 @@ describe("Server Actions de gastos essenciais", () => {
       expect.objectContaining({ userId: users.userA, name: "Aluguel", categoryId }),
     ]);
     expect(rows[0].amount.toString()).toBe("1500");
-    expect(revalidatePath).toHaveBeenCalledWith("/planning");
-    expect(revalidatePath).toHaveBeenCalledWith("/control");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+  });
+
+  it("interpreta o valor no idioma informado (feature 008)", async () => {
+    const input = { name: "Rent", amount: "1,500.25", categoryId, part: "essentials" as const };
+    expect((await createExpense({ ...input, locale: "en-US" })).ok).toBe(true);
+    const row = await prisma.expense.findFirstOrThrow();
+    expect(row.amount.toString()).toBe("1500.25");
+    expect(await createExpense({ ...input, locale: "pt-BR" })).toEqual({ ok: false, error: { code: "VALIDATION", fieldErrors: { amount: ["validation.amountInvalid"] } } });
+    expect(await updateExpense(row.id, { ...input, amount: "1.500,25", locale: "en-US" })).toEqual(
+      { ok: false, error: { code: "VALIDATION", fieldErrors: { amount: ["validation.amountInvalid"] } } },
+    );
   });
 
   it("retorna VALIDATION em categoryId quando a categoria não existe", async () => {
@@ -45,7 +56,7 @@ describe("Server Actions de gastos essenciais", () => {
     });
     expect(result).toEqual({
       ok: false,
-      error: { code: "VALIDATION", fieldErrors: { categoryId: ["Categoria inexistente."] } },
+      error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
     });
     expect(await prisma.expense.count()).toBe(0);
   });
@@ -136,7 +147,7 @@ describe("Server Actions de gastos essenciais", () => {
       categoryId,
       part: "outra" as "free",
     });
-    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["Selecione a parte."] } } });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["validation.partRequired"] } } });
     expect(await prisma.expense.count()).toBe(0);
   });
 });

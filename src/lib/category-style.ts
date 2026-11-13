@@ -51,6 +51,19 @@ const STYLES_BY_NAME: Record<string, CategoryStyle> = {
 const NEUTRAL: CategoryStyle = { key: "neutral", Icon: CircleEllipsis };
 const NO_CATEGORY: CategoryStyle = { key: "none", Icon: Target };
 
+/**
+ * Nome exibido da categoria no idioma atual (feature 008, research R9). O banco guarda o nome do
+ * seed em português; categorias desconhecidas aparecem com o nome do banco.
+ */
+export function categoryDisplayName(
+  t: (key: string) => string,
+  categoryName: string | null,
+): string {
+  const { key } = getCategoryStyle(categoryName);
+  if (key === "neutral") return categoryName ?? "";
+  return t(`categories.${key}`);
+}
+
 /** Estilo da categoria pelo nome; `null` = meta sem categoria; nome desconhecido = neutro. */
 export function getCategoryStyle(categoryName: string | null): CategoryStyle {
   if (categoryName === null) return NO_CATEGORY;

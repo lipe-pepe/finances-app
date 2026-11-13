@@ -7,11 +7,14 @@ import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction, isValidId } from "@/lib/server-action";
-import { goalSchema, type GoalInput } from "@/features/goals/schemas";
+import { inputLocale, type WithLocale } from "@/i18n/locales";
+import { createGoalSchema, type GoalInput } from "@/features/goals/schemas";
 
-export async function createGoal(input: GoalInput): Promise<ActionResult<{ id: string }>> {
+export async function createGoal(
+  input: WithLocale<GoalInput>,
+): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
-    const parsed = goalSchema.safeParse(input);
+    const parsed = createGoalSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     const { categoryId } = parsed.data;
     // A categoria é opcional; só é verificada quando informada
@@ -33,10 +36,13 @@ export async function createGoal(input: GoalInput): Promise<ActionResult<{ id: s
   });
 }
 
-export async function updateGoal(id: string, input: GoalInput): Promise<ActionResult<{ id: string }>> {
+export async function updateGoal(
+  id: string,
+  input: WithLocale<GoalInput>,
+): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
     if (!isValidId(id)) return fail({ code: "NOT_FOUND" });
-    const parsed = goalSchema.safeParse(input);
+    const parsed = createGoalSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
     const { categoryId } = parsed.data;
     if (categoryId && !(await categoryExists(categoryId))) {

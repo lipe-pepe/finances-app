@@ -29,7 +29,7 @@ describe("AccountMenu", () => {
     expect(menu).toHaveTextContent("ana@teste.local");
     const items = screen.getAllByRole("menuitem");
     expect(items.map((item) => item.textContent)).toEqual(["Perfil", "Sair"]);
-    expect(items[0]).toHaveAttribute("href", "/profile");
+    expect(items[0]).toHaveAttribute("href", "/pt-BR/profile");
     expect(items[1].closest("form")).not.toBeNull();
     expect(items[1]).toHaveAttribute("type", "submit");
   });

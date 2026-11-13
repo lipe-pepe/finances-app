@@ -1,54 +1,58 @@
 import { z } from "zod";
-import { MAX_AMOUNT_CENTS, parseBrlToCents } from "@/lib/money";
+import type { Locale } from "@/i18n/locales";
+import { MAX_AMOUNT_CENTS, parseAmountToCents } from "@/lib/money";
 import { PRESENT_PARTS } from "@/lib/present-parts";
 
-// Schemas base compartilhados entre formulários (cliente) e Server Actions (servidor)
+// Schemas base compartilhados entre formulários (cliente) e Server Actions (servidor). As
+// mensagens são chaves do dicionário (validation.*), traduzidas na tela (feature 008, R7).
 
 export const NAME_MAX_LENGTH = 100;
 
 /** Nome obrigatório, 1–100 caracteres após remover espaços nas pontas. */
 export const nameSchema = z
-  .string({ error: "Informe o nome." })
+  .string({ error: "validation.nameRequired" })
   .trim()
-  .min(1, "Informe o nome.")
-  .max(NAME_MAX_LENGTH, `O nome deve ter no máximo ${NAME_MAX_LENGTH} caracteres.`);
+  .min(1, "validation.nameRequired")
+  .max(NAME_MAX_LENGTH, "validation.nameMaxLength");
 
 /**
- * Valor em reais digitado pelo usuário (string), convertido para centavos.
- * Regras: maior que zero, no máximo 2 casas decimais e até R$ 999.999.999,99.
+ * Valor digitado pelo usuário (string) no formato do idioma, convertido para centavos.
+ * Regras: maior que zero, no máximo 2 casas decimais e até 999.999.999,99.
  */
-export const amountSchema = z
-  .string({ error: "Informe o valor." })
-  .trim()
-  .min(1, "Informe o valor.")
-  .transform((value, ctx) => {
-    const cents = parseBrlToCents(value);
-    if (cents === null) {
-      ctx.addIssue({
-        code: "custom",
-        message: "Valor inválido. Use números com até 2 casas decimais (ex.: 1.234,56).",
-      });
-      return z.NEVER;
-    }
-    if (cents <= 0) {
-      ctx.addIssue({ code: "custom", message: "O valor deve ser maior que zero." });
-      return z.NEVER;
-    }
-    if (cents > MAX_AMOUNT_CENTS) {
-      ctx.addIssue({ code: "custom", message: "O valor máximo é R$ 999.999.999,99." });
-      return z.NEVER;
-    }
-    return cents;
-  });
+export function createAmountSchema(locale: Locale) {
+  return z
+    .string({ error: "validation.amountRequired" })
+    .trim()
+    .min(1, "validation.amountRequired")
+    .transform((value, ctx) => {
+      const cents = parseAmountToCents(value, locale);
+      if (cents === null) {
+        ctx.addIssue({ code: "custom", message: "validation.amountInvalid" });
+        return z.NEVER;
+      }
+      if (cents <= 0) {
+        ctx.addIssue({ code: "custom", message: "validation.amountPositive" });
+        return z.NEVER;
+      }
+      if (cents > MAX_AMOUNT_CENTS) {
+        ctx.addIssue({ code: "custom", message: "validation.amountMax" });
+        return z.NEVER;
+      }
+      return cents;
+    });
+}
+
+/** Valor no formato pt-BR (padrão das chamadas sem idioma). */
+export const amountSchema = createAmountSchema("pt-BR");
 
 /** Categoria obrigatória escolhida da lista (uuid). */
 export const categoryIdSchema = z
-  .string({ error: "Selecione uma categoria." })
-  .min(1, "Selecione uma categoria.")
-  .pipe(z.uuid("Selecione uma categoria."));
+  .string({ error: "validation.categoryRequired" })
+  .min(1, "validation.categoryRequired")
+  .pipe(z.uuid("validation.categoryRequired"));
 
 /** Identificador (uuid) obrigatório. */
-export const idSchema = z.uuid("Identificador inválido.");
+export const idSchema = z.uuid("validation.idInvalid");
 
 /** Parte do Momento Presente do gasto: uma das três partes fixas (feature 006, FR-022). */
-export const presentPartSchema = z.enum(PRESENT_PARTS, { error: "Selecione a parte." });
+export const presentPartSchema = z.enum(PRESENT_PARTS, { error: "validation.partRequired" });

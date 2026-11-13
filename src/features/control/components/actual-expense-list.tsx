@@ -5,9 +5,8 @@ import type { ActualExpenseItem } from "@/features/control/queries";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import { PartBadge } from "@/features/planning/components/part-badge";
 import type { CategoryOption } from "@/features/planning/queries";
-import { formatDate } from "@/lib/calendar";
-import { EMPTY_ACTUAL_EXPENSES } from "@/lib/control-labels";
-import { formatBrl } from "@/lib/money";
+import { useI18n } from "@/i18n/i18n-provider";
+import { categoryDisplayName } from "@/lib/category-style";
 
 type ActualExpenseListProps = {
   actualExpenses: ActualExpenseItem[];
@@ -16,14 +15,18 @@ type ActualExpenseListProps = {
   showCategory: boolean;
 };
 
-/** Lista de gastos realizados do mês, com editar e apagar por item (FR-012, FR-016). */
+/**
+ * Lista de gastos realizados do mês, com editar e apagar por item (FR-012, FR-016). Renderizada
+ * dentro do ControlDashboard (cliente), por isso usa o I18nProvider.
+ */
 export function ActualExpenseList({
   actualExpenses,
   categories,
   showCategory,
 }: ActualExpenseListProps) {
+  const { t, formatMoney, formatDate } = useI18n();
   if (actualExpenses.length === 0) {
-    return <p className="text-sm text-muted-foreground">{EMPTY_ACTUAL_EXPENSES}</p>;
+    return <p className="text-sm text-muted-foreground">{t("control.empty")}</p>;
   }
 
   return (
@@ -34,11 +37,11 @@ export function ActualExpenseList({
           <div className="flex min-w-0 flex-1 basis-40 flex-col">
             <span className="truncate font-semibold">{item.name}</span>
             <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-              <time dateTime={item.spentOn}>{formatDate(item.spentOn, "pt-BR")}</time>
+              <time dateTime={item.spentOn}>{formatDate(item.spentOn)}</time>
               {showCategory && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>{item.categoryName}</span>
+                  <span>{categoryDisplayName(t, item.categoryName)}</span>
                 </>
               )}
               {/* A parte aparece sempre, mesmo com uma categoria selecionada (FR-016) */}
@@ -46,7 +49,7 @@ export function ActualExpenseList({
               <PartBadge part={item.part} />
             </span>
           </div>
-          <span className="font-semibold tabular-nums">{formatBrl(item.amountCents)}</span>
+          <span className="font-semibold tabular-nums">{formatMoney(item.amountCents)}</span>
           <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
             <ActualExpenseForm mode="edit" actualExpense={item} categories={categories} />
             <DeleteConfirmDialog

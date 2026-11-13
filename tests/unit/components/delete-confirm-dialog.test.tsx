@@ -6,6 +6,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/handle-action-result";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 describe("DeleteConfirmDialog", () => {
   it("só chama a action após a confirmação", async () => {
@@ -32,6 +35,6 @@ describe("DeleteConfirmDialog", () => {
     render(<DeleteConfirmDialog itemName="Aluguel" action={action} />);
     await userEvent.click(screen.getByRole("button", { name: "Apagar Aluguel" }));
     await userEvent.click(await screen.findByRole("button", { name: "Apagar" }));
-    expect(await screen.findByText(GENERIC_ERROR_MESSAGE)).toBeInTheDocument();
+    expect(await screen.findByText(pt.t(GENERIC_ERROR_MESSAGE))).toBeInTheDocument();
   });
 });

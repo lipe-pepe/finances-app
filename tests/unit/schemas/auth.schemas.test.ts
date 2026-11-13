@@ -9,12 +9,12 @@ describe("signInSchema", () => {
   it("exige email válido", () => {
     const result = signInSchema.safeParse({ email: "ana", password: "123" });
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("Informe um email válido.");
+    expect(result.error?.issues[0]?.message).toBe("validation.emailInvalid");
   });
 
   it("exige senha não vazia", () => {
     const result = signInSchema.safeParse({ email: "ana@exemplo.com", password: "" });
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("Informe a senha.");
+    expect(result.error?.issues[0]?.message).toBe("validation.passwordRequired");
   });
 });

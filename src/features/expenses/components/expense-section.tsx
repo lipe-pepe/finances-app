@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getI18n } from "@/i18n/dictionaries";
 import { PlannedAmount } from "@/features/allocation/components/planned-amount";
 import { PresentSplitSlider } from "@/features/allocation/components/present-split-slider";
 import { ExpenseList } from "@/features/expenses/components/expense-list";
@@ -7,7 +8,7 @@ import { OverBudgetAlert } from "@/features/planning/components/over-budget-aler
 import { SectionTotal } from "@/features/planning/components/section-total";
 import type { CategoryOption, ExpenseItem } from "@/features/planning/queries";
 import { partEmptyMessage, partTotalLabel } from "@/lib/part-labels";
-import { SECTION_LABELS } from "@/lib/planning-labels";
+import { sectionName } from "@/lib/planning-labels";
 import { PRESENT_PARTS, type PartCents, type PresentPart } from "@/lib/present-parts";
 
 type ExpenseSectionProps = {
@@ -23,13 +24,14 @@ type ExpenseSectionProps = {
  * inteiro e o painel de uma parte por vez (feature 007). A lista e o total de cada parte são
  * renderizados aqui, no servidor; o painel (cliente) só escolhe qual parte mostrar.
  */
-export function ExpenseSection({
+export async function ExpenseSection({
   expenses,
   categories,
   expensesTotalCents,
   expensesTotalCentsByPart,
   revenueCents,
 }: ExpenseSectionProps) {
+  const i18n = await getI18n();
   const panels = Object.fromEntries(
     PRESENT_PARTS.map((part) => [
       part,
@@ -37,9 +39,12 @@ export function ExpenseSection({
         <ExpenseList
           expenses={expenses.filter((expense) => expense.part === part)}
           categories={categories}
-          emptyMessage={partEmptyMessage(part)}
+          emptyMessage={partEmptyMessage(i18n, part)}
         />
-        <SectionTotal label={partTotalLabel(part)} totalCents={expensesTotalCentsByPart[part]} />
+        <SectionTotal
+          label={partTotalLabel(i18n, part)}
+          totalCents={expensesTotalCentsByPart[part]}
+        />
       </div>,
     ]),
   ) as Record<PresentPart, ReactNode>;
@@ -48,7 +53,7 @@ export function ExpenseSection({
     <section aria-labelledby="expenses-title" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 id="expenses-title" className="text-xl font-semibold">
-          {SECTION_LABELS.expenses}
+          {sectionName(i18n, "expenses")}
         </h2>
         <PlannedAmount section="expenses" revenueCents={revenueCents} />
       </div>

@@ -23,6 +23,6 @@ describe("presentSplitSchema", () => {
   ])("recusa %o com 'Porcentagem inválida.'", (input) => {
     const result = presentSplitSchema.safeParse(input);
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0].message).toBe("Porcentagem inválida.");
+    expect(result.error?.issues[0].message).toBe("validation.percentageInvalid");
   });
 });

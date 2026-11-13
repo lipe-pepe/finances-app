@@ -7,7 +7,7 @@ import { AppHeader } from "@/features/planning/components/app-header";
 import { PlanningTabs } from "@/features/planning/components/planning-tabs";
 import { getPlanningData } from "@/features/planning/queries";
 import { requireUserId } from "@/lib/auth";
-import { PLANNING_SUBTITLE } from "@/lib/planning-labels";
+import { getI18n } from "@/i18n/dictionaries";
 import { PLANNING_TAB_PARAM, parsePlanningTab } from "@/lib/planning-tab";
 
 type PlanningPageProps = {
@@ -20,7 +20,11 @@ type PlanningPageProps = {
 // PlanningTabs (cliente), que só controla qual delas aparece.
 export default async function PlanningPage({ searchParams }: PlanningPageProps) {
   const userId = await requireUserId();
-  const [data, params] = await Promise.all([getPlanningData(userId), searchParams]);
+  const [data, params, { t }] = await Promise.all([
+    getPlanningData(userId),
+    searchParams,
+    getI18n(),
+  ]);
   const initialTab = parsePlanningTab(params[PLANNING_TAB_PARAM]);
 
   return (
@@ -33,8 +37,8 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
       >
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
           <div className="flex flex-col gap-1">
-            <h2 className="text-4xl font-bold tracking-tight">Planejamento</h2>
-            <p className="text-muted-foreground">{PLANNING_SUBTITLE}</p>
+            <h2 className="text-4xl font-bold tracking-tight">{t("planning.title")}</h2>
+            <p className="text-muted-foreground">{t("planning.subtitle")}</p>
           </div>
           <PlanningTabs
             initialTab={initialTab}

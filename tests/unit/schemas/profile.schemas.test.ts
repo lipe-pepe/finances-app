@@ -22,17 +22,17 @@ describe("profileSchema", () => {
   });
 
   it("exige o nome", () => {
-    expect(errorsOf({ firstName: "", lastName: "" })).toEqual(["Informe o nome."]);
-    expect(errorsOf({ firstName: "   ", lastName: "" })).toEqual(["Informe o nome."]);
+    expect(errorsOf({ firstName: "", lastName: "" })).toEqual(["validation.nameRequired"]);
+    expect(errorsOf({ firstName: "   ", lastName: "" })).toEqual(["validation.nameRequired"]);
   });
 
   it("limita nome e sobrenome a 50 caracteres", () => {
     expect(errorsOf({ firstName: "a".repeat(51), lastName: "" })).toEqual([
-      "Use no máximo 50 caracteres.",
+      "validation.maxLength",
     ]);
     expect(errorsOf({ firstName: "a".repeat(50), lastName: "" })).toBeNull();
     expect(errorsOf({ firstName: "Ana", lastName: "b".repeat(51) })).toEqual([
-      "Use no máximo 50 caracteres.",
+      "validation.maxLength",
     ]);
   });
 

@@ -10,4 +10,4 @@ export async function categoryExists(categoryId: string): Promise<boolean> {
   return category !== null;
 }
 
-export const MISSING_CATEGORY_MESSAGE = "Categoria inexistente.";
+export const MISSING_CATEGORY_MESSAGE = "validation.categoryMissing";

@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createIncome, updateIncome } from "@/features/incomes/actions";
-import { incomeSchema, type IncomeInput } from "@/features/incomes/schemas";
+import { createIncomeSchema, type IncomeInput } from "@/features/incomes/schemas";
+import { useI18n } from "@/i18n/i18n-provider";
 import type { IncomeItem } from "@/features/planning/queries";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
 import { centsToInputString } from "@/lib/money";
@@ -20,6 +21,7 @@ import { centsToInputString } from "@/lib/money";
 type IncomeFormProps = { mode: "create" } | { mode: "edit"; income: IncomeItem };
 
 export function IncomeForm(props: IncomeFormProps) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
 
   if (props.mode === "edit" && !editing) {
@@ -27,7 +29,7 @@ export function IncomeForm(props: IncomeFormProps) {
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={`Editar ${props.income.name}`}
+        aria-label={t("common.editLabel", { name: props.income.name })}
         onClick={() => setEditing(true)}
       >
         <Pencil />
@@ -40,6 +42,7 @@ export function IncomeForm(props: IncomeFormProps) {
 
 function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
   const router = useRouter();
+  const { t, locale, currencySymbol } = useI18n();
   const fieldId = useId();
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const isEdit = props.mode === "edit";
@@ -51,16 +54,20 @@ function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
     setError,
     formState: { errors, isSubmitting },
   } = useForm<IncomeInput>({
-    resolver: zodResolver(incomeSchema, undefined, { raw: true }),
+    resolver: zodResolver(createIncomeSchema(locale), undefined, { raw: true }),
     defaultValues: isEdit
-      ? { name: props.income.name, amount: centsToInputString(props.income.amountCents) }
+      ? { name: props.income.name, amount: centsToInputString(props.income.amountCents, locale) }
       : { name: "", amount: "" },
   });
 
   const onSubmit = handleSubmit(async (values) => {
     setFormMessage(null);
     const outcome = await runAction(
-      () => (isEdit ? updateIncome(props.income.id, values) : createIncome(values)),
+      () => {
+        // O idioma acompanha o valor para o servidor interpretar o número (feature 008)
+        const input = { ...values, locale };
+        return isEdit ? updateIncome(props.income.id, input) : createIncome(input);
+      },
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
@@ -73,7 +80,7 @@ function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
         },
       },
     );
-    setFormMessage(outcome.message);
+    setFormMessage(outcome.messageKey);
   });
 
   const nameId = `${fieldId}-name`;
@@ -83,10 +90,10 @@ function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
     <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={nameId}>Nome do ganho</Label>
+          <Label htmlFor={nameId}>{t("incomes.nameLabel")}</Label>
           <Input
             id={nameId}
-            placeholder="Ex.: Salário"
+            placeholder={t("incomes.namePlaceholder")}
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${nameId}-error` : undefined}
             {...register("name")}
@@ -94,11 +101,11 @@ function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
           <FormFieldError id={`${nameId}-error`} message={errors.name?.message} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={amountId}>Valor (R$)</Label>
+          <Label htmlFor={amountId}>{t("common.amountLabel", { symbol: currencySymbol() })}</Label>
           <Input
             id={amountId}
             inputMode="decimal"
-            placeholder="0,00"
+            placeholder={t("common.amountPlaceholder")}
             aria-invalid={Boolean(errors.amount)}
             aria-describedby={errors.amount ? `${amountId}-error` : undefined}
             {...register("amount")}
@@ -108,16 +115,16 @@ function IncomeFormFields(props: IncomeFormProps & { onDone: () => void }) {
       </div>
       {formMessage && (
         <p role="alert" className="text-sm text-destructive">
-          {formMessage}
+          {t(formMessage)}
         </p>
       )}
       <div className="flex gap-2">
         <Button type="submit" variant="section" disabled={isSubmitting}>
-          {isSubmitting ? "Salvando…" : isEdit ? "Salvar" : "Adicionar ganho"}
+          {isSubmitting ? t("common.saving") : isEdit ? t("common.save") : t("incomes.add")}
         </Button>
         {isEdit && (
           <Button type="button" variant="outline" onClick={props.onDone} disabled={isSubmitting}>
-            Cancelar
+            {t("common.cancel")}
           </Button>
         )}
       </div>

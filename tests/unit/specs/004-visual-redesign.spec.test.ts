@@ -7,6 +7,9 @@ import { usedLabel } from "@/lib/control-labels";
 import { incomeCountLabel, momentSummary } from "@/lib/planning-labels";
 import { getUsageBarPercentage, getUsedPercentage } from "@/lib/spending";
 import { findHardcodedStyles } from "../design/scan-hardcoded";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 // Teste unitário rastreável à spec specs/004-visual-redesign/spec.md (Princípio II).
 
@@ -83,14 +86,14 @@ describe("Spec 004 — US2: Controle", () => {
 
 describe("Spec 004 — US3: Planejamento", () => {
   it("cenário 2 / FR-017: o card Receita conta os ganhos", () => {
-    expect(incomeCountLabel(2)).toBe("2 ganhos cadastrados");
-    expect(incomeCountLabel(1)).toBe("1 ganho cadastrado");
-    expect(incomeCountLabel(0)).toBe("Nenhum ganho cadastrado");
+    expect(incomeCountLabel(pt, 2)).toBe("2 ganhos cadastrados");
+    expect(incomeCountLabel(pt, 1)).toBe("1 ganho cadastrado");
+    expect(incomeCountLabel(pt, 0)).toBe("Nenhum ganho cadastrado");
   });
 
   it("cenário 3 / FR-017: o card do Momento Presente resume receita, gastos e uso", () => {
     const used = getUsedPercentage(275000, 312525);
-    expect(momentSummary("expenses", 50, 275000, used)).toBe(
+    expect(momentSummary(pt, "expenses", 50, 275000, used)).toBe(
       "50% da receita · gastos R$ 2.750,00 (88%)",
     );
   });

@@ -15,11 +15,7 @@ import {
 import type { ActualExpenseItem } from "@/features/control/queries";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useIsNarrow } from "@/hooks/use-is-narrow";
-import {
-  EDIT_SHEET_TITLE,
-  REGISTER_BUTTON_LABEL,
-  REGISTER_SHEET_TITLE,
-} from "@/lib/control-labels";
+import { useI18n } from "@/i18n/i18n-provider";
 
 type SheetState = { open: false } | { open: true; item: ActualExpenseItem | null };
 
@@ -29,6 +25,7 @@ type ActualExpenseSheetProviderProps = {
 };
 
 export function ActualExpenseSheetProvider({ categories, children }: ActualExpenseSheetProviderProps) {
+  const { t } = useI18n();
   const narrow = useIsNarrow();
   const [state, setState] = useState<SheetState>({ open: false });
   // Elemento que abriu o painel, para devolver o foco ao fechar (FR-014)
@@ -68,7 +65,7 @@ export function ActualExpenseSheetProvider({ categories, children }: ActualExpen
         >
           <SheetHeader className="pr-14">
             <SheetTitle className="text-lg font-semibold">
-              {item ? EDIT_SHEET_TITLE : REGISTER_SHEET_TITLE}
+              {item ? t("control.editSheetTitle") : t("control.registerSheetTitle")}
             </SheetTitle>
           </SheetHeader>
           <div className="px-4 pb-5">
@@ -94,6 +91,7 @@ export function ActualExpenseSheetProvider({ categories, children }: ActualExpen
 
 /** Botão fixo no rodapé, só abaixo de 720 px, que abre o painel de registro (FR-013). */
 export function RegisterExpenseButton() {
+  const { t } = useI18n();
   const sheet = useActualExpenseSheet();
   return (
     <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background p-3 pb-[calc(0.75rem+var(--spacing-safe-bottom))] tablet:hidden">
@@ -103,7 +101,7 @@ export function RegisterExpenseButton() {
         onClick={() => sheet?.openCreate()}
       >
         <Plus aria-hidden="true" className="size-5" />
-        {REGISTER_BUTTON_LABEL}
+        {t("control.registerButton")}
       </Button>
     </div>
   );

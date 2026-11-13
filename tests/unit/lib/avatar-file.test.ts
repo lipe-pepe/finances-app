@@ -14,7 +14,7 @@ describe("avatar-file", () => {
   it("define os limites aceitos", () => {
     expect(AVATAR_MAX_BYTES).toBe(2 * 1024 * 1024);
     expect(AVATAR_ACCEPT).toBe("image/jpeg,image/png,image/webp");
-    expect(AVATAR_FILE_ERROR).toBe("Use uma imagem JPG, PNG ou WebP de até 2 MB.");
+    expect(AVATAR_FILE_ERROR).toBe("validation.avatarFile");
   });
 
   it("detecta o tipo pelos primeiros bytes", () => {

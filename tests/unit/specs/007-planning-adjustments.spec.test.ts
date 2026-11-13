@@ -5,6 +5,9 @@ import { expenseUpdateSchema } from "@/features/expenses/schemas";
 import { contrastRatio } from "@/lib/contrast";
 import { partEmptyMessage, partOptionLabel } from "@/lib/part-labels";
 import { PRESENT_PARTS } from "@/lib/present-parts";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 // Teste unitário rastreável à spec specs/007-planning-adjustments/spec.md (Princípio II).
 
@@ -42,12 +45,12 @@ describe("Spec 007 — US2: cores das partes", () => {
 
 describe("Spec 007 — US3: uma parte por vez", () => {
   it("FR-013: o seletor indica em texto a parte excedida", () => {
-    expect(partOptionLabel("free", true)).toBe("Livre — excedida");
-    expect(partOptionLabel("free", false)).toBe("Livre");
+    expect(partOptionLabel(pt, "free", true)).toBe("Livre — excedida");
+    expect(partOptionLabel(pt, "free", false)).toBe("Livre");
   });
 
   it("FR-015: a lista vazia cita a parte", () => {
-    expect(partEmptyMessage("education")).toBe("Nenhum gasto em Educação.");
+    expect(partEmptyMessage(pt, "education")).toBe("Nenhum gasto em Educação.");
   });
 
   it("FR-012: a edição descarta a parte", () => {

@@ -12,6 +12,7 @@ vi.mock("@/features/control/actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
+import { renderWithI18n } from "../../setup/i18n";
 
 const CATEGORIES = [
   { id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Alimentação" },
@@ -86,6 +87,7 @@ describe("ActualExpenseForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
 
     expect(createActualExpense).toHaveBeenCalledWith({
+      locale: "pt-BR",
       name: "Mercado",
       amount: "230,50",
       categoryId: CATEGORIES[0].id,
@@ -135,6 +137,7 @@ describe("ActualExpenseForm", () => {
     await chooseCategory("Moradia");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(updateActualExpense).toHaveBeenCalledWith("a1", {
+      locale: "pt-BR",
       name: "Mercado",
       amount: "230,50",
       categoryId: CATEGORIES[1].id,
@@ -187,5 +190,18 @@ describe("ActualExpenseForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
     expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "education" }));
     await waitFor(() => expect(screen.getByRole("radio", { name: "Gastos Essenciais" })).toBeChecked());
+  });
+});
+
+describe("ActualExpenseForm em inglês (feature 008)", () => {
+  it("mostra rótulos, dica da data e valor no idioma e na moeda", () => {
+    renderWithI18n(<ActualExpenseForm mode="create" categories={CATEGORIES} />, {
+      locale: "en-US",
+      currency: "GBP",
+    });
+    expect(screen.getByLabelText("Expense name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount (£)")).toHaveAttribute("placeholder", "0.00");
+    expect(screen.getByText(/^Only days in /)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add expense" })).toBeInTheDocument();
   });
 });

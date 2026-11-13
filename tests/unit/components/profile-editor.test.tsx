@@ -7,8 +7,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 
 import { updateProfile } from "@/features/profile/actions";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
-import { AVATAR_FILE_ERROR } from "@/lib/avatar-file";
 import type { ProfileView } from "@/features/profile/queries";
+import { renderWithI18n } from "../../setup/i18n";
 
 const fullProfile: ProfileView = {
   firstName: "Ana",
@@ -199,10 +199,10 @@ describe("ProfileEditor — foto (US4)", () => {
 
     const big = new File([new Uint8Array(3 * 1024 * 1024)], "grande.jpg", { type: "image/jpeg" });
     await user.upload(screen.getByTestId("photo-input"), big);
-    expect(screen.getByText(AVATAR_FILE_ERROR)).toBeInTheDocument();
+    expect(screen.getByText("Use uma imagem JPG, PNG ou WebP de até 2 MB.")).toBeInTheDocument();
 
     await user.upload(screen.getByTestId("photo-input"), new File(["gif"], "a.gif", { type: "image/gif" }));
-    expect(screen.getByText(AVATAR_FILE_ERROR)).toBeInTheDocument();
+    expect(screen.getByText("Use uma imagem JPG, PNG ou WebP de até 2 MB.")).toBeInTheDocument();
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 
@@ -259,5 +259,18 @@ describe("ProfileEditor — apresentação (US5)", () => {
       expect(button).toHaveClass("w-full");
       expect(button.className).toMatch(/\bh-11\b/);
     }
+  });
+});
+
+describe("ProfileEditor em inglês (feature 008)", () => {
+  it("mostra o perfil e o modo de edição em inglês", async () => {
+    const user = userEvent.setup();
+    renderWithI18n(<ProfileEditor profile={emptyProfile} />, { locale: "en-US" });
+    expect(screen.getByText("Name not provided")).toBeInTheDocument();
+    expect(screen.getByText("Complete your profile by adding your name.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit profile" }));
+    expect(screen.getByRole("textbox", { name: "First name" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.getByText("The email cannot be changed.")).toBeInTheDocument();
   });
 });

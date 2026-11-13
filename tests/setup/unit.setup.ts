@@ -1,7 +1,19 @@
 // Matchers do Testing Library (toBeInTheDocument etc.) e limpeza do DOM entre testes
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
-import { afterEach } from "vitest";
+import { afterEach, vi } from "vitest";
+
+// Todo render() dos testes unitários acontece dentro do I18nProvider (feature 008), em pt-BR e
+// BRL por padrão; testes em outro idioma ou moeda usam renderWithI18n (tests/setup/i18n.tsx).
+vi.mock("@testing-library/react", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@testing-library/react")>();
+  const { I18nTestWrapper } = await import("./i18n");
+  return {
+    ...original,
+    render: ((ui: Parameters<typeof original.render>[0], options?: object) =>
+      original.render(ui, { wrapper: I18nTestWrapper, ...options })) as typeof original.render,
+  };
+});
 
 afterEach(() => {
   cleanup();

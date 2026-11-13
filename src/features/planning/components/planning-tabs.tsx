@@ -10,9 +10,9 @@ import {
   type PlanningPart,
 } from "@/features/planning/components/summary-tab-card";
 import { useOverBudget } from "@/features/planning/hooks/use-over-budget";
-import { formatBrl } from "@/lib/money";
+import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { getSectionPercentage, type PlanningSection } from "@/lib/planning";
-import { TAB_LABELS, incomeCountLabel, momentSummary } from "@/lib/planning-labels";
+import { incomeCountLabel, momentSummary, tabName } from "@/lib/planning-labels";
 import {
   PLANNING_TABS,
   buildPlanningTabUrl,
@@ -53,6 +53,8 @@ export function PlanningTabs({
 }: PlanningTabsProps) {
   // O valor do servidor só é usado na montagem: após uma Server Action a página é renderizada
   // de novo, mas a aba escolhida pelo usuário prevalece (FR-007 da feature 002)
+  const i18n = useI18n();
+  const localizedPath = useLocalizedPath();
   const [tab, setTab] = useState<PlanningTab>(initialTab);
   const { essentialPercentage } = useAllocation();
   const presentBudget = useOverBudget("expenses", revenueCents, expensesTotalCents);
@@ -62,14 +64,15 @@ export function PlanningTabs({
     const nextTab = parsePlanningTab(value);
     setTab(nextTab);
     // replaceState: atualiza o endereço sem recarregar e sem nova entrada no histórico
-    window.history.replaceState(null, "", buildPlanningTabUrl(nextTab));
+    window.history.replaceState(null, "", localizedPath(buildPlanningTabUrl(nextTab)));
   }
 
   function momentCard(section: PlanningSection, totalCents: number, budget: typeof presentBudget) {
     const used = getUsedPercentage(totalCents, budget.plannedCents);
     return {
-      amount: formatBrl(budget.plannedCents),
+      amount: i18n.formatMoney(budget.plannedCents),
       summary: momentSummary(
+        i18n,
         section,
         getSectionPercentage(section, essentialPercentage),
         totalCents,
@@ -84,7 +87,11 @@ export function PlanningTabs({
     PlanningTab,
     { amount: string; summary: string; usage?: number; alert: boolean }
   > = {
-    income: { amount: formatBrl(revenueCents), summary: incomeCountLabel(incomeCount), alert: false },
+    income: {
+      amount: i18n.formatMoney(revenueCents),
+      summary: incomeCountLabel(i18n, incomeCount),
+      alert: false,
+    },
     present: momentCard("expenses", expensesTotalCents, presentBudget),
     future: momentCard("goals", goalsTotalCents, futureBudget),
   };
@@ -98,7 +105,7 @@ export function PlanningTabs({
       className="flex flex-col gap-9"
     >
       <TabsPrimitive.List
-        aria-label="Partes do planejamento"
+        aria-label={i18n.t("planning.tabsLabel")}
         className="grid grid-cols-1 gap-3 tablet:grid-cols-3"
       >
         {PLANNING_TABS.map((value) => (
@@ -106,7 +113,7 @@ export function PlanningTabs({
             key={value}
             value={value}
             part={PART_BY_TAB[value]}
-            label={TAB_LABELS[value]}
+            label={tabName(i18n, value)}
             selected={value === tab}
             {...cards[value]}
           />

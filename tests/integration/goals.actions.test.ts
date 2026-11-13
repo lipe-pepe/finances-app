@@ -31,7 +31,16 @@ describe("Server Actions de metas futuras", () => {
     expect(rows).toEqual([
       expect.objectContaining({ userId: users.userA, name: "Viagem", categoryId: null }),
     ]);
-    expect(revalidatePath).toHaveBeenCalledWith("/planning");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+  });
+
+  it("interpreta o valor no idioma informado (feature 008)", async () => {
+    expect((await createGoal({ name: "Trip", amount: "2,000.50", locale: "en-US" })).ok).toBe(true);
+    const row = await prisma.goal.findFirstOrThrow();
+    expect(row.amount.toString()).toBe("2000.5");
+    expect(await createGoal({ name: "Viagem", amount: "2,000.50", locale: "pt-BR" })).toEqual(
+      { ok: false, error: { code: "VALIDATION", fieldErrors: { amount: ["validation.amountInvalid"] } } },
+    );
   });
 
   it("cria uma meta com categoria", async () => {
@@ -44,7 +53,7 @@ describe("Server Actions de metas futuras", () => {
     const result = await createGoal({ name: "Viagem", amount: "500", categoryId: MISSING_ID });
     expect(result).toEqual({
       ok: false,
-      error: { code: "VALIDATION", fieldErrors: { categoryId: ["Categoria inexistente."] } },
+      error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
     });
     expect(await prisma.goal.count()).toBe(0);
   });

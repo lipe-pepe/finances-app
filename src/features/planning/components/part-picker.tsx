@@ -5,7 +5,8 @@ import { cn } from "cn";
 import { useId } from "react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { FormFieldError } from "@/components/form-field-error";
-import { PART_FIELD_LABEL, PART_LABELS } from "@/lib/part-labels";
+import { useI18n } from "@/i18n/i18n-provider";
+import { partName } from "@/lib/part-labels";
 import { PRESENT_PARTS, type PresentPart } from "@/lib/present-parts";
 
 /** Classe da cor de cada parte (tokens do tema; feature 006). */
@@ -26,6 +27,7 @@ type PartPickerProps = {
  * ponto de cor e o nome da parte (nunca só a cor).
  */
 export function PartPicker({ registration, error }: PartPickerProps) {
+  const i18n = useI18n();
   const id = useId();
   const errorId = `${id}-error`;
 
@@ -35,7 +37,7 @@ export function PartPicker({ registration, error }: PartPickerProps) {
       aria-describedby={error ? errorId : undefined}
       aria-invalid={error ? true : undefined}
     >
-      <legend className="mb-1.5 text-sm font-medium">{PART_FIELD_LABEL}</legend>
+      <legend className="mb-1.5 text-sm font-medium">{i18n.t("parts.field")}</legend>
       <div className="grid grid-cols-3 gap-1.5">
         {PRESENT_PARTS.map((part) => (
           <label
@@ -47,7 +49,7 @@ export function PartPicker({ registration, error }: PartPickerProps) {
           >
             <input type="radio" value={part} className="sr-only" {...registration} />
             <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", PART_DOT_CLASSES[part])} />
-            <span className="min-w-0 break-words">{PART_LABELS[part]}</span>
+            <span className="min-w-0 break-words">{partName(i18n, part)}</span>
           </label>
         ))}
       </div>

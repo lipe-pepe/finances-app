@@ -16,6 +16,19 @@ export function hasLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 }
 
+/**
+ * Entrada de Server Action com o idioma de quem digitou (feature 008, research R6). As actions não
+ * leem o idioma do endereço (next/root-params não funciona nelas), então o formulário o envia.
+ */
+export type WithLocale<T> = T & { locale?: unknown };
+
+/** Idioma informado na entrada de uma action; ausente ou inválido → idioma padrão. */
+export function inputLocale(input: unknown): Locale {
+  return resolveLocale(
+    typeof input === "object" && input !== null ? (input as { locale?: unknown }).locale : undefined,
+  );
+}
+
 /** Converte um valor qualquer (ex.: campo de FormData) em idioma; inválido → idioma padrão. */
 export function resolveLocale(value: unknown): Locale {
   return hasLocale(value) ? value : DEFAULT_LOCALE;

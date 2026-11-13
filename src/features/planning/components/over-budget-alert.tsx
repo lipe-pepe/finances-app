@@ -6,7 +6,8 @@ import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useOverBudget } from "@/features/planning/hooks/use-over-budget";
 import type { PlanningSection } from "@/lib/planning";
-import { OVER_BUDGET_TITLE, overBudgetMessage } from "@/lib/planning-labels";
+import { useI18n } from "@/i18n/i18n-provider";
+import { overBudgetMessage } from "@/lib/planning-labels";
 
 type OverBudgetAlertProps = {
   section: PlanningSection;
@@ -16,6 +17,7 @@ type OverBudgetAlertProps = {
 
 /** Alerta exibido quando a soma da seção é estritamente maior que o valor planejado. */
 export function OverBudgetAlert({ section, revenueCents, totalCents }: OverBudgetAlertProps) {
+  const i18n = useI18n();
   const { isOver, excessCents } = useOverBudget(section, revenueCents, totalCents);
 
   if (!isOver) {
@@ -25,9 +27,9 @@ export function OverBudgetAlert({ section, revenueCents, totalCents }: OverBudge
   return (
     <Alert variant="destructive" className="rounded-xl border-transparent bg-danger-soft px-4 py-3.5">
       <TriangleAlert />
-      <AlertTitle>{OVER_BUDGET_TITLE}</AlertTitle>
+      <AlertTitle>{i18n.t("planning.overBudgetTitle")}</AlertTitle>
       <AlertDescription>
-        {overBudgetMessage(section, excessCents)}.
+        {overBudgetMessage(i18n, section, excessCents)}.
       </AlertDescription>
     </Alert>
   );

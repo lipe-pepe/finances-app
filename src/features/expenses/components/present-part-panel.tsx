@@ -17,7 +17,8 @@ import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { PartBudget } from "@/features/expenses/components/part-budget";
 import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
 import type { CategoryOption } from "@/features/planning/queries";
-import { PART_SELECT_LABEL, partOptionLabel } from "@/lib/part-labels";
+import { useI18n } from "@/i18n/i18n-provider";
+import { partOptionLabel } from "@/lib/part-labels";
 import { isOverBudget } from "@/lib/planning";
 import { PRESENT_PARTS, getPartCents, type PartCents, type PresentPart } from "@/lib/present-parts";
 
@@ -34,17 +35,18 @@ type PresentPartPanelProps = {
  * guardar a escolha), resumo da parte, formulário que cria o gasto na parte selecionada e a lista.
  */
 export function PresentPartPanel({ panels, categories, revenueCents, plannedCentsByPart }: PresentPartPanelProps) {
+  const i18n = useI18n();
   const selectId = useId();
   const [selectedPart, setSelectedPart] = useState<PresentPart>("essentials");
   const { parts } = useAllocation();
   const limits = getPartCents(revenueCents, parts);
   const optionLabel = (part: PresentPart) =>
-    partOptionLabel(part, isOverBudget(plannedCentsByPart[part], limits[part]));
+    partOptionLabel(i18n, part, isOverBudget(plannedCentsByPart[part], limits[part]));
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={selectId}>{PART_SELECT_LABEL}</Label>
+        <Label htmlFor={selectId}>{i18n.t("parts.select")}</Label>
         <Select value={selectedPart} onValueChange={(value) => setSelectedPart(value as PresentPart)}>
           <SelectTrigger id={selectId} className="min-h-11 w-full sm:w-64">
             <SelectValue>

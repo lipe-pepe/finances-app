@@ -11,8 +11,7 @@ import { SpendingSummary } from "@/features/control/components/spending-summary"
 import type { ActualExpenseItem } from "@/features/control/queries";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
-import { formatMonthLabel } from "@/lib/calendar";
-import { ALL_CATEGORIES_LABEL, MONTH_EXPENSES_TITLE } from "@/lib/control-labels";
+import { useI18n } from "@/i18n/i18n-provider";
 import {
   PRESENT_PARTS,
   buildPartSeries,
@@ -49,6 +48,7 @@ export function ControlDashboard({
   presentLimitCents,
   partLimitCents,
 }: ControlDashboardProps) {
+  const { t, formatMonth } = useI18n();
   const selectId = useId();
   const headingId = useId();
   const listHeadingId = useId();
@@ -84,16 +84,16 @@ export function ControlDashboard({
       <section aria-labelledby={headingId} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
-            {formatMonthLabel(today, "pt-BR")}
+            {formatMonth(today)}
           </h2>
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
-            <Label htmlFor={selectId}>Categoria</Label>
+            <Label htmlFor={selectId}>{t("control.categoryLabel")}</Label>
             <CategorySelect
               id={selectId}
               value={selection}
               onChange={setSelected}
               categories={categories}
-              emptyOption={{ value: ALL_CATEGORIES, label: ALL_CATEGORIES_LABEL }}
+              emptyOption={{ value: ALL_CATEGORIES, label: t("control.allCategories") }}
             />
           </div>
         </div>
@@ -109,12 +109,12 @@ export function ControlDashboard({
           series={view.series}
           parts={activePart ? [activePart] : PRESENT_PARTS}
           limits={partLimitCents}
-          monthLabel={formatMonthLabel(today, "pt-BR")}
+          monthLabel={formatMonth(today)}
         />
       </section>
       <section aria-labelledby={listHeadingId} className="flex flex-col gap-2 border-t pt-7">
         <h2 id={listHeadingId} className="text-lg font-semibold">
-          {MONTH_EXPENSES_TITLE}
+          {t("control.monthExpensesTitle")}
         </h2>
         <ActualExpenseList
           actualExpenses={view.items}

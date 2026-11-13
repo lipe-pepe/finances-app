@@ -9,9 +9,9 @@ import { Slider } from "@/components/ui/slider";
 import { saveAllocation } from "@/features/allocation/actions";
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
 import { runAction } from "@/lib/handle-action-result";
-import { formatBrl } from "@/lib/money";
+import { useI18n } from "@/i18n/i18n-provider";
 import { calculatePlannedCents, getGoalsPercentage } from "@/lib/planning";
-import { SECTION_LABELS } from "@/lib/planning-labels";
+import { sectionName } from "@/lib/planning-labels";
 
 type AllocationSliderProps = {
   revenueCents: number;
@@ -23,6 +23,8 @@ type AllocationSliderProps = {
  */
 export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
   const router = useRouter();
+  const i18n = useI18n();
+  const { t, formatMoney } = i18n;
   const { essentialPercentage, setEssentialPercentage, saveStatus, setSaveStatus, setParts } =
     useAllocation();
   // Identifica o salvamento mais recente: respostas de salvamentos antigos são ignoradas
@@ -52,19 +54,19 @@ export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
         <div className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2 font-semibold">
             <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-present" />
-            {SECTION_LABELS.expenses} {essentialPercentage}%
+            {sectionName(i18n, "expenses")} {essentialPercentage}%
           </span>
           <span data-testid="slider-value-expenses" className="pl-4.5 tabular-nums text-muted-foreground">
-            {formatBrl(calculatePlannedCents(revenueCents, essentialPercentage))}
+            {formatMoney(calculatePlannedCents(revenueCents, essentialPercentage))}
           </span>
         </div>
         <div className="flex min-w-0 flex-col items-end text-right">
           <span className="flex items-center gap-2 font-semibold">
             <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-future" />
-            {SECTION_LABELS.goals} {goalsPercentage}%
+            {sectionName(i18n, "goals")} {goalsPercentage}%
           </span>
           <span data-testid="slider-value-goals" className="tabular-nums text-muted-foreground">
-            {formatBrl(calculatePlannedCents(revenueCents, goalsPercentage))}
+            {formatMoney(calculatePlannedCents(revenueCents, goalsPercentage))}
           </span>
         </div>
       </div>
@@ -73,19 +75,22 @@ export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
         max={100}
         step={1}
         value={[essentialPercentage]}
-        aria-label={`Divisão entre ${SECTION_LABELS.expenses} e ${SECTION_LABELS.goals}`}
+        aria-label={t("allocation.sliderLabel", {
+          present: sectionName(i18n, "expenses"),
+          future: sectionName(i18n, "goals"),
+        })}
         className="[&_[data-slot=slider-range]]:bg-present [&_[data-slot=slider-track]]:bg-future"
         onValueChange={([value]) => setEssentialPercentage(value)}
         onValueCommit={([value]) => void save(value)}
       />
       <div className="flex min-h-7 items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
-        {saveStatus === "saving" && <span>Salvando…</span>}
-        {saveStatus === "saved" && <span>Salvo</span>}
+        {saveStatus === "saving" && <span>{t("common.saving")}</span>}
+        {saveStatus === "saved" && <span>{t("common.saved")}</span>}
         {saveStatus === "error" && (
           <>
-            <span className="text-destructive">Divisão não salva</span>
+            <span className="text-destructive">{t("allocation.notSaved")}</span>
             <Button variant="outline" size="xs" onClick={() => void save(essentialPercentage)}>
-              Tentar novamente
+              {t("common.retry")}
             </Button>
           </>
         )}

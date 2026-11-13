@@ -3,10 +3,10 @@ import { LOGIN_PATH } from "@/lib/auth-redirect";
 
 // Tratamento padronizado do retorno das Server Actions no cliente (formulários e slider)
 
-export const CONNECTION_ERROR_MESSAGE =
-  "Não foi possível salvar. Verifique sua conexão e tente novamente.";
-export const GENERIC_ERROR_MESSAGE = "Não foi possível concluir a operação. Tente novamente.";
-export const INVALID_CREDENTIALS_MESSAGE = "Email ou senha inválidos.";
+// Chaves das mensagens gerais (errors.*), traduzidas na tela com useI18n().t (feature 008, R7)
+export const CONNECTION_ERROR_MESSAGE = "errors.connection";
+export const GENERIC_ERROR_MESSAGE = "errors.generic";
+export const INVALID_CREDENTIALS_MESSAGE = "errors.invalidCredentials";
 
 type RouterLike = { push(href: string): void };
 
@@ -16,8 +16,11 @@ export type RunActionOptions<T> = {
   onValidationError?: (fieldErrors: Record<string, string[]>) => void;
 };
 
-/** Resultado para a UI: `message` é o texto a exibir, ou null quando não há o que exibir. */
-export type RunActionOutcome = { ok: boolean; message: string | null };
+/**
+ * Resultado para a UI: `messageKey` é a chave do texto a exibir (errors.*), ou null quando não há
+ * o que exibir.
+ */
+export type RunActionOutcome = { ok: boolean; messageKey: string | null };
 
 /**
  * Executa uma Server Action e traduz o resultado:
@@ -34,30 +37,30 @@ export async function runAction<T>(
   try {
     result = await action();
   } catch {
-    return { ok: false, message: CONNECTION_ERROR_MESSAGE };
+    return { ok: false, messageKey: CONNECTION_ERROR_MESSAGE };
   }
 
   // Uma action que chamou redirect() não devolve valor: a navegação já está em andamento
   if (!result) {
-    return { ok: true, message: null };
+    return { ok: true, messageKey: null };
   }
 
   if (result.ok) {
     options.onSuccess?.(result.data);
-    return { ok: true, message: null };
+    return { ok: true, messageKey: null };
   }
 
   switch (result.error.code) {
     case "UNAUTHENTICATED":
       options.router.push(LOGIN_PATH);
-      return { ok: false, message: null };
+      return { ok: false, messageKey: null };
     case "VALIDATION":
       options.onValidationError?.(result.error.fieldErrors);
-      return { ok: false, message: null };
+      return { ok: false, messageKey: null };
     case "INVALID_CREDENTIALS":
-      return { ok: false, message: INVALID_CREDENTIALS_MESSAGE };
+      return { ok: false, messageKey: INVALID_CREDENTIALS_MESSAGE };
     default:
-      return { ok: false, message: GENERIC_ERROR_MESSAGE };
+      return { ok: false, messageKey: GENERIC_ERROR_MESSAGE };
   }
 }
 

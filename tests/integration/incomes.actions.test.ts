@@ -21,6 +21,24 @@ describe("Server Actions de ganhos", () => {
   });
 
   describe("createIncome", () => {
+    it("interpreta o valor no formato do idioma informado (feature 008)", async () => {
+      const result = await createIncome({ name: "Bonus", amount: "1,234.56", locale: "en-US" });
+      expect(result.ok).toBe(true);
+      const rows = await prisma.income.findMany();
+      expect(rows[0].amount.toString()).toBe("1234.56");
+    });
+
+    it("rejeita o formato americano em pt-BR, sem idioma e com idioma inválido", async () => {
+      for (const locale of ["pt-BR", undefined, "xx"]) {
+        const result = await createIncome({ name: "Bônus", amount: "1,234.56", locale });
+        expect(result).toEqual({
+          ok: false,
+          error: { code: "VALIDATION", fieldErrors: { amount: ["validation.amountInvalid"] } },
+        });
+      }
+      expect(await prisma.income.count()).toBe(0);
+    });
+
     it("persiste o ganho do usuário logado", async () => {
       const result = await createIncome({ name: "Freelance", amount: "1.250,50" });
       expect(result.ok).toBe(true);
@@ -28,7 +46,7 @@ describe("Server Actions de ganhos", () => {
       expect(rows).toHaveLength(1);
       expect(rows[0].userId).toBe(users.userA);
       expect(rows[0].amount.toString()).toBe("1250.5");
-      expect(revalidatePath).toHaveBeenCalledWith("/planning");
+      expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
     });
 
     it("retorna VALIDATION e não persiste com entrada inválida", async () => {

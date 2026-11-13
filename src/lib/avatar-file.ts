@@ -9,7 +9,7 @@ export type AvatarType = (typeof AVATAR_TYPES)[number];
 /** Valor do atributo `accept` do campo de arquivo. */
 export const AVATAR_ACCEPT = AVATAR_TYPES.join(",");
 
-export const AVATAR_FILE_ERROR = "Use uma imagem JPG, PNG ou WebP de até 2 MB.";
+export const AVATAR_FILE_ERROR = "validation.avatarFile";
 
 const EXTENSIONS: Record<AvatarType, string> = {
   "image/jpeg": "jpg",

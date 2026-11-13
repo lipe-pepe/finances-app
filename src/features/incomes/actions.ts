@@ -6,11 +6,14 @@ import { fail, ok, validationError, type ActionResult } from "@/lib/action-resul
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction, isValidId } from "@/lib/server-action";
-import { incomeSchema, type IncomeInput } from "@/features/incomes/schemas";
+import { inputLocale, type WithLocale } from "@/i18n/locales";
+import { createIncomeSchema, type IncomeInput } from "@/features/incomes/schemas";
 
-export async function createIncome(input: IncomeInput): Promise<ActionResult<{ id: string }>> {
+export async function createIncome(
+  input: WithLocale<IncomeInput>,
+): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
-    const parsed = incomeSchema.safeParse(input);
+    const parsed = createIncomeSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
     const income = await prisma.income.create({
@@ -24,11 +27,11 @@ export async function createIncome(input: IncomeInput): Promise<ActionResult<{ i
 
 export async function updateIncome(
   id: string,
-  input: IncomeInput,
+  input: WithLocale<IncomeInput>,
 ): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
     if (!isValidId(id)) return fail({ code: "NOT_FOUND" });
-    const parsed = incomeSchema.safeParse(input);
+    const parsed = createIncomeSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
     // Filtro por userId: um id de outro usuário resulta em 0 linhas alteradas (NOT_FOUND)

@@ -11,6 +11,8 @@ import {
   isOverLimit,
 } from "@/lib/spending";
 
+import { getTestTranslator } from "../../setup/i18n";
+
 // Teste unitário rastreável à spec specs/003-spending-control/spec.md (Princípio II).
 
 function cents(value: string): number {
@@ -74,7 +76,7 @@ describe("Spec 003 — US3: planejado × gasto por categoria", () => {
   it("cenário 5 / FR-017: disponível negativo é destacado como acima do limite", () => {
     const available = getAvailableCents(cents("1.500,00"), cents("1.600,00"));
     expect(isOverLimit(available)).toBe(true);
-    expect(overLimitMessage(-available)).toBe("Acima do limite em R$ 100,00");
+    expect(overLimitMessage(getTestTranslator(), -available)).toBe("Acima do limite em R$ 100,00");
   });
 
   it("cenário 6 / FR-018: gráfico acumula o gasto dia a dia ao longo do mês", () => {

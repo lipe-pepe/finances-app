@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseBrlToCents } from "@/lib/money";
 import { calculatePlannedCents, getGoalsPercentage, isOverBudget } from "@/lib/planning";
-import {
-  SECTION_LABELS,
-  SECTION_TOTAL_LABELS,
-  TAB_LABELS,
-  overBudgetMessage,
-} from "@/lib/planning-labels";
+import { overBudgetMessage, sectionName, sectionTotalLabel, tabName } from "@/lib/planning-labels";
 import { PLANNING_TABS, buildPlanningTabUrl, parsePlanningTab } from "@/lib/planning-tab";
+import { getTestTranslator } from "../../setup/i18n";
+
+const pt = getTestTranslator();
 
 // Teste unitário rastreável à spec specs/002-planning-tabs/spec.md (Princípio II).
 
@@ -19,7 +17,7 @@ function cents(value: string): number {
 
 describe("Spec 002 — US1: navegação por abas", () => {
   it("cenário 1 / FR-001: três abas na ordem Receita, Momento Presente, Momento Futuro", () => {
-    expect(PLANNING_TABS.map((tab) => TAB_LABELS[tab])).toEqual([
+    expect(PLANNING_TABS.map((tab) => tabName(pt, tab))).toEqual([
       "Receita",
       "Momento Presente",
       "Momento Futuro",
@@ -27,16 +25,16 @@ describe("Spec 002 — US1: navegação por abas", () => {
   });
 
   it("cenário 1 / FR-006: sem aba no endereço, abre em Receita", () => {
-    expect(TAB_LABELS[parsePlanningTab(undefined)]).toBe("Receita");
+    expect(tabName(pt, parsePlanningTab(undefined))).toBe("Receita");
   });
 
   it("cenários 7 e 8 / FR-006: a aba do endereço é respeitada ao recarregar ou abrir link", () => {
-    expect(TAB_LABELS[parsePlanningTab("future")]).toBe("Momento Futuro");
-    expect(TAB_LABELS[parsePlanningTab("present")]).toBe("Momento Presente");
+    expect(tabName(pt, parsePlanningTab("future"))).toBe("Momento Futuro");
+    expect(tabName(pt, parsePlanningTab("present"))).toBe("Momento Presente");
   });
 
   it("edge case: aba inválida no endereço abre Receita", () => {
-    expect(TAB_LABELS[parsePlanningTab("xyz")]).toBe("Receita");
+    expect(tabName(pt, parsePlanningTab("xyz"))).toBe("Receita");
   });
 
   it("FR-006a: o endereço da aba Receita é o endereço limpo", () => {
@@ -49,20 +47,20 @@ describe("Spec 002 — US1: navegação por abas", () => {
 
 describe("Spec 002 — US2: novos nomes", () => {
   it("cenário 1 / FR-010: slider em 70% → 'Momento Presente 70%' e 'Momento Futuro 30%'", () => {
-    expect(`${SECTION_LABELS.expenses} 70%`).toBe("Momento Presente 70%");
-    expect(`${SECTION_LABELS.goals} ${getGoalsPercentage(70)}%`).toBe("Momento Futuro 30%");
+    expect(`${sectionName(pt, "expenses")} 70%`).toBe("Momento Presente 70%");
+    expect(`${sectionName(pt, "goals")} ${getGoalsPercentage(70)}%`).toBe("Momento Futuro 30%");
   });
 
   it("cenários 2 e 3 / FR-011: totais com os novos nomes", () => {
-    expect(SECTION_TOTAL_LABELS.expenses).toBe("Total do Momento Presente");
-    expect(SECTION_TOTAL_LABELS.goals).toBe("Total do Momento Futuro");
+    expect(sectionTotalLabel(pt, "expenses")).toBe("Total do Momento Presente");
+    expect(sectionTotalLabel(pt, "goals")).toBe("Total do Momento Futuro");
   });
 
   it("cenários 4 e 5 / FR-012: mensagens de alerta com os novos nomes", () => {
-    expect(overBudgetMessage("expenses", cents("100,00"))).toBe(
+    expect(overBudgetMessage(pt, "expenses", cents("100,00"))).toBe(
       "O Momento Presente excede o planejado em R$ 100,00",
     );
-    expect(overBudgetMessage("goals", cents("100,00"))).toBe(
+    expect(overBudgetMessage(pt, "goals", cents("100,00"))).toBe(
       "O Momento Futuro excede o planejado em R$ 100,00",
     );
   });
