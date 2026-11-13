@@ -18,16 +18,19 @@ de textos (research R7). Exemplos:
 | `"Categoria inexistente."` | `"validation.categoryMissing"` |
 | `"Use no máximo 50 caracteres."` | `"validation.maxLength"` |
 
-Os testes de integração existentes passam a comparar chaves.
+Os testes de integração existentes passam a comparar chaves. No cliente, `runAction` devolve
+`messageKey` (`errors.*`) em vez de texto, e o `FormFieldError` traduz as chaves de
+`fieldErrors`.
 
 ## Mudança transversal — campo `locale` nas actions com valores
 
 Actions que recebem valores monetários digitados (`createIncome`, `updateIncome`,
 `createExpense`, `updateExpense`, `createGoal`, `updateGoal`, `createActualExpense`,
-`updateActualExpense`) aceitam o campo `locale` no `FormData`:
+`updateActualExpense`) aceitam o campo `locale` no objeto de entrada (tipo `WithLocale<T>`; essas
+actions recebem objetos, não `FormData`):
 
-1. `resolveLocale(formData.get("locale"))`: `"pt-BR"` ou `"en-US"`; qualquer outro valor ou
-   ausência → `"pt-BR"` (compatível com chamadas antigas).
+1. `inputLocale(input)` → `resolveLocale(input.locale)`: `"pt-BR"` ou `"en-US"`; qualquer outro
+   valor ou ausência → `"pt-BR"` (compatível com chamadas antigas).
 2. O valor é validado com `createAmountSchema(locale)` (research R6). Ex.: `"1,234.56"` com
    `en-US` → 123456 centavos; o mesmo texto com `pt-BR` → `VALIDATION` / `validation.amountInvalid`.
 3. Nenhuma outra regra muda.

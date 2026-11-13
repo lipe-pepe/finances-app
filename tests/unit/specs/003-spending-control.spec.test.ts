@@ -3,7 +3,7 @@ import { createActualExpenseSchema } from "@/features/control/schemas";
 import { HOME_PATH, resolveAuthRedirect } from "@/lib/auth-redirect";
 import { getToday } from "@/lib/calendar";
 import { overLimitMessage } from "@/lib/control-labels";
-import { parseBrlToCents } from "@/lib/money";
+import { parseAmountToCents } from "@/lib/money";
 import { buildPlanningTabUrl } from "@/lib/planning-tab";
 import {
   buildCumulativeSeries,
@@ -16,7 +16,7 @@ import { getTestTranslator } from "../../setup/i18n";
 // Teste unitário rastreável à spec specs/003-spending-control/spec.md (Princípio II).
 
 function cents(value: string): number {
-  const result = parseBrlToCents(value);
+  const result = parseAmountToCents(value, "pt-BR");
   if (result === null) throw new Error(`Valor inválido no teste: ${value}`);
   return result;
 }

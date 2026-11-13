@@ -1,4 +1,4 @@
-# Finanças Pessoais
+# finances
 
 Plataforma de finanças pessoais com duas partes, acessadas pelos botões no topo:
 
@@ -23,7 +23,16 @@ Plataforma de finanças pessoais com duas partes, acessadas pelos botões no top
 - **Perfil** (`/profile`): no canto direito do cabeçalho, o avatar do usuário (foto ou
   iniciais, com borda cinza) abre um menu com **Perfil** e **Sair**. Na página de perfil o
   usuário vê e edita nome, sobrenome e foto (JPG, PNG ou WebP de até 2 MB); o email é exibido
-  só para leitura.
+  só para leitura. A **moeda** (Real brasileiro, Dólar americano, Dólar canadense, Libra esterlina
+  ou Euro; padrão Real) fica num seletor próprio, sempre editável: escolher outra moeda abre um
+  aviso de que nada será convertido e, ao confirmar, a troca é salva na hora.
+- **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
+  escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
+  `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
+  idioma usado no navegador (cookie `NEXT_LOCALE`), depois o idioma do navegador e, por fim,
+  pt-BR. O idioma não é salvo na conta. Idioma e moeda são independentes: os separadores seguem o
+  idioma e o símbolo segue a moeda (ex.: inglês com real → `R$1,500.00`). O único texto sem
+  tradução é o nome da plataforma, **finances**.
 
 O "hoje" e o "mês atual" usam o fuso `America/Sao_Paulo`, igual no navegador e no servidor.
 
@@ -136,12 +145,16 @@ do Supabase CLI no ambiente local.
 
 ```text
 prisma/                 schema, migrations (Prisma Migrate) e seed das categorias
-src/app/                rotas: / (redireciona), /control, /planning, /profile e /login
+src/app/[lang]/         rotas por idioma (pt-BR, en-US): / (redireciona), /control, /planning,
+                        /profile e /login
 src/features/<domínio>/ actions (Server Actions), schemas (Zod), consultas e componentes
                         (incomes, allocation, expenses, goals, planning, control, profile, auth)
 src/lib/                dinheiro em centavos, datas (fuso da aplicação), regras de planejamento
                         e do Controle, rotas, auth, Prisma, Supabase
-src/proxy.ts            renovação da sessão e redirecionamentos de autenticação
+src/i18n/               idiomas: dicionários pt-BR/en-US, rotas com idioma, getI18n (servidor),
+                        I18nProvider/useI18n (cliente) e seletor de idioma
+src/proxy.ts            renovação da sessão, idioma no endereço (cookie NEXT_LOCALE) e
+                        redirecionamentos de autenticação
 tests/unit/             testes unitários (Vitest + Testing Library)
 tests/integration/      testes de integração das Server Actions
 ```

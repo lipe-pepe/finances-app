@@ -200,12 +200,12 @@ salvamento automático ao confirmar.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T059 [P] Garantir `T022` (varredura de literais) e `T021` (paridade) verdes; mover para os dicionários qualquer texto restante encontrado (incluindo `title`/`aria-label` de ícones e mensagens de `console` visíveis ao usuário — `console.error` do servidor não é texto de UI)
-- [ ] T060 Remover `formatBrl`, `parseBrlToCents` e `formatDateBr` de `src/lib/money.ts`/`src/lib/calendar.ts` e qualquer `"R$"` literal restante em `src/` (o comentário de `MAX_AMOUNT_CENTS` pode citar o número sem moeda); `grep -rn "formatBrl\|parseBrlToCents\|R\\$" src` só retorna o dicionário/comentários
-- [ ] T061 [P] Atualizar `prisma/seed.ts` só se necessário (nomes de categorias continuam em português; conferir que todos têm `CategoryKey` e tradução em `dict.categories`)
-- [ ] T062 [P] Revisar acessibilidade: `<html lang>` correto em `/pt-BR` e `/en-US`; itens do seletor com `lang`; `AlertDialog` da moeda com foco inicial no botão de cancelar e foco devolvido ao seletor; contraste dos novos elementos nos dois temas (testes de `tests/unit/design/` verdes)
-- [ ] T063 [P] Atualizar o README (seção de funcionalidades/rotas) com os idiomas, o prefixo `/pt-BR` `/en-US`, o cookie `NEXT_LOCALE` e a moeda do perfil
-- [ ] T064 Criar `tests/unit/specs/008-i18n-currency.spec.test.ts` (rastreável à spec): FR-001/009 (`LOCALES`, `switchLocalePath`), FR-005/023 (`APP_NAME === "finances"`), FR-008 (`resolvePreferredLocale` com `fr-FR` → `pt-BR`), FR-004 (paridade de chaves), FR-013/014 (`CURRENCIES` e `DEFAULT_CURRENCY`), FR-020/021 (as 4 amostras de formatação do FR-021), FR-022 (`currencySchema` rejeita `"JPY"`), FR-025 (regra de cursor no CSS)
+- [X] T059 [P] Garantir `T022` (varredura de literais) e `T021` (paridade) verdes; mover para os dicionários qualquer texto restante encontrado (incluindo `title`/`aria-label` de ícones e mensagens de `console` visíveis ao usuário — `console.error` do servidor não é texto de UI)
+- [X] T060 Remover `formatBrl`, `parseBrlToCents` e `formatDateBr` de `src/lib/money.ts`/`src/lib/calendar.ts` e qualquer `"R$"` literal restante em `src/` (o comentário de `MAX_AMOUNT_CENTS` pode citar o número sem moeda); `grep -rn "formatBrl\|parseBrlToCents\|R\\$" src` só retorna o dicionário/comentários
+- [X] T061 [P] Atualizar `prisma/seed.ts` só se necessário (nomes de categorias continuam em português; conferir que todos têm `CategoryKey` e tradução em `dict.categories`)
+- [X] T062 [P] Revisar acessibilidade: `<html lang>` correto em `/pt-BR` e `/en-US`; itens do seletor com `lang`; `AlertDialog` da moeda com foco inicial no botão de cancelar e foco devolvido ao seletor; contraste dos novos elementos nos dois temas (testes de `tests/unit/design/` verdes)
+- [X] T063 [P] Atualizar o README (seção de funcionalidades/rotas) com os idiomas, o prefixo `/pt-BR` `/en-US`, o cookie `NEXT_LOCALE` e a moeda do perfil
+- [X] T064 Criar `tests/unit/specs/008-i18n-currency.spec.test.ts` (rastreável à spec): FR-001/009 (`LOCALES`, `switchLocalePath`), FR-005/023 (`APP_NAME === "finances"`), FR-008 (`resolvePreferredLocale` com `fr-FR` → `pt-BR`), FR-004 (paridade de chaves), FR-013/014 (`CURRENCIES` e `DEFAULT_CURRENCY`), FR-020/021 (as 4 amostras de formatação do FR-021), FR-022 (`currencySchema` rejeita `"JPY"`), FR-025 (regra de cursor no CSS)
 - [ ] T065 Rodar `npm run test:unit`, `npm run test:integration`, `npx tsc --noEmit`, `npm run lint` e `npm run build`; executar o quickstart completo (passos 1–10) e registrar o resultado no relatório final
 
 ---

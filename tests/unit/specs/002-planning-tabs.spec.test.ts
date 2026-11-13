@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseBrlToCents } from "@/lib/money";
+import { parseAmountToCents } from "@/lib/money";
 import { calculatePlannedCents, getGoalsPercentage, isOverBudget } from "@/lib/planning";
 import { overBudgetMessage, sectionName, sectionTotalLabel, tabName } from "@/lib/planning-labels";
 import { PLANNING_TABS, buildPlanningTabUrl, parsePlanningTab } from "@/lib/planning-tab";
@@ -10,7 +10,7 @@ const pt = getTestTranslator();
 // Teste unitário rastreável à spec specs/002-planning-tabs/spec.md (Princípio II).
 
 function cents(value: string): number {
-  const result = parseBrlToCents(value);
+  const result = parseAmountToCents(value, "pt-BR");
   if (result === null) throw new Error(`Valor inválido no teste: ${value}`);
   return result;
 }

@@ -5,13 +5,11 @@ import {
   centsToInputString,
   decimalToCents,
   currencySymbol,
-  formatBrl,
   formatMoney,
   parseAmountToCents,
-  parseBrlToCents,
 } from "@/lib/money";
 
-describe("parseBrlToCents", () => {
+describe("parseAmountToCents em pt-BR", () => {
   it.each([
     ["1.234,56", 123456],
     ["1234,56", 123456],
@@ -24,18 +22,18 @@ describe("parseBrlToCents", () => {
     ["999.999.999,99", 99_999_999_999],
     ["1.234", 123400],
   ])("converte %s em %i centavos", (input, expected) => {
-    expect(parseBrlToCents(input)).toBe(expected);
+    expect(parseAmountToCents(input, "pt-BR")).toBe(expected);
   });
 
   it.each(["", "abc", "-1", "-10,00", "1,234", "1.234.56", "12,3a", "1,", ",50", "1..000"])(
     "rejeita %j",
     (input) => {
-      expect(parseBrlToCents(input)).toBeNull();
+      expect(parseAmountToCents(input, "pt-BR")).toBeNull();
     },
   );
 
   it("aceita zero sintaticamente (a regra de > 0 fica no schema)", () => {
-    expect(parseBrlToCents("0")).toBe(0);
+    expect(parseAmountToCents("0", "pt-BR")).toBe(0);
   });
 });
 
@@ -58,14 +56,14 @@ describe("conversões", () => {
   });
 });
 
-describe("formatBrl", () => {
+describe("formatMoney em pt-BR com BRL", () => {
   it("formata no padrão monetário brasileiro", () => {
-    expect(formatBrl(123456)).toBe("R$ 1.234,56");
-    expect(formatBrl(0)).toBe("R$ 0,00");
+    expect(formatMoney(123456, "pt-BR", "BRL")).toBe("R$ 1.234,56");
+    expect(formatMoney(0, "pt-BR", "BRL")).toBe("R$ 0,00");
   });
 
   it("soma centavos exatamente (R$ 0,10 + R$ 0,20 = R$ 0,30)", () => {
-    expect(formatBrl(10 + 20)).toBe("R$ 0,30");
+    expect(formatMoney(10 + 20, "pt-BR", "BRL")).toBe("R$ 0,30");
   });
 });
 

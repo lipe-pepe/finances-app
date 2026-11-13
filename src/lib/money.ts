@@ -62,11 +62,6 @@ export function parseAmountToCents(input: string, locale: Locale): number | null
   return Number(parts.integerPart) * 100 + Number(parts.fractionPart.padEnd(2, "0"));
 }
 
-/** Atalho legado em pt-BR; removido ao fim da feature 008 (T060). */
-export function parseBrlToCents(input: string): number | null {
-  return parseAmountToCents(input, "pt-BR");
-}
-
 /** Converte centavos para a string decimal usada pelo banco (ex.: 123456 → "1234.56"). */
 export function centsToDecimalString(cents: number): string {
   const integerPart = Math.floor(cents / 100);
@@ -119,9 +114,4 @@ export function currencySymbol(locale: Locale, currency: Currency): string {
     .formatToParts(0)
     .find(({ type }) => type === "currency");
   return part?.value ?? currency;
-}
-
-/** Atalho legado em pt-BR/BRL; removido ao fim da feature 008 (T060). */
-export function formatBrl(cents: number): string {
-  return formatMoney(cents, "pt-BR", "BRL");
 }
