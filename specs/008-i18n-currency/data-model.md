@@ -26,8 +26,8 @@ Demais campos inalterados (ver `specs/005-user-profile/data-model.md`). As const
 políticas RLS existentes (`profiles_*_own`) já cobrem a nova coluna; nenhuma política nova.
 
 **Migração** `prisma/migrations/20261113000000_profile_currency/migration.sql` (Prisma Migrate):
-`CREATE TYPE "Currency" AS ENUM ('BRL','USD','CAD','GBP','EUR');` +
-`ALTER TABLE "profiles" ADD COLUMN "currency" "Currency" NOT NULL DEFAULT 'BRL';`.
+`CREATE TYPE "currency" AS ENUM ('BRL','USD','CAD','GBP','EUR');` (enum Prisma `Currency` com `@@map("currency")`, como `present_part`) +
+`ALTER TABLE "profiles" ADD COLUMN "currency" "currency" NOT NULL DEFAULT 'BRL';`.
 
 **Acesso via Prisma**: `updateCurrency` grava com
 `upsert({ where: { userId }, create: { userId, currency }, update: { currency } })` — a linha pode

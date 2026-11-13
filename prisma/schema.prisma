@@ -112,7 +112,20 @@ model Profile {
   firstName  String?  @map("first_name") @db.VarChar(50)
   lastName   String?  @map("last_name") @db.VarChar(50)
   avatarPath String?  @map("avatar_path")
+  // Moeda de exibição dos valores (feature 008); trocar a moeda não converte nenhum valor
+  currency   Currency @default(BRL)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("profiles")
+}
+
+// Moedas disponíveis no perfil (feature 008, FR-013); a ordem é a de exibição no seletor
+enum Currency {
+  BRL
+  USD
+  CAD
+  GBP
+  EUR
+
+  @@map("currency")
 }
