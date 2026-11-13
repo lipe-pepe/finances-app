@@ -48,6 +48,8 @@ describe("Server Actions de gastos essenciais", () => {
     expect(rows[0].amount.toString()).toBe("1500");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("interpreta o valor no idioma informado (feature 008)", async () => {

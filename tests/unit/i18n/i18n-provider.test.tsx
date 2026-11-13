@@ -8,7 +8,7 @@ function Probe() {
   const localized = useLocalizedPath();
   return (
     <p>
-      {t("nav.planning")}|{formatMoney(150000)}|{currencySymbol()}|{formatMonth("2026-11-13")}|
+      {t("planning.title")}|{formatMoney(150000)}|{currencySymbol()}|{formatMonth("2026-11-13")}|
       {localized("/profile")}|{t("chave.inexistente")}
     </p>
   );

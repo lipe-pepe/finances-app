@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { PLANNING_ROUTE } from "@/lib/app-routes";
+import { PLANNING_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { fail, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { centsToDecimalString } from "@/lib/money";
 import { currentPlanningMonthDate } from "@/lib/planning-month";
@@ -28,6 +28,8 @@ export async function createIncome(
       select: { id: true },
     });
     revalidatePath(PLANNING_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id: income.id });
   });
 }
@@ -50,6 +52,8 @@ export async function updateIncome(
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidatePath(PLANNING_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -65,6 +69,8 @@ export async function deleteIncome(id: string): Promise<ActionResult> {
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidatePath(PLANNING_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok();
   });
 }

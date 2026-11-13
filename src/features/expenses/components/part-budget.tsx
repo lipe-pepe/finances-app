@@ -7,7 +7,7 @@ import { cn } from "cn";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UsageBar } from "@/components/usage-bar";
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
-import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
+import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import { useI18n } from "@/i18n/i18n-provider";
 import { partExcessMessage, partName, partPlannedLabel } from "@/lib/part-labels";
 import { getExcessCents, isOverBudget } from "@/lib/planning";

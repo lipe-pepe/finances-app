@@ -170,3 +170,9 @@ export async function getPlanningMonths(userId: string): Promise<PlanningMonths>
   const months = rows.map((row) => fromDbDate(row.month));
   return { months, firstPlannedMonth: months.at(-1) ?? null };
 }
+
+/** Categorias globais em ordem alfabética (pt-BR), para os seletores de categoria. */
+export async function getCategoryOptions(): Promise<CategoryOption[]> {
+  const rows = await prisma.category.findMany({ select: { id: true, name: true } });
+  return rows.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+}

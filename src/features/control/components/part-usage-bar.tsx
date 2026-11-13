@@ -3,7 +3,7 @@
 
 import { cn } from "cn";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
+import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import { useI18n } from "@/i18n/i18n-provider";
 import { partName, partPercentLabel, partToggleLabel } from "@/lib/part-labels";
 import {

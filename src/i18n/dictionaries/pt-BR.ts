@@ -26,9 +26,6 @@ export const ptBR = {
       "en-US": "EN",
     },
   },
-  header: {
-    sections: "Seções",
-  },
   common: {
     save: "Salvar",
     saving: "Salvando…",
@@ -234,10 +231,6 @@ export const ptBR = {
     other: "Outros",
     none: "Sem categoria",
     placeholder: "Selecione",
-  },
-  nav: {
-    planning: "Planejamento",
-    control: "Controle",
   },
   validation: {
     nameRequired: "Informe o nome.",

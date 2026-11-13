@@ -178,18 +178,23 @@ describe("ActualExpenseForm", () => {
     expect(screen.getByLabelText("Nome do gasto")).toHaveValue("Mercado");
   });
 
-  it("tem o campo Parte com Gastos Essenciais marcado e envia a parte escolhida (FR-015)", async () => {
+  it("escolhe a Parte num select, com Gastos Essenciais padrão, e envia a escolhida (FR-015 da 009)", async () => {
     createActualExpense.mockResolvedValue({ ok: true, data: { id: "a2" } });
     render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
-    expect(screen.getByRole("radio", { name: "Gastos Essenciais" })).toBeChecked();
+    const partSelect = screen.getByRole("combobox", { name: "Parte" });
+    expect(partSelect).toHaveTextContent("Gastos Essenciais");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Nome do gasto"), "Livro");
     await userEvent.type(screen.getByLabelText("Valor (R$)"), "80");
     await chooseCategory("Alimentação");
     fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-11-05" } });
-    await userEvent.click(screen.getByRole("radio", { name: "Educação" }));
+    await userEvent.click(partSelect);
+    await userEvent.click(await screen.findByRole("option", { name: "Educação" }));
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
     expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "education" }));
-    await waitFor(() => expect(screen.getByRole("radio", { name: "Gastos Essenciais" })).toBeChecked());
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Parte" })).toHaveTextContent("Gastos Essenciais"),
+    );
   });
 });
 

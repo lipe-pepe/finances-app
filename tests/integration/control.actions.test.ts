@@ -74,6 +74,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(rows[0].amount.toString()).toBe("230.5");
     expect(fromDbDate(rows[0].spentOn)).toBe("2026-11-09");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("recusa data fora do mês atual sem gravar nada", async () => {
@@ -141,6 +143,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(row.amount.toString()).toBe("45.1");
     expect(fromDbDate(row.spentOn)).toBe("2026-11-08");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("recusa edição com data fora do mês atual", async () => {
@@ -169,6 +173,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     await expect(deleteActualExpense(id)).resolves.toEqual({ ok: true, data: undefined });
     expect(await prisma.actualExpense.count()).toBe(0);
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("retorna NOT_FOUND para gasto de outro usuário ou id malformado, sem alterar nada", async () => {

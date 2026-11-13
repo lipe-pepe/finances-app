@@ -71,14 +71,14 @@ sem ele, registrar no commit e no relatório.
 ### Tests
 
 - [X] T006 [P] [US1] Atualizar `tests/unit/lib/auth-redirect.test.ts`: logado em `/` → `null` (fica na Home); logado em `/login` → `/`; sem sessão em `/` → `/login`; `HOME_PATH === "/"`
-- [ ] T007 [P] [US1] Criar `tests/integration/home.queries.test.ts`: `getHomeMonthData(user, "2026-11-01", "2026-11-13")` com ganho → `status: "open"`, gastos só de novembro e `limits` iguais aos de `getMonthLimits`; mesmo valor de Disponível do `getControlData` (SC-004); isolamento entre A e B
-- [ ] T008 [P] [US1] Criar `tests/unit/components/home-view.test.tsx` (status `open`): mostra o select com "Novembro de 2026", sem FECHADO; mostra `MonthOverview`; não tem lista de gastos nem select de categoria (FR-013); ativar uma parte filtra o painel
+- [X] T007 [P] [US1] Criar `tests/integration/home.queries.test.ts`: `getHomeMonthData(user, "2026-11-01", "2026-11-13")` com ganho → `status: "open"`, gastos só de novembro e `limits` iguais aos de `getMonthLimits`; mesmo valor de Disponível do `getControlData` (SC-004); isolamento entre A e B
+- [X] T008 [P] [US1] Criar `tests/unit/components/home-view.test.tsx` (status `open`): mostra o select com "Novembro de 2026", sem FECHADO; mostra `MonthOverview`; não tem lista de gastos nem select de categoria (FR-013); ativar uma parte filtra o painel
 
 ### Implementation
 
-- [ ] T009 [US1] Criar `src/features/home/queries.ts` (`server-only`) com `HomeMonthStatus`, `HomeMonthData` (data-model.md) e `getHomeMonthData(userId, month, today)`: `status` = `"open"` | `"unplanned"` | `"closed"` | `"closedUnplanned"` pela tabela de data-model.md (`isClosedMonth` + `getMonthLimits(...).hasPlanning`), `actualExpenses` via `getActualExpensesOfMonth`; até T007 passar
-- [ ] T010 [US1] Criar `src/features/home/components/home-view.tsx` (`"use client"` com justificativa: mês selecionado, cache e parte ativa) com props `{ today, currentMonth, months, current: HomeMonthData, categories }`; nesta tarefa, só o status `open`: select de mês (shadcn `Select`, rótulo `home.monthLabel`, opções com `formatPlanningMonth`), `MonthOverview` com estado `activePart` e, à direita (≥ 720 px), o `ActualExpenseForm mode="create"` num card com o título "Registrar gasto" (`control.registerSheetTitle`); layout de `docs/design/home/screens/Home.dc.html`; até T008 passar
-- [ ] T011 [US1] Reescrever `src/app/[lang]/page.tsx` como a Home: `requireUserId`, `today = getToday(new Date())`, `getHomeMonthData`, `getHomeMonths` (de T021; até lá `[toPlanningMonth(today)]`), categorias, `<AppHeader />` e `<HomeView … />`; `generateMetadata` com o título `finances`
+- [X] T009 [US1] Criar `src/features/home/queries.ts` (`server-only`) com `HomeMonthStatus`, `HomeMonthData` (data-model.md) e `getHomeMonthData(userId, month, today)`: `status` = `"open"` | `"unplanned"` | `"closed"` | `"closedUnplanned"` pela tabela de data-model.md (`isClosedMonth` + `getMonthLimits(...).hasPlanning`), `actualExpenses` via `getActualExpensesOfMonth`; até T007 passar
+- [X] T010 [US1] Criar `src/features/home/components/home-view.tsx` (`"use client"` com justificativa: mês selecionado, cache e parte ativa) com props `{ today, currentMonth, months, current: HomeMonthData, categories }`; nesta tarefa, só o status `open`: select de mês (shadcn `Select`, rótulo `home.monthLabel`, opções com `formatPlanningMonth`), `MonthOverview` com estado `activePart` e, à direita (≥ 720 px), o `ActualExpenseForm mode="create"` num card com o título "Registrar gasto" (`control.registerSheetTitle`); layout de `docs/design/home/screens/Home.dc.html`; até T008 passar
+- [X] T011 [US1] Reescrever `src/app/[lang]/page.tsx` como a Home: `requireUserId`, `today = getToday(new Date())`, `getHomeMonthData`, `getHomeMonths` (de T021; até lá `[toPlanningMonth(today)]`), categorias, `<AppHeader />` e `<HomeView … />`; `generateMetadata` com o título `finances`
 - [X] T012 [US1] Em `src/lib/auth-redirect.ts`, logado em `/` deixa de redirecionar e logado em `/login` vai para `HOME_PATH` (`/`); em `src/features/auth/actions.ts`, `signIn` redireciona para `HOME_PATH`; até T006 passar
 - [X] T013 [US1] Ajustar os testes que assumiam o Controle como página inicial: `tests/unit/specs/003-spending-control.spec.test.ts` (FR-003 da 003 passa a ser histórico; comentar a mudança de destino da feature 009) e `tests/integration/auth.actions.test.ts` (redirect do login para `/`)
 
@@ -92,13 +92,13 @@ sem ele, registrar no commit e no relatório.
 
 **Independent Test**: quickstart passo 4.
 
-- [ ] T014 [P] [US2] Escrever `tests/unit/components/part-select.test.tsx`: rótulo "Parte"/"Part", opções Gastos Essenciais, Educação e Livre na ordem de `PRESENT_PARTS`, cada uma com o ponto de cor; mostra a mensagem de erro traduzida; operável por teclado
-- [ ] T015 [P] [US2] Atualizar `tests/unit/components/actual-expense-form.test.tsx`: a Parte é escolhida num combobox (não mais rádios) e o valor enviado continua `part: "education"` etc.
-- [ ] T016 [P] [US2] Integração: em `tests/integration/control.actions.test.ts`, criar/editar/apagar gasto realizado revalida também `("/[lang]", "page")`; idem em `incomes`, `expenses` e `goals` (`tests/integration/*.actions.test.ts`)
-- [ ] T017 [US2] Mover `PART_DOT_CLASSES` de `src/features/planning/components/part-picker.tsx` para `src/features/planning/components/part-colors.ts` e ajustar todos os imports (`part-badge.tsx`, `present-split-slider.tsx`, `part-budget.tsx`, `present-part-panel.tsx`, `part-usage-bar.tsx`, `spending-chart.tsx`)
-- [ ] T018 [US2] Criar `src/features/planning/components/part-select.tsx` (`"use client"` com justificativa: campo controlado do React Hook Form) com `Select` do shadcn, ponto de cor + nome (`partName`), `FormFieldError`, alvo de 44 px; trocar o `PartPicker` por `PartSelect` via `Controller` em `src/features/control/components/actual-expense-form.tsx`; apagar `src/features/planning/components/part-picker.tsx` e `tests/unit/components/part-picker.test.tsx`; até T014 e T015 passarem
-- [ ] T019 [US2] Na Home: envolver o conteúdo de `HomeView` em `ActualExpenseSheetProvider` (categorias) e mostrar `RegisterExpenseButton` abaixo de 720 px no status `open` (mesmo comportamento do Controle); o card do formulário só em telas largas
-- [ ] T020 [US2] Acrescentar `revalidatePath(HOME_ROUTE, "page")` em `src/features/control/actions.ts` (3 actions), `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts` e `src/features/goals/actions.ts`; garantir em `HomeView` que os dados do mês atual vêm sempre das props (atualizadas pela revalidação); até T016 passar
+- [X] T014 [P] [US2] Escrever `tests/unit/components/part-select.test.tsx`: rótulo "Parte"/"Part", opções Gastos Essenciais, Educação e Livre na ordem de `PRESENT_PARTS`, cada uma com o ponto de cor; mostra a mensagem de erro traduzida; operável por teclado
+- [X] T015 [P] [US2] Atualizar `tests/unit/components/actual-expense-form.test.tsx`: a Parte é escolhida num combobox (não mais rádios) e o valor enviado continua `part: "education"` etc.
+- [X] T016 [P] [US2] Integração: em `tests/integration/control.actions.test.ts`, criar/editar/apagar gasto realizado revalida também `("/[lang]", "page")`; idem em `incomes`, `expenses` e `goals` (`tests/integration/*.actions.test.ts`)
+- [X] T017 [US2] Mover `PART_DOT_CLASSES` de `src/features/planning/components/part-picker.tsx` para `src/features/planning/components/part-colors.ts` e ajustar todos os imports (`part-badge.tsx`, `present-split-slider.tsx`, `part-budget.tsx`, `present-part-panel.tsx`, `part-usage-bar.tsx`, `spending-chart.tsx`)
+- [X] T018 [US2] Criar `src/features/planning/components/part-select.tsx` (`"use client"` com justificativa: campo controlado do React Hook Form) com `Select` do shadcn, ponto de cor + nome (`partName`), `FormFieldError`, alvo de 44 px; trocar o `PartPicker` por `PartSelect` via `Controller` em `src/features/control/components/actual-expense-form.tsx`; apagar `src/features/planning/components/part-picker.tsx` e `tests/unit/components/part-picker.test.tsx`; até T014 e T015 passarem
+- [X] T019 [US2] Na Home: envolver o conteúdo de `HomeView` em `ActualExpenseSheetProvider` (categorias) e mostrar `RegisterExpenseButton` abaixo de 720 px no status `open` (mesmo comportamento do Controle); o card do formulário só em telas largas
+- [X] T020 [US2] Acrescentar `revalidatePath(HOME_ROUTE, "page")` em `src/features/control/actions.ts` (3 actions), `src/features/incomes/actions.ts`, `src/features/expenses/actions.ts` e `src/features/goals/actions.ts`; garantir em `HomeView` que os dados do mês atual vêm sempre das props (atualizadas pela revalidação); até T016 passar
 
 **Checkpoint**: US2 completa.
 
@@ -110,12 +110,12 @@ sem ele, registrar no commit e no relatório.
 
 **Independent Test**: quickstart passo 5.
 
-- [ ] T021 [P] [US3] Em `tests/integration/home.queries.test.ts`: `getHomeMonths(user, "2026-11-13")` sem ganhos → `["2026-11-01"]`; com ganhos em setembro e novembro → `["2026-11-01", "2026-10-01", "2026-09-01"]` (outubro pulado incluído); `getHomeMonthData` de outubro com ganho → `status: "closed"` e limites de outubro; sem ganho → `"closedUnplanned"`
-- [ ] T022 [P] [US3] Criar `tests/integration/home.actions.test.ts` para `loadHomeMonth`: mês da lista → `ok` com `HomeMonthData`; mês fora da lista (futuro, antes do primeiro planejado, formato inválido) → `NOT_FOUND`; sem sessão → `UNAUTHENTICATED`; usuário B não lê dados de A
-- [ ] T023 [P] [US3] Em `tests/unit/components/home-view.test.tsx` (action mockada): escolher outubro chama `loadHomeMonth("2026-10-01")`, mostra FECHADO, o painel de outubro e, no lugar do formulário, o aviso de mês fechado e "Ir para Novembro de 2026"; o botão volta para novembro sem nova chamada; trocar de mês zera a parte ativa; falha da action mostra `errors.generic` e mantém o mês anterior; nenhum `router.replace`/mudança de endereço
-- [ ] T024 [US3] Implementar `getHomeMonths(userId, today)` em `src/features/home/queries.ts` (do `firstPlannedMonth` de `getPlanningMonths` até `toPlanningMonth(today)`, mês a mês, decrescente) e usar em `src/app/[lang]/page.tsx`; até T021 passar
-- [ ] T025 [US3] Criar `src/features/home/actions.ts` com `loadHomeMonth(month: unknown)` (`"use server"`, `authenticatedAction`, valida contra `getHomeMonths(userId, getToday(new Date()))`, devolve `getHomeMonthData`); até T022 passar
-- [ ] T026 [US3] Em `HomeView`: estado `selectedMonth` + cache `loaded`; ao trocar para mês ≠ atual chama `loadHomeMonth` (select desabilitado e `aria-busy` enquanto carrega); selo `home.closedBadge` ao lado do select quando fechado; status `closed`: `MonthOverview` + card `home.closedNotice` com botão `home.goToCurrent` no lugar do formulário e sem botão fixo no celular (`src/features/home/components/home-month-states.tsx`); até T023 passar
+- [X] T021 [P] [US3] Em `tests/integration/home.queries.test.ts`: `getHomeMonths(user, "2026-11-13")` sem ganhos → `["2026-11-01"]`; com ganhos em setembro e novembro → `["2026-11-01", "2026-10-01", "2026-09-01"]` (outubro pulado incluído); `getHomeMonthData` de outubro com ganho → `status: "closed"` e limites de outubro; sem ganho → `"closedUnplanned"`
+- [X] T022 [P] [US3] Criar `tests/integration/home.actions.test.ts` para `loadHomeMonth`: mês da lista → `ok` com `HomeMonthData`; mês fora da lista (futuro, antes do primeiro planejado, formato inválido) → `NOT_FOUND`; sem sessão → `UNAUTHENTICATED`; usuário B não lê dados de A
+- [X] T023 [P] [US3] Em `tests/unit/components/home-view.test.tsx` (action mockada): escolher outubro chama `loadHomeMonth("2026-10-01")`, mostra FECHADO, o painel de outubro e, no lugar do formulário, o aviso de mês fechado e "Ir para Novembro de 2026"; o botão volta para novembro sem nova chamada; trocar de mês zera a parte ativa; falha da action mostra `errors.generic` e mantém o mês anterior; nenhum `router.replace`/mudança de endereço
+- [X] T024 [US3] Implementar `getHomeMonths(userId, today)` em `src/features/home/queries.ts` (do `firstPlannedMonth` de `getPlanningMonths` até `toPlanningMonth(today)`, mês a mês, decrescente) e usar em `src/app/[lang]/page.tsx`; até T021 passar
+- [X] T025 [US3] Criar `src/features/home/actions.ts` com `loadHomeMonth(month: unknown)` (`"use server"`, `authenticatedAction`, valida contra `getHomeMonths(userId, getToday(new Date()))`, devolve `getHomeMonthData`); até T022 passar
+- [X] T026 [US3] Em `HomeView`: estado `selectedMonth` + cache `loaded`; ao trocar para mês ≠ atual chama `loadHomeMonth` (select desabilitado e `aria-busy` enquanto carrega); selo `home.closedBadge` ao lado do select quando fechado; status `closed`: `MonthOverview` + card `home.closedNotice` com botão `home.goToCurrent` no lugar do formulário e sem botão fixo no celular (`src/features/home/components/home-month-states.tsx`); até T023 passar
 
 **Checkpoint**: US3 completa.
 
@@ -127,8 +127,8 @@ sem ele, registrar no commit e no relatório.
 
 **Independent Test**: quickstart passo 6.
 
-- [ ] T027 [P] [US4] Em `tests/unit/components/home-view.test.tsx`: status `unplanned` → "Faça o planejamento de novembro" e link "Planejar" para `/pt-BR/planning`, sem painel e sem formulário; em en-US "Plan November"; status `closedUnplanned` → FECHADO e "Este mês não foi planejado.", sem botão Planejar; atalhos visíveis nos dois casos
-- [ ] T028 [US4] Implementar os cards `unplanned` (`planning.planMonth` com `monthInSentence` + link-botão `home.planButton` para `useLocalizedPath()(PLANNING_PATH)`) e `closedUnplanned` (`home.notPlanned`) em `src/features/home/components/home-month-states.tsx` e usá-los em `HomeView`; layout de `docs/design/home/screens/HomeNoPlan.dc.html`; até T027 passar
+- [X] T027 [P] [US4] Em `tests/unit/components/home-view.test.tsx`: status `unplanned` → "Faça o planejamento de novembro" e link "Planejar" para `/pt-BR/planning`, sem painel e sem formulário; em en-US "Plan November"; status `closedUnplanned` → FECHADO e "Este mês não foi planejado.", sem botão Planejar; atalhos visíveis nos dois casos
+- [X] T028 [US4] Implementar os cards `unplanned` (`planning.planMonth` com `monthInSentence` + link-botão `home.planButton` para `useLocalizedPath()(PLANNING_PATH)`) e `closedUnplanned` (`home.notPlanned`) em `src/features/home/components/home-month-states.tsx` e usá-los em `HomeView`; layout de `docs/design/home/screens/HomeNoPlan.dc.html`; até T027 passar
 
 **Checkpoint**: US4 completa.
 
@@ -140,10 +140,10 @@ sem ele, registrar no commit e no relatório.
 
 **Independent Test**: quickstart passos 2 e 7.
 
-- [ ] T029 [P] [US5] Atualizar `tests/unit/components/app-header.test.tsx`: sem `navigation` "Seções"; o link "finances" aponta para `/pt-BR` (e `/en-US` em inglês); seletor de idioma e avatar continuam; remover os casos de página atual destacada
-- [ ] T030 [P] [US5] Criar `tests/unit/components/home-shortcuts.test.tsx`: `nav` com rótulo "Atalhos", links "Acessar planejamento" → `/pt-BR/planning` e "Ver controle completo" → `/pt-BR/control`, alvos ≥ 44 px, 2 colunas em telas largas (classe de grid) e 1 no celular
-- [ ] T031 [US5] Em `src/features/planning/components/app-header.tsx`: remover o `<nav>` e a prop `current`; envolver logo + `APP_NAME` em `<Link href={localizePath(HOME_PATH)}>`; atualizar `src/app/[lang]/planning/page.tsx`, `control/page.tsx` e `profile/page.tsx` para `<AppHeader />`; remover `header.sections` e `nav.*` dos dicionários se ficarem sem uso (e a varredura/paridade continuarem verdes); até T029 passar
-- [ ] T032 [US5] Criar `src/features/home/components/home-shortcuts.tsx` (Server Component, `getI18n`) com os dois atalhos (ícone, texto, seta; layout de `docs/design/home/screens/Home.dc.html`) e renderizá-lo no fim de `src/app/[lang]/page.tsx`, fora do `HomeView`; até T030 passar
+- [X] T029 [P] [US5] Atualizar `tests/unit/components/app-header.test.tsx`: sem `navigation` "Seções"; o link "finances" aponta para `/pt-BR` (e `/en-US` em inglês); seletor de idioma e avatar continuam; remover os casos de página atual destacada
+- [X] T030 [P] [US5] Criar `tests/unit/components/home-shortcuts.test.tsx`: `nav` com rótulo "Atalhos", links "Acessar planejamento" → `/pt-BR/planning` e "Ver controle completo" → `/pt-BR/control`, alvos ≥ 44 px, 2 colunas em telas largas (classe de grid) e 1 no celular
+- [X] T031 [US5] Em `src/features/planning/components/app-header.tsx`: remover o `<nav>` e a prop `current`; envolver logo + `APP_NAME` em `<Link href={localizePath(HOME_PATH)}>`; atualizar `src/app/[lang]/planning/page.tsx`, `control/page.tsx` e `profile/page.tsx` para `<AppHeader />`; remover `header.sections` e `nav.*` dos dicionários se ficarem sem uso (e a varredura/paridade continuarem verdes); até T029 passar
+- [X] T032 [US5] Criar `src/features/home/components/home-shortcuts.tsx` (Server Component, `getI18n`) com os dois atalhos (ícone, texto, seta; layout de `docs/design/home/screens/Home.dc.html`) e renderizá-lo no fim de `src/app/[lang]/page.tsx`, fora do `HomeView`; até T030 passar
 
 **Checkpoint**: US5 completa.
 
@@ -155,8 +155,8 @@ sem ele, registrar no commit e no relatório.
 
 **Independent Test**: spec, US6.
 
-- [ ] T033 [P] [US6] Criar `tests/unit/components/home-view-tabs.test.tsx`: `tablist` "Visão" com "Casal" e "Individual", Individual `aria-selected="true"`; clicar em Casal muda só o destaque; setas esquerda/direita trocam a aba; em en-US "Couple"/"Individual"
-- [ ] T034 [US6] Criar `src/features/home/components/home-view-tabs.tsx` (`"use client"` com justificativa: aba selecionada) e posicioná-lo acima do select de mês, alinhado à direita, em `HomeView`; até T033 passar; conferir em `home-view.test.tsx` que trocar a aba não muda painel, formulário nem mês
+- [X] T033 [P] [US6] Criar `tests/unit/components/home-view-tabs.test.tsx`: `tablist` "Visão" com "Casal" e "Individual", Individual `aria-selected="true"`; clicar em Casal muda só o destaque; setas esquerda/direita trocam a aba; em en-US "Couple"/"Individual"
+- [X] T034 [US6] Criar `src/features/home/components/home-view-tabs.tsx` (`"use client"` com justificativa: aba selecionada) e posicioná-lo acima do select de mês, alinhado à direita, em `HomeView`; até T033 passar; conferir em `home-view.test.tsx` que trocar a aba não muda painel, formulário nem mês
 
 **Checkpoint**: US6 completa.
 

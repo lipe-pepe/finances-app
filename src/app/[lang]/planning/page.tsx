@@ -29,7 +29,7 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
 
   return (
     <>
-      <AppHeader current="planning" />
+      <AppHeader />
       <AllocationProvider
         initialEssentialPercentage={data.essentialPercentage}
         initialEducationPercentage={data.educationPercentage}

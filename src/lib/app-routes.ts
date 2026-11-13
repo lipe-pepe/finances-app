@@ -16,5 +16,3 @@ export const HOME_ROUTE = "/[lang]";
 /** Layout raiz por idioma: revalidá-lo atualiza todas as páginas (ex.: perfil e moeda). */
 export const ROOT_LAYOUT_ROUTE = "/[lang]";
 
-/** Parte da plataforma em que o usuário está, usada para destacar o botão no topo. */
-export type AppSection = "planning" | "control";

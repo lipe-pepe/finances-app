@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CONTROL_ROUTE, PLANNING_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, PLANNING_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
@@ -41,6 +41,8 @@ export async function createExpense(
     // O planejado por categoria também aparece no Controle
     revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id: expense.id });
   });
 }
@@ -73,6 +75,8 @@ export async function updateExpense(
     // O planejado por categoria também aparece no Controle
     revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -90,6 +94,8 @@ export async function deleteExpense(id: string): Promise<ActionResult> {
     // O planejado por categoria também aparece no Controle
     revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok();
   });
 }

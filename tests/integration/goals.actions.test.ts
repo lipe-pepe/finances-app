@@ -45,6 +45,8 @@ describe("Server Actions de metas futuras", () => {
       expect.objectContaining({ userId: users.userA, name: "Viagem", categoryId: null }),
     ]);
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("interpreta o valor no idioma informado (feature 008)", async () => {

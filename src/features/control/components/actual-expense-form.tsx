@@ -16,7 +16,7 @@ import { useActualExpenseSheet } from "@/features/control/components/actual-expe
 import type { ActualExpenseItem } from "@/features/control/queries";
 import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
 import { CategorySelect } from "@/features/planning/components/category-select";
-import { PartPicker } from "@/features/planning/components/part-picker";
+import { PartSelect } from "@/features/planning/components/part-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { getMonthRange, getToday } from "@/lib/calendar";
@@ -188,7 +188,7 @@ function ActualExpenseFormFields(
           />
           <FormFieldError id={`${categoryId}-error`} message={errors.categoryId?.message} />
         </div>
-        <PartPicker registration={register("part")} error={errors.part?.message} />
+        <PartSelect control={control} name="part" error={errors.part?.message} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={dateId}>{t("control.dateLabel")}</Label>
           <Input

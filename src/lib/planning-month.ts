@@ -51,3 +51,23 @@ export function lowerFirstInSentence(text: string, locale: Locale): string {
 export function currentPlanningMonthDate(now: Date = new Date()): Date {
   return toDbDate(getCurrentPlanningMonth(now));
 }
+
+/**
+ * Meses de `first` até `last` (inclusive), do mais recente ao mais antigo. Ex.: ("2026-09-01",
+ * "2026-11-01") → ["2026-11-01", "2026-10-01", "2026-09-01"]. Usado pelo select de mês da Home.
+ */
+export function listMonthsDescending(first: string, last: string): string[] {
+  const months: string[] = [];
+  let year = Number(last.slice(0, 4));
+  let month = Number(last.slice(5, 7));
+  for (let current = last; current >= first; ) {
+    months.push(current);
+    month -= 1;
+    if (month === 0) {
+      month = 12;
+      year -= 1;
+    }
+    current = `${year}-${String(month).padStart(2, "0")}-01`;
+  }
+  return months;
+}

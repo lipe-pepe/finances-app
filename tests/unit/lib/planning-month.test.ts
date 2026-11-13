@@ -3,6 +3,7 @@ import {
   formatPlanningMonth,
   getCurrentPlanningMonth,
   isClosedMonth,
+  listMonthsDescending,
   lowerFirstInSentence,
   monthInSentence,
   toPlanningMonth,
@@ -36,5 +37,23 @@ describe("planning-month (feature 010)", () => {
     expect(monthInSentence("2026-12-01", "en-US")).toBe("December");
     expect(lowerFirstInSentence("Novembro de 2026", "pt-BR")).toBe("novembro de 2026");
     expect(lowerFirstInSentence("November 2026", "en-US")).toBe("November 2026");
+  });
+});
+
+describe("listMonthsDescending (feature 009)", () => {
+  it("lista os meses do mais recente ao mais antigo, inclusive os pulados", () => {
+    expect(listMonthsDescending("2026-09-01", "2026-11-01")).toEqual([
+      "2026-11-01",
+      "2026-10-01",
+      "2026-09-01",
+    ]);
+  });
+
+  it("atravessa a virada do ano", () => {
+    expect(listMonthsDescending("2025-12-01", "2026-01-01")).toEqual(["2026-01-01", "2025-12-01"]);
+  });
+
+  it("com o mesmo mês devolve só ele", () => {
+    expect(listMonthsDescending("2026-11-01", "2026-11-01")).toEqual(["2026-11-01"]);
   });
 });

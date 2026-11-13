@@ -20,7 +20,7 @@ export default async function ControlPage() {
 
   return (
     <>
-      <AppHeader current="control" />
+      <AppHeader />
       <ActualExpenseSheetProvider categories={data.categories}>
         <main className="mx-auto flex w-full max-w-6xl flex-wrap items-start gap-10 px-4 pt-8 pb-28 tablet:px-6 tablet:py-10">
           <div className="min-w-0 flex-[999_1_560px]">

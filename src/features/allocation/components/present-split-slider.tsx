@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { savePresentSplit } from "@/features/allocation/actions";
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
-import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
+import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import { runAction } from "@/lib/handle-action-result";
 import { useI18n } from "@/i18n/i18n-provider";
 import {

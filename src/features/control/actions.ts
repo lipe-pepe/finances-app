@@ -11,7 +11,7 @@ import {
   type ActionError,
   type ActionResult,
 } from "@/lib/action-result";
-import { CONTROL_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { getToday, toDbDate } from "@/lib/calendar";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
@@ -69,6 +69,8 @@ export async function createActualExpense(
       select: { id: true },
     });
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id: actualExpense.id });
   });
 }
@@ -90,6 +92,8 @@ export async function updateActualExpense(
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -102,6 +106,8 @@ export async function deleteActualExpense(id: string): Promise<ActionResult> {
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidatePath(CONTROL_ROUTE, "page");
+    // A Home mostra os mesmos dados do mês (feature 009, FR-017)
+    revalidatePath(HOME_ROUTE, "page");
     return ok();
   });
 }

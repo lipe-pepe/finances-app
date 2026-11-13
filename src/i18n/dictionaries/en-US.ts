@@ -25,9 +25,6 @@ export const enUS: Dictionary = {
       "en-US": "EN",
     },
   },
-  header: {
-    sections: "Sections",
-  },
   common: {
     save: "Save",
     saving: "Saving…",
@@ -233,10 +230,6 @@ export const enUS: Dictionary = {
     other: "Other",
     none: "No category",
     placeholder: "Select",
-  },
-  nav: {
-    planning: "Planning",
-    control: "Control",
   },
   validation: {
     nameRequired: "Enter a name.",

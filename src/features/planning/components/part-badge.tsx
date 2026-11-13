@@ -3,7 +3,7 @@
 // I18nProvider, o mesmo nos dois casos.
 
 import { cn } from "cn";
-import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
+import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import { useI18n } from "@/i18n/i18n-provider";
 import { partName } from "@/lib/part-labels";
 import type { PresentPart } from "@/lib/present-parts";
