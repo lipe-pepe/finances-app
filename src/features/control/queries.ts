@@ -37,17 +37,38 @@ export type ControlData = {
   partLimitCents: PartCents;
 };
 
+/**
+ * Gastos realizados de um usuário num mês ("YYYY-MM-01"), mais recentes primeiro. Usado pelo
+ * Controle e pela Home (feature 009).
+ */
+export async function getActualExpensesOfMonth(
+  userId: string,
+  month: string,
+): Promise<ActualExpenseItem[]> {
+  const { first, last } = getMonthRange(month);
+  const rows = await prisma.actualExpense.findMany({
+    where: { userId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
+    include: { category: true },
+    orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    amountCents: decimalToCents(row.amount),
+    categoryId: row.categoryId,
+    categoryName: row.category.name,
+    spentOn: fromDbDate(row.spentOn),
+    part: row.part,
+  }));
+}
+
 /** Lê os dados do Controle de um usuário para o mês de `today`. Toda consulta filtra por userId. */
 export async function getControlData(userId: string, today: string): Promise<ControlData> {
-  const { first, last } = getMonthRange(today);
-  const [actualRows, limits, categoryRows] = await Promise.all([
-    prisma.actualExpense.findMany({
-      where: { userId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
-      include: { category: true },
-      orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
-    }),
+  const month = toPlanningMonth(today);
+  const [actualExpenses, limits, categoryRows] = await Promise.all([
+    getActualExpensesOfMonth(userId, month),
     // Limites do planejamento do mês de `today` (feature 010)
-    getMonthLimits(userId, toPlanningMonth(today)),
+    getMonthLimits(userId, month),
     prisma.category.findMany(),
   ]);
 
@@ -57,15 +78,7 @@ export async function getControlData(userId: string, today: string): Promise<Con
     categories: categoryRows
       .map((row) => ({ id: row.id, name: row.name }))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
-    actualExpenses: actualRows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      amountCents: decimalToCents(row.amount),
-      categoryId: row.categoryId,
-      categoryName: row.category.name,
-      spentOn: fromDbDate(row.spentOn),
-      part: row.part,
-    })),
+    actualExpenses,
     presentPercentage: limits.presentPercentage,
     partPercentages: limits.partPercentages,
     presentLimitCents: limits.presentLimitCents,

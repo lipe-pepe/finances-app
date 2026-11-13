@@ -10,7 +10,7 @@ import {
   type TestUsers,
   createIncomeRow,
 } from "../setup/db";
-import { getControlData } from "@/features/control/queries";
+import { getActualExpensesOfMonth, getControlData } from "@/features/control/queries";
 
 describe("getControlData", () => {
   let users: TestUsers;
@@ -126,5 +126,30 @@ describe("limites do Controle por mês (feature 010)", () => {
 
     await createIncomeRow(users.userA, { name: "Dezembro", amountCents: 200000, month: "2026-12-01" });
     expect((await getControlData(users.userA, "2026-12-02")).presentLimitCents).toBe(100000);
+  });
+});
+
+describe("getActualExpensesOfMonth (feature 009)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  it("traz só os gastos do mês pedido e do usuário, mais recentes primeiro", async () => {
+    const category = await getAnyCategory();
+    const row = (userId: string, name: string, spentOn: string) =>
+      createActualExpenseRow(userId, { name, amountCents: 100, categoryId: category.id, spentOn });
+    await row(users.userA, "Início de outubro", "2026-10-01");
+    await row(users.userA, "Fim de outubro", "2026-10-31");
+    await row(users.userA, "Novembro", "2026-11-01");
+    await row(users.userB, "Outubro de B", "2026-10-15");
+
+    const items = await getActualExpensesOfMonth(users.userA, "2026-10-01");
+    expect(items.map((item) => item.name)).toEqual(["Fim de outubro", "Início de outubro"]);
   });
 });
