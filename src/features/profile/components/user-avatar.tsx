@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const SIZE_CLASSES = {
   sm: { root: "size-9", text: "text-sm" },
+  md: { root: "size-12", text: "text-base" },
   lg: { root: "size-24", text: "text-3xl" },
 } as const;
 

@@ -4,17 +4,21 @@
 
 import { HeartHandshake } from "lucide-react";
 import { useEffect } from "react";
+import { CoupleHeader } from "@/features/couple/components/couple-header";
 import { InviteButton } from "@/features/couple/components/invite-button";
+import type { CoupleView } from "@/features/couple/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { INVITE_ERROR_PARAM, inviteErrorMessageKey, type InviteError } from "@/lib/invite-path";
 
 type CouplePanelProps = {
+  /** Casal do usuário; null sem parceiro. */
+  couple?: CoupleView | null;
   /** Recusa do convite vinda de `?invite=<código>` (feature 011, FR-010). */
   inviteError?: InviteError | null;
 };
 
 /** Painel da aba Casal (feature 011, contracts/ui.md). */
-export function CouplePanel({ inviteError = null }: CouplePanelProps) {
+export function CouplePanel({ couple = null, inviteError = null }: CouplePanelProps) {
   const { t } = useI18n();
 
   // A mensagem aparece uma vez: recarregar a página não a repete
@@ -32,7 +36,8 @@ export function CouplePanel({ inviteError = null }: CouplePanelProps) {
           {t(inviteErrorMessageKey(inviteError))}
         </p>
       )}
-      <NoPartnerCard />
+      {/* Com casal, só o cabeçalho: os dados financeiros do casal ficam fora desta feature (FR-002) */}
+      {couple ? <CoupleHeader couple={couple} /> : <NoPartnerCard />}
     </div>
   );
 }

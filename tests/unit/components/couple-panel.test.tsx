@@ -116,3 +116,17 @@ describe("CouplePanel com recusa do convite (US2)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("This is your own invite.");
   });
 });
+
+describe("CouplePanel com casal (US3)", () => {
+  const couple = {
+    me: { displayName: "Ana", initials: "A", avatarUrl: null },
+    partner: { displayName: "Bruno", initials: "B", avatarUrl: null },
+  };
+
+  it("mostra só o casal: sem aviso nem botão de convite", () => {
+    renderPanel("pt-BR", { couple });
+    expect(screen.getByText("Ana e Bruno")).toBeInTheDocument();
+    expect(screen.queryByText("Você ainda não tem um parceiro")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Convidar parceiro" })).not.toBeInTheDocument();
+  });
+});
