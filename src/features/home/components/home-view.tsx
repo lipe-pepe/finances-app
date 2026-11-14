@@ -24,7 +24,6 @@ import {
   NotPlannedMonthCard,
   UnplannedMonthCard,
 } from "@/features/home/components/home-month-states";
-import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
 import type { HomeMonthData } from "@/features/home/queries";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -90,9 +89,6 @@ export function HomeView({ today, currentMonth, months, current, categories }: H
     <ActualExpenseSheetProvider categories={categories}>
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
-          <div className="flex justify-end">
-            <HomeViewTabs />
-          </div>
           <div className="flex flex-wrap items-center gap-3">
             <Label htmlFor={selectId} className="sr-only">
               {t("home.monthLabel")}

@@ -91,6 +91,11 @@ describe("HomeView — mês atual (US1, US2)", () => {
     expect(screen.queryByRole("combobox", { name: "Categoria" })?.closest("form")).toBeTruthy();
   });
 
+  it("não renderiza as abas Casal e Individual (ficam na página, feature 011)", () => {
+    renderHome();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+  });
+
   it("ativar uma parte filtra o painel", async () => {
     renderHome();
     const group = screen.getByRole("group", { name: "Partes do Momento Presente" });
