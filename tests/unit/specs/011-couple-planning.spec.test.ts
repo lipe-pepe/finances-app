@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { enUS } from "@/i18n/dictionaries/en-US";
@@ -40,6 +40,19 @@ describe("Spec 011 — US1: convidar o parceiro", () => {
 });
 
 describe("Spec 011 — US2: aceitar o convite", () => {
+  it("FR-008: abrir o link mostra a confirmação (página só de leitura); o aceite é uma Server Action", () => {
+    const folder = "src/app/[lang]/invite/[token]";
+    expect(existsSync(resolve(ROOT, `${folder}/route.ts`))).toBe(false);
+    expect(existsSync(resolve(ROOT, `${folder}/page.tsx`))).toBe(true);
+    expect(read("src/features/couple/actions.ts")).toMatch(/export async function acceptInvite\(/);
+    for (const dictionary of Object.values(DICTIONARIES)) {
+      for (const key of ["title", "description", "accept", "accepting", "later", "goHome"]) {
+        expect(lookup(dictionary, `couple.confirm.${key}`), key).toEqual(expect.any(String));
+      }
+    }
+    expect(ptBR.couple.confirm.title).toBe("{name} te convidou para formar um casal");
+  });
+
   it("FR-009: o login só volta para links de convite e mostra o aviso", () => {
     expect(isInvitePath(`/invite/${"a".repeat(43)}`)).toBe(true);
     expect(isInvitePath("https://x.com/invite/abc")).toBe(false);

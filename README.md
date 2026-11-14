@@ -41,10 +41,13 @@ o seletor de idioma e o avatar. As duas partes:
   `?view=couple` abre direto na aba Casal. Sem parceiro, a aba Casal mostra "Você ainda não tem um
   parceiro" e **Convidar parceiro**, que copia um link de convite (`/<idioma>/invite/<token>`)
   e mostra um aviso rápido. O convite vale por **7 dias** e é de **uso único**; gerar outro
-  invalida o anterior. Quem abre o link logado vira o parceiro e cai na aba Casal; deslogado, vê o
-  login com um aviso de convite e, depois de entrar, o convite é aceito. Não dá para criar conta
-  pelo convite (as contas são criadas pelo administrador). Convites inválidos, expirados ou usados,
-  o próprio convite e quem já está em casal são recusados com uma mensagem. Com casal, a aba mostra
+  invalida o anterior. Abrir o link mostra uma tela de confirmação com as iniciais e o nome de
+  quem convidou (a foto só aparece depois do casal formado): **Aceitar** forma o casal e leva à aba
+  Casal; **Agora não** volta para a Home e o convite continua valendo. Abrir o link sozinho nunca
+  forma casal. Deslogado, a pessoa vê o login com um aviso de convite e, depois de entrar, a tela
+  de confirmação. Não dá para criar conta pelo convite (as contas são criadas pelo administrador).
+  Convites inválidos, expirados ou usados, o próprio convite e quem já está em casal mostram, na
+  tela do convite, só um aviso com o motivo. Com casal, a aba mostra
   os dois avatares sobrepostos e "Fulano e Ciclano"; os dados financeiros do casal ainda não
   aparecem ali.
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,

@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
+import { getAuthEmail } from "@/features/couple/auth-email";
+import { getDisplayName, getInitials } from "@/lib/initials";
 import { prisma } from "@/lib/prisma";
 import type { InviteError } from "@/lib/invite-path";
 
@@ -27,6 +29,14 @@ export function inviteExpiresAt(now: Date = new Date()): Date {
 
 export type AcceptInviteResult = { ok: true; coupleId: string } | { ok: false; error: InviteError };
 
+/** Prévia do convite para a tela de confirmação (research R10): sem foto de quem convidou. */
+export type InvitePreview =
+  | { ok: true; inviter: { displayName: string; initials: string } }
+  | { ok: false; error: InviteError };
+
+type InviteRow = { id: string; inviterId: string };
+type Db = Prisma.TransactionClient | typeof prisma;
+
 /** Recusa interna que desfaz a transação e vira o código de erro. */
 class InviteRejection extends Error {
   constructor(public readonly code: InviteError) {
@@ -40,25 +50,62 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 /**
+ * Checagens do convite, na ordem de research R4 (passos 1–3), sem escrever nada. Lança
+ * `InviteRejection` com o motivo; devolve o convite quando ele vale para `userId`.
+ */
+async function checkInvite(db: Db, userId: string, token: string, now: Date): Promise<InviteRow> {
+  const invite = await db.partnerInvite.findUnique({
+    where: { tokenHash: hashInviteToken(token) },
+    select: { id: true, inviterId: true, status: true, expiresAt: true },
+  });
+  if (!invite || invite.status !== "pending") throw new InviteRejection("invalid");
+  if (invite.expiresAt <= now) throw new InviteRejection("expired");
+  if (invite.inviterId === userId) throw new InviteRejection("own");
+
+  const paired = await db.coupleMember.findMany({
+    where: { userId: { in: [userId, invite.inviterId] } },
+    select: { userId: true },
+  });
+  if (paired.some((member) => member.userId === userId)) throw new InviteRejection("already-paired");
+  if (paired.length > 0) throw new InviteRejection("inviter-paired");
+  return { id: invite.id, inviterId: invite.inviterId };
+}
+
+/**
+ * Prévia do convite para quem abriu o link (feature 011, FR-008): só lê. Com convite válido,
+ * devolve o nome (ou email) e as iniciais de quem convidou; nas recusas, nada de quem convidou é
+ * lido.
+ */
+export async function previewPartnerInvite(viewerId: string, token: string): Promise<InvitePreview> {
+  let invite: InviteRow;
+  try {
+    invite = await checkInvite(prisma, viewerId, token, new Date());
+  } catch (error) {
+    if (error instanceof InviteRejection) return { ok: false, error: error.code };
+    throw error;
+  }
+
+  const [profile, email] = await Promise.all([
+    prisma.profile.findUnique({
+      where: { userId: invite.inviterId },
+      select: { firstName: true, lastName: true },
+    }),
+    getAuthEmail(invite.inviterId),
+  ]);
+  const names = { firstName: profile?.firstName ?? null, lastName: profile?.lastName ?? null, email };
+  return { ok: true, inviter: { displayName: getDisplayName(names), initials: getInitials(names) } };
+}
+
+/**
  * Aceita o convite de `token` em nome de `acceptorId` (feature 011, research R4), numa transação:
- * valida o convite, marca-o `accepted` (só se ainda `pending`) e cria o casal com os dois membros.
- * A PK de `couple_members` garante um casal por pessoa mesmo com aceites simultâneos.
+ * refaz as checagens, marca o convite `accepted` (só se ainda `pending`) e cria o casal com os dois
+ * membros. A PK de `couple_members` garante um casal por pessoa mesmo com aceites simultâneos.
  */
 export async function acceptPartnerInvite(acceptorId: string, token: string): Promise<AcceptInviteResult> {
   try {
     const coupleId = await prisma.$transaction(async (tx) => {
       const now = new Date();
-      const invite = await tx.partnerInvite.findUnique({ where: { tokenHash: hashInviteToken(token) } });
-      if (!invite || invite.status !== "pending") throw new InviteRejection("invalid");
-      if (invite.expiresAt <= now) throw new InviteRejection("expired");
-      if (invite.inviterId === acceptorId) throw new InviteRejection("own");
-
-      const paired = await tx.coupleMember.findMany({
-        where: { userId: { in: [acceptorId, invite.inviterId] } },
-        select: { userId: true },
-      });
-      if (paired.some((member) => member.userId === acceptorId)) throw new InviteRejection("already-paired");
-      if (paired.length > 0) throw new InviteRejection("inviter-paired");
+      const invite = await checkInvite(tx, acceptorId, token, now);
 
       const claimed = await tx.partnerInvite.updateMany({
         where: { id: invite.id, status: "pending" },

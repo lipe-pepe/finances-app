@@ -149,6 +149,14 @@ export const ptBR = {
     linkCopied: "Link copiado. Envie para o seu parceiro.",
     copyFallback: "Copie o link e envie para o seu parceiro.",
     linkLabel: "Link de convite",
+    confirm: {
+      title: "{name} te convidou para formar um casal",
+      description: "Ao aceitar, vocês dois passam a ver o casal na aba Casal.",
+      accept: "Aceitar",
+      accepting: "Aceitando…",
+      later: "Agora não",
+      goHome: "Ir para a Home",
+    },
     names: "{me} e {partner}",
     errors: {
       invalid: "Este convite não vale mais. Peça um novo ao seu parceiro.",

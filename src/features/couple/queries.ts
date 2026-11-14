@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { getProfile } from "@/features/profile/queries";
 import { getDisplayName, getInitials } from "@/lib/initials";
@@ -16,14 +17,6 @@ export type CouplePerson = {
 /** Casal do usuário logado: ele mesmo e o parceiro (feature 011, research R6). */
 export type CoupleView = { me: CouplePerson; partner: CouplePerson };
 
-/** Email do parceiro, lido de `auth.users` (só leitura do schema auth; nunca é alterado). */
-async function getPartnerEmail(partnerId: string): Promise<string> {
-  const rows = await prisma.$queryRaw<{ email: string | null }[]>`
-    SELECT email FROM auth.users WHERE id = ${partnerId}::uuid
-  `;
-  return rows[0]?.email ?? "";
-}
-
 /**
  * Casal do usuário, ou null sem casal. Só lê o casal do próprio usuário; a foto do parceiro usa URL
  * assinada com a sessão dele (política `avatars_select_partner`).
@@ -39,7 +32,7 @@ export const getCouple = cache(async (userId: string): Promise<CoupleView | null
   const [me, partnerProfile, partnerEmail, supabase] = await Promise.all([
     getProfile(userId),
     prisma.profile.findUnique({ where: { userId: partnerId } }),
-    getPartnerEmail(partnerId),
+    getAuthEmail(partnerId),
     createSupabaseServerClient(),
   ]);
 

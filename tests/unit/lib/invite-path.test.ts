@@ -5,7 +5,6 @@ import {
   inviteErrorMessageKey,
   invitePath,
   isInvitePath,
-  parseInviteError,
 } from "@/lib/invite-path";
 
 // Caminho do convite de parceiro (feature 011): único destino aceito no `next` do login
@@ -41,13 +40,6 @@ describe("invite-path", () => {
 });
 
 describe("códigos de recusa do convite", () => {
-  it("aceita só os cinco códigos", () => {
-    expect(parseInviteError("already-paired")).toBe("already-paired");
-    expect(parseInviteError("outro")).toBeNull();
-    expect(parseInviteError(["invalid"])).toBeNull();
-    expect(parseInviteError(undefined)).toBeNull();
-  });
-
   it("cada código tem a sua mensagem no dicionário", () => {
     expect(INVITE_ERRORS.map(inviteErrorMessageKey)).toEqual([
       "couple.errors.invalid",

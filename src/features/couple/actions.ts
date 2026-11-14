@@ -1,9 +1,17 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { inputLocale, type WithLocale } from "@/i18n/locales";
+import { localizePath } from "@/i18n/locale-routing";
 import { fieldError, ok, type ActionResult } from "@/lib/action-result";
+import { HOME_PATH, HOME_ROUTE } from "@/lib/app-routes";
+import { VIEW_PARAM } from "@/lib/home-view";
+import { inviteErrorMessageKey } from "@/lib/invite-path";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 import {
+  acceptPartnerInvite,
   generateInviteToken,
   hashInviteToken,
   inviteExpiresAt,
@@ -35,4 +43,27 @@ export async function createPartnerInvite(): Promise<
     ]);
     return ok({ token, expiresAt: expiresAt.toISOString() });
   });
+}
+
+/**
+ * Aceita o convite pela tela de confirmação (feature 011, FR-008): é a única forma de formar um
+ * casal, sempre por POST. Refaz todas as checagens (research R4); na recusa devolve a chave da
+ * mensagem do motivo; no sucesso redireciona para a aba Casal da Home no idioma recebido.
+ */
+export async function acceptInvite(input: WithLocale<{ token: unknown }>): Promise<ActionResult> {
+  const result = await authenticatedAction(async (userId) => {
+    if (typeof input?.token !== "string") {
+      return fieldError("invite", inviteErrorMessageKey("invalid"));
+    }
+    const accepted = await acceptPartnerInvite(userId, input.token);
+    if (!accepted.ok) {
+      return fieldError("invite", inviteErrorMessageKey(accepted.error));
+    }
+    revalidatePath(HOME_ROUTE, "page");
+    return ok();
+  });
+  if (!result.ok) return result;
+
+  // Fora do authenticatedAction: o redirect do Next é lançado como erro e não pode virar UNKNOWN
+  redirect(`${localizePath(inputLocale(input), HOME_PATH)}?${VIEW_PARAM}=couple`);
 }

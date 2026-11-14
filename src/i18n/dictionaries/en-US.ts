@@ -148,6 +148,14 @@ export const enUS: Dictionary = {
     linkCopied: "Link copied. Send it to your partner.",
     copyFallback: "Copy the link and send it to your partner.",
     linkLabel: "Invite link",
+    confirm: {
+      title: "{name} invited you to be a couple",
+      description: "Once you accept, you'll both see the couple in the Couple tab.",
+      accept: "Accept",
+      accepting: "Accepting…",
+      later: "Not now",
+      goHome: "Go to Home",
+    },
     names: "{me} and {partner}",
     errors: {
       invalid: "This invite is no longer valid. Ask your partner for a new one.",

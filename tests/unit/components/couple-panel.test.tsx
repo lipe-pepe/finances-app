@@ -92,31 +92,6 @@ describe("CouplePanel sem casal", () => {
   });
 });
 
-describe("CouplePanel com recusa do convite (US2)", () => {
-  it.each([
-    ["invalid", "Este convite não vale mais. Peça um novo ao seu parceiro."],
-    ["expired", "Este convite expirou. Peça um novo ao seu parceiro."],
-    ["own", "Este é o seu próprio convite. Envie o link para o seu parceiro."],
-    ["already-paired", "Você já faz parte de um casal."],
-    ["inviter-paired", "Quem te convidou já faz parte de um casal."],
-  ] as const)("%s mostra a mensagem acima do conteúdo", (code, message) => {
-    renderPanel("pt-BR", { inviteError: code });
-    expect(screen.getByRole("alert")).toHaveTextContent(message);
-    expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();
-  });
-
-  it("tira o código do endereço para a mensagem não se repetir", () => {
-    window.history.replaceState(null, "", "/pt-BR?view=couple&invite=expired");
-    renderPanel("pt-BR", { inviteError: "expired" });
-    expect(window.location.search).toBe("?view=couple");
-  });
-
-  it("em inglês", () => {
-    renderPanel("en-US", { inviteError: "own" });
-    expect(screen.getByRole("alert")).toHaveTextContent("This is your own invite.");
-  });
-});
-
 describe("CouplePanel com casal (US3)", () => {
   const couple = {
     me: { displayName: "Ana", initials: "A", avatarUrl: null },
