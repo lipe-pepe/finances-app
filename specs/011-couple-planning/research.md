@@ -31,26 +31,40 @@ para não ser adivinhado; uso único e validade conforme a clarificação.
 
 ---
 
-## R3 — Link e rota de aceite
+## R3 — Link, tela de confirmação e aceite
 
-**Decision**: link `https://<origem>/<locale>/invite/<token>`, montado no cliente com
-`window.location.origin` e o idioma atual. A rota é um **Route Handler** `GET`
-`src/app/[lang]/invite/[token]/route.ts`, que chama `acceptPartnerInvite(userId, token)` e redireciona:
-sucesso → `/<lang>?view=couple`; erro → `/<lang>?view=couple&invite=<código>`
-(`invalid | expired | own | already-paired | inviter-paired`), e a aba Casal mostra a mensagem do
-código uma vez (`role="alert"`).
+**Decision** (revisada em 2026-11-14, clarificação da tela de confirmação): link
+`https://<origem>/<locale>/invite/<token>`, montado no cliente com `window.location.origin` e o
+idioma atual. A rota passa a ser uma **página** (Server Component)
+`src/app/[lang]/invite/[token]/page.tsx`, **sem efeito colateral**: chama
+`previewPartnerInvite(userId, token)` (só leitura) e mostra:
 
-Sem sessão, o proxy já redireciona rotas protegidas para o login; passa a incluir
-`?next=<caminho sem idioma>` quando o destino original é `/invite/...`. A tela de login, com `next`
-de convite, mostra o aviso de convite (FR-009); `signIn` recebe `next` e, se for um caminho
-`/invite/<token>` válido (whitelist por regex, sem domínio), redireciona para ele em vez da Home —
-o proxy completa o idioma.
+- convite válido → `InviteConfirmation`: iniciais e nome de quem convidou (R10), "Aceitar" e
+  "Agora não";
+- convite que não vale → `InviteRefusal`: só o aviso `couple.errors.<código>` e um link para a
+  Home, sem botões e sem dados de quem convidou (FR-010).
 
-**Rationale**: o aceite acontece com 1 clique no link (SC-002), sem tela intermediária; o `next`
-restrito evita redirecionamento aberto.
+"Aceitar" chama a Server Action `acceptInvite({ token, locale })` (POST), que roda
+`acceptPartnerInvite` (R4, que refaz todas as checagens) e, no sucesso, `revalidatePath` +
+`redirect("/<locale>?view=couple")`; na recusa, devolve o código e a tela troca a confirmação pelo
+`InviteRefusal` (cenário 8 da US2). "Agora não" é um link para a Home: o convite não muda.
 
-**Alternatives considered**: página com botão "Aceitar" — um passo a mais, contra o pedido;
-Server Component com efeito colateral no render — não recomendado no Next.
+Sem sessão, o proxy já redireciona rotas protegidas para o login com `?next=/invite/<token>`
+(inalterado). A tela de login, com `next` de convite, mostra o aviso de convite (FR-009); `signIn`
+redireciona para o `next` validado por regex — agora a página de confirmação, não mais o aceite.
+
+O parâmetro `?invite=<código>` da Home e o alerta de recusa na aba Casal deixam de existir: a
+recusa fica na tela do convite.
+
+**Rationale**: abrir um link (prévia de app de mensagens, link enviado a uma pessoa logada,
+navegação forçada por outro site) nunca forma casal; só um POST com a sessão do usuário forma
+(SC-002 revisado). Server Actions têm proteção de origem do Next contra envio a partir de outro
+site. A página de leitura é segura para prefetch e prévias.
+
+**Alternatives considered**: Route Handler `GET` que aceita direto (a decisão anterior) — um link
+aberto sem intenção formava casal; recusa na aba Casal com `?invite=` — a pessoa sairia da tela do
+convite só para ver a mensagem; Route Handler `POST` com formulário HTML — a Server Action já dá o
+POST, a proteção de origem e o redirect.
 
 ---
 
@@ -73,7 +87,8 @@ Server Component com efeito colateral no render — não recomendado no Next.
 
 **Decision**: `HomeViewTabs` vira abas reais com painéis: **Individual** = conteúdo atual da Home
 (`HomeView` sem as abas), **Casal** = `CouplePanel`. A página Home lê `searchParams.view`
-(`couple` → aba Casal; qualquer outro → Individual, FR-003) e `searchParams.invite` (código de erro).
+(`couple` → aba Casal; qualquer outro → Individual, FR-003). (O `searchParams.invite` previsto antes
+saiu com a revisão do R3.)
 A troca de aba atualiza o endereço com `history.replaceState` (`?view=couple` / sem parâmetro) para
 que recarregar mantenha a aba — consistente com a aba do Planejamento (`?tab=`).
 
@@ -117,3 +132,21 @@ um `<input readonly>` com o link já selecionado e o texto `couple.copyFallback`
 negativa (`-ml-3`) e anel da cor de fundo para separar (efeito sobreposto), alinhados à esquerda no
 topo da aba; texto `couple.names` = "{me} e {partner}" / "{me} and {partner}". Ícones `Heart` e
 `User` do lucide, só traço, `aria-hidden`, antes do texto de cada aba (FR-014).
+
+---
+
+## R10 — Quem convidou na tela de confirmação
+
+**Decision**: `previewPartnerInvite` devolve `inviter: { displayName, initials }` — nome do perfil
+(Prisma) ou, sem nome, o email (`$queryRaw` em `auth.users`, só leitura, como em R6). **Sem foto**:
+o bucket `avatars` é privado e as políticas só liberam a própria pasta e a do parceiro
+(`avatars_select_partner`); quem abre o convite ainda não é parceiro, e a aplicação não usa
+`service_role`. O `UserAvatar` recebe `avatarUrl = null` e mostra as iniciais. Os dados só são
+lidos para convite válido; nas recusas nada de quem convidou é carregado.
+
+**Rationale**: decisão do usuário (2026-11-14); evita tabela e política de Storage novas só para a
+prévia. A foto aparece na aba Casal depois do casal formado.
+
+**Alternatives considered**: registrar quem abriu o convite numa tabela e liberar a foto de quem
+convidou a essas pessoas por uma política de Storage — mais migração e superfície de segurança;
+`service_role` para assinar a URL — proibido pela constituição.

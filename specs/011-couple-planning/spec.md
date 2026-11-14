@@ -34,8 +34,9 @@ ou de planejamento na aba 'Casal'."
 - Q: Se o parceiro ainda não tiver conta, o convite permite criar uma? → A: Não; é preciso ter uma
   conta criada pelo administrador. A tela de login aberta pelo convite explica isso.
 - Q: Com a nova tela de confirmação antes de formar o casal, o que ela mostra sobre quem convidou?
-  → A: O avatar (foto ou iniciais) e o nome de quem convidou: "Fulano te convidou para formar um
-  casal"; sem nome no perfil, o email (mesma regra da aba Casal).
+  → A: O avatar e o nome de quem convidou: "Fulano te convidou para formar um casal"; sem nome no
+  perfil, o email (mesma regra da aba Casal). No design, o avatar da confirmação mostra só as
+  iniciais: a foto é privada e só fica visível para o parceiro depois de o casal ser formado.
 - Q: Quando o convite não vale, em que momento e como a pessoa vê a recusa? → A: Na própria tela do
   convite, ao abrir o link: sem confirmação, sem botões e sem dados de quem convidou, só um aviso
   com o motivo (não vale mais, expirou, próprio convite, você já está em casal, quem convidou já
@@ -88,8 +89,8 @@ e que o segundo cai na aba Casal da Home.
 **Acceptance Scenarios**:
 
 1. **Given** um link de convite válido e o parceiro logado e sem casal, **When** ele abre o link,
-   **Then** vê uma tela de confirmação com o avatar e o nome de quem convidou ("Fulano te convidou
-   para formar um casal"), e nenhum casal é criado ainda.
+   **Then** vê uma tela de confirmação com as iniciais e o nome de quem convidou ("Fulano te
+   convidou para formar um casal"), e nenhum casal é criado ainda.
 2. **Given** a tela de confirmação, **When** o parceiro confirma, **Then** é registrado como
    parceiro de quem convidou e levado à Home, na aba Casal, que já mostra o casal; **When** ele
    escolhe "Agora não", **Then** volta para a Home, nenhum casal é criado e o link continua valendo.
@@ -201,11 +202,11 @@ lado do texto.
 **Aceite**
 
 - **FR-008**: Ao abrir um link de convite válido logado, o usuário MUST ver uma tela de confirmação
-  com o avatar (foto ou iniciais) e o nome de quem convidou (sem nome no perfil, o email); abrir o
-  link MUST NOT formar o casal. A tela MUST ter as opções "Aceitar" e "Agora não". Só ao aceitar o
-  usuário MUST ser registrado como parceiro de quem convidou e levado à Home, na aba Casal; "Agora
-  não" MUST levar à Home sem alterar o convite, que continua valendo até expirar, ser usado ou ser
-  substituído.
+  com as iniciais e o nome de quem convidou (sem nome no perfil, o email; a foto não aparece antes
+  de o casal existir); abrir o link MUST NOT formar o casal. A tela MUST ter as opções "Aceitar" e
+  "Agora não". Só ao aceitar o usuário MUST ser registrado como parceiro de quem convidou e levado
+  à Home, na aba Casal; "Agora não" MUST levar à Home sem alterar o convite, que continua valendo
+  até expirar, ser usado ou ser substituído.
 - **FR-009**: Ao abrir um link de convite deslogado, o usuário MUST ver a tela de login com um aviso
   de que foi convidado para formar um casal e de que precisa de uma conta criada pelo administrador
   para aceitar; depois de entrar, o usuário MUST ver a tela de confirmação do FR-008, sem precisar
@@ -256,9 +257,9 @@ lado do texto.
 ## Assumptions
 
 - O cadastro de contas continua feito pelo administrador; o convite não cria contas.
-- A tela de confirmação mostra o nome e a foto de quem convidou para quem tiver o link e estiver
-  logado, mesmo antes de o casal existir (clarificação); são os mesmos dados que o parceiro passa a
-  ver depois.
+- A tela de confirmação mostra o nome (ou o email) e as iniciais de quem convidou para quem tiver o
+  link e estiver logado, mesmo antes de o casal existir (clarificação). A foto continua visível só
+  para o parceiro, depois do casal formado.
 - O link de convite não está ligado a um email específico (confirmado na clarificação): quem abrir
   e entrar vira o parceiro.
 - Validade de 7 dias e uso único confirmados na clarificação.

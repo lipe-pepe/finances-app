@@ -41,7 +41,8 @@ anteriores `pending` como `replaced` na mesma transação; índice parcial
 ### Transições
 
 ```text
-pending --aceito--> accepted
+pending --"Aceitar" na tela de confirmação--> accepted
+pending --"Agora não" / só abrir o link--> pending (sem mudança)
 pending --novo convite do mesmo usuário--> replaced
 pending (expires_at <= now) = expirado (recusado no aceite, sem mudar o status)
 ```
@@ -64,3 +65,6 @@ O Prisma ignora RLS; toda consulta filtra pelo usuário autenticado (Princípio 
 - `CouplePerson`: `{ userId, displayName, initials, avatarUrl }` (regras de `getProfile`, 005).
 - `CoupleView`: `{ me: CouplePerson, partner: CouplePerson }` ou `null`.
 - `InviteError`: `"invalid" | "expired" | "own" | "already-paired" | "inviter-paired"`.
+- `InvitePreview` (tela de confirmação, research R10): `{ ok: true; inviter: { displayName,
+  initials } }` ou `{ ok: false; error: InviteError }`. Sem foto e sem nenhum dado de quem convidou
+  nas recusas. Nenhuma tabela ou coluna nova: a tela de confirmação só lê.

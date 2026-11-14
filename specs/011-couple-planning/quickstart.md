@@ -12,7 +12,7 @@
 
 ```bash
 npm run test:unit          # abas, CouplePanel, toast, regex do next, spec 011
-npm run test:integration   # createPartnerInvite, acceptPartnerInvite, rota /invite, getCouple, RLS
+npm run test:integration   # createPartnerInvite, previewPartnerInvite, acceptInvite, getCouple, RLS
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
@@ -22,13 +22,17 @@ Teste rastreável: `tests/unit/specs/011-couple-planning.spec.test.ts`.
 
 1. **Sem parceiro** (US1): A abre a Home → aba Casal (ícone de coração) → aviso e botão; tocar →
    toast "Link copiado"; colar o link num bloco de notas.
-2. **Aceite logado** (US2): B logado em outro navegador abre o link → cai em `/pt-BR?view=couple`
-   com o casal; A recarrega a aba Casal → vê o casal (SC-005).
-3. **Aceite deslogado**: repetir com um link novo e B deslogado → login com o aviso de convite →
-   entrar → aba Casal com o casal.
-4. **Recusas** (FR-010): abrir o próprio link (A); abrir um link já usado; abrir o link antigo
-   depois de gerar outro; com A já em casal, abrir convite de C — cada um mostra a mensagem certa e
-   não cria casal.
-5. **Casal** (US3): avatares sobrepostos e "Ana e Bruno"; sem nome no perfil → email; leitor de tela
+2. **Confirmação** (US2): B logado em outro navegador abre o link → tela com as iniciais e "Ana te
+   convidou para formar um casal"; nenhum casal ainda (recarregar a aba Casal de A: sem casal).
+   "Agora não" → Home; abrir o link de novo → a confirmação continua lá.
+3. **Aceite**: B toca em "Aceitar" → cai em `/pt-BR?view=couple` com o casal; A recarrega a aba
+   Casal → vê o casal (SC-005).
+4. **Aceite deslogado**: repetir com um link novo e B deslogado → login com o aviso de convite →
+   entrar → tela de confirmação → "Aceitar" → aba Casal com o casal.
+5. **Recusas** (FR-010): abrir o próprio link (A); abrir um link já usado; abrir o link antigo
+   depois de gerar outro; com A já em casal, abrir convite de C — cada um mostra, na tela do
+   convite, só o aviso certo, sem botões nem nome de quem convidou, e não cria casal. Com a
+   confirmação aberta, A gera outro link; B toca em "Aceitar" → aviso "não vale mais".
+6. **Casal** (US3): avatares sobrepostos e "Ana e Bruno"; sem nome no perfil → email; leitor de tela
    lê os dois nomes.
-6. **Ícones e temas** (US4): coração e pessoa só em traço; tema escuro e 360 px; `/en-US`.
+7. **Ícones e temas** (US4): coração e pessoa só em traço; tema escuro e 360 px; `/en-US`.
