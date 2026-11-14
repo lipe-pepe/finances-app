@@ -55,6 +55,15 @@ describe("HomeViewTabs", () => {
     expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
   });
 
+  it("Casal tem ícone de coração e Individual de pessoa, só decorativos (US4)", () => {
+    renderTabs();
+    const couple = screen.getByRole("tab", { name: "Casal" });
+    const individual = screen.getByRole("tab", { name: "Individual" });
+    expect(couple.querySelector("svg.lucide-heart")).toHaveAttribute("aria-hidden", "true");
+    expect(individual.querySelector("svg.lucide-user")).toHaveAttribute("aria-hidden", "true");
+    expect(couple).toHaveAccessibleName("Casal");
+  });
+
   it("em inglês", () => {
     renderTabs({}, "en-US");
     expect(screen.getByRole("tab", { name: "Couple" })).toBeInTheDocument();

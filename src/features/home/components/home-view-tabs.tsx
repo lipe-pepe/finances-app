@@ -3,9 +3,13 @@
 // reflete a aba no endereço sem recarregar a página.
 
 import { cn } from "cn";
+import { Heart, User, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { HOME_VIEWS as VIEWS, VIEW_PARAM, type HomeViewOption } from "@/lib/home-view";
+
+/** Ícone de cada aba (feature 011, US4): só traço, sem fundo. */
+const ICONS: Record<HomeViewOption, LucideIcon> = { couple: Heart, individual: User };
 
 type HomeViewTabsProps = {
   initialView?: HomeViewOption;
@@ -22,7 +26,7 @@ function syncAddress(view: HomeViewOption) {
 }
 
 /**
- * Abas Casal e Individual da Home (features 009 e 011): cada aba controla um painel; só o painel ativo
+ * Abas Casal e Individual da Home (features 009 e 011), com ícones de coração e pessoa: cada aba controla um painel; só o painel ativo
  * é renderizado. Individual é a aba padrão.
  */
 export function HomeViewTabs({ initialView = "individual", individual, couple }: HomeViewTabsProps) {
@@ -61,6 +65,7 @@ export function HomeViewTabs({ initialView = "individual", individual, couple }:
         >
           {VIEWS.map((option) => {
             const selected = option === view;
+            const Icon = ICONS[option];
             return (
               <button
                 key={option}
@@ -76,12 +81,13 @@ export function HomeViewTabs({ initialView = "individual", individual, couple }:
                 onClick={() => select(option)}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                  "min-h-11 min-w-28 rounded-md px-4 text-sm transition-colors",
+                  "inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-md px-4 text-sm transition-colors",
                   selected
                     ? "bg-card font-semibold text-foreground shadow-sm"
                     : "font-medium text-muted-foreground hover:text-foreground",
                 )}
               >
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 {t(`home.tabs.${option}`)}
               </button>
             );

@@ -120,8 +120,8 @@ ele, registrar no commit e no relatório.
 
 **Independent Test**: spec US4.
 
-- [ ] T027 [P] [US4] Em `tests/unit/components/home-view-tabs.test.tsx`: a aba Casal contém `svg.lucide-heart` e a Individual `svg.lucide-user`, ambos `aria-hidden`; o nome acessível das abas continua só "Casal"/"Individual"
-- [ ] T028 [US4] Acrescentar os ícones `Heart` e `User` (`size-4`, sem fundo, `aria-hidden`) antes do texto em `src/features/home/components/home-view-tabs.tsx`; até T027 passar
+- [X] T027 [P] [US4] Em `tests/unit/components/home-view-tabs.test.tsx`: a aba Casal contém `svg.lucide-heart` e a Individual `svg.lucide-user`, ambos `aria-hidden`; o nome acessível das abas continua só "Casal"/"Individual"
+- [X] T028 [US4] Acrescentar os ícones `Heart` e `User` (`size-4`, sem fundo, `aria-hidden`) antes do texto em `src/features/home/components/home-view-tabs.tsx`; até T027 passar
 
 **Checkpoint**: US4 completa.
 
