@@ -138,3 +138,47 @@ enum Currency {
 
   @@map("currency")
 }
+
+// Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito
+model Couple {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  members   CoupleMember[]
+
+  @@map("couples")
+}
+
+// Membro do casal: a chave é o usuário, então cada um pertence a no máximo um casal (FR-011)
+model CoupleMember {
+  userId   String   @id @map("user_id") @db.Uuid
+  coupleId String   @map("couple_id") @db.Uuid
+  couple   Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  @@index([coupleId])
+  @@map("couple_members")
+}
+
+// Estado do convite de parceiro; "expirado" é um pending com expires_at no passado
+enum PartnerInviteStatus {
+  pending
+  accepted
+  replaced
+
+  @@map("partner_invite_status")
+}
+
+// Convite de parceiro (feature 011): só o hash do token fica no banco, nunca o token do link
+model PartnerInvite {
+  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inviterId  String              @map("inviter_id") @db.Uuid
+  tokenHash  String              @unique @map("token_hash") @db.Char(64)
+  status     PartnerInviteStatus @default(pending)
+  expiresAt  DateTime            @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  acceptedBy String?             @map("accepted_by") @db.Uuid
+  acceptedAt DateTime?           @map("accepted_at") @db.Timestamptz(6)
+
+  @@index([inviterId])
+  @@map("partner_invites")
+}

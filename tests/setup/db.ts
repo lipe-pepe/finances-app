@@ -52,6 +52,10 @@ export async function createTestUsers(): Promise<TestUsers> {
 export async function resetDatabase(): Promise<void> {
   await emptyAvatarsBucket();
   await prisma.$transaction([
+    // Casal e convites (feature 011)
+    prisma.partnerInvite.deleteMany(),
+    prisma.coupleMember.deleteMany(),
+    prisma.couple.deleteMany(),
     prisma.profile.deleteMany(),
     prisma.actualExpense.deleteMany(),
     prisma.expense.deleteMany(),
@@ -267,3 +271,16 @@ export function jpegBytes(): Uint8Array {
 }
 
 export { prisma };
+
+// ---------------------------------------------------------------------------------------------
+// Casal (feature 011)
+// ---------------------------------------------------------------------------------------------
+
+/** Cria um casal com os dois usuários direto no banco. */
+export async function createCoupleRows(userA: string, userB: string): Promise<{ coupleId: string }> {
+  const couple = await prisma.couple.create({
+    data: { members: { create: [{ userId: userA }, { userId: userB }] } },
+    select: { id: true },
+  });
+  return { coupleId: couple.id };
+}
