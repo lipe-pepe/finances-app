@@ -13,6 +13,8 @@ export const ptBR = {
     password: "Senha",
     submit: "Entrar",
     submitting: "Entrando…",
+    inviteNotice:
+      "Você foi convidado para formar um casal. Entre com a sua conta para aceitar. Se ainda não tem conta, peça ao administrador.",
   },
   languageSwitcher: {
     label: "Idioma: {language}",
@@ -139,6 +141,22 @@ export const ptBR = {
     dateHint: "Somente dias de {month}.",
     add: "Adicionar gasto",
     overLimit: "Acima do limite em {amount}",
+  },
+  couple: {
+    noPartner: "Você ainda não tem um parceiro",
+    invite: "Convidar parceiro",
+    inviting: "Gerando convite…",
+    linkCopied: "Link copiado. Envie para o seu parceiro.",
+    copyFallback: "Copie o link e envie para o seu parceiro.",
+    linkLabel: "Link de convite",
+    names: "{me} e {partner}",
+    errors: {
+      invalid: "Este convite não vale mais. Peça um novo ao seu parceiro.",
+      expired: "Este convite expirou. Peça um novo ao seu parceiro.",
+      own: "Este é o seu próprio convite. Envie o link para o seu parceiro.",
+      alreadyPaired: "Você já faz parte de um casal.",
+      inviterPaired: "Quem te convidou já faz parte de um casal.",
+    },
   },
   home: {
     monthLabel: "Mês",

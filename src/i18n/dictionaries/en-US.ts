@@ -13,6 +13,8 @@ export const enUS: Dictionary = {
     password: "Password",
     submit: "Sign in",
     submitting: "Signing in…",
+    inviteNotice:
+      "You were invited to form a couple. Sign in with your account to accept. If you don't have an account yet, ask the administrator.",
   },
   languageSwitcher: {
     label: "Language: {language}",
@@ -138,6 +140,22 @@ export const enUS: Dictionary = {
     dateHint: "Only days in {month}.",
     add: "Add expense",
     overLimit: "Above the limit by {amount}",
+  },
+  couple: {
+    noPartner: "You don't have a partner yet",
+    invite: "Invite partner",
+    inviting: "Creating invite…",
+    linkCopied: "Link copied. Send it to your partner.",
+    copyFallback: "Copy the link and send it to your partner.",
+    linkLabel: "Invite link",
+    names: "{me} and {partner}",
+    errors: {
+      invalid: "This invite is no longer valid. Ask your partner for a new one.",
+      expired: "This invite has expired. Ask your partner for a new one.",
+      own: "This is your own invite. Send the link to your partner.",
+      alreadyPaired: "You are already part of a couple.",
+      inviterPaired: "The person who invited you is already part of a couple.",
+    },
   },
   home: {
     monthLabel: "Month",

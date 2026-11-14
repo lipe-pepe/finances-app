@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DM_Sans } from "next/font/google";
 import { getI18n } from "@/i18n/dictionaries";
+import { ToastProvider } from "@/components/toast";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { LOCALES } from "@/i18n/locales";
 import { APP_NAME } from "@/lib/app-name";
@@ -34,7 +35,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} className={`${dmSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <I18nProvider locale={locale} dictionary={dict} currency={currency}>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </I18nProvider>
       </body>
     </html>
