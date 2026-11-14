@@ -33,6 +33,15 @@ ou de planejamento na aba 'Casal'."
   qualquer pessoa: quem abrir o link e entrar vira o parceiro; o link não fica preso a um email.
 - Q: Se o parceiro ainda não tiver conta, o convite permite criar uma? → A: Não; é preciso ter uma
   conta criada pelo administrador. A tela de login aberta pelo convite explica isso.
+- Q: Com a nova tela de confirmação antes de formar o casal, o que ela mostra sobre quem convidou?
+  → A: O avatar (foto ou iniciais) e o nome de quem convidou: "Fulano te convidou para formar um
+  casal"; sem nome no perfil, o email (mesma regra da aba Casal).
+- Q: Quando o convite não vale, em que momento e como a pessoa vê a recusa? → A: Na própria tela do
+  convite, ao abrir o link: sem confirmação, sem botões e sem dados de quem convidou, só um aviso
+  com o motivo (não vale mais, expirou, próprio convite, você já está em casal, quem convidou já
+  está em casal) e um link para a Home. A checagem é refeita ao confirmar.
+- Q: Na tela de confirmação, o que acontece quando a pessoa escolhe não aceitar? → A: "Agora não"
+  volta para a Home, e o convite continua valendo até expirar, ser usado ou ser substituído.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -66,9 +75,9 @@ tocar no botão e conferir que um link foi copiado e que o aviso de confirmaçã
 
 ### User Story 2 - Aceitar o convite (Priority: P1)
 
-O parceiro recebe o link e o abre. Se já estiver logado, ele é registrado como parceiro de quem
-convidou e levado à Home, na aba Casal. Se não estiver logado, o app pede o login e, depois de
-entrar, faz o mesmo registro e o leva à Home, na aba Casal.
+O parceiro recebe o link e o abre. Se já estiver logado, vê uma tela de confirmação com o avatar e
+o nome de quem convidou e, ao confirmar, é registrado como parceiro e levado à Home, na aba Casal.
+Se não estiver logado, o app pede o login e, depois de entrar, mostra a mesma tela de confirmação.
 
 **Why this priority**: é o que cria o casal; sem isso o convite não serve para nada.
 
@@ -79,20 +88,28 @@ e que o segundo cai na aba Casal da Home.
 **Acceptance Scenarios**:
 
 1. **Given** um link de convite válido e o parceiro logado e sem casal, **When** ele abre o link,
-   **Then** é registrado como parceiro de quem convidou e levado à Home, na aba Casal, que já mostra
-   o casal.
-2. **Given** um link de convite válido e o parceiro deslogado, **When** ele abre o link, **Then** vê a
+   **Then** vê uma tela de confirmação com o avatar e o nome de quem convidou ("Fulano te convidou
+   para formar um casal"), e nenhum casal é criado ainda.
+2. **Given** a tela de confirmação, **When** o parceiro confirma, **Then** é registrado como
+   parceiro de quem convidou e levado à Home, na aba Casal, que já mostra o casal; **When** ele
+   escolhe "Agora não", **Then** volta para a Home, nenhum casal é criado e o link continua valendo.
+3. **Given** um link de convite válido e o parceiro deslogado, **When** ele abre o link, **Then** vê a
    tela de login com o aviso de que foi convidado e de que precisa de uma conta criada pelo
-   administrador; ao entrar, é registrado como parceiro de quem convidou e levado à Home, na aba
-   Casal.
-3. **Given** o casal formado, **When** quem convidou abre a aba Casal, **Then** também vê o casal.
-4. **Given** quem abre o link é o próprio usuário que convidou, **When** o link é aberto, **Then**
-   nenhum casal é criado e ele vê uma mensagem explicando que precisa enviar o link a outra pessoa.
-5. **Given** um link inválido, expirado, já usado ou substituído por um mais novo, **When** alguém o
-   abre, **Then** nenhum casal é criado e a pessoa vê uma mensagem explicando que o convite não vale
-   mais e que deve pedir um novo.
-6. **Given** quem abre o link (ou quem convidou) já faz parte de outro casal, **When** o link é
-   aberto, **Then** nenhum casal é criado e a pessoa vê uma mensagem explicando o motivo.
+   administrador; ao entrar, vê a tela de confirmação do cenário 1, sem precisar abrir o link de
+   novo.
+4. **Given** o casal formado, **When** quem convidou abre a aba Casal, **Then** também vê o casal.
+5. **Given** quem abre o link é o próprio usuário que convidou, **When** o link é aberto, **Then**
+   não vê a confirmação, nenhum casal é criado e a tela do convite mostra só um aviso explicando
+   que ele precisa enviar o link a outra pessoa.
+6. **Given** um link inválido, expirado, já usado ou substituído por um mais novo, **When** alguém o
+   abre, **Then** não vê a confirmação, nenhum casal é criado e a tela do convite mostra só um aviso
+   de que o convite não vale mais (ou expirou) e de que deve pedir um novo.
+7. **Given** quem abre o link (ou quem convidou) já faz parte de outro casal, **When** o link é
+   aberto, **Then** não vê a confirmação, nenhum casal é criado e a tela do convite mostra só um
+   aviso com o motivo.
+8. **Given** a tela de confirmação aberta, **When** o convite deixa de valer antes de a pessoa
+   confirmar (ex.: quem convidou gerou outro link ou formou outro casal), **Then** confirmar não
+   cria casal e a pessoa vê o aviso com o motivo.
 
 ---
 
@@ -148,9 +165,12 @@ lado do texto.
   dela (feature 008).
 - **Login com outra conta**: se o parceiro entrar com uma conta que não seja a esperada, o vínculo é
   feito com a conta com que ele entrou (o link não está preso a um email).
-- **Convite aceito duas vezes ao mesmo tempo** (ex.: dois cliques): só um casal é criado.
+- **Convite aceito duas vezes ao mesmo tempo** (ex.: dois cliques em "Aceitar"): só um casal é
+  criado.
+- **Link aberto sem intenção** (ex.: alguém manda o link a uma pessoa logada, ou um aplicativo de
+  mensagens abre o link para gerar a prévia): abrir o link nunca forma casal; só "Aceitar" forma.
 - **Quem convidou formou casal com outra pessoa antes de o link ser aceito**: o link não vale mais
-  (cenário 6 da US2).
+  (cenário 7 da US2).
 - **Desfazer o casal**: fora do escopo desta feature; o casal formado permanece.
 - **Mudança de nome ou foto**: a aba Casal sempre mostra o nome e a foto atuais de cada pessoa.
 
@@ -180,15 +200,21 @@ lado do texto.
 
 **Aceite**
 
-- **FR-008**: Ao abrir um link de convite válido logado, o usuário MUST ser registrado como parceiro
-  de quem convidou e levado à Home, na aba Casal.
+- **FR-008**: Ao abrir um link de convite válido logado, o usuário MUST ver uma tela de confirmação
+  com o avatar (foto ou iniciais) e o nome de quem convidou (sem nome no perfil, o email); abrir o
+  link MUST NOT formar o casal. A tela MUST ter as opções "Aceitar" e "Agora não". Só ao aceitar o
+  usuário MUST ser registrado como parceiro de quem convidou e levado à Home, na aba Casal; "Agora
+  não" MUST levar à Home sem alterar o convite, que continua valendo até expirar, ser usado ou ser
+  substituído.
 - **FR-009**: Ao abrir um link de convite deslogado, o usuário MUST ver a tela de login com um aviso
   de que foi convidado para formar um casal e de que precisa de uma conta criada pelo administrador
-  para aceitar; depois de entrar, o convite MUST ser processado como no FR-008, sem precisar abrir o
-  link de novo. O convite MUST NOT oferecer criação de conta.
-- **FR-010**: O convite MUST ser recusado, sem criar casal e com uma mensagem clara no idioma do
-  usuário, quando: o link for inválido, expirado, já usado ou substituído; quem abre for quem
-  convidou; quem abre ou quem convidou já tiver um parceiro.
+  para aceitar; depois de entrar, o usuário MUST ver a tela de confirmação do FR-008, sem precisar
+  abrir o link de novo. O convite MUST NOT oferecer criação de conta.
+- **FR-010**: O convite MUST ser recusado, sem criar casal, quando: o link for inválido, expirado,
+  já usado ou substituído; quem abre for quem convidou; quem abre ou quem convidou já tiver um
+  parceiro. A recusa MUST ser mostrada na própria tela do convite, ao abrir o link, no lugar da confirmação:
+  só um aviso com o motivo, no idioma do usuário, sem os botões, sem os dados de quem convidou e
+  com um link para a Home. As mesmas condições MUST ser verificadas de novo ao confirmar.
 
 **Casal**
 
@@ -219,8 +245,8 @@ lado do texto.
 ### Measurable Outcomes
 
 - **SC-001**: Um usuário sem parceiro gera e copia o convite em 1 toque a partir da aba Casal.
-- **SC-002**: Um parceiro já logado forma o casal em 1 toque (abrir o link) e cai na aba Casal; um
-  parceiro deslogado, com 1 login a mais.
+- **SC-002**: Um parceiro já logado forma o casal em 2 toques (abrir o link e confirmar) e cai na
+  aba Casal; um parceiro deslogado, com 1 login a mais. Abrir o link sozinho nunca forma um casal.
 - **SC-003**: 100% dos convites inválidos, expirados, usados, substituídos, abertos por quem convidou
   ou envolvendo alguém que já tem casal são recusados sem criar casal, com mensagem.
 - **SC-004**: Em 100% dos casos, nenhum usuário pertence a mais de um casal.
@@ -230,6 +256,9 @@ lado do texto.
 ## Assumptions
 
 - O cadastro de contas continua feito pelo administrador; o convite não cria contas.
+- A tela de confirmação mostra o nome e a foto de quem convidou para quem tiver o link e estiver
+  logado, mesmo antes de o casal existir (clarificação); são os mesmos dados que o parceiro passa a
+  ver depois.
 - O link de convite não está ligado a um email específico (confirmado na clarificação): quem abrir
   e entrar vira o parceiro.
 - Validade de 7 dias e uso único confirmados na clarificação.
