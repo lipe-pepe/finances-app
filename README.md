@@ -37,6 +37,16 @@ o seletor de idioma e o avatar. As duas partes:
   só para leitura. A **moeda** (Real brasileiro, Dólar americano, Dólar canadense, Libra esterlina
   ou Euro; padrão Real) fica num seletor próprio, sempre editável: escolher outra moeda abre um
   aviso de que nada será convertido e, ao confirmar, a troca é salva na hora.
+- **Casal** (feature 011): a Home tem as abas **Casal** (coração) e **Individual** (pessoa), e
+  `?view=couple` abre direto na aba Casal. Sem parceiro, a aba Casal mostra "Você ainda não tem um
+  parceiro" e **Convidar parceiro**, que copia um link de convite (`/<idioma>/invite/<token>`)
+  e mostra um aviso rápido. O convite vale por **7 dias** e é de **uso único**; gerar outro
+  invalida o anterior. Quem abre o link logado vira o parceiro e cai na aba Casal; deslogado, vê o
+  login com um aviso de convite e, depois de entrar, o convite é aceito. Não dá para criar conta
+  pelo convite (as contas são criadas pelo administrador). Convites inválidos, expirados ou usados,
+  o próprio convite e quem já está em casal são recusados com uma mensagem. Com casal, a aba mostra
+  os dois avatares sobrepostos e "Fulano e Ciclano"; os dados financeiros do casal ainda não
+  aparecem ali.
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
   escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
   `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
@@ -129,6 +139,10 @@ Regras do projeto: [`.specify/memory/constitution.md`](.specify/memory/constitut
 - As fotos de perfil ficam no bucket **privado** `avatars` do Supabase Storage, criado com as
   políticas de acesso (cada usuário só lê e grava a própria pasta) na migração `profiles`. A
   aplicação acessa o Storage com a sessão do usuário e exibe as fotos por URL assinada de 1 hora.
+- O casal (feature 011) usa as tabelas `couples`, `couple_members` (um casal por usuário) e
+  `partner_invites` (só o hash SHA-256 do token é guardado). Elas só são lidas pela API do
+  Supabase (RLS), e o parceiro pode ler o perfil e a foto do outro (políticas
+  `profiles_select_partner` e `avatars_select_partner`). Toda escrita passa pela aplicação.
 - O limite do corpo das Server Actions é de 3 MB (`next.config.ts`), para caber a foto de 2 MB.
 
 ## Testes

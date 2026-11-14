@@ -377,3 +377,5 @@ apenas muda a aba destacada, sem alterar painel, formulário ou select de mês.
 - A escolha de mês na Home não vai para o endereço e não é lembrada (FR-006).
 - Fora de escopo: comportamento das abas Casal e Individual; lista de gastos e filtro de categoria
   na Home; seleção de mês no Controle e no Planejamento; o planejamento por mês em si (feature 010).
+- Atualização (feature 011): a aba Casal deixou de ser só visual; as abas passaram a controlar
+  painéis (Individual = este conteúdo; Casal = convite e vínculo do parceiro) e ganharam ícones.

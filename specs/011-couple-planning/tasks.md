@@ -129,14 +129,14 @@ ele, registrar no commit e no relatório.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T029 [P] Varredura de textos fixos e paridade dos dicionários verdes (`tests/unit/i18n/`), inclusive as mensagens de erro de convite
-- [ ] T030 [P] Conferir no código os 360 px (painel centralizado, avatares e nomes com `flex-wrap`), tokens e cursor (`tests/unit/design/` verdes)
-- [ ] T031 [P] Atualizar o README: aba Casal, convite por link (7 dias, uso único), login com convite e o casal na Home
-- [ ] T032 [P] Revisar segurança: nenhum log com o token; `next` só aceita `/invite/<token>`; Route Handler sem vazar se o convite existe para outra pessoa (mensagens genéricas `invalid`)
-- [ ] T033 Atualizar `specs/009-home-dashboard/spec.md` (Assumptions) registrando que a aba Casal deixou de ser só visual na feature 011
+- [X] T029 [P] Varredura de textos fixos e paridade dos dicionários verdes (`tests/unit/i18n/`), inclusive as mensagens de erro de convite
+- [X] T030 [P] Conferir no código os 360 px (painel centralizado, avatares e nomes com `flex-wrap`), tokens e cursor (`tests/unit/design/` verdes)
+- [X] T031 [P] Atualizar o README: aba Casal, convite por link (7 dias, uso único), login com convite e o casal na Home
+- [X] T032 [P] Revisar segurança: nenhum log com o token; `next` só aceita `/invite/<token>`; Route Handler sem vazar se o convite existe para outra pessoa (mensagens genéricas `invalid`)
+- [X] T033 Atualizar `specs/009-home-dashboard/spec.md` (Assumptions) registrando que a aba Casal deixou de ser só visual na feature 011
 - [ ] T034 Conferir `prisma migrate diff` entre migrações e schema quando houver shadow database
 - [ ] T035 Rodar `npm run test:unit`, `npm run test:integration`, `npx tsc --noEmit`, `npm run lint`, `npm run build` e o quickstart (passos 1–6); registrar no relatório o que não pôde ser executado
-- [ ] T036 Criar `tests/unit/specs/011-couple-planning.spec.test.ts` (rastreável à spec): FR-001/004 (chaves `couple.noPartner`, `couple.invite`, `couple.linkCopied`), FR-007 (validade de 7 dias via constante exportada `INVITE_TTL_DAYS`), FR-009 (`isInvitePath` e `auth.inviteNotice`), FR-010 (as 5 chaves de erro nos dois idiomas), FR-011 (schema: `CoupleMember.userId` é `@id`), FR-012 (`couple.names` com `{me}` e `{partner}`), FR-014 (ícones nas abas: ler o arquivo)
+- [X] T036 Criar `tests/unit/specs/011-couple-planning.spec.test.ts` (rastreável à spec): FR-001/004 (chaves `couple.noPartner`, `couple.invite`, `couple.linkCopied`), FR-007 (validade de 7 dias via constante exportada `INVITE_TTL_DAYS`), FR-009 (`isInvitePath` e `auth.inviteNotice`), FR-010 (as 5 chaves de erro nos dois idiomas), FR-011 (schema: `CoupleMember.userId` é `@id`), FR-012 (`couple.names` com `{me}` e `{partner}`), FR-014 (ícones nas abas: ler o arquivo)
 
 ---
 
