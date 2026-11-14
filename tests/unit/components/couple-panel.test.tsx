@@ -14,10 +14,10 @@ vi.mock("@/features/couple/actions", () => ({
 
 const TOKEN = "a".repeat(43);
 
-function renderPanel(locale: "pt-BR" | "en-US" = "pt-BR") {
+function renderPanel(locale: "pt-BR" | "en-US" = "pt-BR", props: Parameters<typeof CouplePanel>[0] = {}) {
   return renderWithI18n(
     <ToastProvider>
-      <CouplePanel />
+      <CouplePanel {...props} />
     </ToastProvider>,
     { locale },
   );
@@ -89,5 +89,30 @@ describe("CouplePanel sem casal", () => {
     expect(screen.getByText("You don't have a partner yet")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Invite partner" }));
     expect(writeText).toHaveBeenCalledWith(`http://localhost:3000/en-US/invite/${TOKEN}`);
+  });
+});
+
+describe("CouplePanel com recusa do convite (US2)", () => {
+  it.each([
+    ["invalid", "Este convite não vale mais. Peça um novo ao seu parceiro."],
+    ["expired", "Este convite expirou. Peça um novo ao seu parceiro."],
+    ["own", "Este é o seu próprio convite. Envie o link para o seu parceiro."],
+    ["already-paired", "Você já faz parte de um casal."],
+    ["inviter-paired", "Quem te convidou já faz parte de um casal."],
+  ] as const)("%s mostra a mensagem acima do conteúdo", (code, message) => {
+    renderPanel("pt-BR", { inviteError: code });
+    expect(screen.getByRole("alert")).toHaveTextContent(message);
+    expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();
+  });
+
+  it("tira o código do endereço para a mensagem não se repetir", () => {
+    window.history.replaceState(null, "", "/pt-BR?view=couple&invite=expired");
+    renderPanel("pt-BR", { inviteError: "expired" });
+    expect(window.location.search).toBe("?view=couple");
+  });
+
+  it("em inglês", () => {
+    renderPanel("en-US", { inviteError: "own" });
+    expect(screen.getByRole("alert")).toHaveTextContent("This is your own invite.");
   });
 });

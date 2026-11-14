@@ -37,4 +37,15 @@ describe("resolveAuthRedirect", () => {
     expect(resolveAuthRedirect("/profile", false)).toBe("/login");
     expect(resolveAuthRedirect("/profile", true)).toBeNull();
   });
+
+  it("sem sessão num link de convite, leva ao login com o convite como destino (feature 011)", () => {
+    const token = "A".repeat(43);
+    expect(resolveAuthRedirect(`/invite/${token}`, false)).toBe(`/login?next=%2Finvite%2F${token}`);
+    expect(resolveAuthRedirect(`/invite/${token}`, true)).toBeNull();
+  });
+
+  it("não acrescenta next fora dos links de convite", () => {
+    expect(resolveAuthRedirect("/invite/curto", false)).toBe("/login");
+    expect(resolveAuthRedirect("/planning", false)).toBe("/login");
+  });
 });

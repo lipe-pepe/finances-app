@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { vi } from "vitest";
 import { toDbDate } from "@/lib/calendar";
@@ -14,6 +15,7 @@ export const TEST_PASSWORD = "senha-de-teste-123";
 export const TEST_USERS = {
   a: "usuario.a@teste.local",
   b: "usuario.b@teste.local",
+  c: "usuario.c@teste.local",
 } as const;
 
 export type TestUsers = { userA: string; userB: string };
@@ -46,6 +48,11 @@ async function ensureUser(email: string): Promise<string> {
 /** Cria (ou reaproveita) os usuários de teste A e B. */
 export async function createTestUsers(): Promise<TestUsers> {
   return { userA: await ensureUser(TEST_USERS.a), userB: await ensureUser(TEST_USERS.b) };
+}
+
+/** Terceiro usuário (C), para os cenários de casal com três pessoas (feature 011). */
+export async function createThirdTestUser(): Promise<string> {
+  return ensureUser(TEST_USERS.c);
 }
 
 /** Limpa os dados de usuário, mantendo as categorias do seed. */
@@ -283,4 +290,21 @@ export async function createCoupleRows(userA: string, userB: string): Promise<{ 
     select: { id: true },
   });
   return { coupleId: couple.id };
+}
+
+/** Convite de parceiro com o hash do token informado (feature 011). */
+export async function createInviteRow(
+  inviterId: string,
+  token: string,
+  overrides: { status?: "pending" | "accepted" | "replaced"; expiresAt?: Date } = {},
+): Promise<{ id: string }> {
+  return prisma.partnerInvite.create({
+    data: {
+      inviterId,
+      tokenHash: createHash("sha256").update(token).digest("hex"),
+      status: overrides.status ?? "pending",
+      expiresAt: overrides.expiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    },
+    select: { id: true },
+  });
 }

@@ -1,7 +1,8 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HomeViewTabs, parseHomeView } from "@/features/home/components/home-view-tabs";
+import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
+import { parseHomeView } from "@/lib/home-view";
 import { renderWithI18n } from "../../setup/i18n";
 
 // Abas Casal e Individual com painéis (features 009 e 011)

@@ -29,6 +29,22 @@ describe("signIn / signOut", () => {
     await expect(getCurrentUserId()).resolves.toBe(users.userA);
   });
 
+  it("com next de convite, redireciona para o convite (feature 011)", async () => {
+    const next = `/invite/${"a".repeat(43)}`;
+    await expect(signIn({ email: TEST_USERS.a, password: TEST_PASSWORD, next })).rejects.toEqual(
+      new RedirectError(next),
+    );
+  });
+
+  it.each(["https://x.com", "//x.com", "/control", "/invite/curto"])(
+    "ignora next fora da regra de convite (%s)",
+    async (next) => {
+      await expect(signIn({ email: TEST_USERS.a, password: TEST_PASSWORD, next })).rejects.toEqual(
+        new RedirectError("/"),
+      );
+    },
+  );
+
   it("retorna a mesma mensagem genérica para senha errada e email inexistente", async () => {
     await expect(signIn({ email: TEST_USERS.a, password: "senha-errada" })).resolves.toEqual(
       GENERIC_ERROR,

@@ -46,6 +46,18 @@ describe("LoginForm", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled());
   });
 
+  it("com destino de convite, envia o next junto com as credenciais (feature 011)", async () => {
+    signIn.mockResolvedValue({ ok: false, error: { code: "INVALID_CREDENTIALS" } });
+    const next = `/invite/${"a".repeat(43)}`;
+    render(<LoginForm next={next} />);
+    await userEvent.type(screen.getByLabelText("Email"), "ana@exemplo.com");
+    await userEvent.type(screen.getByLabelText("Senha"), "segredo");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() =>
+      expect(signIn).toHaveBeenCalledWith({ email: "ana@exemplo.com", password: "segredo", next }),
+    );
+  });
+
   it("usa botão de largura total com alvo de toque de 44 px", () => {
     render(<LoginForm />);
     expect(screen.getByRole("button", { name: "Entrar" })).toHaveClass("w-full", "h-11");

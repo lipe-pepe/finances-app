@@ -15,3 +15,20 @@ export function invitePath(token: string): string {
 export function isInvitePath(value: unknown): value is string {
   return typeof value === "string" && INVITE_PATH_PATTERN.test(value);
 }
+
+/** Motivos de recusa do convite, usados em `?invite=<código>` (feature 011, research R3). */
+export const INVITE_ERRORS = ["invalid", "expired", "own", "already-paired", "inviter-paired"] as const;
+export type InviteError = (typeof INVITE_ERRORS)[number];
+
+/** Parâmetro da Home com o código de recusa. */
+export const INVITE_ERROR_PARAM = "invite";
+
+/** Lê o código de `?invite=`; qualquer outro valor é ignorado. */
+export function parseInviteError(value: unknown): InviteError | null {
+  return INVITE_ERRORS.find((code) => code === value) ?? null;
+}
+
+/** Chave da mensagem do código (`already-paired` → `couple.errors.alreadyPaired`). */
+export function inviteErrorMessageKey(code: InviteError): string {
+  return `couple.errors.${code.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())}`;
+}

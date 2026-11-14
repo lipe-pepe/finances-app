@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { localizePath, resolvePreferredLocale, splitLocale } from "@/i18n/locale-routing";
-import { LOCALE_COOKIE } from "@/i18n/locales";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/locales";
 import { resolveAuthRedirect } from "@/lib/auth-redirect";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
@@ -42,13 +42,11 @@ export async function proxy(request: NextRequest) {
       request.cookies.get(LOCALE_COOKIE)?.value,
       request.headers.get("accept-language"),
     );
-    return redirectTo(request, response, localizePath(preferred, rest), true);
+    return redirectTo(request, response, { pathname: localizePath(preferred, rest) });
   }
 
   const target = resolveAuthRedirect(rest, Boolean(user));
-  const finalResponse = target
-    ? redirectTo(request, response, localizePath(locale, target), false)
-    : response;
+  const finalResponse = target ? redirectTo(request, response, localizeTarget(locale, target)) : response;
   // Lembra o idioma em uso neste navegador (FR-007); o banco nunca guarda o idioma
   finalResponse.cookies.set(LOCALE_COOKIE, locale, {
     path: "/",
@@ -60,17 +58,25 @@ export async function proxy(request: NextRequest) {
 
 const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-/** Redireciona preservando os cookies de sessão renovados (e a query, quando pedido). */
+/** Destino de autenticação com o idioma; a query do destino (ex.: `?next=` do convite) é mantida. */
+function localizeTarget(locale: Locale, target: string): { pathname: string; search: string } {
+  const [path, query] = target.split("?", 2);
+  return { pathname: localizePath(locale, path), search: query ? `?${query}` : "" };
+}
+
+/**
+ * Redireciona preservando os cookies de sessão renovados. Sem `search`, mantém a query original
+ * (troca de idioma); com `search`, usa a do destino.
+ */
 function redirectTo(
   request: NextRequest,
   response: NextResponse,
-  pathname: string,
-  keepSearch: boolean,
+  target: { pathname: string; search?: string },
 ): NextResponse {
   const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname = pathname;
-  if (!keepSearch) {
-    redirectUrl.search = "";
+  redirectUrl.pathname = target.pathname;
+  if (target.search !== undefined) {
+    redirectUrl.search = target.search;
   }
   const redirectResponse = NextResponse.redirect(redirectUrl);
   response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));

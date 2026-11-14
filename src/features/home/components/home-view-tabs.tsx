@@ -5,17 +5,7 @@
 import { cn } from "cn";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
-
-const VIEWS = ["couple", "individual"] as const;
-export type HomeViewOption = (typeof VIEWS)[number];
-
-/** Parâmetro do endereço que abre a Home na aba Casal (feature 011). */
-export const VIEW_PARAM = "view";
-
-/** Aba inicial a partir de `?view=` (só `couple` muda o padrão). */
-export function parseHomeView(value: unknown): HomeViewOption {
-  return value === "couple" ? "couple" : "individual";
-}
+import { HOME_VIEWS as VIEWS, VIEW_PARAM, type HomeViewOption } from "@/lib/home-view";
 
 type HomeViewTabsProps = {
   initialView?: HomeViewOption;

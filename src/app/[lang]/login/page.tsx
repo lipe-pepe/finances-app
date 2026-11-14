@@ -6,12 +6,19 @@ import { LoginForm } from "@/features/auth/components/login-form";
 import { APP_NAME } from "@/lib/app-name";
 import { getCurrentUserId } from "@/lib/auth";
 import { HOME_PATH } from "@/lib/auth-redirect";
+import { isInvitePath } from "@/lib/invite-path";
 
-export default async function LoginPage() {
-  const { locale, t } = await getI18n();
-  // Usuário já logado não precisa ver o login
+type LoginPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const [{ locale, t }, params] = await Promise.all([getI18n(), searchParams]);
+  // Destino de convite (feature 011): só o link de convite é aceito como `next`
+  const next = isInvitePath(params.next) ? params.next : undefined;
+  // Usuário já logado não precisa ver o login (com convite, segue direto para ele)
   if (await getCurrentUserId()) {
-    redirect(localizePath(locale, HOME_PATH));
+    redirect(localizePath(locale, next ?? HOME_PATH));
   }
 
   return (
@@ -29,8 +36,13 @@ export default async function LoginPage() {
             <p className="text-muted-foreground">{t("auth.subtitle")}</p>
           </div>
         </div>
+        {next && (
+          <p role="note" className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink">
+            {t("auth.inviteNotice")}
+          </p>
+        )}
         <div className="rounded-xl border bg-card p-6">
-          <LoginForm />
+          <LoginForm next={next} />
         </div>
         <p className="text-center text-sm text-muted-foreground">{t("auth.accessNote")}</p>
       </div>

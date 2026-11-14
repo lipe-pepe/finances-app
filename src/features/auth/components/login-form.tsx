@@ -15,7 +15,12 @@ import { signInSchema, type SignInInput } from "@/features/auth/schemas";
 import { useI18n } from "@/i18n/i18n-provider";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
 
-export function LoginForm() {
+type LoginFormProps = {
+  /** Link de convite para onde voltar depois de entrar (feature 011). */
+  next?: string;
+};
+
+export function LoginForm({ next }: LoginFormProps = {}) {
   const router = useRouter();
   const { t } = useI18n();
   const [formMessage, setFormMessage] = useState<string | null>(null);
@@ -31,7 +36,7 @@ export function LoginForm() {
 
   const onSubmit = handleSubmit(async (values) => {
     setFormMessage(null);
-    const outcome = await runAction(() => signIn(values), {
+    const outcome = await runAction(() => signIn(next ? { ...values, next } : values), {
       router,
       onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
     });
