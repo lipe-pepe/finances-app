@@ -23,6 +23,17 @@ ou de planejamento na aba 'Casal'."
 **Depends on**: `specs/009-home-dashboard` (Home com as abas Casal e Individual, hoje só visuais),
 `specs/005-user-profile` (avatar, nome e foto do usuário), `specs/008-i18n-currency` (idiomas).
 
+## Clarifications
+
+### Session 2026-11-14
+
+- Q: Por quanto tempo o link de convite vale e ele pode ser usado mais de uma vez? → A: Vale 7 dias
+  e é de uso único; gerar um link novo cancela o anterior.
+- Q: O link vale para qualquer pessoa que o abrir e entrar, ou só para um email escolhido? → A: Para
+  qualquer pessoa: quem abrir o link e entrar vira o parceiro; o link não fica preso a um email.
+- Q: Se o parceiro ainda não tiver conta, o convite permite criar uma? → A: Não; é preciso ter uma
+  conta criada pelo administrador. A tela de login aberta pelo convite explica isso.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Convidar o parceiro (Priority: P1)
@@ -71,7 +82,8 @@ e que o segundo cai na aba Casal da Home.
    **Then** é registrado como parceiro de quem convidou e levado à Home, na aba Casal, que já mostra
    o casal.
 2. **Given** um link de convite válido e o parceiro deslogado, **When** ele abre o link, **Then** vê a
-   tela de login; ao entrar, é registrado como parceiro de quem convidou e levado à Home, na aba
+   tela de login com o aviso de que foi convidado e de que precisa de uma conta criada pelo
+   administrador; ao entrar, é registrado como parceiro de quem convidou e levado à Home, na aba
    Casal.
 3. **Given** o casal formado, **When** quem convidou abre a aba Casal, **Then** também vê o casal.
 4. **Given** quem abre o link é o próprio usuário que convidou, **When** o link é aberto, **Then**
@@ -130,7 +142,8 @@ lado do texto.
 - **Abas trocadas**: a aba Casal deixa de ser só visual nesta feature (mostra o convite ou o casal);
   a aba Individual continua com o conteúdo atual da Home.
 - **Parceiro sem conta**: o cadastro é feito pelo administrador; quem não tem conta não consegue
-  aceitar o convite até ter uma. A tela de login mostrada pelo link não oferece cadastro.
+  aceitar o convite até ter uma. A tela de login mostrada pelo link explica isso e não oferece
+  cadastro (clarificação); com a conta criada, basta abrir o link de novo dentro dos 7 dias.
 - **Link aberto em outro idioma**: o link funciona em qualquer idioma; a pessoa vê o app no idioma
   dela (feature 008).
 - **Login com outra conta**: se o parceiro entrar com uma conta que não seja a esperada, o vínculo é
@@ -169,8 +182,10 @@ lado do texto.
 
 - **FR-008**: Ao abrir um link de convite válido logado, o usuário MUST ser registrado como parceiro
   de quem convidou e levado à Home, na aba Casal.
-- **FR-009**: Ao abrir um link de convite deslogado, o usuário MUST ver a tela de login e, depois de
-  entrar, o convite MUST ser processado como no FR-008, sem precisar abrir o link de novo.
+- **FR-009**: Ao abrir um link de convite deslogado, o usuário MUST ver a tela de login com um aviso
+  de que foi convidado para formar um casal e de que precisa de uma conta criada pelo administrador
+  para aceitar; depois de entrar, o convite MUST ser processado como no FR-008, sem precisar abrir o
+  link de novo. O convite MUST NOT oferecer criação de conta.
 - **FR-010**: O convite MUST ser recusado, sem criar casal e com uma mensagem clara no idioma do
   usuário, quando: o link for inválido, expirado, já usado ou substituído; quem abre for quem
   convidou; quem abre ou quem convidou já tiver um parceiro.
@@ -215,8 +230,9 @@ lado do texto.
 ## Assumptions
 
 - O cadastro de contas continua feito pelo administrador; o convite não cria contas.
-- O link de convite não está ligado a um email específico: quem abrir e entrar vira o parceiro.
-- Validade de 7 dias e uso único são padrões razoáveis para um convite pessoal.
+- O link de convite não está ligado a um email específico (confirmado na clarificação): quem abrir
+  e entrar vira o parceiro.
+- Validade de 7 dias e uso único confirmados na clarificação.
 - Desfazer o casal, trocar de parceiro e ver o convite pendente estão fora do escopo.
 - Planejamento, gastos e qualquer dado financeiro na aba Casal ficam para uma feature futura.
 - O aviso rápido ("toast") é um componente visual novo na plataforma, reaproveitável por outras
