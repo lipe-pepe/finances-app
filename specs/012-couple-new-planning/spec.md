@@ -33,6 +33,19 @@ clicar em Confirmar na etapa de Revisão, o usuário é levado para a Home."
 - Q: De onde vêm os itens de Pendências, Lista de desejos e Metas do casal? → A: As listas ainda não
   existem; os botões ficam escondidos nesta feature e a escolha de itens dessas listas vira uma
   feature futura.
+- Q: A renda, os gastos e as metas do casal ficam separados do Planejamento individual ou usam os
+  mesmos dados? → A: A renda é compartilhada: a renda de cada pessoa no fluxo é a renda do
+  Planejamento individual dela no mês planejado (editar em um lugar muda no outro); os gastos e as
+  metas do casal ficam separados do Planejamento individual.
+- Q: O parceiro pode criar, editar e apagar as fontes de renda do Planejamento individual do outro
+  pelo fluxo do casal? → A: Sim: qualquer um dos dois edita a renda dos dois, e o Planejamento
+  individual do outro muda junto.
+- Q: Se os dados da etapa mudarem em outro lugar com a tela aberta, o que acontece ao salvar? → A:
+  Vale o último que salvar: a etapa fica igual à tela de quem salvou, mesmo apagando o que o outro
+  fez.
+- Q: O que esta feature muda na aba Casal da Home para dar acesso ao fluxo? → A: Abaixo do casal,
+  um bloco simples: sem planejamento confirmado no mês atual, "Faça o planejamento de <mês>" e o
+  botão Planejar; com planejamento confirmado, o atalho "Acessar planejamento".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -212,14 +225,21 @@ anterior, sem somar aos itens que já estavam lá.
 
 - **Usuário sem casal**: o fluxo do casal não abre; quem tenta entrar vai para a aba Casal da Home,
   que mostra o convite (spec 011).
-- **Os dois preenchendo ao mesmo tempo**: cada etapa salva substitui os dados daquela etapa pelo que
-  está na tela de quem salvou por último; o outro vê os dados novos ao reabrir a etapa.
+- **Os dois preenchendo ao mesmo tempo, ou renda mudada no Planejamento individual com a etapa
+  aberta**: vale o último que salvar (clarificação). Salvar a etapa deixa os dados iguais à tela de
+  quem salvou, mesmo que isso apague ou desfaça o que outra pessoa salvou depois que a tela foi
+  aberta (inclusive fontes de renda cadastradas no Planejamento individual); não há aviso de
+  conflito. O outro vê os dados novos ao reabrir a etapa.
 - **Sair no meio do fluxo**: o que foi salvo nas etapas fica guardado; ao voltar ao fluxo, ele abre
   na primeira etapa ainda não salva (ou na Revisão, se as duas estiverem salvas) e o planejamento só
   conta como feito depois de confirmado.
 - **Planejamento já confirmado**: abrir o fluxo de um mês já confirmado leva à Revisão, de onde o
   casal pode voltar às etapas pelo Editar; salvar uma etapa de novo mantém o planejamento como
   feito.
+- **Parceiro altera a minha renda**: a mudança aparece no meu Planejamento individual do mês, como
+  se eu a tivesse feito (FR-032); o fluxo não registra quem fez cada alteração.
+- **Renda alterada no Planejamento individual depois da confirmação**: a Revisão e a divisão do
+  casal passam a usar a renda nova; o planejamento continua confirmado.
 - **Pessoa sem renda**: uma das pessoas pode ficar sem renda (proporção 0%); a parte dela no
   planejado é zero e a outra cobre o total.
 - **Arredondamento da divisão**: a parte de cada pessoa é arredondada aos centavos e a soma das duas
@@ -247,8 +267,13 @@ anterior, sem somar aos itens que já estavam lá.
 
 - **FR-001**: O fluxo MUST estar disponível só para usuários com casal formado, e os dois membros do
   casal MUST ver e editar o mesmo planejamento do casal (incluindo a renda das duas pessoas).
-- **FR-002**: O fluxo MUST ser aberto pelo botão Planejar da aba Casal da Home quando o mês atual
-  não tiver planejamento do casal, e por "Acessar planejamento" da aba Casal quando tiver.
+- **FR-002**: A aba Casal da Home (com casal formado) MUST mostrar, abaixo do casal, um bloco
+  simples sobre o mês atual: sem planejamento do casal confirmado, a frase "Faça o planejamento de
+  <mês atual>" e o botão **Planejar**, que abre o fluxo; com planejamento confirmado, o atalho
+  **Acessar planejamento**, que também abre o fluxo. O bloco só aparece com o mês atual escolhido no
+  select da Home; em meses anteriores, a aba Casal continua sem dados de planejamento. Isso altera
+  o FR-002 da spec 011 (a aba Casal deixa de ser só o casal); o painel do mês do casal (barra,
+  gráfico, limites) fica para a feature da Home do casal.
 - **FR-003**: O mês planejado MUST ser sempre o mês atual (como no Planejamento individual, spec
   010); a renda registrada na etapa 1 é a do mês anterior ao planejado (ex.: em novembro,
   "Planejamento de novembro" com a renda de outubro). O planejamento do casal de meses anteriores
@@ -271,7 +296,8 @@ anterior, sem somar aos itens que já estavam lá.
   próxima etapa (ou a Home, na Revisão); com falha, MUST manter os dados na tela e mostrar uma
   mensagem de erro anunciada a leitores de tela.
 - **FR-008**: Salvar uma etapa MUST substituir todos os dados daquela etapa pelo que está na tela
-  (itens apagados na tela são apagados; itens novos são criados; itens editados são atualizados).
+  (itens apagados na tela são apagados; itens novos são criados; itens editados são atualizados),
+  sem checar se os dados mudaram desde que a tela foi aberta: vale o último que salvar.
 - **FR-009**: Cada item registrado MUST ter **Editar** (edição no próprio item, só de Nome e Valor,
   com Cancelar e Salvar do item) e **Apagar**; uma lista vazia MUST mostrar a frase do bloco.
 - **FR-010**: Os formulários MUST validar os campos como o Planejamento individual (nome
@@ -300,6 +326,14 @@ anterior, sem somar aos itens que já estavam lá.
   barra de proporção com um trecho por pessoa e a legenda "<nome> <porcentagem>% · <valor>" de cada
   um, atualizados a cada alteração na tela.
 - **FR-016**: Salvar a etapa MUST exigir renda total do casal maior que zero.
+- **FR-016a**: As fontes de renda de cada pessoa na etapa MUST ser as mesmas do Planejamento
+  individual dela no mês planejado: a etapa abre com as fontes já cadastradas lá, e salvar a etapa
+  cria, altera e apaga essas mesmas fontes no Planejamento individual; ao contrário, mudanças
+  feitas no Planejamento individual aparecem no fluxo do casal e na Revisão. Qualquer um dos dois
+  membros MUST poder criar, editar e apagar as fontes de renda das duas pessoas, e o Planejamento
+  individual de cada uma muda junto.
+- **FR-016b**: Os gastos planejados e as metas do casal (etapa 2) MUST ficar separados do
+  Planejamento individual: MUST NOT aparecer nele nem mudar seus limites ou o Controle individual.
 
 **Etapa 2 — Gastos planejados**
 
@@ -330,15 +364,16 @@ anterior, sem somar aos itens que já estavam lá.
   "Planejado acima da renda" com o valor excedente, e restantes negativos MUST aparecer em vermelho
   e com o sinal de menos.
 - **FR-024**: **Confirmar planejamento** MUST marcar o planejamento do casal do mês como feito e
-  levar o usuário à Home, aberta na aba Casal; **Voltar** MUST levar à etapa Gastos planejados.
+  levar o usuário à Home, aberta na aba Casal (que passa a mostrar "Acessar planejamento"); **Voltar** MUST levar à etapa Gastos planejados.
 - **FR-025**: A Revisão MUST só abrir com as etapas 1 e 2 salvas; sem elas, o fluxo leva à primeira
   etapa ainda não salva.
 
 **Copiar dados anteriores**
 
 - **FR-026**: "Copiar dados anteriores" MUST substituir (não somar) a lista do bloco pelos itens do
-  planejamento do casal do mês imediatamente anterior ao planejado: a renda da pessoa daquele bloco;
-  os gastos essenciais e livres, no Momento Presente; as metas, no Momento Futuro. A cópia MUST
+  mês imediatamente anterior ao planejado: a renda da pessoa daquele bloco (do Planejamento
+  individual dela); os gastos essenciais e livres do casal, no Momento Presente; as metas do casal,
+  no Momento Futuro. A cópia MUST
   ficar só na tela até o salvamento da etapa.
 - **FR-027**: Sem dados do mês anterior para aquele bloco, a lista MUST NOT mudar e uma mensagem MUST
   avisar que não há o que copiar.
@@ -359,13 +394,19 @@ anterior, sem somar aos itens que já estavam lá.
 
 - **FR-031**: O planejamento do casal MUST ser visível e alterável só pelos dois membros do casal;
   qualquer outra pessoa MUST ser recusada, mesmo conhecendo o endereço do fluxo.
+- **FR-032**: Exceção à regra da spec 010 de que o Planejamento individual só é visível e alterável
+  pelo próprio usuário: as fontes de renda do mês (e do mês anterior, para "Copiar dados
+  anteriores") MUST ser visíveis e alteráveis pelo parceiro, só pelo fluxo do casal e só enquanto
+  os dois formam um casal. O restante do Planejamento individual (divisão, gastos, metas) e o
+  Controle MUST continuar visíveis só para o próprio usuário.
 
 ### Key Entities
 
 - **Planejamento do casal**: o planejamento de um casal para um mês. Guarda o mês planejado, quais
   etapas já foram salvas e se foi confirmado.
-- **Renda do casal**: as fontes de renda (nome e valor) de cada pessoa do casal, ligadas ao
-  planejamento do casal do mês e a uma das duas pessoas; referem-se ao mês anterior ao planejado.
+- **Renda da pessoa**: as fontes de renda (nome e valor) do Planejamento individual de cada pessoa
+  no mês planejado; o planejamento do casal não guarda renda própria, lê e altera essas mesmas
+  fontes. No fluxo, são apresentadas como a renda recebida no mês anterior ao planejado.
 - **Gasto planejado do casal**: nome, valor, categoria e grupo (gastos essenciais ou gastos livres),
   ligado ao planejamento do casal do mês.
 - **Meta do casal no mês**: nome, valor e categoria opcional, ligada ao planejamento do casal do mês.
@@ -387,14 +428,16 @@ anterior, sem somar aos itens que já estavam lá.
 - **SC-005**: Para o exemplo do design e para casos com centavos que não fecham, a divisão da
   Revisão confere com a regra do FR-022, e as partes somam exatamente o total planejado em 100% dos
   casos.
-- **SC-006**: Nenhum usuário fora do casal consegue ver ou alterar o planejamento do casal.
+- **SC-006**: Nenhum usuário fora do casal consegue ver ou alterar o planejamento do casal nem a
+  renda de um dos dois; o parceiro não vê nada do Planejamento individual do outro além da renda.
 
 ## Assumptions
 
 - O casal já foi formado pela spec 011; o planejamento do casal é um só para os dois, e qualquer um
   deles preenche a renda das duas pessoas.
-- O planejamento do casal é separado do Planejamento individual de cada um (spec 010): a renda, os
-  gastos e as metas registrados aqui não mudam o Planejamento individual, e vice-versa.
+- A renda do fluxo é a do Planejamento individual do mesmo mês (clarificação); como, pela spec
+  010, um mês individual conta como planejado quando tem ao menos um ganho, salvar a etapa Receita
+  pode fazer o mês individual de uma pessoa deixar de estar "sem planejamento".
 - O planejamento do casal conta como feito para o mês só depois de confirmado na Revisão; antes
   disso, a aba Casal da Home continua no estado "sem planejamento".
 - A cópia que substitui a lista e a edição de itens só com Nome e Valor seguem as escolhas do
