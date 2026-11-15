@@ -140,12 +140,12 @@ quem está no limite)
 
 ### Tests for User Story 2
 
-- [ ] T027 [P] [US2] Escrever `tests/unit/components/over-limit-alerts.test.tsx`: um item "Bruno gastou R$ 550,00 além do planejado." com ícone decorativo; dois avisos na ordem das pessoas; nenhum elemento sem avisos; `role="status"`; texto em en-US com a moeda do perfil
-- [ ] T028 [P] [US2] Em `tests/unit/components/couple-home-view.test.tsx`, o aviso de Bruno continua com o filtro em Ana; gasto igual ao limite não gera aviso
+- [X] T027 [P] [US2] Escrever `tests/unit/components/over-limit-alerts.test.tsx`: um item "Bruno gastou R$ 550,00 além do planejado." com ícone decorativo; dois avisos na ordem das pessoas; nenhum elemento sem avisos; `role="status"`; texto em en-US com a moeda do perfil
+- [X] T028 [P] [US2] Em `tests/unit/components/couple-home-view.test.tsx`, o aviso de Bruno continua com o filtro em Ana; gasto igual ao limite não gera aviso
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Criar `src/features/couple-home/components/over-limit-alerts.tsx` (`couple.home.overLimit`, `TriangleAlert` com `aria-hidden`, tokens `destructive`) e usá-lo em `couple-home-view.tsx` acima do painel, com `getOverLimitAlerts` sobre os gastos de cada pessoa no mês todo (não sobre o filtro). Faz os T027 e T028 passarem
+- [X] T029 [US2] Criar `src/features/couple-home/components/over-limit-alerts.tsx` (`couple.home.overLimit`, `TriangleAlert` com `aria-hidden`, tokens `destructive`) e usá-lo em `couple-home-view.tsx` acima do painel, com `getOverLimitAlerts` sobre os gastos de cada pessoa no mês todo (não sobre o filtro). Faz os T027 e T028 passarem
 
 **Checkpoint**: avisos corretos com e sem filtro
 
