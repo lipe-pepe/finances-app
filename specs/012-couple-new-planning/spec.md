@@ -180,8 +180,7 @@ aviso aparece.
 **Acceptance Scenarios**:
 
 1. **Given** uma etapa com alterações não salvas, **When** o usuário tenta sair dela pelo app (link
-   do cabeçalho, etapa concluída do indicador, Editar ou Voltar da Revisão, botão voltar do
-   navegador), **Then** aparece um alerta do app avisando que há dados não salvos e perguntando se
+   do cabeçalho, etapa concluída do indicador, Editar ou Voltar da Revisão), **Then** aparece um alerta do app avisando que há dados não salvos e perguntando se
    quer sair mesmo assim; **When** confirma, **Then** sai e as alterações se perdem; **When**
    cancela, **Then** fica na etapa com tudo como estava.
 2. **Given** uma etapa com alterações não salvas, **When** o usuário fecha ou recarrega a aba do
@@ -256,6 +255,9 @@ anterior, sem somar aos itens que já estavam lá.
 - **Abrir uma etapa futura direto pelo endereço**: o fluxo leva à primeira etapa ainda não salva.
 - **Nome sem primeiro nome no perfil**: onde o design mostra o primeiro nome, aparece o email da
   pessoa (mesma regra da aba Casal).
+- **Botão Voltar do navegador**: não é interceptado (mesma limitação do Perfil, spec 005): voltar
+  pelo navegador com dados não salvos sai da etapa sem o alerta do app. Divergência registrada no
+  plano (research R6).
 - **Celular**: blocos empilhados, formulários com quebra de linha, a partir de 360 px sem rolagem
   horizontal (constituição, princípio VI).
 
