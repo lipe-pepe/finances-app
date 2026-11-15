@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { saveCouplePlannedExpenses } from "@/features/couple-planning/actions";
+import { CopyPreviousButton } from "@/features/couple-planning/components/copy-previous-button";
 import { MomentCard } from "@/features/couple-planning/components/moment-card";
 import {
   PlannedGroup,
@@ -21,15 +22,24 @@ import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
-import { monthInSentence } from "@/lib/planning-month";
+import { getPreviousPlanningMonth, monthInSentence } from "@/lib/planning-month";
 
 type ExpensesStepProps = {
   month: string;
   initial: CoupleExpensesLists;
+  /** Gastos e metas do mês anterior, para "Copiar dados anteriores" */
+  previous?: CoupleExpensesLists;
+  previousMonth?: string;
   categories: CategoryOption[];
 };
 
-export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) {
+export function ExpensesStep({
+  month,
+  initial,
+  previous = { essentials: [], free: [], goals: [] },
+  previousMonth = getPreviousPlanningMonth(month),
+  categories,
+}: ExpensesStepProps) {
   const router = useRouter();
   const localizedPath = useLocalizedPath();
   const { t, locale } = useI18n();
@@ -48,6 +58,7 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
     handleSubmit,
     reset,
     getValues,
+    setValue,
     formState: { isSubmitting, isDirty },
   } = useForm<ExpensesStepValues>({
     defaultValues: {
@@ -60,6 +71,12 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
   const { pendingHref, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(
     !saved && (isDirty || Object.values(editing).some(Boolean)),
   );
+
+  // Os itens do Momento Presente do mês anterior, com o grupo de cada um
+  const presentPrevious = [
+    ...previous.essentials.map((item) => ({ group: "essentials" as const, item })),
+    ...previous.free.map((item) => ({ group: "free" as const, item })),
+  ];
 
   const onEditingChange = (group: GroupName) => (editing: boolean) =>
     setEditing((current) => (current[group] === editing ? current : { ...current, [group]: editing }));
@@ -100,6 +117,19 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
         tone="present"
         title={t("couplePlanning.expenses.presentTitle")}
         description={t("couplePlanning.expenses.presentDescription")}
+        action={
+          <CopyPreviousButton
+            items={presentPrevious}
+            previousMonth={previousMonth}
+            onCopy={(entries) => {
+              // Substitui as duas listas do card pelos itens do mês anterior (não soma)
+              const pick = (group: "essentials" | "free") =>
+                entries.filter((entry) => entry.group === group).map((entry) => ({ ...entry.item }));
+              setValue("essentials", pick("essentials"), { shouldDirty: true });
+              setValue("free", pick("free"), { shouldDirty: true });
+            }}
+          />
+        }
       >
         <PlannedGroup
           name="essentials"
@@ -130,6 +160,19 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
         tone="future"
         title={t("couplePlanning.expenses.futureTitle")}
         description={t("couplePlanning.expenses.futureDescription")}
+        action={
+          <CopyPreviousButton
+            items={previous.goals}
+            previousMonth={previousMonth}
+            onCopy={(goals) =>
+              setValue(
+                "goals",
+                goals.map((goal) => ({ ...goal })),
+                { shouldDirty: true },
+              )
+            }
+          />
+        }
       >
         <PlannedGroup
           name="goals"

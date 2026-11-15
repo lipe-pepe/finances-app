@@ -34,7 +34,13 @@ export default async function CouplePlanningExpensesPage() {
     <>
       <PlanningTitle month={month} />
       <PlanningStepper state={state} current="expenses" />
-      <ExpensesStep month={month} initial={data.current} categories={data.categories} />
+      <ExpensesStep
+        month={month}
+        initial={data.current}
+        previous={data.previous}
+        previousMonth={state.previousMonth}
+        categories={data.categories}
+      />
     </>
   );
 }

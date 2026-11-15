@@ -129,6 +129,8 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
             index={index}
             person={person}
             control={control}
+            previousIncomes={initial.find((entry) => entry.userId === person.userId)?.previousIncomes ?? []}
+            previousMonth={previousMonth}
             onEditingChange={(editing) =>
               setEditing((current) => current.map((value, i) => (i === index ? editing : value)))
             }

@@ -3,6 +3,7 @@
 // Form) e formulário de adicionar; tudo muda só na tela até Salvar.
 
 import { useFieldArray, useWatch, type Control } from "react-hook-form";
+import { CopyPreviousButton } from "@/features/couple-planning/components/copy-previous-button";
 import { PlannedItemForm } from "@/features/couple-planning/components/planned-item-form";
 import { PlannedItemList } from "@/features/couple-planning/components/planned-item-list";
 import type { CouplePlanningPerson } from "@/features/couple-planning/queries";
@@ -19,12 +20,22 @@ type PersonIncomeBlockProps = {
   person: CouplePlanningPerson;
   control: Control<IncomeStepValues>;
   onEditingChange: (editing: boolean) => void;
+  /** Renda da pessoa no mês anterior, para "Copiar dados anteriores" */
+  previousIncomes: { name: string; amountCents: number }[];
+  previousMonth: string;
 };
 
 /** Bloco de uma pessoa na Receita: avatar, nome, ganhos, formulário e "Receita total". */
-export function PersonIncomeBlock({ index, person, control, onEditingChange }: PersonIncomeBlockProps) {
+export function PersonIncomeBlock({
+  index,
+  person,
+  control,
+  onEditingChange,
+  previousIncomes,
+  previousMonth,
+}: PersonIncomeBlockProps) {
   const { t, formatMoney } = useI18n();
-  const { fields, append, update, remove } = useFieldArray({
+  const { fields, append, update, remove, replace } = useFieldArray({
     control,
     name: `people.${index}.incomes`,
   });
@@ -43,6 +54,11 @@ export function PersonIncomeBlock({ index, person, control, onEditingChange }: P
             {person.firstName}
           </h3>
         </div>
+        <CopyPreviousButton
+          items={previousIncomes}
+          previousMonth={previousMonth}
+          onCopy={(items) => replace(items.map((item) => ({ ...item })))}
+        />
       </div>
       <PlannedItemForm
         nameLabel={t("couplePlanning.income.itemName")}

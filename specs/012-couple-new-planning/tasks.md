@@ -176,8 +176,8 @@ indicador de etapas e fechando a aba; sem alterações, nenhum alerta (quickstar
 **Independent Test**: com dados no mês anterior, copiar em cada bloco e conferir a substituição (não
 soma) e o aviso quando não há dados (quickstart 7).
 
-- [ ] T044 [P] [US5] Escrever `tests/unit/components/copy-previous.test.tsx`: no bloco de uma pessoa, copiar troca a lista pela renda dela no mês anterior (itens que estavam somem), atualiza os totais e marca a etapa como suja (o Salvar envia a lista copiada); no Momento Presente, troca essenciais e livres; no Momento Futuro, as metas; sem dados → a lista não muda e aparece "Não há dados de outubro para copiar." em `role="status"`; nenhuma action é chamada ao copiar
-- [ ] T045 [US5] Implementar `src/features/couple-planning/components/copy-previous-button.tsx` (`"use client"`: botão só texto + ícone `Copy`, sem borda, alvo ≥ 44 px; recebe os itens anteriores e um `onCopy`; sem itens → aviso no bloco) e ligá-lo em `person-income-block.tsx` e `moment-card.tsx` usando `replace` do `useFieldArray` (research R8); os itens anteriores já vêm de `getCoupleIncomeStep` (T025) e `getCoupleExpensesStep` (T033); até T044 passar
+- [X] T044 [P] [US5] Escrever `tests/unit/components/copy-previous.test.tsx`: no bloco de uma pessoa, copiar troca a lista pela renda dela no mês anterior (itens que estavam somem), atualiza os totais e marca a etapa como suja (o Salvar envia a lista copiada); no Momento Presente, troca essenciais e livres; no Momento Futuro, as metas; sem dados → a lista não muda e aparece "Não há dados de outubro para copiar." em `role="status"`; nenhuma action é chamada ao copiar
+- [X] T045 [US5] Implementar `src/features/couple-planning/components/copy-previous-button.tsx` (`"use client"`: botão só texto + ícone `Copy`, sem borda, alvo ≥ 44 px; recebe os itens anteriores e um `onCopy`; sem itens → aviso no bloco) e ligá-lo em `person-income-block.tsx` e `moment-card.tsx` usando `replace` do `useFieldArray` (research R8); os itens anteriores já vêm de `getCoupleIncomeStep` (T025) e `getCoupleExpensesStep` (T033); até T044 passar
 
 **Checkpoint**: todas as histórias — quickstart 1–9.
 
