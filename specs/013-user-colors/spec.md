@@ -19,6 +19,17 @@ fica com a borda normal dos outros blocos; no indicador de etapas do planejament
 menores, a linha sempre por trás dos círculos e sem aparecer através deles (sem círculos vazados), e
 o texto um pouco menor."
 
+## Clarifications
+
+### Session 2026-11-15
+
+- Q: Quando duas pessoas que já usam a mesma cor formam um casal, o que acontece com as cores? → A:
+  Nenhuma cor muda sozinha: quem aceita o convite escolhe uma cor nova na tela de confirmação do
+  convite.
+- Q: Como tratar o conflito entre as cores dos usuários e as cores reservadas pela constituição? → A:
+  Emendar a constituição (Princípio VI): cores de pessoa podem usar qualquer matiz, sempre com o
+  nome da pessoa junto.
+
 **Depends on**: `specs/005-user-profile` (perfil e avatar), `specs/011-couple-planning` (casal e
 aba Casal da Home), `specs/012-couple-new-planning` (telas do planejamento do casal e as cores
 provisórias de cada pessoa).
@@ -102,23 +113,31 @@ ciano, cada um junto do nome certo.
 
 ### User Story 4 - Cor padrão de perfis novos (Priority: P2)
 
-Todo perfil novo começa com a cor Azul. Quando duas pessoas formam um casal e já usam a mesma cor,
-quem aceitou o convite tem a cor trocada para que os dois fiquem diferentes (Azul, ou Amarelo se a
-cor repetida for Azul). Os usuários que já existem antes desta feature recebem a cor seguindo as mesmas regras.
+Todo perfil novo começa com a cor Azul. Quando quem recebe o convite usa a mesma cor de quem
+convidou, a tela de confirmação do convite mostra o campo Cor (com a cor de quem convidou
+indisponível) e a pessoa só consegue aceitar depois de escolher outra cor. Nos casais que já
+existem antes desta feature, quem aceitou o convite recebe Amarelo.
 
 **Why this priority**: garante que toda pessoa tenha uma cor e que o casal nunca fique com cores
 iguais, sem exigir ação de ninguém.
 
-**Independent Test**: criar um usuário novo e conferir que a cor inicial é Azul; formar um casal
-entre duas pessoas de cor Azul e conferir que ficam com cores diferentes.
+**Independent Test**: criar um usuário novo e conferir que a cor inicial é Azul; abrir o convite de
+alguém com a mesma cor e conferir que é preciso escolher outra cor antes de aceitar.
 
 **Acceptance Scenarios**:
 
 1. **Given** um usuário recém-criado, **When** ele abre a edição do perfil, **Then** a cor marcada é
    Azul.
-2. **Given** duas pessoas com cor Azul, **When** uma aceita o convite da outra e o casal é formado,
-   **Then** as duas ficam com cores diferentes, seguindo a regra definida em FR-009.
-3. **Given** um casal já existente antes desta feature, **When** a feature entra no ar, **Then** os
+2. **Given** quem convidou e quem recebeu o convite com cor Azul, **When** quem recebeu abre a tela
+   de confirmação do convite, **Then** vê o campo Cor com Azul indisponível (indicada como a cor de
+   quem convidou) e o botão de aceitar só funciona depois de escolher outra cor.
+3. **Given** a tela de confirmação com outra cor escolhida, **When** a pessoa aceita, **Then** o
+   casal é formado e a cor escolhida é salva no perfil dela.
+4. **Given** quem convidou e quem recebeu com cores diferentes, **When** quem recebeu abre a tela de
+   confirmação, **Then** o campo Cor não aparece e nenhuma cor muda ao aceitar.
+5. **Given** quem recebeu escolheu "Agora não", **When** volta para a Home, **Then** a cor dele não
+   muda.
+6. **Given** um casal já existente antes desta feature, **When** a feature entra no ar, **Then** os
    dois ficam com cores diferentes (quem convidou Azul, quem aceitou Amarelo).
 
 ---
@@ -166,6 +185,8 @@ nomes; abrir a etapa Receita e conferir a borda do bloco Renda total e o indicad
 - Nome com um só nome (sem sobrenome) ou com espaços sobrando: a aba Casal mostra o primeiro nome
   sem espaços extras.
 - Pessoa sem casal: nenhuma cor fica indisponível.
+- Quem convidou troca para a cor que quem recebeu escolheu (ou que já usa) enquanto a tela de
+  confirmação está aberta: ao aceitar, o servidor recusa com um aviso e a pessoa escolhe outra cor.
 
 ## Requirements *(mandatory)*
 
@@ -188,9 +209,12 @@ nomes; abrir a etapa Receita e conferir a borda do bloco Renda total e o indicad
 - **FR-008**: Nas telas do planejamento do casal, todo elemento que usa cor para indicar uma pessoa
   (barra de proporção, marcas de legenda, divisão por pessoa, contorno dos avatares) MUST usar a cor
   dessa pessoa, sempre acompanhada do nome dela.
-- **FR-009**: Todo perfil novo MUST começar com a cor Azul. Ao formar um casal em que as duas pessoas
-  têm a mesma cor, a cor de quem aceitou o convite MUST ser trocada: para Azul se a cor repetida não
-  for Azul, ou para Amarelo se for Azul.
+- **FR-009**: Todo perfil novo MUST começar com a cor Azul. Nenhuma cor MUST mudar sem a escolha da
+  pessoa ao formar um casal: quando quem recebe o convite usa a mesma cor de quem convidou, a tela de
+  confirmação do convite MUST mostrar o campo Cor (mesmas regras de FR-002 e FR-005, com a cor de
+  quem convidou indisponível) e MUST NOT permitir aceitar sem uma cor diferente; ao aceitar, a cor
+  escolhida é salva junto com a formação do casal. Com cores diferentes, o campo não aparece. O
+  servidor MUST refazer a checagem ao aceitar e recusar se as cores ficarem iguais.
 - **FR-010**: Os usuários existentes antes desta feature MUST receber Azul; nos casais já formados,
   quem aceitou o convite MUST receber Amarelo.
 - **FR-011**: Cada cor MUST ter versão para o tema claro e para o escuro, com contraste mínimo de 3:1
@@ -204,6 +228,9 @@ nomes; abrir a etapa Receita e conferir a borda do bloco Renda total e o indicad
   círculos, sem aparecer por cima nem através deles; o texto das etapas MUST ser um pouco menor que
   hoje. O estado de cada etapa (atual, concluída, futura) MUST continuar distinguível sem depender só
   da cor.
+- **FR-015**: A constituição MUST ser emendada (Princípio VI) para permitir que as cores de pessoa
+  usem qualquer matiz, inclusive os reservados, com a condição de que todo elemento colorido por
+  pessoa tenha o nome dela junto.
 
 ### Key Entities
 
@@ -229,16 +256,16 @@ nomes; abrir a etapa Receita e conferir a borda do bloco Renda total e o indicad
 ## Assumptions
 
 - Hoje as contas são criadas pelo administrador e o casal se forma depois, por convite (spec 011);
-  por isso "perfil criado com parceiro de cor Azul" é tratado como "casal formado entre duas pessoas
-  com a mesma cor" (FR-009). Quem aceita o convite é quem tem a cor trocada.
+  por isso o conflito de cores é resolvido na tela de confirmação do convite (FR-009), e não na
+  criação do perfil.
 - Ordem do espectro adotada: Vermelho, Laranja, Amarelo, Verde limão, Verde, Ciano, Azul claro, Azul,
   Violeta, Roxo e Rosa (Roxo e Rosa, que não estão no arco-íris, ficam no fim, depois do Violeta).
 - Os tons exatos de cada cor são escolhidos no design/plano, dentro dos tokens do tema, respeitando o
   contraste.
 - A constituição (Princípio VI) reserva matizes com significado (Rosa marca, Verde Receita, Laranja
-  Momento Presente, Azul Momento Futuro, Vermelho alertas). As cores de usuário reutilizam esses
-  matizes só para identificar pessoas, sempre com o nome junto; o plano deve registrar isso e, se
-  necessário, propor a emenda à constituição.
+  Momento Presente, Azul Momento Futuro, Vermelho alertas). Esta feature inclui a emenda que permite
+  às cores de pessoa usar qualquer um desses matizes, desde que o nome da pessoa esteja sempre junto
+  (FR-015).
 - A troca de cor de uma pessoa aparece para o parceiro ao abrir ou recarregar a tela, não em tempo
   real.
 - Desfazer o casal não muda as cores.

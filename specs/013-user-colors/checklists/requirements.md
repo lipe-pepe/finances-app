@@ -31,8 +31,7 @@
 
 ## Notes
 
-- A regra de "perfil criado com parceiro" foi reinterpretada como "casal formado com cores iguais"
-  (FR-009), porque as contas são criadas antes do casal (spec 011). Vale confirmar no
-  `/speckit-clarify`.
-- O uso de matizes reservados pela constituição (Princípio VI) para cores de pessoas fica registrado
-  em Assumptions, para o plano tratar.
+- A regra de "perfil criado com parceiro" virou a escolha de cor na tela de confirmação do convite
+  (FR-009), confirmada no `/speckit-clarify` de 2026-11-15.
+- O uso de matizes reservados pela constituição (Princípio VI) para cores de pessoas será resolvido
+  com emenda à constituição (FR-015), confirmada no `/speckit-clarify` de 2026-11-15.
