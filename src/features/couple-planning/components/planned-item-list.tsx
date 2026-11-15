@@ -182,7 +182,7 @@ function EditRow({ item, onCancel, onSave }: EditRowProps) {
         />
         <FormFieldError id={`${amountId}-error`} message={errors.amount?.message} />
       </div>
-      <div className="flex gap-2 tablet:mt-[1.625rem]">
+      <div className="flex gap-2 tablet:mt-6.5">
         <Button type="button" variant="outline" onClick={onCancel}>
           {t("common.cancel")}
         </Button>

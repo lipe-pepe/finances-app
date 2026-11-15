@@ -133,3 +133,16 @@ do tema em `src/app/globals.css`. O casal e a Home do casal estão em
 6. O que acontece se a pessoa sair do fluxo no meio (o que foi salvo nas etapas fica guardado)?
 7. Por onde se entra no fluxo (botão Planejar da Home do casal no mês sem planejamento?) e onde se
    editam os dados depois de confirmar.
+
+## Divergências na implementação (feature 012)
+
+O que foi construído difere do design nestes pontos (spec `specs/012-couple-new-planning`):
+
+- **Cor das pessoas**: até a feature da cor, avatares, trechos da barra de proporção e faixas dos
+  cards da Revisão usam dois **cinzas** distintos (contraste ≥ 3:1 entre si e com o fundo, nos dois
+  temas); o nome de cada pessoa está sempre escrito.
+- **Sem listas do casal**: os botões "Pendências", "Lista de desejos" e "Metas do casal" e a janela
+  de escolha não existem nesta versão; os itens são digitados em cada etapa.
+- **Botão Voltar do navegador**: não é interceptado pelo aviso de dados não salvos (o App Router não
+  permite); o aviso cobre links do app e o fechamento ou recarga da aba.
+

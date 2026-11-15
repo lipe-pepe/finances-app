@@ -149,7 +149,7 @@ export function PlannedItemForm({
         type="button"
         variant="section"
         onClick={() => void onSubmit()}
-        className="tablet:mt-[1.625rem]"
+        className="tablet:mt-6.5"
       >
         <Plus aria-hidden="true" />
         {t("couplePlanning.actions.add")}

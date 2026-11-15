@@ -48,8 +48,18 @@ o seletor de idioma e o avatar. As duas partes:
   de confirmação. Não dá para criar conta pelo convite (as contas são criadas pelo administrador).
   Convites inválidos, expirados ou usados, o próprio convite e quem já está em casal mostram, na
   tela do convite, só um aviso com o motivo. Com casal, a aba mostra
-  os dois avatares sobrepostos e "Fulano e Ciclano"; os dados financeiros do casal ainda não
-  aparecem ali.
+  os dois avatares sobrepostos e "Fulano e Ciclano" e o bloco do planejamento do casal (ver abaixo).
+- **Planejamento do casal** (feature 012): na aba Casal, **Planejar** abre um fluxo de 3 etapas para
+  o mês atual: **Receita** (a renda de cada pessoa, com a proporção ao vivo), **Gastos planejados**
+  (essenciais e livres do Momento Presente e metas do Momento Futuro, sem Educação) e **Revisão**
+  (totais, divisão proporcional à renda, alerta de "Planejado acima da renda" e **Confirmar**, que
+  volta à aba Casal com **Acessar planejamento**). Nada vai ao servidor até o botão **Salvar** da
+  etapa (uma ida por salvamento): adicionar, editar, apagar e **Copiar dados anteriores** (que
+  substitui a lista pelo mês anterior, sem somar) só mudam a tela, e um alerta avisa sobre dados
+  não salvos ao sair por um link ou fechar a aba (o botão Voltar do navegador não é interceptado).
+  A renda é a mesma do Planejamento individual das duas pessoas: qualquer um dos dois edita a renda
+  do outro, e vale o último que salvar. Os gastos e metas do casal não aparecem no Planejamento
+  individual nem no Controle. Até a feature da cor, as pessoas aparecem em dois cinzas.
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
   escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
   `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
@@ -146,6 +156,13 @@ Regras do projeto: [`.specify/memory/constitution.md`](.specify/memory/constitut
   `partner_invites` (só o hash SHA-256 do token é guardado). Elas só são lidas pela API do
   Supabase (RLS), e o parceiro pode ler o perfil e a foto do outro (políticas
   `profiles_select_partner` e `avatars_select_partner`). Toda escrita passa pela aplicação.
+- O planejamento do casal (feature 012) usa `couple_plannings` (um por casal e mês, com os carimbos
+  das etapas), `couple_expenses` e `couple_goals`, lidos só pelos membros (RLS) e gravados só pelo
+  servidor. A migração também dá ao parceiro acesso à tabela `incomes` do outro (4 políticas
+  `incomes_*_partner`, escrita só no mês atual); `allocations`, `expenses`, `goals` e
+  `actual_expenses` continuam privadas. Salvar a Receita apaga e recria as `incomes` do mês das
+  duas pessoas, então os ids mudam (um Planejamento individual aberto em outra aba pode devolver
+  "não encontrado" ao editar; basta recarregar).
 - O limite do corpo das Server Actions é de 3 MB (`next.config.ts`), para caber a foto de 2 MB.
 
 ## Testes
