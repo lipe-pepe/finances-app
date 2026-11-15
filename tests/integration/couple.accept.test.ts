@@ -3,6 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import {
   createCoupleRows,
   createInviteRow,
+  createProfileRow,
   createTestUsers,
   createThirdTestUser,
   freezeTestClock,
@@ -107,5 +108,44 @@ describe("acceptInvite", () => {
     const outcomes = await Promise.allSettled([acceptInvite({ token: TOKEN }), acceptInvite({ token: TOKEN })]);
     expect(outcomes.filter((outcome) => outcome.status === "rejected")).toHaveLength(1);
     expect(await prisma.couple.count()).toBe(1);
+  });
+
+  it("cores iguais sem color → erro no campo color e o convite continua pendente (feature 013)", async () => {
+    await createInviteRow(users.userA, TOKEN);
+    await expect(acceptInvite({ token: TOKEN })).resolves.toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["couple.confirm.colorTaken"] } },
+    });
+    expect(await prisma.coupleMember.count()).toBe(0);
+    expect((await prisma.partnerInvite.findFirstOrThrow()).status).toBe("pending");
+  });
+
+  it("com color diferente forma o casal e grava a cor de quem aceitou", async () => {
+    await createInviteRow(users.userA, TOKEN);
+    await expect(acceptInvite({ token: TOKEN, locale: "pt-BR", color: "cyan" })).rejects.toEqual(
+      new RedirectError("/pt-BR?view=couple"),
+    );
+    expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userB } })).color).toBe("cyan");
+  });
+
+  it("color igual à de quem convidou é recusada; color inválida devolve validation.colorInvalid", async () => {
+    await createProfileRow(users.userA, { color: "pink" });
+    await createInviteRow(users.userA, TOKEN);
+    await expect(acceptInvite({ token: TOKEN, color: "pink" })).resolves.toMatchObject({
+      ok: false,
+      error: { fieldErrors: { color: ["couple.confirm.colorTaken"] } },
+    });
+    await expect(acceptInvite({ token: TOKEN, color: "grey" })).resolves.toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["validation.colorInvalid"] } },
+    });
+    expect(await prisma.coupleMember.count()).toBe(0);
+  });
+
+  it("cores diferentes sem color formam o casal sem mudar cores", async () => {
+    await createProfileRow(users.userA, { color: "red" });
+    await createInviteRow(users.userA, TOKEN);
+    await expect(acceptInvite({ token: TOKEN })).rejects.toBeInstanceOf(RedirectError);
+    expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userA } })).color).toBe("red");
   });
 });

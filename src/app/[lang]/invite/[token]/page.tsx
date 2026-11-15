@@ -36,7 +36,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
         </div>
         <div className="rounded-xl border bg-card p-6">
           {preview.ok ? (
-            <InviteConfirmation token={token} inviter={preview.inviter} />
+            <InviteConfirmation token={token} inviter={preview.inviter} viewerColor={preview.viewerColor} />
           ) : (
             <InviteRefusal
               message={t(inviteErrorMessageKey(preview.error))}

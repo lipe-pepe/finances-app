@@ -25,7 +25,9 @@ describe("InvitePage", () => {
   });
 
   it("convite válido mostra a confirmação com quem convidou", async () => {
-    previewPartnerInvite.mockResolvedValue({ ok: true, inviter: { displayName: "Ana", initials: "A" } });
+    previewPartnerInvite.mockResolvedValue({ ok: true, inviter: { displayName: "Ana", initials: "A", color: "blue" },
+      viewerColor: "green",
+    });
     render(await InvitePage(props()));
     expect(previewPartnerInvite).toHaveBeenCalledWith("user-b", TOKEN);
     expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();

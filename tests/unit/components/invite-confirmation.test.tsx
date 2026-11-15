@@ -13,10 +13,13 @@ import { renderWithI18n } from "../../setup/i18n";
 // Tela de confirmação do convite (feature 011, FR-008, US2/AC1–2 e AC8, T040)
 
 const TOKEN = "a".repeat(43);
-const INVITER = { displayName: "Ana Lima", initials: "AL" };
+const INVITER = { displayName: "Ana Lima", initials: "AL", color: "blue" as const };
 
-function renderConfirmation(locale?: "en-US") {
-  return renderWithI18n(<InviteConfirmation token={TOKEN} inviter={INVITER} />, locale ? { locale } : undefined);
+function renderConfirmation(locale?: "en-US", viewerColor: "blue" | "green" = "green") {
+  return renderWithI18n(
+    <InviteConfirmation token={TOKEN} inviter={INVITER} viewerColor={viewerColor} />,
+    locale ? { locale } : undefined,
+  );
 }
 
 describe("InviteConfirmation", () => {
@@ -72,5 +75,43 @@ describe("InviteConfirmation", () => {
     expect(screen.getByRole("heading", { name: "Ana Lima invited you to be a couple" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Accept" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Not now" })).toHaveAttribute("href", "/en-US");
+  });
+
+  it("o avatar de quem convidou tem o contorno da cor dele (feature 013)", () => {
+    renderConfirmation();
+    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-blue");
+  });
+
+  it("com cores diferentes o seletor não aparece", () => {
+    renderConfirmation();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  it("com cores iguais exige escolher outra: Aceitar fica desabilitado e envia a cor", async () => {
+    acceptInvite.mockReturnValue(new Promise(() => {}));
+    const user = userEvent.setup();
+    renderConfirmation(undefined, "blue");
+    expect(screen.getByText(/mesma cor/)).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").every((radio) => !(radio as HTMLInputElement).checked)).toBe(true);
+    expect(screen.getByRole("radio", { name: /^Azul\s*Cor de Ana Lima$/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Aceitar" })).toBeDisabled();
+
+    await user.click(screen.getByRole("radio", { name: "Ciano" }));
+    expect(screen.getByRole("button", { name: "Aceitar" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Aceitar" }));
+    expect(acceptInvite).toHaveBeenCalledWith({ token: TOKEN, locale: "pt-BR", color: "cyan" });
+  });
+
+  it("o erro de cor do servidor aparece no seletor sem trocar a tela pela recusa", async () => {
+    acceptInvite.mockResolvedValue({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["couple.confirm.colorTaken"] } },
+    });
+    const user = userEvent.setup();
+    renderConfirmation(undefined, "blue");
+    await user.click(screen.getByRole("radio", { name: "Ciano" }));
+    await user.click(screen.getByRole("button", { name: "Aceitar" }));
+    expect(await screen.findByText("Escolha uma cor diferente da de quem te convidou.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
   });
 });

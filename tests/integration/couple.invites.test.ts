@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import {
   createCoupleRows,
   createInviteRow,
+  createProfileRow,
   createTestUsers,
   createThirdTestUser,
   freezeTestClock,
@@ -34,7 +35,7 @@ describe("acceptPartnerInvite", () => {
   it("forma o casal com os dois membros e marca o convite como aceito", async () => {
     const invite = await createInviteRow(users.userA, TOKEN);
     const result = await acceptPartnerInvite(users.userB, TOKEN);
-    if (!result.ok) throw new Error(`esperava sucesso: ${result.error}`);
+    if (!result.ok) throw new Error("esperava sucesso");
 
     const members = await prisma.coupleMember.findMany({ where: { coupleId: result.coupleId } });
     expect(members.map((member) => member.userId).sort()).toEqual([users.userA, users.userB].sort());
@@ -93,5 +94,45 @@ describe("acceptPartnerInvite", () => {
     expect(results.filter((result) => result.ok)).toHaveLength(1);
     expect(await prisma.couple.count()).toBe(1);
     expect(await prisma.coupleMember.count()).toBe(2);
+  });
+
+  describe("cores (feature 013)", () => {
+    it("cores iguais sem cor nova → recusa e o convite continua pendente, sem casal", async () => {
+      await createProfileRow(users.userA, { color: "green" });
+      await createProfileRow(users.userB, { color: "green" });
+      const invite = await createInviteRow(users.userA, TOKEN);
+      await expect(acceptPartnerInvite(users.userB, TOKEN)).resolves.toEqual({ ok: false, colorTaken: true });
+      expect((await prisma.partnerInvite.findUniqueOrThrow({ where: { id: invite.id } })).status).toBe("pending");
+      expect(await prisma.couple.count()).toBe(0);
+    });
+
+    it("perfis novos, sem linha em profiles, contam como azul e exigem outra cor", async () => {
+      await createInviteRow(users.userA, TOKEN);
+      await expect(acceptPartnerInvite(users.userB, TOKEN)).resolves.toEqual({ ok: false, colorTaken: true });
+    });
+
+    it("cores iguais com uma cor nova diferente → forma o casal e grava a cor de quem aceitou", async () => {
+      await createProfileRow(users.userA, { color: "blue" });
+      await createInviteRow(users.userA, TOKEN);
+      await expect(acceptPartnerInvite(users.userB, TOKEN, "cyan")).resolves.toMatchObject({ ok: true });
+      expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userB } })).color).toBe("cyan");
+      expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userA } })).color).toBe("blue");
+    });
+
+    it("cor nova igual à de quem convidou → recusa", async () => {
+      await createProfileRow(users.userA, { color: "pink" });
+      await createInviteRow(users.userA, TOKEN);
+      await expect(acceptPartnerInvite(users.userB, TOKEN, "pink")).resolves.toEqual({ ok: false, colorTaken: true });
+      expect(await prisma.couple.count()).toBe(0);
+    });
+
+    it("cores diferentes sem cor nova → forma o casal sem mudar nenhuma cor", async () => {
+      await createProfileRow(users.userA, { color: "red" });
+      await createProfileRow(users.userB, { color: "green" });
+      await createInviteRow(users.userA, TOKEN);
+      await expect(acceptPartnerInvite(users.userB, TOKEN)).resolves.toMatchObject({ ok: true });
+      expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userA } })).color).toBe("red");
+      expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userB } })).color).toBe("green");
+    });
   });
 });

@@ -48,9 +48,21 @@ describe("previewPartnerInvite", () => {
 
     await expect(previewPartnerInvite(users.userB, TOKEN)).resolves.toEqual({
       ok: true,
-      inviter: { displayName: "Ana Lima", initials: "AL" },
+      inviter: { displayName: "Ana Lima", initials: "AL", color: "blue" },
+      viewerColor: "blue",
     });
     expect(await snapshot()).toEqual(before);
+  });
+
+  it("devolve a cor de quem convidou e a de quem abriu o link (feature 013)", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", color: "orange" });
+    await createProfileRow(users.userB, { firstName: "Bia", color: "cyan" });
+    await createInviteRow(users.userA, TOKEN);
+    await expect(previewPartnerInvite(users.userB, TOKEN)).resolves.toMatchObject({
+      ok: true,
+      inviter: { color: "orange" },
+      viewerColor: "cyan",
+    });
   });
 
   it("quem convidou sem nome aparece pelo email", async () => {

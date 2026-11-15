@@ -8,6 +8,7 @@ import { fieldError, ok, type ActionResult } from "@/lib/action-result";
 import { HOME_PATH, HOME_ROUTE } from "@/lib/app-routes";
 import { VIEW_PARAM } from "@/lib/home-view";
 import { inviteErrorMessageKey } from "@/lib/invite-path";
+import { userColorSchema } from "@/lib/user-color";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 import {
@@ -48,16 +49,25 @@ export async function createPartnerInvite(): Promise<
 /**
  * Aceita o convite pela tela de confirmação (feature 011, FR-008): é a única forma de formar um
  * casal, sempre por POST. Refaz todas as checagens (research R4); na recusa devolve a chave da
- * mensagem do motivo; no sucesso redireciona para a aba Casal da Home no idioma recebido.
+ * mensagem do motivo (e, para a cor, o erro vai no campo `color`, feature 013); no sucesso redireciona para a aba Casal da Home no idioma recebido.
  */
-export async function acceptInvite(input: WithLocale<{ token: unknown }>): Promise<ActionResult> {
+export async function acceptInvite(
+  input: WithLocale<{ token: unknown; color?: unknown }>,
+): Promise<ActionResult> {
   const result = await authenticatedAction(async (userId) => {
     if (typeof input?.token !== "string") {
       return fieldError("invite", inviteErrorMessageKey("invalid"));
     }
-    const accepted = await acceptPartnerInvite(userId, input.token);
+    // Cor opcional de quem aceita (feature 013): só obrigatória quando as cores são iguais
+    const color = input.color === undefined ? undefined : userColorSchema.safeParse(input.color);
+    if (color && !color.success) {
+      return fieldError("color", "validation.colorInvalid");
+    }
+    const accepted = await acceptPartnerInvite(userId, input.token, color?.data);
     if (!accepted.ok) {
-      return fieldError("invite", inviteErrorMessageKey(accepted.error));
+      return "colorTaken" in accepted
+        ? fieldError("color", "couple.confirm.colorTaken")
+        : fieldError("invite", inviteErrorMessageKey(accepted.error));
     }
     revalidatePath(HOME_ROUTE, "page");
     return ok();
