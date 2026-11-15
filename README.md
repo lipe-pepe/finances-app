@@ -19,8 +19,8 @@ o seletor de idioma e o avatar. As duas partes:
   fechados (anteriores ao atual) não podem ser alterados, nem pela API do Supabase (RLS). Os dados
   que existiam antes da feature foram atribuídos a novembro de 2026.
 - **Partes do Momento Presente**: na aba Momento Presente, um slider com duas divisões reparte o
-  Momento Presente em **Gastos Essenciais**, **Educação** e **Livre** (porcentagens inteiras da
-  Receita que somam o Momento Presente), nas cores laranja, ciano e roxo. Um seletor mostra uma
+  Momento Presente em **Gastos Essenciais** e **Livre** (Educação saiu na feature 014; porcentagens inteiras da
+  Receita que somam o Momento Presente), nas cores laranja e roxo. Um seletor mostra uma
   parte por vez (padrão Gastos Essenciais): o planejado contra o valor da parte, o alerta, a lista e
   o total; as partes excedidas aparecem como "— excedida" no seletor. O gasto planejado é criado
   na parte selecionada e não muda de parte depois. Cada gasto realizado (Controle) também tem uma
@@ -61,6 +61,15 @@ o seletor de idioma e o avatar. As duas partes:
   A renda é a mesma do Planejamento individual das duas pessoas: qualquer um dos dois edita a renda
   do outro, e vale o último que salvar. Os gastos e metas do casal não aparecem no Planejamento
   individual nem no Controle. Cada pessoa aparece na cor que escolheu no perfil (feature 013).
+- **Home do casal** (feature 014): a aba Casal mostra o painel **Gastos do casal no mês**, igual ao da
+  Individual, mas com as duas pessoas e **Juntos**: barra de uso, legenda que filtra (cada pessoa
+  sempre com o primeiro nome), Disponível, Gasto, Limite, Usado e o gráfico acumulado com o limite
+  tracejado de cada um. O limite de cada pessoa é a fatia proporcional à renda dela sobre os gastos
+  essenciais e livres do planejamento confirmado do casal (as metas não entram); rendas somando zero
+  dividem 50/50. Quem passa do próprio limite aparece num aviso acima do painel. O formulário
+  **Registrar gasto do casal** grava o gasto para quem registrou, separado do Controle individual.
+  O select de mês e o selo FECHADO ficam na linha das abas e valem para as duas. Na aba Casal só
+  há o atalho "Acessar planejamento".
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
   escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
   `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
@@ -164,6 +173,10 @@ Regras do projeto: [`.specify/memory/constitution.md`](.specify/memory/constitut
   `actual_expenses` continuam privadas. Salvar a Receita apaga e recria as `incomes` do mês das
   duas pessoas, então os ids mudam (um Planejamento individual aberto em outra aba pode devolver
   "não encontrado" ao editar; basta recarregar).
+- Os gastos realizados do casal (feature 014) ficam em `couple_actual_expenses` (com o membro que
+  registrou), lidos só pelos membros (RLS) e gravados só pelo servidor. A migração também tirou a
+  parte Educação: os gastos dela e a porcentagem na divisão passaram para Gastos Essenciais, e o
+  enum `present_part` ficou só com `essentials` e `free`.
 - O limite do corpo das Server Actions é de 3 MB (`next.config.ts`), para caber a foto de 2 MB.
 
 ## Testes

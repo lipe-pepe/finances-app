@@ -130,3 +130,26 @@ describe("CoupleHomeView — estados do mês (US4)", () => {
     expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
   });
 });
+
+describe("CoupleHomeView — acessibilidade (T045)", () => {
+  it("a legenda de pessoas é um grupo nomeado e o gráfico tem o resumo de cada série em texto", () => {
+    renderWithI18n(<CoupleHomeView data={makeData()} today="2026-11-13" categories={CATEGORIES} />);
+    expect(screen.getByRole("group", { name: "Pessoas do casal" })).toBeInTheDocument();
+    const figure = screen.getByRole("img");
+    const caption = document.getElementById(figure.getAttribute("aria-labelledby") ?? "");
+    expect(caption).toHaveClass("sr-only");
+    expect(caption).toHaveTextContent("Ana: gasto acumulado de R$ 5.900,00 de um limite de R$ 6.000,00.");
+    expect(caption).toHaveTextContent(
+      "Bruno: gasto acumulado de R$ 4.550,00 de um limite de R$ 4.000,00. Acima do limite.",
+    );
+    expect(caption).toHaveTextContent("Juntos: gasto acumulado de R$ 10.450,00 de um limite de R$ 10.000,00.");
+  });
+
+  it("a cor de cada pessoa nunca vem sozinha: o primeiro nome está no botão, no aviso e no resumo", () => {
+    renderWithI18n(<CoupleHomeView data={makeData()} today="2026-11-13" categories={CATEGORIES} />);
+    const group = screen.getByRole("group", { name: "Pessoas do casal" });
+    expect(group).toHaveTextContent("Ana");
+    expect(group).toHaveTextContent("Bruno");
+    expect(screen.getByRole("status")).toHaveTextContent("Bruno");
+  });
+});

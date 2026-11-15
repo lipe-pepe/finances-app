@@ -1,5 +1,9 @@
 # Feature Specification: Divisão do Momento Presente em partes
 
+> **Nota**: a parte Educação saiu na feature 014 (FR-026): hoje o Momento Presente tem só Gastos
+> Essenciais e Livre, e os dados que estavam em Educação passaram para Gastos Essenciais. Este
+> documento descreve a feature como ela foi entregue na época.
+
 **Feature Branch**: `006-present-moment-parts`
 
 **Created**: 2026-11-11

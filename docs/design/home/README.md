@@ -8,7 +8,7 @@ feature apontem para uma versão que não muda. O canvas continua sendo a refer�
 
 Os arquivos em [`screens/`](screens/) são protótipos no formato `.dc.html` do canvas: servem como
 referência visual e de estrutura e **não** são código para copiar (dependem do runtime do canvas).
-Os dados neles são fictícios. Tokens, cores das partes, ícones e regras gerais de visual são os de
+Os dados neles são fictícios. A parte Educação que aparece nas telas saiu na feature 014 (FR-026): o Momento Presente tem só Gastos Essenciais e Livre. Tokens, cores das partes, ícones e regras gerais de visual são os de
 [`../redesign/README.md`](../redesign/README.md) e do tema em `src/app/globals.css`.
 
 | Arquivo | Tela |

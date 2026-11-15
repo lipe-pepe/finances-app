@@ -55,13 +55,33 @@ individual está em [`../home/README.md`](../home/README.md).
 
 - O painel inteiro da Individual foi mantido (barra, legenda que filtra, Disponível, Gasto, Limite,
   Usado), e não só o gráfico.
-- O formulário mantém o campo Parte com as partes individuais (Gastos Essenciais, Educação, Livre).
+- O formulário mantém o campo Parte com as partes individuais (Gastos Essenciais e Livre; a Educação saiu na feature 014).
 - O formulário não tem campo "quem pagou".
 - O aviso de quem passou do limite aparece mesmo com a legenda filtrada em outra pessoa.
 - O estado sem parceiro ("Você ainda não tem um parceiro") continua o da spec 011 e não foi
   redesenhado.
 
-## Em aberto para a spec
+## Divergências da implementação (feature 014)
+
+A [spec 014](../../../specs/014-couple-home/spec.md) implementa esta tela com estas diferenças:
+
+- **Sem "Ver controle completo" na aba Casal.** Só "Acessar planejamento", que leva ao fluxo do
+  planejamento do casal. A lista de gastos do casal fica para uma feature futura.
+- **Parte só com Gastos Essenciais e Livre.** A parte Educação saiu do projeto inteiro (as abas Casal
+  e Individual, o planejamento e o Controle). Os gastos e a porcentagem dela passaram para Gastos
+  Essenciais; a categoria "Educação" continua.
+- **Juntos em cinza neutro** (`--couple-together`) no lugar do roxo do canvas, porque o roxo é uma das
+  cores que uma pessoa pode escolher. O token tem contraste de 3:1 ou mais nos dois temas.
+- **A regra do limite não usa as metas.** O limite de cada pessoa é a fatia proporcional à renda dela
+  sobre os gastos essenciais e livres do planejamento do casal; as metas do Momento Futuro ficam fora.
+- **O select do mês e o selo FECHADO** foram para a linha das abas e valem para Casal e Individual.
+
+## Em aberto para a spec (respondido na spec 014)
+
+As perguntas abaixo foram respondidas na spec; as respostas estão em
+[`specs/014-couple-home/spec.md`](../../../specs/014-couple-home/spec.md) e na pesquisa
+([`research.md`](../../../specs/014-couple-home/research.md)).
+
 
 1. De quem é cada gasto do casal: de quem registrou ou de quem for escolhido no formulário?
 2. De onde vem a renda total de cada pessoa (receita do Planejamento individual do mês?).
