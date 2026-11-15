@@ -339,7 +339,6 @@ export const enUS: Dictionary = {
   parts: {
     names: {
       essentials: "Essentials",
-      education: "Education",
       free: "Free",
     },
     field: "Part",

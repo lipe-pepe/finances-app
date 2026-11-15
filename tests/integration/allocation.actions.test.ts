@@ -35,7 +35,7 @@ describe("saveAllocation", () => {
   it("cria a divisão na primeira chamada e atualiza nas seguintes (última vence)", async () => {
     await expect(saveAllocation({ essentialPercentage: 70 })).resolves.toEqual({
       ok: true,
-      data: { essentialPercentage: 70, parts: { essentials: 70, education: 0, free: 0 } },
+      data: { essentialPercentage: 70, parts: { essentials: 70, free: 0 } },
     });
     await saveAllocation({ essentialPercentage: 65 });
     await saveAllocation({ essentialPercentage: 60 });
@@ -82,30 +82,29 @@ describe("partes do Momento Presente (feature 006)", () => {
     mockAuthenticatedUser(users.userA);
   });
 
-  it("savePresentSplit grava Educação e Livre e devolve as três partes", async () => {
+  it("savePresentSplit grava Livre e devolve as duas partes", async () => {
     await setAllocation(users.userA, { essentialPercentage: 70 });
-    await expect(savePresentSplit({ educationPercentage: 5, freePercentage: 5 })).resolves.toEqual({
+    await expect(savePresentSplit({ freePercentage: 5 })).resolves.toEqual({
       ok: true,
-      data: { parts: { essentials: 60, education: 5, free: 5 } },
+      data: { parts: { essentials: 65, free: 5 } },
     });
     await expect(prisma.allocation.findUnique({ where: { userId_month: { userId: users.userA, month: TEST_MONTH_DATE } } })).resolves.toMatchObject({
       essentialPercentage: 70,
-      educationPercentage: 5,
       freePercentage: 5,
     });
   });
 
   it("savePresentSplit sem linha cria a divisão com 50% de Momento Presente", async () => {
-    await savePresentSplit({ educationPercentage: 10, freePercentage: 0 });
+    await savePresentSplit({ freePercentage: 10 });
     await expect(prisma.allocation.findUnique({ where: { userId_month: { userId: users.userA, month: TEST_MONTH_DATE } } })).resolves.toMatchObject({
       essentialPercentage: 50,
-      educationPercentage: 10,
+      freePercentage: 10,
     });
   });
 
   it("savePresentSplit recusa partes que passam do Momento Presente", async () => {
     await setAllocation(users.userA, { essentialPercentage: 70 });
-    await expect(savePresentSplit({ educationPercentage: 40, freePercentage: 40 })).resolves.toEqual({
+    await expect(savePresentSplit({ freePercentage: 80 })).resolves.toEqual({
       ok: false,
       error: {
         code: "VALIDATION",
@@ -113,28 +112,26 @@ describe("partes do Momento Presente (feature 006)", () => {
       },
     });
     await expect(prisma.allocation.findUnique({ where: { userId_month: { userId: users.userA, month: TEST_MONTH_DATE } } })).resolves.toMatchObject({
-      educationPercentage: 0,
       freePercentage: 0,
     });
   });
 
   it("savePresentSplit sem sessão devolve UNAUTHENTICATED", async () => {
     mockAuthenticatedUser(null);
-    await expect(savePresentSplit({ educationPercentage: 5, freePercentage: 5 })).resolves.toEqual({
+    await expect(savePresentSplit({ freePercentage: 5 })).resolves.toEqual({
       ok: false,
       error: { code: "UNAUTHENTICATED" },
     });
   });
 
   it("saveAllocation reajusta as partes na proporção (FR-008)", async () => {
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5, freePercentage: 5 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
     await expect(saveAllocation({ essentialPercentage: 35 })).resolves.toEqual({
       ok: true,
-      data: { essentialPercentage: 35, parts: { essentials: 30, education: 3, free: 2 } },
+      data: { essentialPercentage: 35, parts: { essentials: 33, free: 2 } },
     });
     await expect(prisma.allocation.findUnique({ where: { userId_month: { userId: users.userA, month: TEST_MONTH_DATE } } })).resolves.toMatchObject({
       essentialPercentage: 35,
-      educationPercentage: 3,
       freePercentage: 2,
     });
   });
@@ -160,19 +157,19 @@ describe("divisão por mês (feature 010)", () => {
   });
 
   it("no mês novo cria a divisão de dezembro sem mudar a de novembro (caso 4)", async () => {
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 10 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 10 });
     freezeTestClock("2026-12-02T15:00:00Z");
     const result = await saveAllocation({ essentialPercentage: 60 });
     // O mês novo parte do padrão: tudo em Gastos Essenciais (FR-005)
     expect(result).toEqual({
       ok: true,
-      data: { essentialPercentage: 60, parts: { essentials: 60, education: 0, free: 0 } },
+      data: { essentialPercentage: 60, parts: { essentials: 60, free: 0 } },
     });
     await expect(
       prisma.allocation.findUniqueOrThrow({
         where: { userId_month: { userId: users.userA, month: TEST_MONTH_DATE } },
       }),
-    ).resolves.toMatchObject({ essentialPercentage: 70, educationPercentage: 10 });
+    ).resolves.toMatchObject({ essentialPercentage: 70, freePercentage: 10 });
     await expect(
       prisma.allocation.findUniqueOrThrow({
         where: { userId_month: { userId: users.userA, month: DECEMBER } },
@@ -184,7 +181,7 @@ describe("divisão por mês (feature 010)", () => {
     await setAllocation(users.userA, { essentialPercentage: 90 });
     freezeTestClock("2026-12-02T15:00:00Z");
     // Em dezembro, sem divisão, o Momento Presente é o padrão (50%)
-    const result = await savePresentSplit({ educationPercentage: 40, freePercentage: 20 });
+    const result = await savePresentSplit({ freePercentage: 60 });
     expect(result).toEqual({
       ok: false,
       error: {

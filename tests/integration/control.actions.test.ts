@@ -228,12 +228,24 @@ describe("Server Actions do Controle (gastos realizados)", () => {
       amount: "80",
       categoryId,
       spentOn: "2026-11-09",
-      part: "education",
+      part: "essentials",
     });
     const id = created.ok ? created.data.id : "";
-    await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "education" });
+    await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "essentials" });
     await updateActualExpense(id, { name: "Livro", amount: "80", categoryId, spentOn: "2026-11-09", part: "free" });
     await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "free" });
+  });
+
+  it("recusa a parte education, que saiu na feature 014 (FR-026)", async () => {
+    const result = await createActualExpense({
+      name: "Livro",
+      amount: "80",
+      categoryId,
+      spentOn: "2026-11-09",
+      part: "education" as "free",
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+    expect(await prisma.actualExpense.count()).toBe(0);
   });
 
   it("recusa parte inválida (FR-022)", async () => {

@@ -26,7 +26,7 @@ async function readCurrentSplit(
   const present = row?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
   return {
     present,
-    parts: toPartPercentages(present, row?.educationPercentage ?? 0, row?.freePercentage ?? 0),
+    parts: toPartPercentages(present, row?.freePercentage ?? 0),
   };
 }
 
@@ -49,11 +49,7 @@ export async function saveAllocation(
     const month = currentPlanningMonthDate();
     const current = await readCurrentSplit(userId, month);
     const parts = rescaleParts(current.parts, essentialPercentage);
-    const data = {
-      essentialPercentage,
-      educationPercentage: parts.education,
-      freePercentage: parts.free,
-    };
+    const data = { essentialPercentage, freePercentage: parts.free };
     await prisma.allocation.upsert({
       where: { userId_month: { userId, month } },
       create: { userId, month, ...data },
@@ -65,7 +61,7 @@ export async function saveAllocation(
 
 /**
  * Salva a divisão do Momento Presente em partes (feature 006, FR-005). Gastos Essenciais é
- * derivado; Educação + Livre não pode passar do Momento Presente gravado (FR-003, FR-022).
+ * derivado; Livre não pode passar do Momento Presente gravado (FR-003, FR-022).
  * Sem revalidatePath, pelo mesmo motivo de saveAllocation.
  */
 export async function savePresentSplit(
@@ -75,18 +71,18 @@ export async function savePresentSplit(
     const parsed = presentSplitSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
 
-    const { educationPercentage, freePercentage } = parsed.data;
+    const { freePercentage } = parsed.data;
     const month = currentPlanningMonthDate();
     const { present } = await readCurrentSplit(userId, month);
-    if (educationPercentage + freePercentage > present) {
+    if (freePercentage > present) {
       return fieldError("freePercentage", PRESENT_SPLIT_EXCEEDED_MESSAGE);
     }
 
     await prisma.allocation.upsert({
       where: { userId_month: { userId, month } },
-      create: { userId, month, essentialPercentage: present, educationPercentage, freePercentage },
-      update: { educationPercentage, freePercentage },
+      create: { userId, month, essentialPercentage: present, freePercentage },
+      update: { freePercentage },
     });
-    return ok({ parts: toPartPercentages(present, educationPercentage, freePercentage) });
+    return ok({ parts: toPartPercentages(present, freePercentage) });
   });
 }

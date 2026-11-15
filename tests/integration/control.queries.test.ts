@@ -60,21 +60,21 @@ describe("getControlData", () => {
         { month: TEST_MONTH_DATE, userId: users.userB, name: "De B", amount: "99999.00" },
       ],
     });
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5, freePercentage: 5 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
 
     const data = await getControlData(users.userA, "2026-11-09");
     expect(data.presentPercentage).toBe(70);
-    expect(data.partPercentages).toEqual({ essentials: 60, education: 5, free: 5 });
+    expect(data.partPercentages).toEqual({ essentials: 65, free: 5 });
     expect(data.presentLimitCents).toBe(700000);
-    expect(data.partLimitCents).toEqual({ essentials: 600000, education: 50000, free: 50000 });
+    expect(data.partLimitCents).toEqual({ essentials: 650000, free: 50000 });
     expect(data).not.toHaveProperty("plannedCentsByCategory");
   });
 
   it("sem divisão gravada, usa 50% com tudo em Gastos Essenciais", async () => {
     await prisma.income.create({ data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "1000.00" } });
     const data = await getControlData(users.userA, "2026-11-09");
-    expect(data.partPercentages).toEqual({ essentials: 50, education: 0, free: 0 });
-    expect(data.partLimitCents).toEqual({ essentials: 50000, education: 0, free: 0 });
+    expect(data.partPercentages).toEqual({ essentials: 50, free: 0 });
+    expect(data.partLimitCents).toEqual({ essentials: 50000, free: 0 });
   });
 
   it("devolve a parte de cada gasto realizado", async () => {
@@ -83,10 +83,10 @@ describe("getControlData", () => {
       amountCents: 8000,
       categoryId: housing.id,
       spentOn: "2026-11-05",
-      part: "education",
+      part: "free",
     });
     const data = await getControlData(users.userA, "2026-11-09");
-    expect(data.actualExpenses[0]).toMatchObject({ name: "Livro", part: "education" });
+    expect(data.actualExpenses[0]).toMatchObject({ name: "Livro", part: "free" });
   });
 
   it("lista as categorias em ordem alfabética", async () => {
@@ -122,7 +122,7 @@ describe("limites do Controle por mês (feature 010)", () => {
     await createIncomeRow(users.userA, { name: "Novembro", amountCents: 1000000 });
     const december = await getControlData(users.userA, "2026-12-02");
     expect(december.presentLimitCents).toBe(0);
-    expect(december.partLimitCents).toEqual({ essentials: 0, education: 0, free: 0 });
+    expect(december.partLimitCents).toEqual({ essentials: 0, free: 0 });
 
     await createIncomeRow(users.userA, { name: "Dezembro", amountCents: 200000, month: "2026-12-01" });
     expect((await getControlData(users.userA, "2026-12-02")).presentLimitCents).toBe(100000);

@@ -340,7 +340,6 @@ export const ptBR = {
   parts: {
     names: {
       essentials: "Gastos Essenciais",
-      education: "Educação",
       free: "Livre",
     },
     field: "Parte",

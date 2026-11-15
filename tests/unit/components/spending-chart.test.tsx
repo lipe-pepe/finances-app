@@ -30,22 +30,22 @@ import { SpendingChart } from "@/features/control/components/spending-chart";
 import { PRESENT_PARTS } from "@/lib/present-parts";
 
 const SERIES = [
-  { day: 1, essentials: 40000, education: 0, free: 0 },
-  { day: 2, essentials: 120000, education: 10000, free: 60000 },
-  { day: 3, essentials: null, education: null, free: null },
+  { day: 1, essentials: 40000, free: 0 },
+  { day: 2, essentials: 120000, free: 60000 },
+  { day: 3, essentials: null, free: null },
 ];
-const LIMITS = { essentials: 600000, education: 50000, free: 50000 };
+const LIMITS = { essentials: 600000, free: 50000 };
 
 describe("SpendingChart (feature 006)", () => {
-  it("sem parte ativa, desenha três curvas e três limites tracejados nas cores das partes (FR-017–FR-019)", () => {
+  it("sem parte ativa, desenha duas curvas e dois limites tracejados nas cores das partes (FR-017–FR-019)", () => {
     render(<SpendingChart series={SERIES} parts={PRESENT_PARTS} limits={LIMITS} monthLabel="Novembro de 2026" />);
     const lines = screen.getAllByTestId("line");
-    expect(lines.map((line) => line.dataset.key)).toEqual(["essentials", "education", "free"]);
+    expect(lines.map((line) => line.dataset.key)).toEqual(["essentials", "free"]);
     expect(lines.every((line) => line.dataset.type === "stepAfter")).toBe(true);
-    expect(lines[1]).toHaveAttribute("data-stroke", "var(--part-education)");
+    expect(lines[1]).toHaveAttribute("data-stroke", "var(--part-free)");
     const limits = screen.getAllByTestId("limit");
-    expect(limits.map((limit) => limit.dataset.y)).toEqual(["600000", "50000", "50000"]);
-    expect(limits[1]).toHaveAttribute("data-stroke", "var(--part-education)");
+    expect(limits.map((limit) => limit.dataset.y)).toEqual(["600000", "50000"]);
+    expect(limits[1]).toHaveAttribute("data-stroke", "var(--part-free)");
     expect(limits.every((limit) => limit.dataset.dash === "6 5")).toBe(true);
     expect(screen.queryByTestId("area")).not.toBeInTheDocument();
   });
@@ -54,8 +54,8 @@ describe("SpendingChart (feature 006)", () => {
     render(<SpendingChart series={SERIES} parts={PRESENT_PARTS} limits={LIMITS} monthLabel="Novembro de 2026" />);
     expect(screen.getByTestId("chart-legend-essentials")).toHaveTextContent("Gastos Essenciais");
     expect(screen.getByTestId("chart-legend-essentials")).toHaveTextContent("Limite R$ 6.000,00");
-    expect(screen.getByTestId("chart-legend-education")).toHaveTextContent("Limite R$ 500,00");
     expect(screen.getByTestId("chart-legend-free")).toHaveTextContent("Livre");
+    expect(screen.getByTestId("chart-legend-free")).toHaveTextContent("Limite R$ 500,00");
   });
 
   it("descreve cada parte em texto e indica a parte acima do limite (FR-020)", () => {
@@ -73,20 +73,20 @@ describe("SpendingChart (feature 006)", () => {
   });
 
   it("com uma parte ativa, mostra só ela como área (FR-028)", () => {
-    render(<SpendingChart series={SERIES} parts={["education"]} limits={LIMITS} monthLabel="Novembro de 2026" />);
-    expect(screen.getByTestId("area")).toHaveAttribute("data-key", "education");
+    render(<SpendingChart series={SERIES} parts={["free"]} limits={LIMITS} monthLabel="Novembro de 2026" />);
+    expect(screen.getByTestId("area")).toHaveAttribute("data-key", "free");
     expect(screen.queryByTestId("line")).not.toBeInTheDocument();
     expect(screen.getAllByTestId("limit")).toHaveLength(1);
     expect(screen.queryByTestId("chart-legend-essentials")).not.toBeInTheDocument();
-    expect(screen.getByTestId("chart-legend-education")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-legend-free")).toBeInTheDocument();
   });
 
   it("renderiza sem gastos e sem limites", () => {
     render(
       <SpendingChart
-        series={[{ day: 1, essentials: 0, education: 0, free: 0 }]}
+        series={[{ day: 1, essentials: 0, free: 0 }]}
         parts={PRESENT_PARTS}
-        limits={{ essentials: 0, education: 0, free: 0 }}
+        limits={{ essentials: 0, free: 0 }}
         monthLabel="Novembro de 2026"
       />,
     );

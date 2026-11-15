@@ -20,7 +20,7 @@ function Harness({ error }: { error?: string }) {
 }
 
 describe("PartSelect", () => {
-  it("mostra as três partes em ordem, com ponto de cor, e Gastos Essenciais escolhida", async () => {
+  it("mostra as duas partes em ordem, com ponto de cor, e Gastos Essenciais escolhida", async () => {
     render(<Harness />);
     const select = screen.getByRole("combobox", { name: "Parte" });
     expect(select).toHaveTextContent("Gastos Essenciais");
@@ -29,10 +29,9 @@ describe("PartSelect", () => {
     const options = await screen.findAllByRole("option");
     expect(options.map((option) => option.textContent)).toEqual([
       "Gastos Essenciais",
-      "Educação",
       "Livre",
     ]);
-    expect(options[1].querySelector(".bg-part-education")).not.toBeNull();
+    expect(options[1].querySelector(".bg-part-free")).not.toBeNull();
   });
 
   it("atualiza o valor do formulário", async () => {

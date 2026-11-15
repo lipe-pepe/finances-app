@@ -20,14 +20,14 @@ const CATEGORIES = [
   { id: LEISURE, name: "Lazer" },
   { id: HOUSING, name: "Moradia" },
 ];
-// Receita de R$ 10.000,00 e partes 60/5/5 (Momento Presente 70%)
-const PERCENTAGES = { essentials: 60, education: 5, free: 5 };
+// Receita de R$ 10.000,00 e partes 65/5 (Momento Presente 70%)
+const PERCENTAGES = { essentials: 65, free: 5 };
 const PRESENT_LIMIT = 700000;
-const PART_LIMITS = { essentials: 600000, education: 50000, free: 50000 };
+const PART_LIMITS = { essentials: 650000, free: 50000 };
 
 const EXPENSES: ActualExpenseItem[] = [
   { id: "a1", name: "Mercado", amountCents: 120000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-08", part: "essentials" },
-  { id: "a2", name: "Livro", amountCents: 10000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-02", part: "education" },
+  { id: "a2", name: "Livro", amountCents: 10000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-02", part: "essentials" },
   { id: "a3", name: "Cinema", amountCents: 5000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-03", part: "free" },
 ];
 
@@ -64,7 +64,7 @@ describe("ControlDashboard", () => {
     expect(summaryValue("Limite")).toBe("R$ 7.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 1.350,00");
     expect(summaryValue("Disponível")).toBe("R$ 5.650,00");
-    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(2);
     const list = screen.getByRole("region", { name: "Gastos do mês" });
     expect(within(list).getByText("Mercado")).toBeInTheDocument();
     expect(within(list).getByText("Livro")).toBeInTheDocument();
@@ -72,28 +72,28 @@ describe("ControlDashboard", () => {
 
   it("ativar uma parte filtra resumo, gráfico e lista; clicar de novo desativa (US5-3/4)", async () => {
     renderDashboard();
-    await userEvent.click(partButton("Educação"));
-    expect(partButton("Educação")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(partButton("Livre"));
+    expect(partButton("Livre")).toHaveAttribute("aria-pressed", "true");
     expect(summaryValue("Limite")).toBe("R$ 500,00");
-    expect(summaryValue("Gasto")).toBe("R$ 100,00");
-    expect(summaryValue("Disponível")).toBe("R$ 400,00");
+    expect(summaryValue("Gasto")).toBe("R$ 50,00");
+    expect(summaryValue("Disponível")).toBe("R$ 450,00");
     expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(1);
-    expect(screen.getByTestId("chart-legend-education")).toBeInTheDocument();
-    expect(screen.getByText("Livro")).toBeInTheDocument();
+    expect(screen.getByTestId("chart-legend-free")).toBeInTheDocument();
+    expect(screen.getByText("Cinema")).toBeInTheDocument();
     expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
 
-    await userEvent.click(partButton("Educação"));
-    expect(partButton("Educação")).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(partButton("Livre"));
+    expect(partButton("Livre")).toHaveAttribute("aria-pressed", "false");
     expect(summaryValue("Limite")).toBe("R$ 7.000,00");
     expect(screen.getByText("Mercado")).toBeInTheDocument();
   });
 
   it("clicar em outra parte troca a parte ativa", async () => {
     renderDashboard();
-    await userEvent.click(partButton("Educação"));
+    await userEvent.click(partButton("Gastos Essenciais"));
     await userEvent.click(partButton("Livre"));
     expect(partButton("Livre")).toHaveAttribute("aria-pressed", "true");
-    expect(partButton("Educação")).toHaveAttribute("aria-pressed", "false");
+    expect(partButton("Gastos Essenciais")).toHaveAttribute("aria-pressed", "false");
     expect(summaryValue("Limite")).toBe("R$ 500,00");
     expect(summaryValue("Gasto")).toBe("R$ 50,00");
   });

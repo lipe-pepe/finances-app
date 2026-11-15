@@ -31,7 +31,7 @@ describe("getHomeMonthData", () => {
 
   it("mês atual com ganho: status open, gastos só do mês e limites do mês (T007)", async () => {
     await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000000 });
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
     const spent = { amountCents: 25000, categoryId };
     await createActualExpenseRow(users.userA, { ...spent, name: "Novembro", spentOn: "2026-11-05" });
     await createActualExpenseRow(users.userA, { ...spent, name: "Outubro", spentOn: "2026-10-30" });

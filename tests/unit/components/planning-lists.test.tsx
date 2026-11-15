@@ -58,19 +58,19 @@ describe("listas do planejamento", () => {
             amountCents: 40000,
             categoryId: HOUSING.id,
             categoryName: "Moradia",
-            part: "education",
+            part: "free",
           },
         ]}
       />),
     );
-    expect(screen.getByText("Educação")).toBeInTheDocument();
+    expect(screen.getByText("Livre")).toBeInTheDocument();
   });
 
   it("usa a mensagem de vazio recebida, ou a padrão (feature 007, FR-015)", async () => {
     const { rerender } = render(
-      await resolveServer(<ExpenseList categories={[HOUSING]} expenses={[]} emptyMessage="Nenhum gasto em Educação." />),
+      await resolveServer(<ExpenseList categories={[HOUSING]} expenses={[]} emptyMessage="Nenhum gasto em Livre." />),
     );
-    expect(screen.getByText("Nenhum gasto em Educação.")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum gasto em Livre.")).toBeInTheDocument();
     rerender(await resolveServer(<ExpenseList categories={[HOUSING]} expenses={[]} />));
     expect(screen.getByText("Nenhum gasto cadastrado.")).toBeInTheDocument();
   });

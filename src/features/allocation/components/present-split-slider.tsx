@@ -32,8 +32,8 @@ type PresentSplitSliderProps = {
 };
 
 /**
- * Divisão do Momento Presente em Gastos Essenciais, Educação e Livre (feature 006, US1): um slider
- * com duas divisões; as três partes somam a porcentagem do Momento Presente (FR-002, FR-003).
+ * Divisão do Momento Presente em Gastos Essenciais e Livre (feature 006, US1; Educação saiu na 014):
+ * um slider com um ponto; as duas partes somam a porcentagem do Momento Presente (FR-002, FR-003).
  */
 export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
     setSplitSaveStatus("saving");
     const outcome = await runAction(
       () =>
-        savePresentSplit({ educationPercentage: split.education, freePercentage: split.free }),
+        savePresentSplit({ freePercentage: split.free }),
       { router },
     );
     if (requestId !== latestRequestId.current) return;
@@ -58,14 +58,14 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
 
   const partCents = getPartCents(revenueCents, parts);
   const disabled = present <= 0;
-  const [first, second] = thumbsFromSplit(parts);
+  const [first] = thumbsFromSplit(parts);
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm font-semibold">
         {presentTotalLabel(i18n, present, calculatePlannedCents(revenueCents, present))}
       </p>
-      <ul className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
+      <ul className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
         {PRESENT_PARTS.map((part) => (
           <li key={part} data-testid={`split-${part}`} className="flex min-w-0 flex-col">
             <span className="flex items-center gap-2 font-semibold">
@@ -93,17 +93,11 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
           max={Math.max(present, 1)}
           step={1}
           minStepsBetweenThumbs={0}
-          value={disabled ? [0, 0] : [first, second]}
+          value={disabled ? [0] : [first]}
           disabled={disabled}
           className="[&_[data-slot=slider-range]]:bg-transparent [&_[data-slot=slider-track]]:bg-transparent"
-          thumbLabels={[
-            thumbLabel(i18n, "essentials", "education"),
-            thumbLabel(i18n, "education", "free"),
-          ]}
-          thumbValueTexts={[
-            partSplitValueText(i18n, { essentials: parts.essentials, education: parts.education }),
-            partSplitValueText(i18n, { education: parts.education, free: parts.free }),
-          ]}
+          thumbLabels={[thumbLabel(i18n, "essentials", "free")]}
+          thumbValueTexts={[partSplitValueText(i18n, { essentials: parts.essentials, free: parts.free })]}
           onValueChange={(values) => setParts(splitFromThumbs(values, present))}
           onValueCommit={(values) => void save(splitFromThumbs(values, present))}
         />

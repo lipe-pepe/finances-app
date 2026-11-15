@@ -28,7 +28,6 @@ describe("getPlanningData", () => {
   it("usa 50% quando o usuário nunca ajustou a divisão e retorna listas vazias", async () => {
     const data = await getPlanningData(users.userA, TEST_MONTH);
     expect(data.essentialPercentage).toBe(50);
-    expect(data.educationPercentage).toBe(0);
     expect(data.freePercentage).toBe(0);
     expect(data.incomes).toEqual([]);
     expect(data.revenueCents).toBe(0);
@@ -48,7 +47,7 @@ describe("getPlanningData", () => {
     await prisma.expense.createMany({
       data: [
         { month: TEST_MONTH_DATE, userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId: category.id },
-        { month: TEST_MONTH_DATE, userId: users.userA, name: "Mercado", amount: "450.75", categoryId: category.id, part: "education" },
+        { month: TEST_MONTH_DATE, userId: users.userA, name: "Mercado", amount: "450.75", categoryId: category.id, part: "free" },
         { month: TEST_MONTH_DATE, userId: users.userB, name: "Gasto de B", amount: "10.00", categoryId: category.id },
       ],
     });
@@ -60,21 +59,20 @@ describe("getPlanningData", () => {
       ],
     });
     await prisma.allocation.create({
-      data: { month: TEST_MONTH_DATE, userId: users.userA, essentialPercentage: 70, educationPercentage: 5, freePercentage: 3 },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, essentialPercentage: 70, freePercentage: 3 },
     });
     await prisma.allocation.create({ data: { month: TEST_MONTH_DATE, userId: users.userB, essentialPercentage: 20 } });
 
     const data = await getPlanningData(users.userA, TEST_MONTH);
 
     expect(data.essentialPercentage).toBe(70);
-    expect(data.educationPercentage).toBe(5);
     expect(data.freePercentage).toBe(3);
     expect(data.incomes.map((income) => income.name)).toEqual(["Salário", "Freelance"]);
     expect(data.revenueCents).toBe(625050);
     expect(data.expenses.map((expense) => expense.name)).toEqual(["Aluguel", "Mercado"]);
     // Feature 006: gasto sem parte informada fica em Gastos Essenciais (FR-021)
-    expect(data.expenses.map((expense) => expense.part)).toEqual(["essentials", "education"]);
-    expect(data.expensesTotalCentsByPart).toEqual({ essentials: 150000, education: 45075, free: 0 });
+    expect(data.expenses.map((expense) => expense.part)).toEqual(["essentials", "free"]);
+    expect(data.expensesTotalCentsByPart).toEqual({ essentials: 150000, free: 45075 });
     expect(data.expenses[0].categoryName).toBe(category.name);
     expect(data.expensesTotalCents).toBe(195075);
     expect(data.goals.map((goal) => goal.name)).toEqual(["Viagem", "Curso"]);
@@ -128,7 +126,7 @@ describe("planejamento por mês (feature 010)", () => {
 
   it("mês novo começa vazio e não mexe no anterior (T016, caso 2)", async () => {
     await createIncomeRow(users.userA, { name: "Salário", amountCents: 500000 });
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
 
     const december = await getPlanningData(users.userA, DECEMBER);
     expect(december).toMatchObject({
@@ -137,7 +135,6 @@ describe("planejamento por mês (feature 010)", () => {
       expenses: [],
       goals: [],
       essentialPercentage: 50,
-      educationPercentage: 0,
       freePercentage: 0,
       revenueCents: 0,
     });
@@ -153,7 +150,7 @@ describe("planejamento por mês (feature 010)", () => {
 
   it("calcula os limites do mês com o planejamento daquele mês (FR-010)", async () => {
     await createIncomeRow(users.userA, { name: "Novembro", amountCents: 1000000 });
-    await setAllocation(users.userA, { essentialPercentage: 70, educationPercentage: 5, freePercentage: 5 });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
     await createIncomeRow(users.userA, { name: "Outubro", amountCents: 200000, month: OCTOBER });
 
     await expect(getMonthLimits(users.userA, TEST_MONTH)).resolves.toEqual({
@@ -161,9 +158,9 @@ describe("planejamento por mês (feature 010)", () => {
       hasPlanning: true,
       revenueCents: 1000000,
       presentPercentage: 70,
-      partPercentages: { essentials: 60, education: 5, free: 5 },
+      partPercentages: { essentials: 65, free: 5 },
       presentLimitCents: 700000,
-      partLimitCents: { essentials: 600000, education: 50000, free: 50000 },
+      partLimitCents: { essentials: 650000, free: 50000 },
     });
     await expect(getMonthLimits(users.userA, OCTOBER)).resolves.toMatchObject({
       revenueCents: 200000,
@@ -173,7 +170,7 @@ describe("planejamento por mês (feature 010)", () => {
     await expect(getMonthLimits(users.userA, DECEMBER)).resolves.toMatchObject({
       hasPlanning: false,
       presentLimitCents: 0,
-      partLimitCents: { essentials: 0, education: 0, free: 0 },
+      partLimitCents: { essentials: 0, free: 0 },
     });
   });
 

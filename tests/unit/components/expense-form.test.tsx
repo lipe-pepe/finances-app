@@ -82,7 +82,7 @@ describe("ExpenseForm", () => {
           amountCents: 150000,
           categoryId: CATEGORIES[0].id,
           categoryName: "Moradia",
-          part: "education",
+          part: "free",
         }}
       />,
     );
@@ -123,7 +123,7 @@ describe("ExpenseForm", () => {
 
   it("não tem o campo Parte e cria o gasto na parte recebida (feature 007, FR-011)", async () => {
     createExpense.mockResolvedValue({ ok: true, data: { id: "1" } });
-    render(<ExpenseForm mode="create" part="education" categories={CATEGORIES} />);
+    render(<ExpenseForm mode="create" part="free" categories={CATEGORIES} />);
     expect(screen.queryByRole("group", { name: "Parte" })).not.toBeInTheDocument();
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     await fill("Curso", "400");
@@ -134,7 +134,7 @@ describe("ExpenseForm", () => {
       name: "Curso",
       amount: "400",
       categoryId: CATEGORIES[0].id,
-      part: "education",
+      part: "free",
     });
   });
 

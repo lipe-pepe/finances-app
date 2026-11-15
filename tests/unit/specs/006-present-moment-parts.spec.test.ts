@@ -28,60 +28,59 @@ function token(block: string, name: string): string {
 
 describe("Spec 006 — US1: dividir o Momento Presente", () => {
   it("FR-003, SC-001: as partes sempre somam o Momento Presente", () => {
-    for (const thumbs of [[0, 0], [60, 65], [70, 70], [10, 40]]) {
+    for (const thumbs of [[0], [60], [70], [10]]) {
       const parts = splitFromThumbs(thumbs, 70);
-      expect(parts.essentials + parts.education + parts.free).toBe(70);
+      expect(parts.essentials + parts.free).toBe(70);
     }
   });
 
-  it("US1-2 / FR-004: 60/5/5 com Receita de R$ 10.000,00 vale R$ 6.000,00 / R$ 500,00 / R$ 500,00", () => {
-    expect(getPartCents(1_000_000, { essentials: 60, education: 5, free: 5 })).toEqual({
-      essentials: 600000,
-      education: 50000,
+  it("US1-2 / FR-004: 65/5 com Receita de R$ 10.000,00 vale R$ 6.500,00 / R$ 500,00 (Educação saiu na 014)", () => {
+    expect(getPartCents(1_000_000, { essentials: 65, free: 5 })).toEqual({
+      essentials: 650000,
       free: 50000,
     });
   });
 
   it("FR-007: sem divisão, todo o Momento Presente fica em Gastos Essenciais", () => {
-    expect(toPartPercentages(70, 0, 0)).toEqual({ essentials: 70, education: 0, free: 0 });
+    expect(toPartPercentages(70, 0)).toEqual({ essentials: 70, free: 0 });
   });
 
-  it("FR-008: mudar o Momento Presente de 70% para 35% reajusta 60/5/5 para 30/3/2", () => {
-    expect(rescaleParts({ essentials: 60, education: 5, free: 5 }, 35)).toEqual({
-      essentials: 30,
-      education: 3,
+  it("FR-008: mudar o Momento Presente de 70% para 35% reajusta 65/5 para 33/2", () => {
+    expect(rescaleParts({ essentials: 65, free: 5 }, 35)).toEqual({
+      essentials: 33,
       free: 2,
     });
   });
 
   it("Edge Cases: o resto de centavos fica em Livre e a soma fecha com o Momento Presente", () => {
-    const cents = getPartCents(33_333, { essentials: 33, education: 33, free: 34 });
-    expect(cents.essentials + cents.education + cents.free).toBe(calculatePlannedCents(33_333, 100));
+    const cents = getPartCents(33_333, { essentials: 33, free: 67 });
+    expect(cents.essentials + cents.free).toBe(calculatePlannedCents(33_333, 100));
   });
 });
 
 describe("Spec 006 — US2/US3: parte dos gastos", () => {
-  it("FR-011, FR-015, FR-022: só as três partes são aceitas", () => {
-    expect(PRESENT_PARTS).toEqual(["essentials", "education", "free"]);
-    expect(presentPartSchema.safeParse("education").success).toBe(true);
+  it("FR-011, FR-015, FR-022: só as duas partes são aceitas", () => {
+    expect(PRESENT_PARTS).toEqual(["essentials", "free"]);
+    expect(presentPartSchema.safeParse("free").success).toBe(true);
+    expect(presentPartSchema.safeParse("education").success).toBe(false);
     expect(presentPartSchema.safeParse("outra").success).toBe(false);
   });
 });
 
 describe("Spec 006 — US4/US5: Controle por parte", () => {
   it("FR-024: a barra fica 100% preenchida acima do limite, mantendo a proporção", () => {
-    const widths = getPartBarWidths({ essentials: 800000, education: 100000, free: 100000 }, 700000);
-    expect(widths.essentials + widths.education + widths.free).toBeCloseTo(100, 5);
+    const widths = getPartBarWidths({ essentials: 800000, free: 200000 }, 700000);
+    expect(widths.essentials + widths.free).toBeCloseTo(100, 5);
     expect(widths.essentials).toBeCloseTo(80, 5);
   });
 
   it("FR-028: a parte ativa e a categoria filtram juntas", () => {
     const items = [
-      { amountCents: 1, categoryId: "a", spentOn: "2026-11-01", part: "education" as const },
-      { amountCents: 1, categoryId: "b", spentOn: "2026-11-01", part: "education" as const },
       { amountCents: 1, categoryId: "a", spentOn: "2026-11-01", part: "free" as const },
+      { amountCents: 1, categoryId: "b", spentOn: "2026-11-01", part: "free" as const },
+      { amountCents: 1, categoryId: "a", spentOn: "2026-11-01", part: "essentials" as const },
     ];
-    expect(filterActualExpenses(items, { category: "a", part: "education" })).toHaveLength(1);
+    expect(filterActualExpenses(items, { category: "a", part: "free" })).toHaveLength(1);
     expect(filterActualExpenses(items, { category: "all", part: null })).toHaveLength(3);
   });
 

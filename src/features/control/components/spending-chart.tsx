@@ -18,22 +18,20 @@ import {
   type PresentPart,
 } from "@/lib/present-parts";
 
-/** Cor de cada parte (token do tema; laranja, ciano e roxo desde a feature 007). */
+/** Cor de cada parte (token do tema; laranja e roxo; Educação saiu na feature 014). */
 const PART_STROKES: Record<PresentPart, string> = {
   essentials: "var(--part-essentials)",
-  education: "var(--part-education)",
   free: "var(--part-free)",
 };
 
 const PART_BORDER_CLASSES: Record<PresentPart, string> = {
   essentials: "border-part-essentials",
-  education: "border-part-education",
   free: "border-part-free",
 };
 
 type SpendingChartProps = {
   series: PartSeriesPoint[];
-  /** Partes exibidas: as três (sem parte ativa) ou só a parte ativa */
+  /** Partes exibidas: as duas (sem parte ativa) ou só a parte ativa */
   parts: readonly PresentPart[];
   /** Limite de cada parte (valor da parte, independente da categoria) */
   limits: PartCents;

@@ -60,8 +60,12 @@ describe("createActualExpenseSchema", () => {
     expect(schema.safeParse({ ...VALID, spentOn: "2026-11-30", part: "essentials" }).success).toBe(false);
   });
 
-  it.each(["essentials", "education", "free"])("aceita a parte %s (feature 006)", (part) => {
+  it.each(["essentials", "free"])("aceita a parte %s (feature 006)", (part) => {
     expect(createActualExpenseSchema(TODAY).safeParse({ ...VALID, part }).success).toBe(true);
+  });
+
+  it("recusa a parte education, que saiu na feature 014 (FR-026)", () => {
+    expect(createActualExpenseSchema(TODAY).safeParse({ ...VALID, part: "education" }).success).toBe(false);
   });
 
   it("exige a parte (FR-015)", () => {

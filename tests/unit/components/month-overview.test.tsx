@@ -9,16 +9,16 @@ import { renderWithI18n } from "../../setup/i18n";
 
 const EXPENSES: ActualExpenseItem[] = [
   { id: "a1", name: "Mercado", amountCents: 100000, categoryId: "c1", categoryName: "Alimentação", spentOn: "2026-11-05", part: "essentials" },
-  { id: "a2", name: "Livro", amountCents: 60000, categoryId: "c2", categoryName: "Educação", spentOn: "2026-11-06", part: "education" },
+  { id: "a2", name: "Livro", amountCents: 60000, categoryId: "c2", categoryName: "Educação", spentOn: "2026-11-06", part: "free" },
 ];
 
 const BASE = {
   actualExpenses: EXPENSES,
   endDate: "2026-11-13",
   monthLabel: "Novembro de 2026",
-  partPercentages: { essentials: 60, education: 5, free: 5 },
+  partPercentages: { essentials: 65, free: 5 },
   presentLimitCents: 700000,
-  partLimitCents: { essentials: 600000, education: 50000, free: 50000 },
+  partLimitCents: { essentials: 650000, free: 50000 },
 };
 
 function summaryValue(label: string) {
@@ -33,11 +33,11 @@ describe("MonthOverview", () => {
     expect(summaryValue("Limite")).toBe("R$ 7.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 1.600,00");
     expect(screen.getByText("R$ 5.400,00")).toBeInTheDocument();
-    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(2);
   });
 
   it("com uma parte ativa, considera só ela e avisa o excesso com texto", () => {
-    renderWithI18n(<MonthOverview {...BASE} activePart="education" onTogglePart={vi.fn()} />);
+    renderWithI18n(<MonthOverview {...BASE} activePart="free" onTogglePart={vi.fn()} />);
     expect(summaryValue("Limite")).toBe("R$ 500,00");
     expect(summaryValue("Gasto")).toBe("R$ 600,00");
     expect(screen.getByText("Acima do limite em R$ 100,00")).toBeInTheDocument();

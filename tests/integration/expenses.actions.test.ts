@@ -138,22 +138,28 @@ describe("Server Actions de gastos essenciais", () => {
   });
 
   it("grava a parte na criação e nunca a muda na edição (features 006 e 007, FR-012)", async () => {
-    const created = await createExpense({ name: "Curso", amount: "400", categoryId, part: "education" });
+    const created = await createExpense({ name: "Curso", amount: "400", categoryId, part: "free" });
     expect(created.ok).toBe(true);
     const id = created.ok ? created.data.id : "";
-    await expect(prisma.expense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "education" });
+    await expect(prisma.expense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "free" });
 
     // Mesmo que a requisição traga outra parte, ela é descartada
     await expect(
-      updateExpense(id, { name: "Curso de inglês", amount: "400", categoryId, part: "free" } as never),
+      updateExpense(id, { name: "Curso de inglês", amount: "400", categoryId, part: "essentials" } as never),
     ).resolves.toEqual({ ok: true, data: { id } });
     await expect(prisma.expense.findUnique({ where: { id } })).resolves.toMatchObject({
       name: "Curso de inglês",
-      part: "education",
+      part: "free",
     });
 
     await updateExpense(id, { name: "Curso", amount: "450", categoryId });
-    await expect(prisma.expense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "education" });
+    await expect(prisma.expense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "free" });
+  });
+
+  it("recusa a parte education, que saiu na feature 014 (FR-026)", async () => {
+    const result = await createExpense({ name: "Curso", amount: "400", categoryId, part: "education" as "free" });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+    expect(await prisma.expense.count()).toBe(0);
   });
 
   it("retorna VALIDATION em part para parte inválida (FR-022)", async () => {

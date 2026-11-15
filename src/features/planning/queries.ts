@@ -45,7 +45,6 @@ export type PlanningData = {
   categories: CategoryOption[];
   essentialPercentage: number;
   /** Partes do Momento Presente (feature 006); Gastos Essenciais é derivado */
-  educationPercentage: number;
   freePercentage: number;
   revenueCents: number;
   expensesTotalCents: number;
@@ -109,7 +108,6 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
     goals,
     categories,
     essentialPercentage: allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE,
-    educationPercentage: allocation?.educationPercentage ?? 0,
     freePercentage: allocation?.freePercentage ?? 0,
     revenueCents: sumCents(incomes.map((income) => income.amountCents)),
     expensesTotalCents: sumCents(expenses.map((expense) => expense.amountCents)),
@@ -141,11 +139,7 @@ export async function getMonthLimits(userId: string, month: string): Promise<Mon
   ]);
   const revenueCents = sumCents(incomeRows.map((row) => decimalToCents(row.amount)));
   const presentPercentage = allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
-  const partPercentages = toPartPercentages(
-    presentPercentage,
-    allocation?.educationPercentage ?? 0,
-    allocation?.freePercentage ?? 0,
-  );
+  const partPercentages = toPartPercentages(presentPercentage, allocation?.freePercentage ?? 0);
   return {
     month,
     hasPlanning: incomeRows.length > 0,

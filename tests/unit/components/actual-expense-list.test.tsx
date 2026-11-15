@@ -58,12 +58,12 @@ describe("ActualExpenseList", () => {
   });
 
   it("mostra a parte de cada gasto, mesmo sem a categoria (feature 006, FR-016)", () => {
-    const items = [{ ...ITEMS[0], part: "education" as const }];
+    const items = [{ ...ITEMS[0], part: "free" as const }];
     const { rerender } = render(
       <ActualExpenseList actualExpenses={items} categories={CATEGORIES} showCategory />,
     );
-    expect(screen.getByText("Educação")).toBeInTheDocument();
+    expect(screen.getByText("Livre")).toBeInTheDocument();
     rerender(<ActualExpenseList actualExpenses={items} categories={CATEGORIES} showCategory={false} />);
-    expect(screen.getByText("Educação")).toBeInTheDocument();
+    expect(screen.getByText("Livre")).toBeInTheDocument();
   });
 });

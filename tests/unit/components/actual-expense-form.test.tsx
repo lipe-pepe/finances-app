@@ -189,9 +189,9 @@ describe("ActualExpenseForm", () => {
     await chooseCategory("Alimentação");
     fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-11-05" } });
     await userEvent.click(partSelect);
-    await userEvent.click(await screen.findByRole("option", { name: "Educação" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Livre" }));
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
-    expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "education" }));
+    expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "free" }));
     await waitFor(() =>
       expect(screen.getByRole("combobox", { name: "Parte" })).toHaveTextContent("Gastos Essenciais"),
     );

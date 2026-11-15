@@ -26,9 +26,9 @@ const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Moradia
 const LIMITS = {
   revenueCents: 1000000,
   presentPercentage: 70,
-  partPercentages: { essentials: 60, education: 5, free: 5 },
+  partPercentages: { essentials: 65, free: 5 },
   presentLimitCents: 700000,
-  partLimitCents: { essentials: 600000, education: 50000, free: 50000 },
+  partLimitCents: { essentials: 650000, free: 50000 },
 };
 
 function monthData(month: string, status: HomeMonthStatus, spentCents = 100000): HomeMonthData {
@@ -99,7 +99,7 @@ describe("HomeView — mês atual (US1, US2)", () => {
   it("ativar uma parte filtra o painel", async () => {
     renderHome();
     const group = screen.getByRole("group", { name: "Partes do Momento Presente" });
-    await userEvent.click(within(group).getByRole("button", { name: /^Educação,/ }));
+    await userEvent.click(within(group).getByRole("button", { name: /^Livre,/ }));
     const limit = screen.getAllByText("Limite", { selector: "dt" })[0];
     expect(limit.parentElement?.querySelector("dd")).toHaveTextContent("R$ 500,00");
   });
@@ -134,7 +134,7 @@ describe("HomeView — meses anteriores (US3)", () => {
     loadHomeMonth.mockResolvedValue({ ok: true, data: monthData("2026-10-01", "closed") });
     renderHome();
     const group = screen.getByRole("group", { name: "Partes do Momento Presente" });
-    await userEvent.click(within(group).getByRole("button", { name: /^Educação,/ }));
+    await userEvent.click(within(group).getByRole("button", { name: /^Livre,/ }));
     await chooseMonth("Outubro de 2026");
     await screen.findByText("FECHADO");
     for (const button of within(

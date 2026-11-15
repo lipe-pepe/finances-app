@@ -9,7 +9,7 @@ export function partName(i18n: LabelI18n, part: PresentPart): string {
   return i18n.t(`parts.names.${part}`);
 }
 
-/** Tooltip da barra de uso. Ex.: "Educação · 5% da Receita". */
+/** Tooltip da barra de uso. Ex.: "Livre · 5% da Receita". */
 export function partPercentLabel(i18n: LabelI18n, part: PresentPart, percentage: number): string {
   return i18n.t("parts.percentOfRevenue", { part: partName(i18n, part), percentage });
 }
@@ -24,7 +24,7 @@ export function thumbLabel(i18n: LabelI18n, left: PresentPart, right: PresentPar
   return i18n.t("parts.thumb", { left: partName(i18n, left), right: partName(i18n, right) });
 }
 
-/** Valor anunciado de uma divisão do slider. Ex.: "Gastos Essenciais 60%, Educação 5%". */
+/** Valor anunciado de uma divisão do slider. Ex.: "Gastos Essenciais 65%, Livre 5%". */
 export function partSplitValueText(
   i18n: LabelI18n,
   values: Partial<Record<PresentPart, number>>,

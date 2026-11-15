@@ -77,8 +77,6 @@ const GRAPHIC_PAIRS: [string, string][] = [
   ["chart-limit", "card"],
   ["part-essentials", "background"],
   ["part-essentials", "card"],
-  ["part-education", "background"],
-  ["part-education", "card"],
   ["part-free", "background"],
   ["part-free", "card"],
   ["destructive", "background"],

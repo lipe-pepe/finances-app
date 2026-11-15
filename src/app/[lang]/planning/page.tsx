@@ -32,7 +32,6 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
       <AppHeader />
       <AllocationProvider
         initialEssentialPercentage={data.essentialPercentage}
-        initialEducationPercentage={data.educationPercentage}
         initialFreePercentage={data.freePercentage}
       >
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">

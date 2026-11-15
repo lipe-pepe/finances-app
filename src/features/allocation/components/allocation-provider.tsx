@@ -28,21 +28,19 @@ const AllocationContext = createContext<AllocationContextValue | null>(null);
 
 type AllocationProviderProps = {
   initialEssentialPercentage: number;
-  initialEducationPercentage?: number;
   initialFreePercentage?: number;
   children: ReactNode;
 };
 
 export function AllocationProvider({
   initialEssentialPercentage,
-  initialEducationPercentage = 0,
   initialFreePercentage = 0,
   children,
 }: AllocationProviderProps) {
   // Os valores do servidor são lidos só na montagem; depois o cliente é a fonte de verdade
   const [essentialPercentage, setEssentialPercentageState] = useState(initialEssentialPercentage);
   const [parts, setParts] = useState(() =>
-    toPartPercentages(initialEssentialPercentage, initialEducationPercentage, initialFreePercentage),
+    toPartPercentages(initialEssentialPercentage, initialFreePercentage),
   );
   const [saveStatus, setSaveStatus] = useState<AllocationSaveStatus>("idle");
   const [splitSaveStatus, setSplitSaveStatus] = useState<AllocationSaveStatus>("idle");
