@@ -160,6 +160,13 @@ export const enUS: Dictionary = {
     overLimit: "Above the limit by {amount}",
   },
   couple: {
+    home: {
+      sectionLabel: "Couple's spending this month",
+      peopleLabel: "Couple members",
+      together: "Together",
+      overLimit: "{name} spent {amount} over the plan.",
+      registerTitle: "Log couple expense",
+    },
     noPartner: "You don't have a partner yet",
     invite: "Invite partner",
     inviting: "Creating invite…",

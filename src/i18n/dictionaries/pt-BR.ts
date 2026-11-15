@@ -161,6 +161,13 @@ export const ptBR = {
     overLimit: "Acima do limite em {amount}",
   },
   couple: {
+    home: {
+      sectionLabel: "Gastos do casal no mês",
+      peopleLabel: "Pessoas do casal",
+      together: "Juntos",
+      overLimit: "{name} gastou {amount} além do planejado.",
+      registerTitle: "Registrar gasto do casal",
+    },
     noPartner: "Você ainda não tem um parceiro",
     invite: "Convidar parceiro",
     inviting: "Gerando convite…",

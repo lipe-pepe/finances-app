@@ -60,6 +60,8 @@ export async function createThirdTestUser(): Promise<string> {
 export async function resetDatabase(): Promise<void> {
   await emptyAvatarsBucket();
   await prisma.$transaction([
+    // Gastos realizados do casal (feature 014)
+    prisma.coupleActualExpense.deleteMany(),
     // Planejamento do casal (feature 012); as filhas saem em cascata, mas ficam explícitas
     prisma.coupleGoal.deleteMany(),
     prisma.coupleExpense.deleteMany(),
@@ -183,7 +185,6 @@ export async function setAllocation(
   userId: string,
   row: {
     essentialPercentage: number;
-    educationPercentage?: number;
     freePercentage?: number;
     month?: string;
   },
@@ -191,7 +192,6 @@ export async function setAllocation(
   const month = toDbDate(row.month ?? TEST_MONTH);
   const data = {
     essentialPercentage: row.essentialPercentage,
-    educationPercentage: row.educationPercentage ?? 0,
     freePercentage: row.freePercentage ?? 0,
   };
   await prisma.allocation.upsert({
@@ -397,6 +397,26 @@ export async function createCoupleGoalRow(
       amount: centsToDecimalString(row.amountCents),
       categoryId: row.categoryId ?? null,
       position: row.position ?? 0,
+    },
+    select: { id: true },
+  });
+}
+
+/** Grava um gasto realizado do casal direto no banco (feature 014). */
+export async function createCoupleActualExpenseRow(
+  coupleId: string,
+  userId: string,
+  row: { name: string; amountCents: number; categoryId: string; spentOn: string; part?: PresentPart },
+): Promise<{ id: string }> {
+  return prisma.coupleActualExpense.create({
+    data: {
+      coupleId,
+      userId,
+      name: row.name,
+      amount: centsToDecimalString(row.amountCents),
+      categoryId: row.categoryId,
+      spentOn: toDbDate(row.spentOn),
+      ...(row.part ? { part: row.part } : {}),
     },
     select: { id: true },
   });

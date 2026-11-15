@@ -25,10 +25,10 @@ model Income {
   @@map("incomes")
 }
 
-// Parte do Momento Presente à qual um gasto pertence (feature 006)
+// Parte do Momento Presente à qual um gasto pertence (feature 006).
+// Educação saiu na feature 014: os gastos dela viraram Gastos Essenciais.
 enum PresentPart {
   essentials
-  education
   free
 
   @@map("present_part")
@@ -36,13 +36,12 @@ enum PresentPart {
 
 // Divisão da receita: uma linha por usuário e mês (feature 010); metas futuras = 100 - essentialPercentage.
 // essentialPercentage é a porcentagem do Momento Presente inteiro (nome legado). A parte Gastos
-// Essenciais não é gravada: vale essentialPercentage - educationPercentage - freePercentage.
+// Essenciais não é gravada: vale essentialPercentage - freePercentage.
 model Allocation {
   userId              String   @map("user_id") @db.Uuid
   // Mês do planejamento (feature 010): uma divisão por usuário e mês
   month               DateTime @db.Date
   essentialPercentage Int      @map("essential_percentage") @db.SmallInt
-  educationPercentage Int      @default(0) @map("education_percentage") @db.SmallInt
   freePercentage      Int      @default(0) @map("free_percentage") @db.SmallInt
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -52,13 +51,14 @@ model Allocation {
 
 // Categoria global, compartilhada por todos os usuários e mantida pelo administrador
 model Category {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name           String          @unique @db.VarChar(60)
-  expenses       Expense[]
-  goals          Goal[]
-  actualExpenses ActualExpense[]
-  coupleExpenses CoupleExpense[]
-  coupleGoals    CoupleGoal[]
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                @unique @db.VarChar(60)
+  expenses             Expense[]
+  goals                Goal[]
+  actualExpenses       ActualExpense[]
+  coupleExpenses       CoupleExpense[]
+  coupleGoals          CoupleGoal[]
+  coupleActualExpenses CoupleActualExpense[]
 
   @@map("categories")
 }
@@ -162,10 +162,11 @@ enum UserColor {
 
 // Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito
 model Couple {
-  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  members   CoupleMember[]
-  plannings CouplePlanning[]
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  members        CoupleMember[]
+  plannings      CouplePlanning[]
+  actualExpenses CoupleActualExpense[]
 
   @@map("couples")
 }
@@ -266,4 +267,24 @@ model CoupleGoal {
 
   @@index([couplePlanningId, position])
   @@map("couple_goals")
+}
+
+// Gasto realizado do casal (feature 014): separado dos gastos individuais (ActualExpense).
+// userId é quem registrou; é ele que define de quem é o gasto no painel do casal.
+// A escrita passa só pelo servidor; o RLS libera apenas a leitura aos membros do casal.
+model CoupleActualExpense {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupleId   String      @map("couple_id") @db.Uuid
+  couple     Couple      @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  userId     String      @map("user_id") @db.Uuid
+  name       String      @db.VarChar(100)
+  amount     Decimal     @db.Decimal(12, 2)
+  categoryId String      @map("category_id") @db.Uuid
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  spentOn    DateTime    @map("spent_on") @db.Date
+  part       PresentPart @default(essentials)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([coupleId, spentOn])
+  @@map("couple_actual_expenses")
 }

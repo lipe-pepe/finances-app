@@ -49,3 +49,14 @@ describe.each([
     }
   });
 });
+
+// Juntos, na Home do casal (feature 014, research R6): token neutro com contraste ≥ 3:1
+describe.each([
+  ["claro", light],
+  ["escuro", dark],
+])("cor de Juntos no tema %s", (_theme, tokens) => {
+  it.each(["background", "card"])("--couple-together contrasta ≥ 3:1 com %s", (surface) => {
+    expect(tokens["couple-together"]).toBeTruthy();
+    expect(contrastRatio(tokens["couple-together"], tokens[surface])).toBeGreaterThanOrEqual(3);
+  });
+});
