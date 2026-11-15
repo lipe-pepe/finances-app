@@ -22,9 +22,15 @@ type SheetState = { open: false } | { open: true; item: ActualExpenseItem | null
 type ActualExpenseSheetProviderProps = {
   categories: CategoryOption[];
   children: ReactNode;
+  /** Onde o gasto novo é gravado e qual título o painel mostra (feature 014); padrão: individual */
+  target?: "individual" | "couple";
 };
 
-export function ActualExpenseSheetProvider({ categories, children }: ActualExpenseSheetProviderProps) {
+export function ActualExpenseSheetProvider({
+  categories,
+  children,
+  target = "individual",
+}: ActualExpenseSheetProviderProps) {
   const { t } = useI18n();
   const narrow = useIsNarrow();
   const [state, setState] = useState<SheetState>({ open: false });
@@ -65,7 +71,9 @@ export function ActualExpenseSheetProvider({ categories, children }: ActualExpen
         >
           <SheetHeader className="pr-14">
             <SheetTitle className="text-lg font-semibold">
-              {item ? t("control.editSheetTitle") : t("control.registerSheetTitle")}
+              {item
+                ? t("control.editSheetTitle")
+                : t(target === "couple" ? "couple.home.registerTitle" : "control.registerSheetTitle")}
             </SheetTitle>
           </SheetHeader>
           <div className="px-4 pb-5">
@@ -80,7 +88,7 @@ export function ActualExpenseSheetProvider({ categories, children }: ActualExpen
                 onCancel={api.close}
               />
             ) : (
-              <ActualExpenseForm mode="create" categories={categories} onSuccess={api.close} />
+              <ActualExpenseForm mode="create" categories={categories} onSuccess={api.close} target={target} />
             )}
           </div>
         </SheetContent>
@@ -89,8 +97,11 @@ export function ActualExpenseSheetProvider({ categories, children }: ActualExpen
   );
 }
 
-/** Botão fixo no rodapé, só abaixo de 720 px, que abre o painel de registro (FR-013). */
-export function RegisterExpenseButton() {
+/**
+ * Botão fixo no rodapé, só abaixo de 720 px, que abre o painel de registro (FR-013). Na aba Casal
+ * (feature 014), o texto é o do gasto do casal.
+ */
+export function RegisterExpenseButton({ target = "individual" }: { target?: "individual" | "couple" }) {
   const { t } = useI18n();
   const sheet = useActualExpenseSheet();
   return (
@@ -101,7 +112,7 @@ export function RegisterExpenseButton() {
         onClick={() => sheet?.openCreate()}
       >
         <Plus aria-hidden="true" className="size-5" />
-        {t("control.registerButton")}
+        {t(target === "couple" ? "couple.home.registerTitle" : "control.registerButton")}
       </Button>
     </div>
   );

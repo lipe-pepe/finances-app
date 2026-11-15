@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { createActualExpense, updateActualExpense } from "@/features/control/actions";
 import { useActualExpenseSheet } from "@/features/control/components/actual-expense-sheet-context";
 import type { ActualExpenseItem } from "@/features/control/queries";
+import { createCoupleActualExpense } from "@/features/couple-home/actions";
 import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import { PartSelect } from "@/features/planning/components/part-select";
@@ -31,6 +32,8 @@ type ActualExpenseFormProps = {
   onSuccess?: () => void;
   /** Chamado ao cancelar a edição (ex.: fechar o painel do celular) */
   onCancel?: () => void;
+  /** Onde o gasto novo é gravado: no Controle individual (padrão) ou nos gastos do casal (feature 014) */
+  target?: "individual" | "couple";
 } & (
   | { mode: "create" }
   | {
@@ -120,7 +123,9 @@ function ActualExpenseFormFields(
       () =>
         isEdit
           ? updateActualExpense(props.actualExpense.id, { ...values, locale })
-          : createActualExpense({ ...values, locale }),
+          : props.target === "couple"
+            ? createCoupleActualExpense({ ...values, locale })
+            : createActualExpense({ ...values, locale }),
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),

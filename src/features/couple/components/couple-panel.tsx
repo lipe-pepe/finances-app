@@ -8,6 +8,7 @@ import { CoupleHomeView } from "@/features/couple-home/components/couple-home-vi
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { InviteButton } from "@/features/couple/components/invite-button";
 import type { CoupleView } from "@/features/couple/queries";
+import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 
 type CouplePanelProps = {
@@ -17,17 +18,19 @@ type CouplePanelProps = {
   home?: CoupleHomeMonthData | null;
   /** Dia de hoje no fuso da aplicação */
   today?: string;
+  /** Categorias do formulário de gasto do casal */
+  categories?: CategoryOption[];
 };
 
 /** Painel da aba Casal (feature 011, contracts/ui.md). */
-export function CouplePanel({ couple = null, home = null, today = "" }: CouplePanelProps) {
+export function CouplePanel({ couple = null, home = null, today = "", categories = [] }: CouplePanelProps) {
   if (!couple) return <NoPartnerCard />;
   // Com casal: o cabeçalho e o painel do mês (feature 014). Sem planejamento confirmado, continua
   // o convite a planejar (feature 012, FR-002)
   return (
     <div className="flex flex-col gap-6">
       <CoupleHeader couple={couple} />
-      {home && home.status !== "unplanned" && <CoupleHomeView data={home} today={today} />}
+      {home && home.status !== "unplanned" && <CoupleHomeView data={home} today={today} categories={categories} />}
       {home && home.status === "unplanned" && (
         <CouplePlanningCard planning={{ month: home.month, confirmed: false }} />
       )}

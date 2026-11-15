@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <main className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-6 pb-28 tablet:px-6 tablet:py-8">
         <HomeViewTabs
           initialView={parseHomeView(params[VIEW_PARAM])}
-          couple={<CouplePanel couple={couple} home={coupleHome} today={today} />}
+          couple={<CouplePanel couple={couple} home={coupleHome} today={today} categories={categories} />}
           individual={
             <>
               <HomeView

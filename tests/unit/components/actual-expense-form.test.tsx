@@ -4,7 +4,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const createActualExpense = vi.fn();
 const updateActualExpense = vi.fn();
+const createCoupleActualExpense = vi.fn();
 const push = vi.fn();
+vi.mock("@/features/couple-home/actions", () => ({
+  createCoupleActualExpense: (...args: unknown[]) => createCoupleActualExpense(...args),
+}));
 vi.mock("@/features/control/actions", () => ({
   createActualExpense: (...args: unknown[]) => createActualExpense(...args),
   updateActualExpense: (...args: unknown[]) => updateActualExpense(...args),
@@ -38,7 +42,32 @@ describe("ActualExpenseForm", () => {
   beforeEach(() => {
     createActualExpense.mockReset();
     updateActualExpense.mockReset();
+    createCoupleActualExpense.mockReset();
     push.mockReset();
+  });
+
+  it("com target couple, envia para a action do casal e não para a do Controle (feature 014)", async () => {
+    createCoupleActualExpense.mockResolvedValue({ ok: true, data: { id: "c1" } });
+    render(<ActualExpenseForm mode="create" categories={CATEGORIES} target="couple" />);
+    await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
+    await userEvent.type(screen.getByLabelText("Valor (R$)"), "50");
+    await chooseCategory("Moradia");
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
+    expect(createCoupleActualExpense).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Mercado", amount: "50", part: "essentials", locale: "pt-BR" }),
+    );
+    expect(createActualExpense).not.toHaveBeenCalled();
+  });
+
+  it("sem target, continua gravando no Controle individual", async () => {
+    createActualExpense.mockResolvedValue({ ok: true, data: { id: "a1" } });
+    render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
+    await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
+    await userEvent.type(screen.getByLabelText("Valor (R$)"), "50");
+    await chooseCategory("Moradia");
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
+    expect(createActualExpense).toHaveBeenCalledTimes(1);
+    expect(createCoupleActualExpense).not.toHaveBeenCalled();
   });
 
   it("começa com a data de hoje e limita a data ao mês atual", () => {

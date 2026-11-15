@@ -42,6 +42,28 @@ function renderSheet() {
   );
 }
 
+describe("ActualExpenseSheet do casal (feature 014)", () => {
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-09T15:00:00Z"));
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  it("o botão fixo e o painel usam o título do gasto do casal", async () => {
+    narrow.value = true;
+    render(
+      <ActualExpenseSheetProvider categories={CATEGORIES} target="couple">
+        <RegisterExpenseButton target="couple" />
+      </ActualExpenseSheetProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Registrar gasto do casal" }));
+    expect(await screen.findByRole("dialog", { name: "Registrar gasto do casal" })).toBeInTheDocument();
+  });
+});
+
 describe("ActualExpenseSheet (celular)", () => {
   beforeAll(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
