@@ -59,9 +59,12 @@ function sentForm(): FormData {
   return mockedUpdate.mock.calls[0][0];
 }
 
-async function openEditor(profile: ProfileView = fullProfile) {
+async function openEditor(
+  profile: ProfileView = fullProfile,
+  partner?: { color: "green"; firstName: string } | null,
+) {
   const user = userEvent.setup();
-  render(<ProfileEditor profile={profile} />);
+  render(<ProfileEditor profile={profile} partner={partner} />);
   await user.click(screen.getByRole("button", { name: "Editar perfil" }));
   return user;
 }
@@ -297,5 +300,67 @@ describe("ProfileEditor e moeda independentes (feature 008, FR-015)", () => {
     expect(updateProfile).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox", { name: "Nome" })).toHaveValue("Anana");
     expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument();
+  });
+});
+
+describe("ProfileEditor — cor (feature 013)", () => {
+  beforeEach(() => {
+    mockedUpdate.mockReset();
+    mockedUpdate.mockResolvedValue({ ok: true, data: undefined });
+  });
+
+  it("no modo leitura mostra o campo Cor com o nome da cor (FR-007)", () => {
+    render(<ProfileEditor profile={{ ...fullProfile, color: "green" }} />);
+    expect(screen.getByText("Cor").nextElementSibling).toHaveTextContent("Verde");
+    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-green");
+  });
+
+  it("na edição a cor atual vem marcada e escolher outra só muda a prévia do avatar (FR-003)", async () => {
+    const user = await openEditor();
+    expect(screen.getByRole("radio", { name: "Azul" })).toBeChecked();
+    await user.click(screen.getByRole("radio", { name: "Rosa" }));
+    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-pink");
+    expect(mockedUpdate).not.toHaveBeenCalled();
+  });
+
+  it("Cancelar volta à cor salva (FR-004)", async () => {
+    const user = await openEditor();
+    await user.click(screen.getByRole("radio", { name: "Rosa" }));
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-blue");
+    await user.click(screen.getByRole("button", { name: "Editar perfil" }));
+    expect(screen.getByRole("radio", { name: "Azul" })).toBeChecked();
+  });
+
+  it("Salvar envia a cor no FormData", async () => {
+    const user = await openEditor();
+    await user.click(screen.getByRole("radio", { name: "Rosa" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1));
+    expect(sentForm().get("color")).toBe("pink");
+  });
+
+  it("com parceiro, a cor dele fica indisponível com o nome; sem casal todas ficam habilitadas (US2)", async () => {
+    await openEditor(fullProfile, { color: "green", firstName: "Bia" });
+    expect(screen.getByRole("radio", { name: /^Verde\s*Cor de Bia$/ })).toBeDisabled();
+    expect(screen.getByText("Cor de Bia")).toBeInTheDocument();
+  });
+
+  it("sem casal, as 11 opções ficam habilitadas", async () => {
+    await openEditor();
+    for (const radio of screen.getAllByRole("radio")) expect(radio).toBeEnabled();
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
+  });
+
+  it("mostra o erro de cor do servidor no campo e mantém a edição aberta", async () => {
+    mockedUpdate.mockResolvedValue({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["profile.color.takenByPartner"] } },
+    });
+    const user = await openEditor();
+    await user.click(screen.getByRole("radio", { name: "Rosa" }));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByText("Essa cor já é do seu parceiro. Escolha outra.")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nome" })).toBeInTheDocument();
   });
 });

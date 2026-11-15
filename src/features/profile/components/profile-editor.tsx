@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { FormFieldError } from "@/components/form-field-error";
 import {
   AlertDialog,
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ColorPicker } from "@/features/profile/components/color-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/features/profile/actions";
@@ -33,23 +34,29 @@ import {
   type ProfileFormValues,
 } from "@/features/profile/schemas";
 import { AVATAR_ACCEPT, checkAvatarFile } from "@/lib/avatar-file";
+import { USER_COLOR_BG_CLASSES, type UserColor } from "@/lib/user-color";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
 
 type ProfileEditorProps = {
   profile: ProfileView;
+  /** Parceiro atual (feature 013): a cor dele aparece indisponível no seletor */
+  partner?: { color: UserColor; firstName: string } | null;
 };
 
 /** Foto escolhida no modo edição: arquivo novo com prévia local, ou pedido de remoção. */
 type PhotoChange = { file: File; previewUrl: string } | { removed: true } | null;
 
 function formValues(profile: ProfileView): ProfileFormValues {
-  return { firstName: profile.firstName ?? "", lastName: profile.lastName ?? "" };
+  return { firstName: profile.firstName ?? "", lastName: profile.lastName ?? "", color: profile.color };
 }
 
 /** Perfil do usuário: modo leitura (padrão) e, pelo botão "Editar perfil", modo edição. */
-export function ProfileEditor({ profile }: ProfileEditorProps) {
+export function ProfileEditor({ profile, partner }: ProfileEditorProps) {
   const router = useRouter();
   const { t } = useI18n();
+  const partnerColor = partner
+    ? { color: partner.color, label: t("profile.color.partnerLabel", { name: partner.firstName }) }
+    : undefined;
   const fieldId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -67,11 +74,15 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
     reset,
     setError,
     setFocus,
+    control,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema, undefined, { raw: true }),
     defaultValues: formValues(profile),
   });
+
+  // Prévia da cor escolhida no avatar; só o Salvar grava (FR-003/004)
+  const watchedColor = useWatch({ control, name: "color" });
 
   const hasPhotoChange = photo !== null;
   const { pendingHref, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(
@@ -138,6 +149,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
     const data = new FormData();
     data.set("firstName", values.firstName);
     data.set("lastName", values.lastName ?? "");
+    if (values.color) data.set("color", values.color);
     if (photo && "file" in photo) {
       data.set("photo", photo.file);
     } else if (photo && "removed" in photo) {
@@ -178,7 +190,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
             initials={profile.initials}
             alt={t("profile.avatarAlt", { name: profile.displayName })}
             size="lg"
-            color={profile.color}
+            color={isEditing ? (watchedColor ?? profile.color) : profile.color}
           />
           {isEditing && (
             <div className="flex w-full flex-col gap-2">
@@ -247,6 +259,11 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
                 />
                 <FormFieldError id={`${lastNameId}-error`} message={errors.lastName?.message} />
               </div>
+              <ColorPicker
+                register={register("color")}
+                unavailable={partnerColor}
+                errorMessage={errors.color?.message}
+              />
               <div className="min-w-0 text-sm">
                 <p className="text-muted-foreground">{t("profile.email")}</p>
                 <p className="truncate font-medium">{profile.email}</p>
@@ -291,6 +308,16 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
               <dl className="grid min-w-0 gap-3 text-sm">
                 <ProfileField label={t("profile.firstName")} value={profile.firstName} />
                 <ProfileField label={t("profile.lastName")} value={profile.lastName} />
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">{t("profile.color.label")}</dt>
+                  <dd className="flex items-center gap-2 font-medium">
+                    <span
+                      aria-hidden="true"
+                      className={`size-4 shrink-0 rounded-full ${USER_COLOR_BG_CLASSES[profile.color]}`}
+                    />
+                    {t(`profile.color.names.${profile.color}`)}
+                  </dd>
+                </div>
                 <ProfileField label={t("profile.email")} value={profile.email} />
               </dl>
               <Button

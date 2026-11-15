@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { DEFAULT_CURRENCY, type Currency } from "@/lib/currency";
 import { DEFAULT_USER_COLOR, type UserColor } from "@/lib/user-color";
-import { getDisplayName, getInitials } from "@/lib/initials";
+import { getAuthEmail } from "@/features/couple/auth-email";
+import { getCoupleContext } from "@/features/couple-planning/queries";
+import { getDisplayName, getFirstNameOrEmail, getInitials } from "@/lib/initials";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
@@ -52,3 +54,24 @@ export const getProfile = cache(async (userId: string): Promise<ProfileView> => 
     color: profile?.color ?? DEFAULT_USER_COLOR,
   };
 });
+
+/**
+ * Cor e primeiro nome do parceiro atual, ou null sem casal (feature 013, US2). Lido pelo Prisma a
+ * partir do casal do usuário autenticado: nunca de um id vindo do cliente.
+ */
+export async function getPartnerColor(
+  userId: string,
+): Promise<{ color: UserColor; firstName: string } | null> {
+  const context = await getCoupleContext(userId);
+  const partnerId = context?.memberIds.find((id) => id !== userId);
+  if (!partnerId) return null;
+
+  const [profile, email] = await Promise.all([
+    prisma.profile.findUnique({ where: { userId: partnerId } }),
+    getAuthEmail(partnerId),
+  ]);
+  return {
+    color: profile?.color ?? DEFAULT_USER_COLOR,
+    firstName: getFirstNameOrEmail({ firstName: profile?.firstName ?? null, lastName: null, email }),
+  };
+}

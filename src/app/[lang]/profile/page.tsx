@@ -4,7 +4,7 @@ import { AppHeader } from "@/features/planning/components/app-header";
 import { Card } from "@/components/ui/card";
 import { CurrencySelect } from "@/features/profile/components/currency-select";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
-import { getProfile } from "@/features/profile/queries";
+import { getPartnerColor, getProfile } from "@/features/profile/queries";
 import { APP_NAME } from "@/lib/app-name";
 import { requireUserId } from "@/lib/auth";
 
@@ -18,14 +18,18 @@ export async function generateMetadata(): Promise<Metadata> {
 // nenhuma seção, pois o perfil é acessado pelo menu do avatar.
 export default async function ProfilePage() {
   const userId = await requireUserId();
-  const [profile, { t }] = await Promise.all([getProfile(userId), getI18n()]);
+  const [profile, partner, { t }] = await Promise.all([
+    getProfile(userId),
+    getPartnerColor(userId),
+    getI18n(),
+  ]);
 
   return (
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
         <h1 className="text-3xl font-bold tracking-tight">{t("profile.title")}</h1>
-        <ProfileEditor profile={profile} />
+        <ProfileEditor profile={profile} partner={partner} />
         {/* Moeda fora do formulário de nome e sobrenome, sempre editável (feature 008, FR-015) */}
         <Card className="p-6">
           <CurrencySelect currency={profile.currency} />

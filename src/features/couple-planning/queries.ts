@@ -8,7 +8,7 @@ import { decimalToCents } from "@/lib/money";
 import { sumCents } from "@/lib/planning";
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/queries";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
-import { getDisplayName, getInitials } from "@/lib/initials";
+import { getFirstNameOrEmail, getInitials } from "@/lib/initials";
 import { getPreviousPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -107,7 +107,7 @@ export async function getCouplePlanningPeople(
       return {
         userId: memberId,
         // Só o primeiro nome aparece nas telas; sem nome, o email (como no perfil)
-        firstName: names.firstName?.trim() ? names.firstName.trim() : getDisplayName(names),
+        firstName: getFirstNameOrEmail(names),
         initials: getInitials(names),
         avatarUrl,
         isMe: memberId === userId,
