@@ -21,6 +21,7 @@ const ANA: CouplePlanningPerson = {
   initials: "A",
   avatarUrl: null,
   isMe: true,
+  color: "orange",
   splitOrder: 1,
 };
 const BRUNO: CouplePlanningPerson = {
@@ -29,6 +30,7 @@ const BRUNO: CouplePlanningPerson = {
   initials: "B",
   avatarUrl: null,
   isMe: false,
+  color: "cyan",
   splitOrder: 2,
 };
 
@@ -69,8 +71,11 @@ describe("IncomeStep", () => {
     expect(blockOf("Ana")).toBeInTheDocument();
     expect(blockOf("Bruno")).toBeInTheDocument();
     expect(screen.getAllByText("Nenhuma fonte de renda registrada.")).toHaveLength(2);
-    // Avatar de contorno cinza (o mesmo componente do perfil)
-    expect(screen.getAllByTestId("user-avatar")).toHaveLength(2);
+    // Avatar com o contorno na cor de cada pessoa (o mesmo componente do perfil, feature 013)
+    const avatars = screen.getAllByTestId("user-avatar");
+    expect(avatars).toHaveLength(2);
+    expect(avatars[0]).toHaveClass("ring-user-orange");
+    expect(avatars[1]).toHaveClass("ring-user-cyan");
   });
 
   it("adicionar ganhos atualiza os totais e a legenda sem chamar a action", async () => {
@@ -88,6 +93,23 @@ describe("IncomeStep", () => {
     expect(within(total).getByText("Bruno 40% · R$ 6.000,00")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Ana 60%.*Bruno 40%/ })).toBeInTheDocument();
     expect(saveCoupleIncomes).not.toHaveBeenCalled();
+  });
+
+  it("barra e legenda usam a cor de cada pessoa, sempre com o nome (feature 013, FR-008)", async () => {
+    const user = userEvent.setup();
+    renderStep();
+    await addIncome(user, "Ana", "Salário", "9000");
+    await addIncome(user, "Bruno", "Freela", "6000");
+    expect(await screen.findByTestId(`proportion-segment-${ANA.userId}`)).toHaveClass("bg-user-orange");
+    expect(screen.getByTestId(`proportion-segment-${BRUNO.userId}`)).toHaveClass("bg-user-cyan");
+    const total = screen.getByRole("region", { name: "Renda total do casal" });
+    const marks = total.querySelectorAll("li > span[aria-hidden='true']");
+    expect(marks[0]).toHaveClass("bg-user-orange");
+    expect(marks[1]).toHaveClass("bg-user-cyan");
+    expect(within(total).getByText("Ana 60% · R$ 9.000,00")).toBeInTheDocument();
+    // Borda comum, igual à dos outros blocos (FR-013)
+    expect(total).toHaveClass("border");
+    expect(total).not.toHaveClass("border-2", "border-income");
   });
 
   it("edita só nome e valor e apaga um ganho", async () => {

@@ -74,6 +74,16 @@ describe("consultas do planejamento do casal", () => {
       ]);
     });
 
+    it("cada pessoa vem com a cor do perfil, e azul sem linha em profiles (feature 013)", async () => {
+      await createProfileRow(users.userA, { firstName: "Ana", color: "orange" });
+      await createCoupleWithInvite(users.userA, users.userB);
+      const people = await getCouplePlanningPeople(users.userA);
+      expect(people?.map((p) => [p.userId, p.color])).toEqual([
+        [users.userA, "orange"],
+        [users.userB, "blue"],
+      ]);
+    });
+
     it("pessoa sem nome aparece pelo email", async () => {
       await createCoupleWithInvite(users.userA, users.userB);
       const people = await getCouplePlanningPeople(users.userA);

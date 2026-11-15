@@ -2,7 +2,6 @@
 // Client Component: lista de ganhos da pessoa no formulário da etapa (useFieldArray do React Hook
 // Form) e formulário de adicionar; tudo muda só na tela até Salvar.
 
-import { DEFAULT_USER_COLOR } from "@/lib/user-color";
 import { useFieldArray, useWatch, type Control } from "react-hook-form";
 import { CopyPreviousButton } from "@/features/couple-planning/components/copy-previous-button";
 import { PlannedItemForm } from "@/features/couple-planning/components/planned-item-form";
@@ -50,7 +49,7 @@ export function PersonIncomeBlock({
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <UserAvatar avatarUrl={person.avatarUrl} initials={person.initials} alt="" size="sm" color={DEFAULT_USER_COLOR} />
+          <UserAvatar avatarUrl={person.avatarUrl} initials={person.initials} alt="" size="sm" color={person.color} />
           <h3 id={`income-person-${person.userId}`} className="font-semibold">
             {person.firstName}
           </h3>

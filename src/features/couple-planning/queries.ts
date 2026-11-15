@@ -8,6 +8,7 @@ import { decimalToCents } from "@/lib/money";
 import { sumCents } from "@/lib/planning";
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/queries";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
+import { DEFAULT_USER_COLOR, type UserColor } from "@/lib/user-color";
 import { getFirstNameOrEmail, getInitials } from "@/lib/initials";
 import { getPreviousPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
@@ -30,6 +31,8 @@ export type CouplePlanningPerson = {
   firstName: string;
   initials: string;
   avatarUrl: string | null;
+  /** Cor da pessoa (feature 013); azul sem linha em `profiles` */
+  color: UserColor;
   isMe: boolean;
   /** 1 = quem convidou, 2 = quem aceitou (ordem do cálculo da divisão) */
   splitOrder: 1 | 2;
@@ -110,6 +113,7 @@ export async function getCouplePlanningPeople(
         firstName: getFirstNameOrEmail(names),
         initials: getInitials(names),
         avatarUrl,
+        color: profile?.color ?? DEFAULT_USER_COLOR,
         isMe: memberId === userId,
         splitOrder: (index + 1) as 1 | 2,
       };

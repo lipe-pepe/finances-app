@@ -83,7 +83,8 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
       name: person.firstName,
       percent: share.percent,
       amountCents: incomeTotals[index],
-      tone: person.splitOrder,
+      color: person.color,
+      key: person.userId,
     };
   });
 

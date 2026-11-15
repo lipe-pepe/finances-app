@@ -7,8 +7,8 @@ import {
   useSegmentLegend,
   type ProportionSegment,
 } from "@/features/couple-planning/components/proportion-bar";
-import { PERSON_TONE_BG_CLASSES } from "@/features/couple-planning/person-tone";
 import { useI18n } from "@/i18n/i18n-provider";
+import { USER_COLOR_BG_CLASSES } from "@/lib/user-color";
 
 type CoupleIncomeTotalProps = {
   totalCents: number;
@@ -23,7 +23,7 @@ export function CoupleIncomeTotal({ totalCents, segments }: CoupleIncomeTotalPro
   return (
     <section
       aria-label={t("couplePlanning.income.coupleTotal")}
-      className="flex flex-col gap-3 rounded-xl border-2 border-income bg-card p-5"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 className="font-semibold">{t("couplePlanning.income.coupleTotal")}</h3>
@@ -33,10 +33,10 @@ export function CoupleIncomeTotal({ totalCents, segments }: CoupleIncomeTotalPro
       <ProportionBar segments={segments} />
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         {segments.map((segment) => (
-          <li key={segment.tone} className="flex items-center gap-2">
+          <li key={segment.key} className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={cn("size-2.5 rounded-full", PERSON_TONE_BG_CLASSES[segment.tone])}
+              className={cn("size-2.5 rounded-full", USER_COLOR_BG_CLASSES[segment.color])}
             />
             {legend(segment)}
           </li>

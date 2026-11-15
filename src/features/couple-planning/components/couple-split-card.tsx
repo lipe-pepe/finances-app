@@ -2,9 +2,9 @@
 // Client Component: lê textos e moeda do contexto de idioma; é desenhado dentro do ReviewStep.
 
 import { cn } from "cn";
-import { PERSON_TONE_BG_CLASSES } from "@/features/couple-planning/person-tone";
 import type { CoupleReviewPerson } from "@/features/couple-planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
+import { USER_COLOR_BG_CLASSES } from "@/lib/user-color";
 
 /** "−R$ 250,00" para valores negativos (sinal de menos de verdade), "R$ 250,00" nos demais. */
 export function useSignedMoney() {
@@ -13,8 +13,7 @@ export function useSignedMoney() {
 }
 
 /**
- * Card de uma pessoa na "Divisão entre o casal": faixa na cor dela (cinza até a feature da cor,
- * R11), a porcentagem da renda, a parte no planejado e o restante da renda (FR-022).
+ * Card de uma pessoa na "Divisão entre o casal": faixa na cor dela (feature 013), a porcentagem da renda, a parte no planejado e o restante da renda (FR-022).
  */
 export function CoupleSplitCard({ person }: { person: CoupleReviewPerson }) {
   const { t, formatMoney } = useI18n();
@@ -28,7 +27,7 @@ export function CoupleSplitCard({ person }: { person: CoupleReviewPerson }) {
     >
       <div
         aria-hidden="true"
-        className={cn("h-2", PERSON_TONE_BG_CLASSES[person.splitOrder])}
+        className={cn("h-2", USER_COLOR_BG_CLASSES[person.color])}
       />
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-baseline justify-between gap-3">

@@ -2,14 +2,17 @@
 // Client Component: a barra acompanha os valores digitados na etapa em tempo real (React Hook Form).
 
 import { cn } from "cn";
-import { PERSON_TONE_BG_CLASSES, type PersonTone } from "@/features/couple-planning/person-tone";
 import { useI18n } from "@/i18n/i18n-provider";
+import { USER_COLOR_BG_CLASSES, type UserColor } from "@/lib/user-color";
 
 export type ProportionSegment = {
   name: string;
   percent: number;
   amountCents: number;
-  tone: PersonTone;
+  /** Cor da pessoa (feature 013) */
+  color: UserColor;
+  /** Chave estável do trecho: o `userId` da pessoa */
+  key: string;
 };
 
 /** Texto "Ana 60% · R$ 9.000,00" de um trecho (legenda e nome acessível da barra). */
@@ -43,9 +46,9 @@ export function ProportionBar({ segments }: { segments: ProportionSegment[] }) {
     >
       {visible.map((segment) => (
         <span
-          key={segment.tone}
-          data-testid={`proportion-segment-${segment.tone}`}
-          className={cn("h-full", PERSON_TONE_BG_CLASSES[segment.tone])}
+          key={segment.key}
+          data-testid={`proportion-segment-${segment.key}`}
+          className={cn("h-full", USER_COLOR_BG_CLASSES[segment.color])}
           style={{ width: `${segment.percent}%` }}
         />
       ))}

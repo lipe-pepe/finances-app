@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getDisplayName, getInitials } from "@/lib/initials";
+import { getDisplayName, getFirstNameOrEmail, getInitials } from "@/lib/initials";
 
 const email = "x@y.com";
 
@@ -39,5 +39,20 @@ describe("getDisplayName", () => {
 
   it("usa o email quando não há nome", () => {
     expect(getDisplayName({ firstName: null, lastName: null, email: "a@b.com" })).toBe("a@b.com");
+  });
+});
+
+describe("getFirstNameOrEmail", () => {
+  it("devolve só o primeiro nome, sem espaços nas pontas", () => {
+    expect(getFirstNameOrEmail({ firstName: " Michael ", lastName: "Kyle", email })).toBe("Michael");
+  });
+
+  it("devolve o email sem nome ou com nome em branco", () => {
+    expect(getFirstNameOrEmail({ firstName: null, lastName: null, email })).toBe(email);
+    expect(getFirstNameOrEmail({ firstName: "  ", lastName: "Kyle", email })).toBe(email);
+  });
+
+  it("devolve o nome inteiro quando não há sobrenome", () => {
+    expect(getFirstNameOrEmail({ firstName: "Jay", lastName: null, email })).toBe("Jay");
   });
 });

@@ -25,6 +25,7 @@ const ANA: CouplePlanningPerson = {
   initials: "A",
   avatarUrl: null,
   isMe: true,
+  color: "orange",
   splitOrder: 1,
 };
 const BRUNO: CouplePlanningPerson = {
@@ -33,6 +34,7 @@ const BRUNO: CouplePlanningPerson = {
   initials: "B",
   avatarUrl: null,
   isMe: false,
+  color: "cyan",
   splitOrder: 2,
 };
 

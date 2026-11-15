@@ -22,6 +22,7 @@ function person(overrides: Partial<CoupleReviewPerson>): CoupleReviewPerson {
     initials: "A",
     avatarUrl: null,
     isMe: true,
+    color: "orange",
     splitOrder: 1,
     incomeCents: 0,
     percent: 0,
@@ -41,6 +42,7 @@ const REVIEW: CoupleReview = {
       userId: "b",
       firstName: "Bruno",
       isMe: false,
+      color: "cyan",
       splitOrder: 2,
       incomeCents: 600_000,
       percent: 40,
@@ -64,6 +66,7 @@ const OVER: CoupleReview = {
       userId: "b",
       firstName: "Bruno",
       isMe: false,
+      color: "cyan",
       splitOrder: 2,
       incomeCents: 100_000,
       percent: 50,
@@ -126,6 +129,13 @@ describe("ReviewStep", () => {
     expect(within(bruno).getByText("Parte de Bruno no planejado").nextSibling).toHaveTextContent("R$ 4.328,00");
     expect(within(bruno).getByText("Restante da renda de Bruno").nextSibling).toHaveTextContent("R$ 1.672,00");
     expect(screen.queryByText("Planejado acima da renda")).not.toBeInTheDocument();
+  });
+
+  it("a faixa de cada card usa a cor da pessoa (feature 013, FR-008)", () => {
+    renderWithI18n(<ReviewStep review={REVIEW} />);
+    const stripe = (name: string) => screen.getByRole("article", { name }).firstElementChild;
+    expect(stripe("Ana")).toHaveClass("bg-user-orange");
+    expect(stripe("Bruno")).toHaveClass("bg-user-cyan");
   });
 
   it("acima da renda mostra o alerta e o restante negativo com '−' e o token de alerta", () => {
