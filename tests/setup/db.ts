@@ -59,6 +59,10 @@ export async function createThirdTestUser(): Promise<string> {
 export async function resetDatabase(): Promise<void> {
   await emptyAvatarsBucket();
   await prisma.$transaction([
+    // Planejamento do casal (feature 012); as filhas saem em cascata, mas ficam explícitas
+    prisma.coupleGoal.deleteMany(),
+    prisma.coupleExpense.deleteMany(),
+    prisma.couplePlanning.deleteMany(),
     // Casal e convites (feature 011)
     prisma.partnerInvite.deleteMany(),
     prisma.coupleMember.deleteMany(),
@@ -304,6 +308,92 @@ export async function createInviteRow(
       tokenHash: createHash("sha256").update(token).digest("hex"),
       status: overrides.status ?? "pending",
       expiresAt: overrides.expiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    },
+    select: { id: true },
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Planejamento do casal (feature 012)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Cria o casal com o convite `accepted` (o convidante é `inviterId` e quem aceitou é
+ * `acceptorId`): a ordem convidou/aceitou da divisão (research R7) vem desse convite.
+ */
+export async function createCoupleWithInvite(
+  inviterId: string,
+  acceptorId: string,
+): Promise<{ coupleId: string }> {
+  const { coupleId } = await createCoupleRows(inviterId, acceptorId);
+  await prisma.partnerInvite.create({
+    data: {
+      inviterId,
+      tokenHash: createHash("sha256").update(`invite-${inviterId}-${acceptorId}`).digest("hex"),
+      status: "accepted",
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      acceptedBy: acceptorId,
+      acceptedAt: new Date(),
+    },
+  });
+  return { coupleId };
+}
+
+/** Grava o planejamento do casal de um mês, com os carimbos das etapas pedidos. */
+export async function createCouplePlanningRow(
+  coupleId: string,
+  month: string = TEST_MONTH,
+  stamps: { incomeSaved?: boolean; expensesSaved?: boolean; confirmed?: boolean } = {},
+): Promise<{ id: string }> {
+  const now = new Date();
+  return prisma.couplePlanning.create({
+    data: {
+      coupleId,
+      month: toDbDate(month),
+      incomeSavedAt: stamps.incomeSaved || stamps.confirmed ? now : null,
+      expensesSavedAt: stamps.expensesSaved || stamps.confirmed ? now : null,
+      confirmedAt: stamps.confirmed ? now : null,
+    },
+    select: { id: true },
+  });
+}
+
+/** Grava um gasto planejado do casal direto no banco. */
+export async function createCoupleExpenseRow(
+  couplePlanningId: string,
+  row: {
+    name: string;
+    amountCents: number;
+    categoryId: string;
+    group?: "essentials" | "free";
+    position?: number;
+  },
+): Promise<{ id: string }> {
+  return prisma.coupleExpense.create({
+    data: {
+      couplePlanningId,
+      name: row.name,
+      amount: centsToDecimalString(row.amountCents),
+      categoryId: row.categoryId,
+      group: row.group ?? "essentials",
+      position: row.position ?? 0,
+    },
+    select: { id: true },
+  });
+}
+
+/** Grava uma meta do casal direto no banco. */
+export async function createCoupleGoalRow(
+  couplePlanningId: string,
+  row: { name: string; amountCents: number; categoryId?: string | null; position?: number },
+): Promise<{ id: string }> {
+  return prisma.coupleGoal.create({
+    data: {
+      couplePlanningId,
+      name: row.name,
+      amount: centsToDecimalString(row.amountCents),
+      categoryId: row.categoryId ?? null,
+      position: row.position ?? 0,
     },
     select: { id: true },
   });
