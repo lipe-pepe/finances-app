@@ -2,7 +2,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import {
   TEST_MONTH,
   createCoupleWithInvite,
+  createCoupleExpenseRow,
+  createCoupleGoalRow,
   createCouplePlanningRow,
+  getAnyCategory,
   createIncomeRow,
   createProfileRow,
   createTestUsers,
@@ -11,6 +14,7 @@ import {
   type TestUsers,
 } from "../setup/db";
 import {
+  getCoupleExpensesStep,
   getCoupleIncomeStep,
   getCouplePlanningPeople,
   getCouplePlanningState,
@@ -163,6 +167,47 @@ describe("consultas do planejamento do casal", () => {
           previousIncomes: [{ name: "Outubro A", amountCents: 100 }],
         },
       ]);
+    });
+  });
+
+  describe("getCoupleExpensesStep", () => {
+    it("sem casal devolve null", async () => {
+      await expect(getCoupleExpensesStep(users.userA, TEST_MONTH)).resolves.toBeNull();
+    });
+
+    it("devolve gastos e metas do mês e do anterior em centavos, na ordem, e as categorias", async () => {
+      const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+      const housing = await getAnyCategory("Moradia");
+      const leisure = await getAnyCategory("Lazer");
+      const current = await createCouplePlanningRow(coupleId, TEST_MONTH);
+      await createCoupleExpenseRow(current.id, { name: "Luz", amountCents: 30_000, categoryId: housing.id, position: 1 });
+      await createCoupleExpenseRow(current.id, { name: "Aluguel", amountCents: 250_000, categoryId: housing.id, position: 0 });
+      await createCoupleExpenseRow(current.id, { name: "Cinema", amountCents: 20_000, categoryId: leisure.id, group: "free" });
+      await createCoupleGoalRow(current.id, { name: "Viagem", amountCents: 100_000 });
+      const previous = await createCouplePlanningRow(coupleId, "2026-10-01");
+      await createCoupleGoalRow(previous.id, { name: "Reserva", amountCents: 5_000, categoryId: housing.id });
+
+      for (const userId of [users.userA, users.userB]) {
+        const data = await getCoupleExpensesStep(userId, TEST_MONTH);
+        expect(data?.current.essentials.map((item) => [item.name, item.amountCents, item.categoryName])).toEqual([
+          ["Aluguel", 250_000, "Moradia"],
+          ["Luz", 30_000, "Moradia"],
+        ]);
+        expect(data?.current.free.map((item) => item.name)).toEqual(["Cinema"]);
+        expect(data?.current.goals).toEqual([
+          { name: "Viagem", amountCents: 100_000, categoryId: null, categoryName: null },
+        ]);
+        expect(data?.previous.goals.map((item) => item.name)).toEqual(["Reserva"]);
+        expect(data?.previous.essentials).toEqual([]);
+        expect(data?.categories.length).toBeGreaterThan(0);
+      }
+    });
+
+    it("sem planejamento do casal no mês, as listas vêm vazias", async () => {
+      await createCoupleWithInvite(users.userA, users.userB);
+      const data = await getCoupleExpensesStep(users.userA, TEST_MONTH);
+      expect(data?.current).toEqual({ essentials: [], free: [], goals: [] });
+      expect(data?.previous).toEqual({ essentials: [], free: [], goals: [] });
     });
   });
 });

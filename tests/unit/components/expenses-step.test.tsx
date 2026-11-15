@@ -1,0 +1,190 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithI18n } from "../../setup/i18n";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+const saveCouplePlannedExpenses = vi.fn();
+vi.mock("@/features/couple-planning/actions", () => ({
+  saveCouplePlannedExpenses: (...args: unknown[]) => saveCouplePlannedExpenses(...args),
+}));
+
+import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
+import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
+
+// Etapa Gastos planejados do planejamento do casal (feature 012, US2)
+
+const HOUSING = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const LEISURE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const CATEGORIES = [
+  { id: HOUSING, name: "Moradia" },
+  { id: LEISURE, name: "Lazer" },
+];
+const EMPTY: CoupleExpensesLists = { essentials: [], free: [], goals: [] };
+
+function renderStep(initial: CoupleExpensesLists = EMPTY, locale?: "pt-BR" | "en-US") {
+  return renderWithI18n(<ExpensesStep month="2026-12-01" initial={initial} categories={CATEGORIES} />, {
+    locale,
+  });
+}
+
+/** Bloco de um grupo, achado pelo título (h4). */
+function groupOf(title: string): HTMLElement {
+  const heading = screen.getByRole("heading", { name: title, level: 4 });
+  return heading.parentElement as HTMLElement;
+}
+
+async function addItem(
+  user: ReturnType<typeof userEvent.setup>,
+  group: HTMLElement,
+  nameLabel: string,
+  name: string,
+  amount: string,
+  category?: string,
+) {
+  await user.type(within(group).getByLabelText(nameLabel), name);
+  await user.type(within(group).getByLabelText(/Valor/), amount);
+  if (category) {
+    await user.click(within(group).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: category }));
+  }
+  await user.click(within(group).getByRole("button", { name: "Adicionar" }));
+}
+
+describe("ExpensesStep", () => {
+  beforeEach(() => {
+    push.mockClear();
+    saveCouplePlannedExpenses.mockReset();
+  });
+
+  it("mostra os cards Momento Presente (essenciais e livres) e Momento Futuro (metas)", () => {
+    renderStep();
+    expect(screen.getByText("Registre os gastos planejados do casal para dezembro.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Momento Presente", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Momento Futuro", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Gastos essenciais", level: 4 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Gastos livres", level: 4 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Metas", level: 4 })).toBeInTheDocument();
+    // Frases de lista vazia
+    expect(screen.getByText("Nenhum gasto essencial registrado.")).toBeInTheDocument();
+    expect(screen.getByText("Nenhum gasto livre registrado.")).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma meta registrada.")).toBeInTheDocument();
+  });
+
+  it("não tem os botões Pendências, Lista de desejos nem Metas do casal (FR-019)", () => {
+    renderStep();
+    for (const name of [/Pendências/, /Lista de desejos/, /Metas do casal/]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it("os pontos de cor dos grupos usam os tokens de cada um", () => {
+    renderStep();
+    const dot = (title: string) => groupOf(title).querySelector("span[aria-hidden='true']");
+    expect(dot("Gastos essenciais")).toHaveClass("bg-part-essentials");
+    expect(dot("Gastos livres")).toHaveClass("bg-part-free");
+    expect(dot("Metas")).toHaveClass("bg-future");
+  });
+
+  it("adiciona itens com categoria, atualiza os totais por grupo e não chama o servidor", async () => {
+    const user = userEvent.setup();
+    renderStep();
+    await addItem(user, groupOf("Gastos essenciais"), "Nome do gasto", "Aluguel", "2500", "Moradia");
+    await addItem(user, groupOf("Gastos livres"), "Nome do gasto", "Cinema", "200", "Lazer");
+    await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
+
+    expect(await within(groupOf("Gastos essenciais")).findByText("Aluguel")).toBeInTheDocument();
+    expect(within(groupOf("Gastos essenciais")).getByText("Total dos gastos essenciais").nextSibling).toHaveTextContent(
+      "R$ 2.500,00",
+    );
+    expect(within(groupOf("Gastos livres")).getByText("Total dos gastos livres").nextSibling).toHaveTextContent(
+      "R$ 200,00",
+    );
+    expect(within(groupOf("Metas")).getByText("Total das metas").nextSibling).toHaveTextContent("R$ 1.000,00");
+    expect(saveCouplePlannedExpenses).not.toHaveBeenCalled();
+  });
+
+  it("meta sem categoria usa o rótulo 'Sem categoria'; gasto exige categoria", async () => {
+    const user = userEvent.setup();
+    renderStep();
+    await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
+    expect(await within(groupOf("Metas")).findByText("Sem categoria", { selector: "span.truncate" })).toBeInTheDocument();
+
+    const essentials = groupOf("Gastos essenciais");
+    await user.type(within(essentials).getByLabelText("Nome do gasto"), "Luz");
+    await user.type(within(essentials).getByLabelText(/Valor/), "300");
+    await user.click(within(essentials).getByRole("button", { name: "Adicionar" }));
+    expect(await within(essentials).findByText("Selecione uma categoria.")).toBeInTheDocument();
+    expect(within(essentials).queryByText("Luz", { selector: "span" })).not.toBeInTheDocument();
+  });
+
+  it("edita só nome e valor (a categoria não muda) e apaga", async () => {
+    const user = userEvent.setup();
+    renderStep({
+      ...EMPTY,
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia" }],
+    });
+    await user.click(screen.getByRole("button", { name: "Editar Aluguel" }));
+    const edit = screen.getByRole("group", { name: "Editar Aluguel" });
+    expect(within(edit).queryByRole("combobox")).not.toBeInTheDocument();
+    const name = within(edit).getByLabelText("Nome");
+    await user.clear(name);
+    await user.type(name, "Aluguel do apê");
+    await user.click(within(edit).getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByText("Aluguel do apê")).toBeInTheDocument();
+    expect(screen.getByText("Moradia", { selector: "span.truncate" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Apagar Aluguel do apê" }));
+    expect(screen.queryByText("Aluguel do apê")).not.toBeInTheDocument();
+  });
+
+  it("Salvar com tudo vazio chama a action e abre a Revisão", async () => {
+    const user = userEvent.setup();
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: true, data: { month: "2026-12-01" } });
+    renderStep();
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/couple-planning/review"));
+    expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
+      month: "2026-12-01",
+      essentials: [],
+      free: [],
+      goals: [],
+    });
+  });
+
+  it("Salvar envia nome, valor e categoria de cada item (sem o nome da categoria)", async () => {
+    const user = userEvent.setup();
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: true, data: { month: "2026-12-01" } });
+    renderStep();
+    await addItem(user, groupOf("Gastos essenciais"), "Nome do gasto", "Aluguel", "2500", "Moradia");
+    await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(saveCouplePlannedExpenses).toHaveBeenCalledTimes(1));
+    expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
+      month: "2026-12-01",
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
+      free: [],
+      goals: [{ name: "Viagem", amountCents: 100_000, categoryId: null }],
+    });
+  });
+
+  it("falha mantém os dados na tela e mostra o erro", async () => {
+    const user = userEvent.setup();
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "UNKNOWN" } });
+    renderStep();
+    await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a operação.");
+    expect(screen.getByText("Viagem")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("funciona em en-US", () => {
+    renderStep(EMPTY, "en-US");
+    expect(screen.getByText("Record the couple's planned expenses for December.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Present Moment", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Essential expenses", level: 4 })).toBeInTheDocument();
+  });
+});

@@ -6,14 +6,20 @@ import {
   HOME_ROUTE,
   PLANNING_ROUTE,
 } from "@/lib/app-routes";
-import { fail, ok, validationError, type ActionResult } from "@/lib/action-result";
+import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
+import { MISSING_CATEGORY_MESSAGE } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 import { getCoupleContext } from "@/features/couple-planning/queries";
-import { incomeStepSchema, type IncomeStepInput } from "@/features/couple-planning/schemas";
+import {
+  expensesStepSchema,
+  incomeStepSchema,
+  type ExpensesStepInput,
+  type IncomeStepInput,
+} from "@/features/couple-planning/schemas";
 
 // Server Actions do planejamento do casal (feature 012, contracts/server-actions.md). Todas partem
 // do usuário autenticado, resolvem o casal dele no servidor e nunca confiam em `userId` vindo do
@@ -74,6 +80,83 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
 
     // A renda é compartilhada com o Planejamento individual das duas pessoas e com a Home
     revalidatePath(PLANNING_ROUTE, "page");
+    revalidatePath(HOME_ROUTE, "page");
+    revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
+    return ok({ month });
+  });
+}
+
+/**
+ * Salva os Gastos planejados do casal (essenciais, livres e metas): apaga e recria as listas do
+ * planejamento do mês, na ordem da tela. Exige a Receita salva; não muda a confirmação e não mexe
+ * no Planejamento individual nem no Controle (FR-016b).
+ */
+export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promise<MonthResult> {
+  return authenticatedAction(async (userId) => {
+    const parsed = expensesStepSchema.safeParse(input);
+    if (!parsed.success) return validationError(parsed.error);
+    const { month, essentials, free, goals } = parsed.data;
+    if (!isCurrentMonth(month)) return fail({ code: "MONTH_CHANGED" });
+
+    const couple = await getCoupleContext(userId);
+    if (!couple) return fail({ code: "NOT_FOUND" });
+    const monthDate = toDbDate(month);
+    const planning = await prisma.couplePlanning.findUnique({
+      where: { coupleId_month: { coupleId: couple.coupleId, month: monthDate } },
+      select: { id: true, incomeSavedAt: true },
+    });
+    if (!planning?.incomeSavedAt) return fail({ code: "NOT_FOUND" });
+
+    // Toda categoria informada precisa existir (a lista é global)
+    const categoryIds = [
+      ...new Set(
+        [...essentials, ...free, ...goals]
+          .map((item) => item.categoryId)
+          .filter((id): id is string => id !== null),
+      ),
+    ];
+    if (categoryIds.length > 0) {
+      const found = await prisma.category.count({ where: { id: { in: categoryIds } } });
+      if (found !== categoryIds.length) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.coupleExpense.deleteMany({ where: { couplePlanningId: planning.id } });
+      await tx.coupleGoal.deleteMany({ where: { couplePlanningId: planning.id } });
+      const expenseRows = [
+        ...essentials.map((item, position) => ({ item, position, group: "essentials" as const })),
+        ...free.map((item, position) => ({ item, position, group: "free" as const })),
+      ];
+      if (expenseRows.length > 0) {
+        await tx.coupleExpense.createMany({
+          data: expenseRows.map(({ item, position, group }) => ({
+            couplePlanningId: planning.id,
+            group,
+            name: item.name,
+            amount: centsToDecimalString(item.amountCents),
+            categoryId: item.categoryId,
+            position,
+          })),
+        });
+      }
+      if (goals.length > 0) {
+        await tx.coupleGoal.createMany({
+          data: goals.map((item, position) => ({
+            couplePlanningId: planning.id,
+            name: item.name,
+            amount: centsToDecimalString(item.amountCents),
+            categoryId: item.categoryId,
+            position,
+          })),
+        });
+      }
+      await tx.couplePlanning.update({
+        where: { id: planning.id },
+        data: { expensesSavedAt: new Date() },
+      });
+    });
+
+    // Só a Home e o fluxo do casal: o Planejamento individual e o Controle não mudam (FR-016b)
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     return ok({ month });

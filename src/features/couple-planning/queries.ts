@@ -4,6 +4,7 @@ import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { toDbDate } from "@/lib/calendar";
 import { decimalToCents } from "@/lib/money";
+import { getCategoryOptions, type CategoryOption } from "@/features/planning/queries";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
 import { getDisplayName, getInitials } from "@/lib/initials";
 import { getPreviousPlanningMonth } from "@/lib/planning-month";
@@ -190,4 +191,92 @@ export async function getCoupleIncomeStep(
       previousIncomes: own.filter((row) => row.month.getTime() !== currentTime).map(toItem),
     };
   });
+}
+
+export type CoupleExpenseItem = {
+  name: string;
+  amountCents: number;
+  categoryId: string;
+  categoryName: string;
+};
+export type CoupleGoalItem = {
+  name: string;
+  amountCents: number;
+  categoryId: string | null;
+  categoryName: string | null;
+};
+
+/** Gastos e metas de um planejamento do casal, em centavos, na ordem da tela. */
+export type CoupleExpensesLists = {
+  essentials: CoupleExpenseItem[];
+  free: CoupleExpenseItem[];
+  goals: CoupleGoalItem[];
+};
+
+export type CoupleExpensesStepData = {
+  current: CoupleExpensesLists;
+  /** Mês anterior, para "Copiar dados anteriores" (R8) */
+  previous: CoupleExpensesLists;
+  categories: CategoryOption[];
+};
+
+async function readExpensesLists(coupleId: string, month: string): Promise<CoupleExpensesLists> {
+  const planning = await prisma.couplePlanning.findUnique({
+    where: { coupleId_month: { coupleId, month: toDbDate(month) } },
+    select: {
+      expenses: {
+        orderBy: [{ group: "asc" }, { position: "asc" }],
+        select: {
+          group: true,
+          name: true,
+          amount: true,
+          categoryId: true,
+          category: { select: { name: true } },
+        },
+      },
+      goals: {
+        orderBy: { position: "asc" },
+        select: {
+          name: true,
+          amount: true,
+          categoryId: true,
+          category: { select: { name: true } },
+        },
+      },
+    },
+  });
+  const expenses = (planning?.expenses ?? []).map((row) => ({
+    group: row.group,
+    item: {
+      name: row.name,
+      amountCents: decimalToCents(row.amount),
+      categoryId: row.categoryId,
+      categoryName: row.category.name,
+    },
+  }));
+  return {
+    essentials: expenses.filter((row) => row.group === "essentials").map((row) => row.item),
+    free: expenses.filter((row) => row.group === "free").map((row) => row.item),
+    goals: (planning?.goals ?? []).map((row) => ({
+      name: row.name,
+      amountCents: decimalToCents(row.amount),
+      categoryId: row.categoryId,
+      categoryName: row.category?.name ?? null,
+    })),
+  };
+}
+
+/** Gastos e metas do casal no mês e no mês anterior, mais as opções de categoria. */
+export async function getCoupleExpensesStep(
+  userId: string,
+  month: string,
+): Promise<CoupleExpensesStepData | null> {
+  const context = await getCoupleContext(userId);
+  if (!context) return null;
+  const [current, previous, categories] = await Promise.all([
+    readExpensesLists(context.coupleId, month),
+    readExpensesLists(context.coupleId, getPreviousPlanningMonth(month)),
+    getCategoryOptions(),
+  ]);
+  return { current, previous, categories };
 }

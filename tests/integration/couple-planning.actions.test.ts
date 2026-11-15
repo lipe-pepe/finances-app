@@ -3,6 +3,8 @@ import {
   TEST_MONTH,
   TEST_MONTH_DATE,
   createCoupleWithInvite,
+  createCoupleExpenseRow,
+  createCoupleGoalRow,
   createCouplePlanningRow,
   createExpenseRow,
   createGoalRow,
@@ -19,7 +21,7 @@ import { mockAuthenticatedUser } from "../setup/mocks";
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
-import { saveCoupleIncomes } from "@/features/couple-planning/actions";
+import { saveCoupleIncomes, saveCouplePlannedExpenses } from "@/features/couple-planning/actions";
 
 // Server Actions do planejamento do casal (feature 012). Cada bloco cobre uma action; a vez de
 // cada uma chega com a sua história (US1: Receita, US2: Gastos, US3: Confirmação).
@@ -208,6 +210,156 @@ describe("planejamento do casal: Server Actions", () => {
       await saveCoupleIncomes(input());
       const planning = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
       expect(planning.confirmedAt).not.toBeNull();
+    });
+  });
+
+  describe("saveCouplePlannedExpenses", () => {
+    let categoryId: string;
+    let otherCategoryId: string;
+
+    beforeEach(async () => {
+      categoryId = (await getAnyCategory("Moradia")).id;
+      otherCategoryId = (await getAnyCategory("Lazer")).id;
+    });
+
+    const input = (overrides: Record<string, unknown> = {}) => ({
+      month: TEST_MONTH,
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId }],
+      free: [{ name: "Cinema", amountCents: 20_000, categoryId: otherCategoryId }],
+      goals: [{ name: "Viagem", amountCents: 100_000, categoryId: null }],
+      ...overrides,
+    });
+
+    it("sem sessão devolve UNAUTHENTICATED", async () => {
+      mockAuthenticatedUser(null);
+      expect(await saveCouplePlannedExpenses(input())).toEqual({
+        ok: false,
+        error: { code: "UNAUTHENTICATED" },
+      });
+    });
+
+    it("sem casal devolve NOT_FOUND", async () => {
+      await resetDatabase();
+      expect(await saveCouplePlannedExpenses(input())).toEqual({
+        ok: false,
+        error: { code: "NOT_FOUND" },
+      });
+    });
+
+    it("com a Receita ainda não salva devolve NOT_FOUND", async () => {
+      expect(await saveCouplePlannedExpenses(input())).toEqual({
+        ok: false,
+        error: { code: "NOT_FOUND" },
+      });
+      await createCouplePlanningRow(coupleId, TEST_MONTH);
+      expect(await saveCouplePlannedExpenses(input())).toEqual({
+        ok: false,
+        error: { code: "NOT_FOUND" },
+      });
+    });
+
+    it("categoria inexistente devolve VALIDATION e nada muda", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      const result = await saveCouplePlannedExpenses(
+        input({
+          essentials: [{ name: "X", amountCents: 100, categoryId: "99999999-9999-4999-8999-999999999999" }],
+        }),
+      );
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error.code).toBe("VALIDATION");
+      expect(await prisma.coupleExpense.count()).toBe(0);
+    });
+
+    it("mês diferente do atual devolve MONTH_CHANGED", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      expect(await saveCouplePlannedExpenses(input({ month: "2026-12-01" }))).toEqual({
+        ok: false,
+        error: { code: "MONTH_CHANGED" },
+      });
+    });
+
+    it("aceita listas vazias e grava o carimbo dos Gastos", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      const result = await saveCouplePlannedExpenses(input({ essentials: [], free: [], goals: [] }));
+      expect(result).toEqual({ ok: true, data: { month: TEST_MONTH } });
+      const planning = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(planning.expensesSavedAt).not.toBeNull();
+    });
+
+    it("substitui gastos e metas na ordem, sem mudar a confirmação nem os dados individuais", async () => {
+      const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      await createCoupleExpenseRow(planning.id, { name: "Antigo", amountCents: 1, categoryId });
+      await createCoupleGoalRow(planning.id, { name: "Meta antiga", amountCents: 1 });
+      await createExpenseRow(users.userA, { name: "Individual", amountCents: 100, categoryId });
+      await createGoalRow(users.userB, { name: "Meta individual", amountCents: 100 });
+      await setAllocation(users.userA, { essentialPercentage: 40 });
+
+      const result = await saveCouplePlannedExpenses(
+        input({
+          essentials: [
+            { name: "Aluguel", amountCents: 250_000, categoryId },
+            { name: "Luz", amountCents: 30_000, categoryId },
+          ],
+          free: [{ name: "Cinema", amountCents: 20_000, categoryId: otherCategoryId }],
+          goals: [
+            { name: "Viagem", amountCents: 100_000, categoryId: null },
+            { name: "Reserva", amountCents: 50_000, categoryId },
+          ],
+        }),
+      );
+      expect(result.ok).toBe(true);
+
+      const expenses = await prisma.coupleExpense.findMany({ orderBy: [{ group: "asc" }, { position: "asc" }] });
+      expect(expenses.map((row) => [row.group, row.name, row.position])).toEqual([
+        ["essentials", "Aluguel", 0],
+        ["essentials", "Luz", 1],
+        ["free", "Cinema", 0],
+      ]);
+      const goals = await prisma.coupleGoal.findMany({ orderBy: { position: "asc" } });
+      expect(goals.map((row) => [row.name, row.categoryId])).toEqual([
+        ["Viagem", null],
+        ["Reserva", categoryId],
+      ]);
+      const saved = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(saved.expensesSavedAt).not.toBeNull();
+      expect(saved.confirmedAt).toBeNull();
+      // O Planejamento individual não muda (FR-016b)
+      expect(await prisma.expense.count()).toBe(1);
+      expect(await prisma.goal.count()).toBe(1);
+      expect(await prisma.allocation.count()).toBe(1);
+    });
+
+    it("depois de confirmado, salvar mantém a confirmação", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+      await saveCouplePlannedExpenses(input());
+      const planning = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(planning.confirmedAt).not.toBeNull();
+    });
+
+    it("o outro membro salva por cima: vale o último", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      await saveCouplePlannedExpenses(input());
+      mockAuthenticatedUser(users.userB);
+      await saveCouplePlannedExpenses(
+        input({ essentials: [{ name: "Só B", amountCents: 5, categoryId }], free: [], goals: [] }),
+      );
+      expect((await prisma.coupleExpense.findMany()).map((row) => row.name)).toEqual(["Só B"]);
+      expect(await prisma.coupleGoal.count()).toBe(0);
+    });
+
+    it("apagar categoria em uso por gasto do casal falha; por meta, deixa a categoria nula", async () => {
+      const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      const usedByExpense = await prisma.category.create({ data: { name: "Categoria do gasto (teste)" } });
+      const usedByGoal = await prisma.category.create({ data: { name: "Categoria da meta (teste)" } });
+      await createCoupleExpenseRow(planning.id, { name: "Gasto", amountCents: 1, categoryId: usedByExpense.id });
+      const goal = await createCoupleGoalRow(planning.id, { name: "Meta", amountCents: 1, categoryId: usedByGoal.id });
+
+      await expect(prisma.category.delete({ where: { id: usedByExpense.id } })).rejects.toThrow();
+      await prisma.category.delete({ where: { id: usedByGoal.id } });
+      expect((await prisma.coupleGoal.findUniqueOrThrow({ where: { id: goal.id } })).categoryId).toBeNull();
+
+      await prisma.coupleExpense.deleteMany();
+      await prisma.category.delete({ where: { id: usedByExpense.id } });
     });
   });
 });
