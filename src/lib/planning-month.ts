@@ -14,6 +14,15 @@ export function getCurrentPlanningMonth(now: Date): string {
   return toPlanningMonth(getToday(now));
 }
 
+/** Mês imediatamente anterior a `month`. Ex.: "2026-01-01" → "2025-12-01". */
+export function getPreviousPlanningMonth(month: string): string {
+  const year = Number(month.slice(0, 4));
+  const monthNumber = Number(month.slice(5, 7));
+  return monthNumber === 1
+    ? `${year - 1}-12-01`
+    : `${year}-${String(monthNumber - 1).padStart(2, "0")}-01`;
+}
+
 /** Mês anterior ao atual: o planejamento dele não pode mais mudar (FR-009). */
 export function isClosedMonth(month: string, currentMonth: string): boolean {
   // Strings ISO "YYYY-MM-01" comparam na ordem cronológica

@@ -173,6 +173,7 @@ export const ptBR = {
   },
   couplePlanning: {
     title: "Planejamento de {month}",
+    itemName: "Nome",
     steps: {
       label: "Etapas do planejamento",
       income: "Receita",
@@ -215,6 +216,7 @@ export const ptBR = {
       goals: "Metas",
       itemName: "Nome do gasto",
       goalName: "Nome da meta",
+      category: "Categoria",
       categoryOptional: "Categoria (opcional)",
       essentialsTotal: "Total dos gastos essenciais",
       freeTotal: "Total dos gastos livres",

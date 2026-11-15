@@ -67,13 +67,23 @@ export const expensesStepSchema = z.object({
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmStepSchema = z.object({ month: monthSchema });
 
-/** Formulário de adicionar/editar um item: o valor é o texto digitado, convertido em centavos. */
-export function itemFormSchema(locale: Locale) {
-  return z.object({
-    name: nameSchema,
-    amount: createAmountSchema(locale),
-  });
+/** Como a categoria entra no formulário de adicionar um item. */
+export type ItemCategoryMode = "none" | "required" | "optional";
+
+/**
+ * Formulário de adicionar/editar um item: o valor é o texto digitado, convertido em centavos.
+ * Sem categoria (ganhos), categoria obrigatória (gastos) ou opcional (metas); no opcional, o
+ * formulário guarda texto vazio ou "none" para "sem categoria".
+ */
+export function itemFormSchema(locale: Locale, category: ItemCategoryMode = "none") {
+  const base = { name: nameSchema, amount: createAmountSchema(locale) };
+  if (category === "required") return z.object({ ...base, categoryId: categoryIdSchema });
+  if (category === "optional") return z.object({ ...base, categoryId: z.string().optional() });
+  return z.object(base);
 }
+
+/** Valor do campo que representa "sem categoria" no seletor opcional (metas). */
+export const NO_CATEGORY_VALUE = "none";
 
 export type PlannedItem = z.infer<typeof plannedItemSchema>;
 export type CoupleExpenseItem = z.infer<typeof coupleExpenseItemSchema>;

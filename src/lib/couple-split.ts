@@ -23,7 +23,8 @@ export type CoupleSplit = {
 
 /** Divisão inteira arredondando a metade para cima (valores não negativos). */
 function divideRounded(numerator: bigint, denominator: bigint): bigint {
-  return (2n * numerator + denominator) / (2n * denominator);
+  const two = BigInt(2);
+  return (two * numerator + denominator) / (two * denominator);
 }
 
 /**
@@ -49,7 +50,7 @@ export function splitCouplePlanning(input: {
   const firstIncome = BigInt(first.incomeCents);
   const firstShareCents = Number(divideRounded(BigInt(plannedCents) * firstIncome, total));
   const secondShareCents = plannedCents - firstShareCents;
-  const firstPercent = Number(divideRounded(100n * firstIncome, total));
+  const firstPercent = Number(divideRounded(BigInt(100) * firstIncome, total));
 
   return {
     incomeTotalCents,

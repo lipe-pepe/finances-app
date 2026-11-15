@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPlanningMonth,
   getCurrentPlanningMonth,
+  getPreviousPlanningMonth,
   isClosedMonth,
   listMonthsDescending,
   lowerFirstInSentence,
@@ -55,5 +56,15 @@ describe("listMonthsDescending (feature 009)", () => {
 
   it("com o mesmo mês devolve só ele", () => {
     expect(listMonthsDescending("2026-11-01", "2026-11-01")).toEqual(["2026-11-01"]);
+  });
+});
+
+describe("getPreviousPlanningMonth (feature 012)", () => {
+  it("devolve o mês anterior", () => {
+    expect(getPreviousPlanningMonth("2026-11-01")).toBe("2026-10-01");
+  });
+
+  it("atravessa a virada do ano", () => {
+    expect(getPreviousPlanningMonth("2026-01-01")).toBe("2025-12-01");
   });
 });

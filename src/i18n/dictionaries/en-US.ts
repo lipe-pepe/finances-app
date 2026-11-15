@@ -172,6 +172,7 @@ export const enUS: Dictionary = {
   },
   couplePlanning: {
     title: "Planning for {month}",
+    itemName: "Name",
     steps: {
       label: "Planning steps",
       income: "Income",
@@ -214,6 +215,7 @@ export const enUS: Dictionary = {
       goals: "Goals",
       itemName: "Expense name",
       goalName: "Goal name",
+      category: "Category",
       categoryOptional: "Category (optional)",
       essentialsTotal: "Essential expenses total",
       freeTotal: "Free expenses total",

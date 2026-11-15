@@ -11,6 +11,9 @@ export const HOME_PATH = "/";
 // Rotas com o segmento de idioma, para revalidatePath depois de gravar (feature 008, R11)
 export const PLANNING_ROUTE = "/[lang]/planning";
 export const CONTROL_ROUTE = "/[lang]/control";
+/** Query que abre a Home na aba Casal (feature 011); vem depois do caminho da Home no idioma. */
+export const HOME_COUPLE_SEARCH = "?view=couple";
+
 /** Fluxo de planejamento do casal (feature 012): entrada e uma rota por etapa. */
 export const COUPLE_PLANNING_PATH = "/couple-planning";
 export const COUPLE_PLANNING_STEP_PATHS = {
