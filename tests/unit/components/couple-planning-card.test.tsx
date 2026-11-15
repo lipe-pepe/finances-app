@@ -15,9 +15,20 @@ const couple = {
   partner: { displayName: "Bruno Reis", firstName: "Bruno", color: "cyan" as const, initials: "BR", avatarUrl: null },
 };
 
+const unplanned = {
+  month: "2026-11-01",
+  status: "unplanned" as const,
+  people: [
+    { userId: "a", firstName: "Ana", color: "orange" as const, isMe: true, percent: 0, limitCents: 0 },
+    { userId: "b", firstName: "Bruno", color: "cyan" as const, isMe: false, percent: 0, limitCents: 0 },
+  ] as [never, never],
+  togetherLimitCents: 0,
+  expenses: [],
+};
+
 describe("CouplePlanningCard (dentro do CouplePanel)", () => {
   it("sem planejamento confirmado, convida a planejar o mês", () => {
-    render(<CouplePanel couple={couple} planning={{ month: "2026-11-01", confirmed: false }} />);
+    render(<CouplePanel couple={couple} home={unplanned} />);
     expect(screen.getByText("Faça o planejamento de novembro")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute(
       "href",
@@ -26,18 +37,8 @@ describe("CouplePlanningCard (dentro do CouplePanel)", () => {
     expect(screen.queryByRole("link", { name: "Acessar planejamento" })).not.toBeInTheDocument();
   });
 
-  it("com planejamento confirmado, mostra só o atalho Acessar planejamento", () => {
-    render(<CouplePanel couple={couple} planning={{ month: "2026-11-01", confirmed: true }} />);
-    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute(
-      "href",
-      "/pt-BR/couple-planning",
-    );
-    expect(screen.queryByText(/Faça o planejamento/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
-  });
-
   it("em en-US usa o idioma e o caminho do idioma", () => {
-    renderWithI18n(<CouplePanel couple={couple} planning={{ month: "2026-11-01", confirmed: false }} />, {
+    renderWithI18n(<CouplePanel couple={couple} home={unplanned} />, {
       locale: "en-US",
     });
     expect(screen.getByText("Plan November")).toBeInTheDocument();
@@ -47,7 +48,7 @@ describe("CouplePlanningCard (dentro do CouplePanel)", () => {
   it("sem casal o bloco não aparece (continua o convite da feature 011)", () => {
     render(
       <ToastProvider>
-        <CouplePanel couple={null} planning={{ month: "2026-11-01", confirmed: false }} />
+        <CouplePanel couple={null} home={unplanned} />
       </ToastProvider>,
     );
     expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();

@@ -52,17 +52,32 @@ export function partExcessMessage(i18n: LabelI18n, part: PresentPart, excessCent
   });
 }
 
+/**
+ * Frase do resumo textual do gráfico para uma série qualquer: uma parte, uma pessoa ou Juntos
+ * (FR-020; generalizada na feature 014).
+ */
+export function seriesChartSummary(
+  i18n: LabelI18n,
+  input: { label: string; spentCents: number; limitCents: number },
+): string {
+  const base = i18n.t("parts.chartSummary", {
+    part: input.label,
+    spent: i18n.formatMoney(input.spentCents),
+    limit: i18n.formatMoney(input.limitCents),
+  });
+  return input.spentCents > input.limitCents ? `${base} ${i18n.t("parts.aboveLimit")}` : base;
+}
+
 /** Frase do resumo textual do gráfico para uma parte (FR-020). */
 export function partChartSummary(
   i18n: LabelI18n,
   input: { part: PresentPart; spentCents: number; limitCents: number },
 ): string {
-  const base = i18n.t("parts.chartSummary", {
-    part: partName(i18n, input.part),
-    spent: i18n.formatMoney(input.spentCents),
-    limit: i18n.formatMoney(input.limitCents),
+  return seriesChartSummary(i18n, {
+    label: partName(i18n, input.part),
+    spentCents: input.spentCents,
+    limitCents: input.limitCents,
   });
-  return input.spentCents > input.limitCents ? `${base} ${i18n.t("parts.aboveLimit")}` : base;
 }
 
 /** Nome acessível do botão da legenda da barra de uso. */

@@ -44,6 +44,36 @@ export const USER_COLOR_RING_CLASSES: Record<UserColor, string> = {
   pink: "ring-user-pink",
 };
 
+/** Borda de cada cor (traço da legenda do gráfico). */
+export const USER_COLOR_BORDER_CLASSES: Record<UserColor, string> = {
+  red: "border-user-red",
+  orange: "border-user-orange",
+  yellow: "border-user-yellow",
+  lime: "border-user-lime",
+  green: "border-user-green",
+  cyan: "border-user-cyan",
+  light_blue: "border-user-light-blue",
+  blue: "border-user-blue",
+  violet: "border-user-violet",
+  purple: "border-user-purple",
+  pink: "border-user-pink",
+};
+
+/** Traço (SVG) de cada cor, como `var(--token)` do tema. */
+export const USER_COLOR_STROKES: Record<UserColor, string> = {
+  red: "var(--user-red)",
+  orange: "var(--user-orange)",
+  yellow: "var(--user-yellow)",
+  lime: "var(--user-lime)",
+  green: "var(--user-green)",
+  cyan: "var(--user-cyan)",
+  light_blue: "var(--user-light-blue)",
+  blue: "var(--user-blue)",
+  violet: "var(--user-violet)",
+  purple: "var(--user-purple)",
+  pink: "var(--user-pink)",
+};
+
 /** Cor cheia (amostra, trecho da barra, faixa) de cada cor. */
 export const USER_COLOR_BG_CLASSES: Record<UserColor, string> = {
   red: "bg-user-red",

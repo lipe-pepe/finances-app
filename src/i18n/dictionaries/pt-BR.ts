@@ -166,6 +166,8 @@ export const ptBR = {
       peopleLabel: "Pessoas do casal",
       together: "Juntos",
       overLimit: "{name} gastou {amount} além do planejado.",
+      toggle: "{name}, {percentage}% do limite, gasto {spent}",
+      tooltip: "{name} · {percentage}% do limite",
       registerTitle: "Registrar gasto do casal",
     },
     noPartner: "Você ainda não tem um parceiro",

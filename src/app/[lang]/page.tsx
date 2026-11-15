@@ -1,4 +1,4 @@
-import { getCouplePlanningStatus } from "@/features/couple-planning/queries";
+import { getCoupleHomeMonthData } from "@/features/couple-home/queries";
 import { CouplePanel } from "@/features/couple/components/couple-panel";
 import { getCouple } from "@/features/couple/queries";
 import { HomeShortcuts } from "@/features/home/components/home-shortcuts";
@@ -23,12 +23,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const userId = await requireUserId();
   const today = getToday(new Date());
   const currentMonth = toPlanningMonth(today);
-  const [current, months, categories, couple, planning, params] = await Promise.all([
+  const [current, months, categories, couple, coupleHome, params] = await Promise.all([
     getHomeMonthData(userId, currentMonth, today),
     getHomeMonths(userId, today),
     getCategoryOptions(),
     getCouple(userId),
-    getCouplePlanningStatus(userId, currentMonth),
+    getCoupleHomeMonthData(userId, currentMonth, today),
     searchParams,
   ]);
 
@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <main className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-6 pb-28 tablet:px-6 tablet:py-8">
         <HomeViewTabs
           initialView={parseHomeView(params[VIEW_PARAM])}
-          couple={<CouplePanel couple={couple} planning={planning} />}
+          couple={<CouplePanel couple={couple} home={coupleHome} today={today} />}
           individual={
             <>
               <HomeView

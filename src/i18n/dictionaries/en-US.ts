@@ -165,6 +165,8 @@ export const enUS: Dictionary = {
       peopleLabel: "Couple members",
       together: "Together",
       overLimit: "{name} spent {amount} over the plan.",
+      toggle: "{name}, {percentage}% of the limit, spent {spent}",
+      tooltip: "{name} · {percentage}% of the limit",
       registerTitle: "Log couple expense",
     },
     noPartner: "You don't have a partner yet",

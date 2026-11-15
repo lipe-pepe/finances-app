@@ -26,3 +26,14 @@ export function buildCumulativeSeriesByKey<K extends string>(
   }
   return result;
 }
+
+/**
+ * Largura (%) de cada trecho de uma barra de uso: gasto da série sobre o limite. Acima do limite
+ * (ou com limite zero), as larguras somam 100% mantendo a proporção.
+ */
+export function getSeriesBarWidths(spentCents: number[], limitCents: number): number[] {
+  const totalSpent = spentCents.reduce((sum, value) => sum + value, 0);
+  if (totalSpent <= 0) return spentCents.map(() => 0);
+  const base = limitCents > 0 && totalSpent <= limitCents ? limitCents : totalSpent;
+  return spentCents.map((value) => (value / base) * 100);
+}
