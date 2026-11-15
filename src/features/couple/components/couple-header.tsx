@@ -3,6 +3,7 @@
 
 import type { CoupleView } from "@/features/couple/queries";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
+import { DEFAULT_USER_COLOR } from "@/lib/user-color";
 import { useI18n } from "@/i18n/i18n-provider";
 
 /** Topo da aba Casal (feature 011, US3): avatares sobrepostos e "Fulano e Ciclano". */
@@ -12,12 +13,13 @@ export function CoupleHeader({ couple }: { couple: CoupleView }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div role="img" aria-label={names} className="flex shrink-0 items-center">
-        <UserAvatar avatarUrl={couple.me.avatarUrl} initials={couple.me.initials} alt="" size="md" />
+        <UserAvatar avatarUrl={couple.me.avatarUrl} initials={couple.me.initials} alt="" size="md" color={DEFAULT_USER_COLOR} />
         <UserAvatar
           avatarUrl={couple.partner.avatarUrl}
           initials={couple.partner.initials}
           alt=""
           size="md"
+          color={DEFAULT_USER_COLOR}
           className="-ml-3"
         />
       </div>

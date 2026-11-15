@@ -178,6 +178,7 @@ export function ProfileEditor({ profile }: ProfileEditorProps) {
             initials={profile.initials}
             alt={t("profile.avatarAlt", { name: profile.displayName })}
             size="lg"
+            color={profile.color}
           />
           {isEditing && (
             <div className="flex w-full flex-col gap-2">

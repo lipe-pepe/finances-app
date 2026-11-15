@@ -2,6 +2,7 @@
 // Client Component: guarda o estado de envio do "Aceitar" e troca a confirmação pelo aviso de
 // recusa quando o convite deixa de valer antes do aceite.
 
+import { DEFAULT_USER_COLOR } from "@/lib/user-color";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -49,7 +50,7 @@ export function InviteConfirmation({ token, inviter }: InviteConfirmationProps) 
 
   return (
     <section aria-labelledby="invite-confirmation-title" className="flex flex-col items-center gap-5 text-center">
-      <UserAvatar avatarUrl={null} initials={inviter.initials} alt="" size="lg" />
+      <UserAvatar avatarUrl={null} initials={inviter.initials} alt="" size="lg" color={DEFAULT_USER_COLOR} />
       <div className="flex flex-col gap-2">
         <h2 id="invite-confirmation-title" className="text-xl font-semibold tracking-tight">
           {t("couple.confirm.title", { name: inviter.displayName })}

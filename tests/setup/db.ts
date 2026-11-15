@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { vi } from "vitest";
 import { toDbDate } from "@/lib/calendar";
 import type { Currency } from "@/lib/currency";
+import type { UserColor } from "@/lib/user-color";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { PresentPart } from "@/lib/present-parts";
@@ -241,6 +242,7 @@ export async function createProfileRow(
     lastName?: string | null;
     avatarPath?: string | null;
     currency?: Currency;
+    color?: UserColor;
   },
 ): Promise<void> {
   await prisma.profile.create({
@@ -250,6 +252,7 @@ export async function createProfileRow(
       lastName: row.lastName ?? null,
       avatarPath: row.avatarPath ?? null,
       currency: row.currency ?? "BRL",
+      color: row.color ?? "blue",
     },
   });
 }

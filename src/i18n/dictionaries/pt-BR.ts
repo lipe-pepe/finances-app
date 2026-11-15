@@ -67,6 +67,24 @@ export const ptBR = {
     discardDescription: "As alterações que você fez no perfil não foram salvas.",
     keepEditing: "Continuar editando",
     discard: "Descartar",
+    color: {
+      label: "Cor",
+      partnerLabel: "Cor de {name}",
+      takenByPartner: "Essa cor já é do seu parceiro. Escolha outra.",
+      names: {
+        red: "Vermelho",
+        orange: "Laranja",
+        yellow: "Amarelo",
+        lime: "Verde limão",
+        green: "Verde",
+        cyan: "Ciano",
+        light_blue: "Azul claro",
+        blue: "Azul",
+        violet: "Violeta",
+        purple: "Roxo",
+        pink: "Rosa",
+      },
+    },
     currency: {
       title: "Moeda",
       field: "Moeda",
@@ -156,6 +174,8 @@ export const ptBR = {
       accepting: "Aceitando…",
       later: "Agora não",
       goHome: "Ir para a Home",
+      chooseColor: "Você e quem te convidou estão com a mesma cor. Escolha outra para aceitar.",
+      colorTaken: "Escolha uma cor diferente da de quem te convidou.",
     },
     names: "{me} e {partner}",
     errors: {
@@ -373,6 +393,7 @@ export const ptBR = {
     passwordRequired: "Informe a senha.",
     avatarFile: "Use uma imagem JPG, PNG ou WebP de até 2 MB.",
     currencyInvalid: "Escolha uma das moedas disponíveis.",
+    colorInvalid: "Escolha uma das cores disponíveis.",
   },
   errors: {
     connection: "Não foi possível salvar. Verifique sua conexão e tente novamente.",

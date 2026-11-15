@@ -119,13 +119,15 @@ model ActualExpense {
 // Dados de apresentação da conta (1:1 com auth.users); criado no primeiro salvamento.
 // A foto fica no bucket privado "avatars" do Supabase Storage; aqui só o caminho do objeto.
 model Profile {
-  userId     String   @id @map("user_id") @db.Uuid
-  firstName  String?  @map("first_name") @db.VarChar(50)
-  lastName   String?  @map("last_name") @db.VarChar(50)
-  avatarPath String?  @map("avatar_path")
+  userId     String    @id @map("user_id") @db.Uuid
+  firstName  String?   @map("first_name") @db.VarChar(50)
+  lastName   String?   @map("last_name") @db.VarChar(50)
+  avatarPath String?   @map("avatar_path")
   // Moeda de exibição dos valores (feature 008); trocar a moeda não converte nenhum valor
-  currency   Currency @default(BRL)
-  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  currency   Currency  @default(BRL)
+  // Cor da pessoa (feature 013): contorno do avatar e cor nas telas do casal; NOT NULL, padrão blue
+  color      UserColor @default(blue)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("profiles")
 }
@@ -139,6 +141,23 @@ enum Currency {
   EUR
 
   @@map("currency")
+}
+
+// Cores de pessoa (feature 013, FR-002); a ordem é a do espectro, que é a ordem de exibição
+enum UserColor {
+  red
+  orange
+  yellow
+  lime
+  green
+  cyan
+  light_blue
+  blue
+  violet
+  purple
+  pink
+
+  @@map("user_color")
 }
 
 // Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito

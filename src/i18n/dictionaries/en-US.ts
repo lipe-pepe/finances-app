@@ -66,6 +66,24 @@ export const enUS: Dictionary = {
     discardDescription: "The changes you made to your profile were not saved.",
     keepEditing: "Keep editing",
     discard: "Discard",
+    color: {
+      label: "Color",
+      partnerLabel: "{name}'s color",
+      takenByPartner: "Your partner already has this color. Choose another one.",
+      names: {
+        red: "Red",
+        orange: "Orange",
+        yellow: "Yellow",
+        lime: "Lime green",
+        green: "Green",
+        cyan: "Cyan",
+        light_blue: "Light blue",
+        blue: "Blue",
+        violet: "Violet",
+        purple: "Purple",
+        pink: "Pink",
+      },
+    },
     currency: {
       title: "Currency",
       field: "Currency",
@@ -155,6 +173,8 @@ export const enUS: Dictionary = {
       accepting: "Accepting…",
       later: "Not now",
       goHome: "Go to Home",
+      chooseColor: "You and the person who invited you have the same color. Choose another one to accept.",
+      colorTaken: "Choose a color different from the one of the person who invited you.",
     },
     names: "{me} and {partner}",
     errors: {
@@ -372,6 +392,7 @@ export const enUS: Dictionary = {
     passwordRequired: "Enter your password.",
     avatarFile: "Use a JPG, PNG or WebP image of up to 2 MB.",
     currencyInvalid: "Choose one of the available currencies.",
+    colorInvalid: "Choose one of the available colors.",
   },
   errors: {
     connection: "Could not save. Check your connection and try again.",

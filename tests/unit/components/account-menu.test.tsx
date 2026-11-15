@@ -11,6 +11,7 @@ const profile = {
   initials: "AS",
   displayName: "Ana Souza",
   email: "ana@teste.local",
+  color: "blue" as const,
 };
 
 describe("AccountMenu", () => {

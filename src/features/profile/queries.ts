@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { DEFAULT_CURRENCY, type Currency } from "@/lib/currency";
+import { DEFAULT_USER_COLOR, type UserColor } from "@/lib/user-color";
 import { getDisplayName, getInitials } from "@/lib/initials";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -16,6 +17,8 @@ export type ProfileView = {
   displayName: string;
   /** Moeda de exibição dos valores (feature 008); BRL quando o perfil nunca foi salvo */
   currency: Currency;
+  /** Cor da pessoa (feature 013); azul quando o perfil nunca foi salvo */
+  color: UserColor;
 };
 
 /**
@@ -46,5 +49,6 @@ export const getProfile = cache(async (userId: string): Promise<ProfileView> => 
     initials: getInitials(names),
     displayName: getDisplayName(names),
     currency: profile?.currency ?? DEFAULT_CURRENCY,
+    color: profile?.color ?? DEFAULT_USER_COLOR,
   };
 });

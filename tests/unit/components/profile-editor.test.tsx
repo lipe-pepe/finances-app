@@ -19,6 +19,7 @@ const fullProfile: ProfileView = {
   initials: "AS",
   displayName: "Ana Souza",
   currency: "BRL",
+  color: "blue",
 };
 
 const emptyProfile: ProfileView = {
@@ -29,6 +30,7 @@ const emptyProfile: ProfileView = {
   initials: "N",
   displayName: "novo@teste.local",
   currency: "BRL",
+  color: "blue",
 };
 
 describe("ProfileEditor — leitura (US2)", () => {
