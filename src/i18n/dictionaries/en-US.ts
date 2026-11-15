@@ -236,7 +236,7 @@ export const enUS: Dictionary = {
       splitNote: "Each one covers a share of the planned total proportional to their income.",
       shareOf: "{name}'s share of the plan",
       remainingOf: "{name}'s remaining income",
-      incomePercent: "{percent}% of income",
+      incomePercent: "of income",
       overTitle: "Planned above income",
       overDescription: "The planned total exceeds the couple's income by {amount}.",
     },

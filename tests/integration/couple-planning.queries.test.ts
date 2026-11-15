@@ -15,6 +15,7 @@ import {
 } from "../setup/db";
 import {
   getCoupleExpensesStep,
+  getCoupleReview,
   getCoupleIncomeStep,
   getCouplePlanningPeople,
   getCouplePlanningState,
@@ -208,6 +209,61 @@ describe("consultas do planejamento do casal", () => {
       const data = await getCoupleExpensesStep(users.userA, TEST_MONTH);
       expect(data?.current).toEqual({ essentials: [], free: [], goals: [] });
       expect(data?.previous).toEqual({ essentials: [], free: [], goals: [] });
+    });
+  });
+
+  describe("getCoupleReview", () => {
+    it("sem casal devolve null", async () => {
+      await expect(getCoupleReview(users.userA, TEST_MONTH)).resolves.toBeNull();
+    });
+
+    it("divide o planejado pela renda (exemplo do design) e os dois membros veem os mesmos valores", async () => {
+      const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+      await createProfileRow(users.userA, { firstName: "Ana" });
+      await createProfileRow(users.userB, { firstName: "Bruno" });
+      await createIncomeRow(users.userA, { name: "Salário", amountCents: 900_000 });
+      await createIncomeRow(users.userB, { name: "Freela", amountCents: 600_000 });
+      const housing = await getAnyCategory("Moradia");
+      const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      await createCoupleExpenseRow(planning.id, { name: "Aluguel", amountCents: 700_000, categoryId: housing.id });
+      await createCoupleExpenseRow(planning.id, {
+        name: "Cinema",
+        amountCents: 182_000,
+        categoryId: housing.id,
+        group: "free",
+      });
+      await createCoupleGoalRow(planning.id, { name: "Viagem", amountCents: 200_000 });
+
+      const seenByA = await getCoupleReview(users.userA, TEST_MONTH);
+      expect(seenByA).toMatchObject({
+        incomeTotalCents: 1_500_000,
+        essentialsCents: 700_000,
+        freeCents: 182_000,
+        goalsCents: 200_000,
+        plannedCents: 1_082_000,
+        excessCents: 0,
+      });
+      expect(seenByA?.people.map((p) => [p.firstName, p.percent, p.shareCents, p.remainingCents])).toEqual([
+        ["Ana", 60, 649_200, 250_800],
+        ["Bruno", 40, 432_800, 167_200],
+      ]);
+
+      // O outro membro vê os mesmos valores, na ordem dele (logado primeiro)
+      const seenByB = await getCoupleReview(users.userB, TEST_MONTH);
+      expect(seenByB?.people.map((p) => [p.firstName, p.percent, p.shareCents, p.remainingCents])).toEqual([
+        ["Bruno", 40, 432_800, 167_200],
+        ["Ana", 60, 649_200, 250_800],
+      ]);
+    });
+
+    it("planejado acima da renda devolve o excedente", async () => {
+      const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+      await createIncomeRow(users.userA, { name: "Salário", amountCents: 100_000 });
+      const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      await createCoupleGoalRow(planning.id, { name: "Carro", amountCents: 150_000 });
+      const review = await getCoupleReview(users.userA, TEST_MONTH);
+      expect(review?.excessCents).toBe(50_000);
+      expect(review?.people[0].remainingCents).toBeLessThan(0);
     });
   });
 });

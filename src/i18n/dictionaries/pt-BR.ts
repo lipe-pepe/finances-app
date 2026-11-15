@@ -237,7 +237,7 @@ export const ptBR = {
       splitNote: "Cada um cobre a parte do total planejado proporcional à sua renda.",
       shareOf: "Parte de {name} no planejado",
       remainingOf: "Restante da renda de {name}",
-      incomePercent: "{percent}% da renda",
+      incomePercent: "da renda",
       overTitle: "Planejado acima da renda",
       overDescription: "O total planejado passa a renda do casal em {amount}.",
     },

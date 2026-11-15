@@ -15,8 +15,10 @@ import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 import { getCoupleContext } from "@/features/couple-planning/queries";
 import {
+  confirmStepSchema,
   expensesStepSchema,
   incomeStepSchema,
+  type ConfirmStepInput,
   type ExpensesStepInput,
   type IncomeStepInput,
 } from "@/features/couple-planning/schemas";
@@ -157,6 +159,37 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     });
 
     // Só a Home e o fluxo do casal: o Planejamento individual e o Controle não mudam (FR-016b)
+    revalidatePath(HOME_ROUTE, "page");
+    revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
+    return ok({ month });
+  });
+}
+
+/**
+ * Confirma o planejamento do casal (as duas etapas precisam estar salvas). O carimbo só é gravado
+ * na primeira confirmação e nunca volta a nulo; confirmar de novo não muda nada.
+ */
+export async function confirmCouplePlanning(input: ConfirmStepInput): Promise<MonthResult> {
+  return authenticatedAction(async (userId) => {
+    const parsed = confirmStepSchema.safeParse(input);
+    if (!parsed.success) return validationError(parsed.error);
+    const { month } = parsed.data;
+    if (!isCurrentMonth(month)) return fail({ code: "MONTH_CHANGED" });
+
+    const couple = await getCoupleContext(userId);
+    if (!couple) return fail({ code: "NOT_FOUND" });
+    const planning = await prisma.couplePlanning.findUnique({
+      where: { coupleId_month: { coupleId: couple.coupleId, month: toDbDate(month) } },
+      select: { id: true, incomeSavedAt: true, expensesSavedAt: true },
+    });
+    if (!planning?.incomeSavedAt || !planning.expensesSavedAt) return fail({ code: "NOT_FOUND" });
+
+    await prisma.couplePlanning.updateMany({
+      where: { id: planning.id, confirmedAt: null },
+      data: { confirmedAt: new Date() },
+    });
+
+    // A aba Casal da Home passa a mostrar "Acessar planejamento"
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     return ok({ month });

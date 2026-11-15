@@ -21,7 +21,12 @@ import { mockAuthenticatedUser } from "../setup/mocks";
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
-import { saveCoupleIncomes, saveCouplePlannedExpenses } from "@/features/couple-planning/actions";
+import {
+  confirmCouplePlanning,
+  saveCoupleIncomes,
+  saveCouplePlannedExpenses,
+} from "@/features/couple-planning/actions";
+import { getCouplePlanningStatus } from "@/features/couple-planning/queries";
 
 // Server Actions do planejamento do casal (feature 012). Cada bloco cobre uma action; a vez de
 // cada uma chega com a sua história (US1: Receita, US2: Gastos, US3: Confirmação).
@@ -360,6 +365,82 @@ describe("planejamento do casal: Server Actions", () => {
 
       await prisma.coupleExpense.deleteMany();
       await prisma.category.delete({ where: { id: usedByExpense.id } });
+    });
+  });
+
+  describe("confirmCouplePlanning", () => {
+    it("sem sessão devolve UNAUTHENTICATED", async () => {
+      mockAuthenticatedUser(null);
+      expect(await confirmCouplePlanning({ month: TEST_MONTH })).toEqual({
+        ok: false,
+        error: { code: "UNAUTHENTICATED" },
+      });
+    });
+
+    it("sem casal devolve NOT_FOUND", async () => {
+      await resetDatabase();
+      expect(await confirmCouplePlanning({ month: TEST_MONTH })).toEqual({
+        ok: false,
+        error: { code: "NOT_FOUND" },
+      });
+    });
+
+    it("com alguma etapa não salva devolve NOT_FOUND", async () => {
+      expect((await confirmCouplePlanning({ month: TEST_MONTH })).ok).toBe(false);
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      expect(await confirmCouplePlanning({ month: TEST_MONTH })).toEqual({
+        ok: false,
+        error: { code: "NOT_FOUND" },
+      });
+    });
+
+    it("mês diferente do atual devolve MONTH_CHANGED", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      expect(await confirmCouplePlanning({ month: "2026-12-01" })).toEqual({
+        ok: false,
+        error: { code: "MONTH_CHANGED" },
+      });
+    });
+
+    it("grava a confirmação, que não muda ao confirmar de novo", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      expect(await confirmCouplePlanning({ month: TEST_MONTH })).toEqual({ ok: true, data: { month: TEST_MONTH } });
+      const first = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(first.confirmedAt).not.toBeNull();
+
+      vi.setSystemTime(new Date("2026-11-13T18:00:00Z"));
+      mockAuthenticatedUser(users.userB);
+      expect((await confirmCouplePlanning({ month: TEST_MONTH })).ok).toBe(true);
+      const second = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(second.confirmedAt?.getTime()).toBe(first.confirmedAt?.getTime());
+    });
+
+    it("depois de confirmado, salvar Receita ou Gastos mantém a confirmação", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+      const before = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      await saveCoupleIncomes({
+        month: TEST_MONTH,
+        people: [
+          { userId: users.userA, incomes: [{ name: "Salário", amountCents: 100 }] },
+          { userId: users.userB, incomes: [] },
+        ],
+      });
+      await saveCouplePlannedExpenses({ month: TEST_MONTH, essentials: [], free: [], goals: [] });
+      const after = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
+      expect(after.confirmedAt?.getTime()).toBe(before.confirmedAt?.getTime());
+    });
+
+    it("o status da aba Casal passa a confirmado", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      await expect(getCouplePlanningStatus(users.userA, TEST_MONTH)).resolves.toEqual({
+        month: TEST_MONTH,
+        confirmed: false,
+      });
+      await confirmCouplePlanning({ month: TEST_MONTH });
+      await expect(getCouplePlanningStatus(users.userA, TEST_MONTH)).resolves.toEqual({
+        month: TEST_MONTH,
+        confirmed: true,
+      });
     });
   });
 });

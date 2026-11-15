@@ -3,7 +3,9 @@ import { cache } from "react";
 import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { toDbDate } from "@/lib/calendar";
+import { splitCouplePlanning } from "@/lib/couple-split";
 import { decimalToCents } from "@/lib/money";
+import { sumCents } from "@/lib/planning";
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/queries";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
 import { getDisplayName, getInitials } from "@/lib/initials";
@@ -279,4 +281,74 @@ export async function getCoupleExpensesStep(
     getCategoryOptions(),
   ]);
   return { current, previous, categories };
+}
+
+export type CoupleReviewPerson = CouplePlanningPerson & {
+  incomeCents: number;
+  percent: number;
+  shareCents: number;
+  remainingCents: number;
+};
+
+export type CoupleReview = {
+  month: string;
+  previousMonth: string;
+  /** Na ordem de exibição: o usuário logado primeiro */
+  people: [CoupleReviewPerson, CoupleReviewPerson];
+  incomeTotalCents: number;
+  essentialsCents: number;
+  freeCents: number;
+  goalsCents: number;
+  plannedCents: number;
+  /** Quanto o planejado passa da renda do casal (0 quando cabe) */
+  excessCents: number;
+};
+
+/**
+ * Revisão: rendas, totais dos grupos e a divisão proporcional (`splitCouplePlanning`, com `first` =
+ * quem convidou e `second` = quem aceitou, então os dois veem os mesmos valores).
+ */
+export async function getCoupleReview(userId: string, month: string): Promise<CoupleReview | null> {
+  const context = await getCoupleContext(userId);
+  if (!context) return null;
+  const [people, incomeRows, lists] = await Promise.all([
+    getCouplePlanningPeople(userId),
+    prisma.income.findMany({
+      where: { userId: { in: context.memberIds }, month: toDbDate(month) },
+      select: { userId: true, amount: true },
+    }),
+    readExpensesLists(context.coupleId, month),
+  ]);
+  if (!people) return null;
+
+  const incomeOf = (memberId: string) =>
+    sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
+  const essentialsCents = sumCents(lists.essentials.map((item) => item.amountCents));
+  const freeCents = sumCents(lists.free.map((item) => item.amountCents));
+  const goalsCents = sumCents(lists.goals.map((item) => item.amountCents));
+  const plannedCents = essentialsCents + freeCents + goalsCents;
+
+  const first = people.find((person) => person.splitOrder === 1)!;
+  const second = people.find((person) => person.splitOrder === 2)!;
+  const split = splitCouplePlanning({
+    first: { incomeCents: incomeOf(first.userId) },
+    second: { incomeCents: incomeOf(second.userId) },
+    plannedCents,
+  });
+  const withSplit = (person: CouplePlanningPerson): CoupleReviewPerson => {
+    const share = person.splitOrder === 1 ? split.first : split.second;
+    return { ...person, incomeCents: incomeOf(person.userId), ...share };
+  };
+
+  return {
+    month,
+    previousMonth: getPreviousPlanningMonth(month),
+    people: [withSplit(people[0]), withSplit(people[1])],
+    incomeTotalCents: split.incomeTotalCents,
+    essentialsCents,
+    freeCents,
+    goalsCents,
+    plannedCents,
+    excessCents: split.excessCents,
+  };
 }
