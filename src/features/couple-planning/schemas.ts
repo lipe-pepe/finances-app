@@ -1,0 +1,83 @@
+import { z } from "zod";
+import type { Locale } from "@/i18n/locales";
+import { MAX_AMOUNT_CENTS } from "@/lib/money";
+import { categoryIdSchema, createAmountSchema, nameSchema } from "@/lib/validation";
+
+// Schemas das etapas do planejamento do casal (feature 012), usados no cliente (formulários) e
+// repetidos no servidor (Server Actions). As mensagens são chaves do dicionário.
+
+/** Máximo de itens por lista (por pessoa na Receita, por grupo nos Gastos). */
+export const MAX_ITEMS_PER_LIST = 100;
+
+const amountCentsSchema = z
+  .number({ error: "validation.amountRequired" })
+  .int("validation.amountInvalid")
+  .min(1, "validation.amountPositive")
+  .max(MAX_AMOUNT_CENTS, "validation.amountMax");
+
+/** Item com nome e valor em centavos (ganho). */
+export const plannedItemSchema = z.object({
+  name: nameSchema,
+  amountCents: amountCentsSchema,
+});
+
+/** Gasto planejado do casal: categoria obrigatória. */
+export const coupleExpenseItemSchema = plannedItemSchema.extend({
+  categoryId: categoryIdSchema,
+});
+
+/** Meta do casal: categoria opcional. */
+export const coupleGoalItemSchema = plannedItemSchema.extend({
+  categoryId: categoryIdSchema.nullable(),
+});
+
+/** Mês do planejamento: sempre o dia 1 ("YYYY-MM-01"). */
+const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, "validation.idInvalid");
+
+const personIncomeSchema = z.object({
+  userId: z.uuid("validation.idInvalid"),
+  incomes: z.array(plannedItemSchema).max(MAX_ITEMS_PER_LIST),
+});
+
+/** Etapa Receita: as duas pessoas do casal; a soma das rendas precisa ser maior que zero. */
+export const incomeStepSchema = z
+  .object({
+    month: monthSchema,
+    people: z.array(personIncomeSchema).length(2),
+  })
+  .superRefine((value, ctx) => {
+    const hasIncome = value.people.some((person) => person.incomes.length > 0);
+    if (!hasIncome) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["incomes"],
+        message: "couplePlanning.errors.incomeRequired",
+      });
+    }
+  });
+
+/** Etapa Gastos planejados: listas vazias são aceitas. */
+export const expensesStepSchema = z.object({
+  month: monthSchema,
+  essentials: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+  free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+  goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
+});
+
+/** Confirmação: só o mês que a tela mostrou. */
+export const confirmStepSchema = z.object({ month: monthSchema });
+
+/** Formulário de adicionar/editar um item: o valor é o texto digitado, convertido em centavos. */
+export function itemFormSchema(locale: Locale) {
+  return z.object({
+    name: nameSchema,
+    amount: createAmountSchema(locale),
+  });
+}
+
+export type PlannedItem = z.infer<typeof plannedItemSchema>;
+export type CoupleExpenseItem = z.infer<typeof coupleExpenseItemSchema>;
+export type CoupleGoalItem = z.infer<typeof coupleGoalItemSchema>;
+export type IncomeStepInput = z.input<typeof incomeStepSchema>;
+export type ExpensesStepInput = z.input<typeof expensesStepSchema>;
+export type ConfirmStepInput = z.input<typeof confirmStepSchema>;
