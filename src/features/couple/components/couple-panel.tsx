@@ -3,6 +3,8 @@
 
 import { HeartHandshake } from "lucide-react";
 import { CoupleHeader } from "@/features/couple/components/couple-header";
+import { CouplePlanningCard } from "@/features/couple/components/couple-planning-card";
+import type { CouplePlanningStatus } from "@/features/couple-planning/queries";
 import { InviteButton } from "@/features/couple/components/invite-button";
 import type { CoupleView } from "@/features/couple/queries";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -10,12 +12,21 @@ import { useI18n } from "@/i18n/i18n-provider";
 type CouplePanelProps = {
   /** Casal do usuário; null sem parceiro. */
   couple?: CoupleView | null;
+  /** Planejamento do casal no mês atual (feature 012); null/ausente não mostra o bloco. */
+  planning?: CouplePlanningStatus | null;
 };
 
 /** Painel da aba Casal (feature 011, contracts/ui.md). */
-export function CouplePanel({ couple = null }: CouplePanelProps) {
-  // Com casal, só o cabeçalho: os dados financeiros do casal ficam fora desta feature (FR-002)
-  return couple ? <CoupleHeader couple={couple} /> : <NoPartnerCard />;
+export function CouplePanel({ couple = null, planning = null }: CouplePanelProps) {
+  if (!couple) return <NoPartnerCard />;
+  // Com casal: o cabeçalho e o bloco do planejamento do casal (feature 012, FR-002); os demais
+  // dados financeiros do casal ficam para outras features
+  return (
+    <div className="flex flex-col gap-6">
+      <CoupleHeader couple={couple} />
+      {planning && <CouplePlanningCard planning={planning} />}
+    </div>
+  );
 }
 
 /** Sem casal: aviso centralizado e o botão de convite, no estilo dos cartões de estado da Home. */

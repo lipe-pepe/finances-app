@@ -3,6 +3,7 @@ import {
   TEST_MONTH,
   createCoupleWithInvite,
   createCouplePlanningRow,
+  createIncomeRow,
   createProfileRow,
   createTestUsers,
   freezeTestClock,
@@ -10,6 +11,7 @@ import {
   type TestUsers,
 } from "../setup/db";
 import {
+  getCoupleIncomeStep,
   getCouplePlanningPeople,
   getCouplePlanningState,
   getCouplePlanningStatus,
@@ -129,6 +131,38 @@ describe("consultas do planejamento do casal", () => {
         month: TEST_MONTH,
         confirmed: true,
       });
+    });
+  });
+
+  describe("getCoupleIncomeStep", () => {
+    it("sem casal devolve null", async () => {
+      await expect(getCoupleIncomeStep(users.userA, TEST_MONTH)).resolves.toBeNull();
+    });
+
+    it("devolve a renda do mês e do mês anterior de cada pessoa, o usuário logado primeiro", async () => {
+      await createCoupleWithInvite(users.userA, users.userB);
+      await createIncomeRow(users.userA, { name: "Salário", amountCents: 900_000 });
+      await createIncomeRow(users.userA, { name: "Extra", amountCents: 50_000 });
+      await createIncomeRow(users.userA, { name: "Outubro A", amountCents: 100, month: "2026-10-01" });
+      await createIncomeRow(users.userB, { name: "Freela", amountCents: 600_000 });
+      await createIncomeRow(users.userB, { name: "Dois meses atrás", amountCents: 1, month: "2026-09-01" });
+
+      const seenByB = await getCoupleIncomeStep(users.userB, TEST_MONTH);
+      expect(seenByB).toEqual([
+        {
+          userId: users.userB,
+          incomes: [{ name: "Freela", amountCents: 600_000 }],
+          previousIncomes: [],
+        },
+        {
+          userId: users.userA,
+          incomes: [
+            { name: "Salário", amountCents: 900_000 },
+            { name: "Extra", amountCents: 50_000 },
+          ],
+          previousIncomes: [{ name: "Outubro A", amountCents: 100 }],
+        },
+      ]);
     });
   });
 });

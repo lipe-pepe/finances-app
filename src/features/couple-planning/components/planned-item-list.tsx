@@ -3,7 +3,7 @@
 // mudam só na tela até a etapa ser salva.
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
 import { CategoryIcon } from "@/components/category-icon";
@@ -51,9 +51,14 @@ export function PlannedItemList({
   // Um item apagado (ou substituído por "copiar") deixa de contar como em edição
   const liveEditing = [...editingKeys].filter((key) => items.some((item) => item.key === key));
   const isEditing = liveEditing.length > 0;
+  // O callback fica numa ref: quem usa a lista costuma passar uma função nova a cada render
+  const onEditingChangeRef = useRef(onEditingChange);
   useEffect(() => {
-    onEditingChange?.(isEditing);
-  }, [isEditing, onEditingChange]);
+    onEditingChangeRef.current = onEditingChange;
+  });
+  useEffect(() => {
+    onEditingChangeRef.current?.(isEditing);
+  }, [isEditing]);
 
   function setEditing(key: string, editing: boolean) {
     setEditingKeys((current) => {

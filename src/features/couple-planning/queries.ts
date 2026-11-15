@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { toDbDate } from "@/lib/calendar";
+import { decimalToCents } from "@/lib/money";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
 import { getDisplayName, getInitials } from "@/lib/initials";
 import { getPreviousPlanningMonth } from "@/lib/planning-month";
@@ -143,4 +144,50 @@ export async function getCouplePlanningStatus(
 ): Promise<CouplePlanningStatus | null> {
   const state = await getCouplePlanningState(userId, month);
   return state ? { month, confirmed: state.confirmed } : null;
+}
+
+export type CoupleIncomeItem = { name: string; amountCents: number };
+
+/** Renda de uma pessoa no mês planejado e no mês anterior (para "Copiar dados anteriores"). */
+export type CouplePersonIncome = {
+  userId: string;
+  incomes: CoupleIncomeItem[];
+  previousIncomes: CoupleIncomeItem[];
+};
+
+/**
+ * Receita das duas pessoas, as mesmas `incomes` do Planejamento individual (FR-016a), em centavos,
+ * na ordem de criação. O usuário logado vem primeiro, como em `getCouplePlanningPeople`.
+ */
+export async function getCoupleIncomeStep(
+  userId: string,
+  month: string,
+): Promise<CouplePersonIncome[] | null> {
+  const context = await getCoupleContext(userId);
+  if (!context) return null;
+  const previousMonth = getPreviousPlanningMonth(month);
+
+  const rows = await prisma.income.findMany({
+    where: {
+      userId: { in: context.memberIds },
+      month: { in: [toDbDate(month), toDbDate(previousMonth)] },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { userId: true, month: true, name: true, amount: true },
+  });
+
+  const currentTime = toDbDate(month).getTime();
+  const ordered = [userId, ...context.memberIds.filter((id) => id !== userId)];
+  return ordered.map((memberId) => {
+    const own = rows.filter((row) => row.userId === memberId);
+    const toItem = (row: (typeof own)[number]): CoupleIncomeItem => ({
+      name: row.name,
+      amountCents: decimalToCents(row.amount),
+    });
+    return {
+      userId: memberId,
+      incomes: own.filter((row) => row.month.getTime() === currentTime).map(toItem),
+      previousIncomes: own.filter((row) => row.month.getTime() !== currentTime).map(toItem),
+    };
+  });
 }
