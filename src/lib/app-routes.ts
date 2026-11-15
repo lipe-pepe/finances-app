@@ -11,6 +11,15 @@ export const HOME_PATH = "/";
 // Rotas com o segmento de idioma, para revalidatePath depois de gravar (feature 008, R11)
 export const PLANNING_ROUTE = "/[lang]/planning";
 export const CONTROL_ROUTE = "/[lang]/control";
+/** Fluxo de planejamento do casal (feature 012): entrada e uma rota por etapa. */
+export const COUPLE_PLANNING_PATH = "/couple-planning";
+export const COUPLE_PLANNING_STEP_PATHS = {
+  income: "/couple-planning/income",
+  expenses: "/couple-planning/expenses",
+  review: "/couple-planning/review",
+} as const;
+/** Rota do fluxo com o segmento de idioma: revalidada com "layout" para atualizar as 3 etapas. */
+export const COUPLE_PLANNING_ROUTE = "/[lang]/couple-planning";
 /** Página Home (feature 009), para revalidar depois de gravar. */
 export const HOME_ROUTE = "/[lang]";
 /** Layout raiz por idioma: revalidá-lo atualiza todas as páginas (ex.: perfil e moeda). */

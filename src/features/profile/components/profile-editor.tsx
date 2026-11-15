@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/features/profile/actions";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
-import { useUnsavedChangesGuard } from "@/features/profile/hooks/use-unsaved-changes-guard";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n } from "@/i18n/i18n-provider";
 import type { ProfileView } from "@/features/profile/queries";
 import {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-import { useUnsavedChangesGuard } from "@/features/profile/hooks/use-unsaved-changes-guard";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 
 function addLink(href: string, attrs: Record<string, string> = {}): HTMLAnchorElement {
   const anchor = document.createElement("a");

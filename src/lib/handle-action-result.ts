@@ -7,6 +7,7 @@ import { LOGIN_PATH } from "@/lib/auth-redirect";
 export const CONNECTION_ERROR_MESSAGE = "errors.connection";
 export const GENERIC_ERROR_MESSAGE = "errors.generic";
 export const INVALID_CREDENTIALS_MESSAGE = "errors.invalidCredentials";
+export const MONTH_CHANGED_MESSAGE = "couplePlanning.errors.monthChanged";
 
 type RouterLike = { push(href: string): void };
 
@@ -27,6 +28,7 @@ export type RunActionOutcome = { ok: boolean; messageKey: string | null };
  * - exceção (ex.: falha de rede) → aviso de conexão
  * - UNAUTHENTICATED (sessão expirada) → redireciona para /login
  * - VALIDATION → repassa os erros por campo
+ * - MONTH_CHANGED → aviso de que o mês mudou (planejamento do casal)
  * - NOT_FOUND / UNKNOWN → mensagem genérica
  */
 export async function runAction<T>(
@@ -59,6 +61,8 @@ export async function runAction<T>(
       return { ok: false, messageKey: null };
     case "INVALID_CREDENTIALS":
       return { ok: false, messageKey: INVALID_CREDENTIALS_MESSAGE };
+    case "MONTH_CHANGED":
+      return { ok: false, messageKey: MONTH_CHANGED_MESSAGE };
     default:
       return { ok: false, messageKey: GENERIC_ERROR_MESSAGE };
   }

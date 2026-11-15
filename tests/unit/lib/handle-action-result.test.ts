@@ -3,6 +3,7 @@ import {
   CONNECTION_ERROR_MESSAGE,
   GENERIC_ERROR_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
+  MONTH_CHANGED_MESSAGE,
   runAction,
 } from "@/lib/handle-action-result";
 
@@ -81,5 +82,13 @@ describe("mensagens como chaves (feature 008, research R7)", () => {
     expect(CONNECTION_ERROR_MESSAGE).toBe("errors.connection");
     expect(GENERIC_ERROR_MESSAGE).toBe("errors.generic");
     expect(INVALID_CREDENTIALS_MESSAGE).toBe("errors.invalidCredentials");
+  });
+
+  it("usa a mensagem do mês que mudou para MONTH_CHANGED", async () => {
+    const result = await runAction(
+      async () => ({ ok: false as const, error: { code: "MONTH_CHANGED" as const } }),
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: false, messageKey: MONTH_CHANGED_MESSAGE });
   });
 });

@@ -7,6 +7,8 @@ export type ActionError =
   | { code: "VALIDATION"; fieldErrors: Record<string, string[]> }
   | { code: "NOT_FOUND" }
   | { code: "INVALID_CREDENTIALS" }
+  // O mês atual mudou com a tela aberta (planejamento do casal, feature 012)
+  | { code: "MONTH_CHANGED" }
   | { code: "UNKNOWN" };
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: ActionError };
