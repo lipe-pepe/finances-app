@@ -1,17 +1,25 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
-import { parseHomeView } from "@/lib/home-view";
+import { parseHomeView, type HomeViewOption } from "@/lib/home-view";
 import { renderWithI18n } from "../../setup/i18n";
 
 // Abas Casal e Individual com painéis (features 009 e 011)
 
-function renderTabs(props: { initialView?: "couple" | "individual" } = {}, locale?: "pt-BR" | "en-US") {
-  return renderWithI18n(
-    <HomeViewTabs {...props} individual={<p>conteúdo individual</p>} couple={<p>conteúdo do casal</p>} />,
-    locale ? { locale } : undefined,
+// O estado da aba fica no HomeShell (feature 014); aqui um pai mínimo faz o mesmo papel
+function Harness({ initialView = "individual" }: { initialView?: HomeViewOption }) {
+  const [view, setView] = useState<HomeViewOption>(initialView);
+  return (
+    <HomeViewTabs view={view} onSelect={setView} leading={<span>controles do mês</span>}>
+      {view === "couple" ? <p>conteúdo do casal</p> : <p>conteúdo individual</p>}
+    </HomeViewTabs>
   );
+}
+
+function renderTabs(props: { initialView?: HomeViewOption } = {}, locale?: "pt-BR" | "en-US") {
+  return renderWithI18n(<Harness {...props} />, locale ? { locale } : undefined);
 }
 
 describe("HomeViewTabs", () => {
@@ -26,6 +34,14 @@ describe("HomeViewTabs", () => {
     const panel = screen.getByRole("tabpanel", { name: "Individual" });
     expect(panel).toHaveTextContent("conteúdo individual");
     expect(screen.queryByText("conteúdo do casal")).not.toBeInTheDocument();
+  });
+
+  it("os controles do mês ficam na mesma linha das abas, antes delas (feature 014)", () => {
+    renderTabs();
+    const controls = screen.getByText("controles do mês");
+    const tablist = screen.getByRole("tablist");
+    expect(controls.parentElement?.parentElement).toBe(tablist.parentElement);
+    expect(controls.compareDocumentPosition(tablist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("tocar em Casal mostra o painel do casal e atualiza o endereço", async () => {

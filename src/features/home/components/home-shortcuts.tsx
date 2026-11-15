@@ -3,12 +3,24 @@ import Link from "next/link";
 import { getI18n } from "@/i18n/dictionaries";
 import { CONTROL_PATH, PLANNING_PATH } from "@/lib/app-routes";
 
+type HomeShortcutsProps = {
+  /** `false` esconde "Ver controle completo" (aba Casal, feature 014); padrão: mostra */
+  showControl?: boolean;
+  /** Destino de "Acessar planejamento": o individual por padrão, ou o fluxo do casal */
+  planningHref?: string;
+};
+
 /** Atalhos para Planejamento e Controle no fim da Home (feature 009, FR-004). */
-export async function HomeShortcuts() {
+export async function HomeShortcuts({
+  showControl = true,
+  planningHref = PLANNING_PATH,
+}: HomeShortcutsProps = {}) {
   const { t, localizePath } = await getI18n();
   const links = [
-    { href: PLANNING_PATH, label: t("home.shortcuts.planning"), Icon: PieChart },
-    { href: CONTROL_PATH, label: t("home.shortcuts.control"), Icon: ChartLine },
+    { href: planningHref, label: t("home.shortcuts.planning"), Icon: PieChart },
+    ...(showControl
+      ? [{ href: CONTROL_PATH, label: t("home.shortcuts.control"), Icon: ChartLine }]
+      : []),
   ];
   return (
     <nav aria-label={t("home.shortcutsLabel")} className="grid grid-cols-1 gap-4 tablet:grid-cols-2">

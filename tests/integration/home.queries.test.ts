@@ -1,6 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createActualExpenseRow,
+  createCoupleWithInvite,
+  createCouplePlanningRow,
   createIncomeRow,
   createTestUsers,
   getAnyCategory,
@@ -90,5 +92,24 @@ describe("getHomeMonths (T021)", () => {
       "2026-10-01",
       "2026-09-01",
     ]);
+  });
+
+  it("começa no menor entre o primeiro mês com renda e o primeiro planejamento confirmado do casal (feature 014)", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    await createIncomeRow(users.userA, { name: "Setembro", amountCents: 100, month: "2026-09-01" });
+    // O planejamento do casal em julho, confirmado, vem antes; o de agosto sem confirmar não conta
+    await createCouplePlanningRow(coupleId, "2026-07-01", { confirmed: true });
+    await createCouplePlanningRow(coupleId, "2026-06-01", { incomeSaved: true });
+    const months = await getHomeMonths(users.userA, TODAY);
+    expect(months.at(0)).toBe("2026-11-01");
+    expect(months.at(-1)).toBe("2026-07-01");
+    // O parceiro, sem renda própria, vê a mesma lista pelo planejamento do casal
+    await expect(getHomeMonths(users.userB, TODAY)).resolves.toEqual(months);
+  });
+
+  it("só o casal planejou: a lista parte do primeiro planejamento dele", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    await createCouplePlanningRow(coupleId, "2026-10-01", { confirmed: true });
+    await expect(getHomeMonths(users.userA, TODAY)).resolves.toEqual(["2026-11-01", "2026-10-01"]);
   });
 });

@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createCoupleWithInvite,
+  createCouplePlanningRow,
   createIncomeRow,
   createTestUsers,
   freezeTestClock,
@@ -37,11 +39,34 @@ describe("loadHomeMonth", () => {
     const result = await loadHomeMonth("2026-09-01");
     expect(result).toMatchObject({
       ok: true,
-      data: { month: "2026-09-01", status: "closed", limits: { revenueCents: 300000 } },
+      data: {
+        individual: { month: "2026-09-01", status: "closed", limits: { revenueCents: 300000 } },
+        couple: null,
+      },
     });
     await expect(loadHomeMonth("2026-10-01")).resolves.toMatchObject({
       ok: true,
-      data: { status: "closedUnplanned" },
+      data: { individual: { status: "closedUnplanned" } },
+    });
+  });
+
+  it("com casal, devolve também a aba Casal do mês (feature 014)", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    await createCouplePlanningRow(coupleId, "2026-09-01", { confirmed: true });
+    const result = await loadHomeMonth("2026-09-01");
+    expect(result).toMatchObject({
+      ok: true,
+      data: { couple: { month: "2026-09-01", status: "closed" } },
+    });
+  });
+
+  it("um mês só do casal também é aceito para quem não tem renda nele", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    await createCouplePlanningRow(coupleId, "2026-07-01", { confirmed: true });
+    mockAuthenticatedUser(users.userB);
+    await expect(loadHomeMonth("2026-07-01")).resolves.toMatchObject({
+      ok: true,
+      data: { couple: { status: "closed" } },
     });
   });
 

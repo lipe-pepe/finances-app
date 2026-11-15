@@ -1,0 +1,220 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("recharts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("recharts")>();
+  return {
+    ...actual,
+    ComposedChart: ({ children }: { children: ReactNode }) => <div data-testid="chart">{children}</div>,
+    Area: () => null,
+    Line: () => null,
+    ReferenceLine: () => null,
+    ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+    CartesianGrid: () => null,
+    XAxis: () => null,
+    YAxis: () => null,
+    Tooltip: () => null,
+  };
+});
+
+const loadHomeMonth = vi.fn();
+vi.mock("@/features/home/actions", () => ({
+  loadHomeMonth: (...args: unknown[]) => loadHomeMonth(...args),
+}));
+vi.mock("@/features/couple/actions", () => ({ createPartnerInvite: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
+}));
+
+import { ToastProvider } from "@/components/toast";
+import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
+import { HomeShell } from "@/features/home/components/home-shell";
+import type { HomeMonthBundle, HomeMonthData, HomeMonthStatus } from "@/features/home/queries";
+import { renderWithI18n } from "../../setup/i18n";
+
+// Topo da Home (feature 014): o mês e o selo FECHADO valem para as duas abas
+
+const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Moradia" }];
+const COUPLE = {
+  me: { displayName: "Ana Lima", firstName: "Ana", color: "pink" as const, initials: "AL", avatarUrl: null },
+  partner: { displayName: "Bruno Reis", firstName: "Bruno", color: "green" as const, initials: "BR", avatarUrl: null },
+};
+const LIMITS = {
+  revenueCents: 1000000,
+  presentPercentage: 70,
+  partPercentages: { essentials: 65, free: 5 },
+  presentLimitCents: 700000,
+  partLimitCents: { essentials: 650000, free: 50000 },
+};
+
+function individualData(month: string, status: HomeMonthStatus, spentCents = 100000): HomeMonthData {
+  return {
+    month,
+    status,
+    limits: { ...LIMITS, month, hasPlanning: status === "open" || status === "closed" },
+    actualExpenses: [
+      { id: `${month}-1`, name: "Mercado", amountCents: spentCents, categoryId: CATEGORIES[0].id, categoryName: "Moradia", spentOn: month.replace("-01", "-05"), part: "essentials" },
+    ],
+  };
+}
+
+function coupleData(month: string, status: HomeMonthStatus): CoupleHomeMonthData {
+  const planned = status === "open" || status === "closed";
+  return {
+    month,
+    status,
+    people: [
+      { userId: "a", firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: planned ? 600_000 : 0 },
+      { userId: "b", firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: planned ? 400_000 : 0 },
+    ],
+    togetherLimitCents: planned ? 1_000_000 : 0,
+    expenses: planned ? [{ userId: "a", amountCents: 700_000, spentOn: month.replace("-01", "-05"), part: "essentials" }] : [],
+  };
+}
+
+function bundle(month: string, status: HomeMonthStatus): HomeMonthBundle {
+  return { individual: individualData(month, status), couple: coupleData(month, status) };
+}
+
+function renderShell(
+  options: { initialView?: "couple" | "individual"; current?: HomeMonthBundle; couple?: typeof COUPLE | null } = {},
+) {
+  const { initialView = "individual", current = bundle("2026-11-01", "open"), couple = COUPLE } = options;
+  return renderWithI18n(
+    <ToastProvider>
+    <HomeShell
+      initialView={initialView}
+      today="2026-11-13"
+      currentMonth="2026-11-01"
+      months={["2026-11-01", "2026-10-01", "2026-09-01"]}
+      current={current}
+      couple={couple}
+      categories={CATEGORIES}
+      individualShortcuts={<nav aria-label="atalhos individuais" />}
+      coupleShortcuts={<nav aria-label="atalhos do casal" />}
+    />
+    </ToastProvider>,
+  );
+}
+
+async function chooseMonth(name: string) {
+  await userEvent.click(screen.getByRole("combobox", { name: "Mês" }));
+  await userEvent.click(await screen.findByRole("option", { name }));
+}
+
+beforeEach(() => {
+  loadHomeMonth.mockReset();
+  window.history.replaceState(null, "", "/pt-BR");
+});
+
+describe("HomeShell — linha do topo", () => {
+  it("o select do mês fica na mesma linha das abas, antes delas", () => {
+    renderShell();
+    const select = screen.getByRole("combobox", { name: "Mês" });
+    const tablist = screen.getByRole("tablist");
+    expect(select.closest("div.flex.flex-wrap.justify-between")).toBe(tablist.parentElement);
+    expect(select.compareDocumentPosition(tablist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(select).toHaveTextContent("Novembro de 2026");
+    expect(screen.queryByText("FECHADO")).not.toBeInTheDocument();
+  });
+
+  it("o tabpanel é nomeado pela aba e o conteúdo muda ao trocar de aba", async () => {
+    renderShell();
+    expect(screen.getByRole("tabpanel", { name: "Individual" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "atalhos individuais" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("tabpanel", { name: "Casal" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Gastos do casal no mês" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "atalhos do casal" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "atalhos individuais" })).not.toBeInTheDocument();
+  });
+
+  it("sem casal, a aba Casal mostra o convite e nenhum atalho do casal", async () => {
+    renderShell({ initialView: "couple", couple: null, current: { individual: individualData("2026-11-01", "open"), couple: null } });
+    expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "atalhos do casal" })).not.toBeInTheDocument();
+  });
+});
+
+describe("HomeShell — troca de mês nas duas abas", () => {
+  it("busca o mês fechado uma vez só, mostra FECHADO e mantém o mês ao trocar de aba", async () => {
+    loadHomeMonth.mockResolvedValue({ ok: true, data: bundle("2026-10-01", "closed") });
+    renderShell();
+    await chooseMonth("Outubro de 2026");
+    expect(loadHomeMonth).toHaveBeenCalledWith("2026-10-01");
+    expect(await screen.findByText("FECHADO")).toBeInTheDocument();
+    expect(
+      screen.getByText("Este mês está fechado. Os gastos são registrados só no mês atual."),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Outubro de 2026");
+    expect(screen.getByText("FECHADO")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Gastos do casal no mês" })).toBeInTheDocument();
+    expect(loadHomeMonth).toHaveBeenCalledTimes(1);
+  });
+
+  it("volta ao mês atual pelo botão, sem nova busca", async () => {
+    loadHomeMonth.mockResolvedValue({ ok: true, data: bundle("2026-10-01", "closed") });
+    renderShell();
+    await chooseMonth("Outubro de 2026");
+    await userEvent.click(await screen.findByRole("button", { name: "Ir para Novembro de 2026" }));
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+    expect(screen.queryByText("FECHADO")).not.toBeInTheDocument();
+    expect(loadHomeMonth).toHaveBeenCalledTimes(1);
+  });
+
+  it("trocar de mês limpa o filtro da parte", async () => {
+    loadHomeMonth.mockResolvedValue({ ok: true, data: bundle("2026-10-01", "closed") });
+    renderShell();
+    const group = screen.getByRole("group", { name: "Partes do Momento Presente" });
+    await userEvent.click(within(group).getByRole("button", { name: /^Livre,/ }));
+    await chooseMonth("Outubro de 2026");
+    await screen.findByText("FECHADO");
+    for (const button of within(
+      screen.getByRole("group", { name: "Partes do Momento Presente" }),
+    ).getAllByRole("button")) {
+      expect(button).toHaveAttribute("aria-pressed", "false");
+    }
+  });
+
+  it("trocar de mês ou de aba limpa o filtro de pessoa do casal", async () => {
+    loadHomeMonth.mockResolvedValue({ ok: true, data: bundle("2026-10-01", "closed") });
+    renderShell({ initialView: "couple" });
+    await userEvent.click(screen.getByRole("button", { name: /^Bruno,/ }));
+    expect(screen.getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "true");
+    await chooseMonth("Outubro de 2026");
+    await screen.findByText("FECHADO");
+    expect(screen.getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(screen.getByRole("button", { name: /^Bruno,/ }));
+    await userEvent.click(screen.getByRole("tab", { name: "Individual" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("falha ao buscar: avisa com role=alert e mantém o mês anterior", async () => {
+    loadHomeMonth.mockResolvedValue({ ok: false, error: { code: "UNKNOWN" } });
+    renderShell();
+    await chooseMonth("Outubro de 2026");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível concluir a operação. Tente novamente.",
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026"),
+    );
+  });
+});
+
+describe("HomeShell — setas do teclado", () => {
+  it("as setas trocam de aba e mantêm o mês", async () => {
+    renderShell();
+    screen.getByRole("tab", { name: "Individual" }).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("tab", { name: "Casal" })).toHaveFocus();
+    expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+  });
+});

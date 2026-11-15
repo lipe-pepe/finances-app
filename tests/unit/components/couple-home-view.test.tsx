@@ -89,3 +89,44 @@ describe("CoupleHomeView — registro do gasto do casal (US3)", () => {
     expect(screen.queryByRole("button", { name: "Registrar gasto do casal" })).not.toBeInTheDocument();
   });
 });
+
+describe("CoupleHomeView — estados do mês (US4)", () => {
+  const onGoToCurrent = vi.fn();
+
+  function renderState(status: CoupleHomeMonthData["status"], month = "2026-10-01") {
+    return renderWithI18n(
+      <CoupleHomeView
+        data={makeData({ status, month })}
+        today="2026-11-13"
+        categories={CATEGORIES}
+        currentMonth="2026-11-01"
+        onGoToCurrent={onGoToCurrent}
+      />,
+    );
+  }
+
+  it("mês fechado: avisos, painel e 'Ir para <mês atual>', sem formulário nem botão fixo", async () => {
+    renderState("closed");
+    expect(screen.getByRole("status")).toHaveTextContent("Bruno gastou");
+    expect(screen.getByRole("group", { name: "Pessoas do casal" })).toBeInTheDocument();
+    expect(screen.getByText("Este mês está fechado. Os gastos são registrados só no mês atual.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome do gasto")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Registrar gasto do casal" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ir para Novembro de 2026" }));
+    expect(onGoToCurrent).toHaveBeenCalledTimes(1);
+  });
+
+  it("mês atual sem planejamento: 'Faça o planejamento de <mês>' e Planejar para o fluxo do casal", () => {
+    renderState("unplanned", "2026-11-01");
+    expect(screen.getByRole("heading", { name: "Faça o planejamento de novembro" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute("href", "/pt-BR/couple-planning");
+    expect(screen.queryByRole("group", { name: "Pessoas do casal" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome do gasto")).not.toBeInTheDocument();
+  });
+
+  it("mês fechado nunca planejado: só o aviso, sem botão Planejar", () => {
+    renderState("closedUnplanned");
+    expect(screen.getByRole("status")).toHaveTextContent("Este mês não foi planejado.");
+    expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
+  });
+});

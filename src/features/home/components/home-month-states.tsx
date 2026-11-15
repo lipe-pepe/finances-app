@@ -31,8 +31,11 @@ export function ClosedMonthNotice({
   );
 }
 
-/** Mês atual sem planejamento: convite a planejar, com o botão Planejar (FR-019). */
-export function UnplannedMonthCard({ month }: { month: string }) {
+/**
+ * Mês atual sem planejamento: convite a planejar, com o botão Planejar (FR-019). `href` é o fluxo
+ * de planejamento: o individual por padrão, ou o do casal na aba Casal (feature 014).
+ */
+export function UnplannedMonthCard({ month, href = PLANNING_PATH }: { month: string; href?: string }) {
   const { t, locale } = useI18n();
   const localizedPath = useLocalizedPath();
   return (
@@ -50,7 +53,7 @@ export function UnplannedMonthCard({ month }: { month: string }) {
         {t("planning.planMonth", { month: monthInSentence(month, locale) })}
       </h2>
       <Button asChild className="min-w-40">
-        <Link href={localizedPath(PLANNING_PATH)}>{t("home.planButton")}</Link>
+        <Link href={localizedPath(href)}>{t("home.planButton")}</Link>
       </Button>
     </section>
   );

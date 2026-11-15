@@ -3,7 +3,6 @@
 
 import { HeartHandshake } from "lucide-react";
 import { CoupleHeader } from "@/features/couple/components/couple-header";
-import { CouplePlanningCard } from "@/features/couple/components/couple-planning-card";
 import { CoupleHomeView } from "@/features/couple-home/components/couple-home-view";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { InviteButton } from "@/features/couple/components/invite-button";
@@ -20,19 +19,34 @@ type CouplePanelProps = {
   today?: string;
   /** Categorias do formulário de gasto do casal */
   categories?: CategoryOption[];
+  /** Mês atual, "YYYY-MM-01", para o aviso de mês fechado */
+  currentMonth?: string;
+  /** Volta ao mês atual (botão do aviso de mês fechado) */
+  onGoToCurrent?: () => void;
 };
 
 /** Painel da aba Casal (feature 011, contracts/ui.md). */
-export function CouplePanel({ couple = null, home = null, today = "", categories = [] }: CouplePanelProps) {
+export function CouplePanel({
+  couple = null,
+  home = null,
+  today = "",
+  categories = [],
+  currentMonth = "",
+  onGoToCurrent = () => undefined,
+}: CouplePanelProps) {
   if (!couple) return <NoPartnerCard />;
-  // Com casal: o cabeçalho e o painel do mês (feature 014). Sem planejamento confirmado, continua
-  // o convite a planejar (feature 012, FR-002)
+  // Com casal: o cabeçalho e o conteúdo do mês, conforme o estado dele (feature 014)
   return (
     <div className="flex flex-col gap-6">
       <CoupleHeader couple={couple} />
-      {home && home.status !== "unplanned" && <CoupleHomeView data={home} today={today} categories={categories} />}
-      {home && home.status === "unplanned" && (
-        <CouplePlanningCard planning={{ month: home.month, confirmed: false }} />
+      {home && (
+        <CoupleHomeView
+          data={home}
+          today={today}
+          categories={categories}
+          currentMonth={currentMonth}
+          onGoToCurrent={onGoToCurrent}
+        />
       )}
     </div>
   );

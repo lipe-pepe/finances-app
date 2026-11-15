@@ -1,10 +1,10 @@
 "use client";
-// Client Component: guarda a aba selecionada, troca com as setas do teclado (padrão de abas) e
-// reflete a aba no endereço sem recarregar a página.
+// Client Component: troca as abas com as setas do teclado (padrão de abas) e reflete a aba no
+// endereço sem recarregar a página. O estado da aba fica no HomeShell (feature 014).
 
 import { cn } from "cn";
 import { Heart, User, type LucideIcon } from "lucide-react";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useI18n } from "@/i18n/i18n-provider";
 import { HOME_VIEWS as VIEWS, VIEW_PARAM, type HomeViewOption } from "@/lib/home-view";
 
@@ -12,9 +12,12 @@ import { HOME_VIEWS as VIEWS, VIEW_PARAM, type HomeViewOption } from "@/lib/home
 const ICONS: Record<HomeViewOption, LucideIcon> = { couple: Heart, individual: User };
 
 type HomeViewTabsProps = {
-  initialView?: HomeViewOption;
-  individual: ReactNode;
-  couple: ReactNode;
+  view: HomeViewOption;
+  onSelect: (view: HomeViewOption) => void;
+  /** Controles do mês, à esquerda das abas na mesma linha (feature 014) */
+  leading?: ReactNode;
+  /** Conteúdo do painel da aba selecionada */
+  children: ReactNode;
 };
 
 /** Atualiza `?view=` mantendo o caminho localizado e os demais parâmetros. */
@@ -26,20 +29,19 @@ function syncAddress(view: HomeViewOption) {
 }
 
 /**
- * Abas Casal e Individual da Home (features 009 e 011), com ícones de coração e pessoa: cada aba controla um painel; só o painel ativo
- * é renderizado. Individual é a aba padrão.
+ * Abas Casal e Individual da Home (features 009 e 011), com ícones de coração e pessoa: a lista de
+ * abas fica na mesma linha dos controles do mês e o painel da aba selecionada logo abaixo.
  */
-export function HomeViewTabs({ initialView = "individual", individual, couple }: HomeViewTabsProps) {
+export function HomeViewTabs({ view, onSelect, leading, children }: HomeViewTabsProps) {
   const { t } = useI18n();
   const baseId = useId();
-  const [view, setView] = useState<HomeViewOption>(initialView);
   const refs = useRef<Record<HomeViewOption, HTMLButtonElement | null>>({
     couple: null,
     individual: null,
   });
 
   function select(next: HomeViewOption) {
-    setView(next);
+    onSelect(next);
     syncAddress(next);
   }
 
@@ -56,8 +58,9 @@ export function HomeViewTabs({ initialView = "individual", individual, couple }:
   const panelId = (option: HomeViewOption) => `${baseId}-panel-${option}`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">{leading}</div>
         <div
           role="tablist"
           aria-label={t("home.tabsLabel")}
@@ -95,7 +98,7 @@ export function HomeViewTabs({ initialView = "individual", individual, couple }:
         </div>
       </div>
       <div role="tabpanel" id={panelId(view)} aria-labelledby={tabId(view)} className="flex flex-col gap-10">
-        {view === "couple" ? couple : individual}
+        {children}
       </div>
     </div>
   );
