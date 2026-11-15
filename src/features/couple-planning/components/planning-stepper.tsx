@@ -19,7 +19,8 @@ type PlanningStepperProps = {
 
 /**
  * Indicador de etapas (feature 012, FR-004): a atual com contorno da marca e número, as já
- * abertas com check e link, as futuras em cinza e sem link.
+ * abertas com check e link, as futuras em cinza e sem link. Círculos pequenos (size-8) e de fundo
+ * opaco, com a linha numa camada abaixo (feature 013, FR-014).
  */
 export async function PlanningStepper({ state, current }: PlanningStepperProps) {
   const { t, localizePath } = await getI18n();
@@ -36,7 +37,7 @@ export async function PlanningStepper({ state, current }: PlanningStepperProps) 
               <StepBadge status={status} number={index + 1} />
               <span
                 className={cn(
-                  "text-center text-xs font-medium tablet:text-sm",
+                  "text-center text-xs font-medium",
                   status === "upcoming" ? "text-muted-foreground" : "text-foreground",
                 )}
               >
@@ -56,7 +57,7 @@ export async function PlanningStepper({ state, current }: PlanningStepperProps) 
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute top-5 right-1/2 h-0.5 w-full -translate-y-1/2",
+                    "absolute top-4 right-1/2 z-0 h-0.5 w-full -translate-y-1/2",
                     index <= currentIndex ? "bg-primary" : "bg-border",
                   )}
                 />
@@ -64,12 +65,12 @@ export async function PlanningStepper({ state, current }: PlanningStepperProps) 
               {status === "done" ? (
                 <Link
                   href={localizePath(COUPLE_PLANNING_STEP_PATHS[step])}
-                  className="relative flex min-h-11 flex-col items-center gap-1.5 rounded-lg"
+                  className="relative z-10 flex min-h-11 flex-col items-center gap-1.5 rounded-lg"
                 >
                   {content}
                 </Link>
               ) : (
-                <div className="relative flex min-h-11 flex-col items-center gap-1.5">{content}</div>
+                <div className="relative z-10 flex min-h-11 flex-col items-center gap-1.5">{content}</div>
               )}
             </li>
           );
@@ -84,13 +85,13 @@ function StepBadge({ status, number }: { status: StepStatus; number: number }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex size-10 items-center justify-center rounded-full text-sm font-semibold",
-        status === "current" && "border-2 border-primary bg-background text-primary",
+        "flex size-8 items-center justify-center rounded-full text-xs font-semibold",
+        status === "current" && "border-2 border-primary bg-brand-soft text-primary",
         status === "done" && "bg-primary text-primary-foreground",
         status === "upcoming" && "bg-muted text-muted-foreground",
       )}
     >
-      {status === "done" ? <Check className="size-5" strokeWidth={2.5} /> : number}
+      {status === "done" ? <Check className="size-4" strokeWidth={2.5} /> : number}
     </span>
   );
 }

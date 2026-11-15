@@ -56,6 +56,44 @@ describe("PlanningStepper", () => {
   });
 });
 
+describe("PlanningStepper — visual (feature 013, FR-014)", () => {
+  it("círculos de size-8 com fundo opaco em todos os estados, nunca bg-background", async () => {
+    const state = { incomeSaved: true, expensesSaved: false, confirmed: false };
+    const { container } = render(await resolveServer(<PlanningStepper state={state} current="expenses" />));
+    const badges = container.querySelectorAll("li span[aria-hidden='true'].rounded-full");
+    expect(badges).toHaveLength(3);
+    for (const badge of badges) {
+      expect(badge).toHaveClass("size-8");
+      expect(badge).not.toHaveClass("bg-background");
+    }
+    expect(badges[0]).toHaveClass("bg-primary");
+    expect(badges[1]).toHaveClass("bg-brand-soft", "border-primary");
+    expect(badges[2]).toHaveClass("bg-muted");
+  });
+
+  it("a linha fica numa camada abaixo (z-0, top-4) e o conteúdo da etapa acima (z-10)", async () => {
+    const { container } = render(await resolveServer(<PlanningStepper state={NOTHING} current="income" />));
+    const lines = container.querySelectorAll("li > span.h-0\\.5");
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toHaveClass("z-0", "top-4");
+    for (const item of screen.getAllByRole("listitem")) {
+      expect(item.querySelector(".z-10")).not.toBeNull();
+    }
+  });
+
+  it("o rótulo usa text-xs em todas as larguras e os estados seguem distinguíveis sem cor", async () => {
+    const state = { incomeSaved: true, expensesSaved: false, confirmed: false };
+    render(await resolveServer(<PlanningStepper state={state} current="expenses" />));
+    const label = screen.getByText("Receita");
+    expect(label).toHaveClass("text-xs");
+    expect(label.className).not.toContain("tablet:text-sm");
+    const items = screen.getAllByRole("listitem");
+    expect(items[0].querySelector("svg")).not.toBeNull();
+    expect(items[1]).toHaveAttribute("aria-current", "step");
+    expect(items[1]).toHaveTextContent("2");
+  });
+});
+
 describe("PlanningTitle", () => {
   it("mostra 'Planejamento de <mês>' com o mês em minúscula", async () => {
     render(await resolveServer(<PlanningTitle month="2026-12-01" />));

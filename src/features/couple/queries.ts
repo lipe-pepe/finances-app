@@ -3,15 +3,20 @@ import { cache } from "react";
 import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { getProfile } from "@/features/profile/queries";
-import { getDisplayName, getInitials } from "@/lib/initials";
+import { getDisplayName, getFirstNameOrEmail, getInitials } from "@/lib/initials";
+import { DEFAULT_USER_COLOR, type UserColor } from "@/lib/user-color";
 import { prisma } from "@/lib/prisma";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Pessoa do casal como aparece na aba Casal (mesmas regras do perfil, feature 005). */
 export type CouplePerson = {
   displayName: string;
+  /** Só o primeiro nome, ou o email sem nome (feature 013, FR-012) */
+  firstName: string;
   initials: string;
   avatarUrl: string | null;
+  /** Cor da pessoa (feature 013) */
+  color: UserColor;
 };
 
 /** Casal do usuário logado: ele mesmo e o parceiro (feature 011, research R6). */
@@ -46,11 +51,19 @@ export const getCouple = cache(async (userId: string): Promise<CoupleView | null
     : null;
 
   return {
-    me: { displayName: me.displayName, initials: me.initials, avatarUrl: me.avatarUrl },
+    me: {
+      displayName: me.displayName,
+      firstName: getFirstNameOrEmail(me),
+      initials: me.initials,
+      avatarUrl: me.avatarUrl,
+      color: me.color,
+    },
     partner: {
       displayName: getDisplayName(names),
+      firstName: getFirstNameOrEmail(names),
       initials: getInitials(names),
       avatarUrl: partnerAvatarUrl,
+      color: partnerProfile?.color ?? DEFAULT_USER_COLOR,
     },
   };
 });

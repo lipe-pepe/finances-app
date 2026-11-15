@@ -7,8 +7,8 @@ import { renderWithI18n } from "../../setup/i18n";
 // Cabeçalho do casal: avatares sobrepostos e "Fulano e Ciclano" (feature 011, US3)
 
 const COUPLE: CoupleView = {
-  me: { displayName: "Ana", initials: "A", avatarUrl: null },
-  partner: { displayName: "Bruno", initials: "B", avatarUrl: "https://example.com/b.png" },
+  me: { displayName: "Ana", firstName: "Ana", color: "orange", initials: "A", avatarUrl: null },
+  partner: { displayName: "Bruno", firstName: "Bruno", color: "cyan", initials: "B", avatarUrl: "https://example.com/b.png" },
 };
 
 describe("CoupleHeader", () => {
@@ -25,6 +25,32 @@ describe("CoupleHeader", () => {
     renderWithI18n(<CoupleHeader couple={COUPLE} />);
     expect(screen.getByText("Ana e Bruno")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Ana e Bruno" })).toBeInTheDocument();
+  });
+
+  it("mostra só o primeiro nome e o aria-label também (feature 013, FR-012)", () => {
+    const couple: CoupleView = {
+      me: { displayName: "Michael Kyle", firstName: "Michael", color: "orange", initials: "MK", avatarUrl: null },
+      partner: { displayName: "Jay Kyle", firstName: "Jay", color: "cyan", initials: "JK", avatarUrl: null },
+    };
+    renderWithI18n(<CoupleHeader couple={couple} />);
+    expect(screen.getByText("Michael e Jay")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Michael e Jay" })).toBeInTheDocument();
+  });
+
+  it("sem nome, usa o email como nome", () => {
+    const couple: CoupleView = {
+      me: { displayName: "a@x.com", firstName: "a@x.com", color: "orange", initials: "A", avatarUrl: null },
+      partner: { displayName: "Jay Kyle", firstName: "Jay", color: "cyan", initials: "JK", avatarUrl: null },
+    };
+    renderWithI18n(<CoupleHeader couple={couple} />);
+    expect(screen.getByText("a@x.com e Jay")).toBeInTheDocument();
+  });
+
+  it("cada avatar usa a cor da pessoa", () => {
+    renderWithI18n(<CoupleHeader couple={COUPLE} />);
+    const avatars = screen.getAllByTestId("user-avatar");
+    expect(avatars[0]).toHaveClass("ring-user-orange");
+    expect(avatars[1]).toHaveClass("ring-user-cyan");
   });
 
   it("em inglês", () => {

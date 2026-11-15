@@ -94,8 +94,8 @@ describe("CouplePanel sem casal", () => {
 
 describe("CouplePanel com casal (US3)", () => {
   const couple = {
-    me: { displayName: "Ana", initials: "A", avatarUrl: null },
-    partner: { displayName: "Bruno", initials: "B", avatarUrl: null },
+    me: { displayName: "Ana", firstName: "Ana", color: "orange" as const, initials: "A", avatarUrl: null },
+    partner: { displayName: "Bruno", firstName: "Bruno", color: "cyan" as const, initials: "B", avatarUrl: null },
   };
 
   it("mostra só o casal: sem aviso nem botão de convite", () => {

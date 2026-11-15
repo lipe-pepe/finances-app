@@ -11,8 +11,8 @@ import { renderWithI18n } from "../../setup/i18n";
 // Bloco do planejamento do casal na aba Casal (feature 012, FR-002)
 
 const couple = {
-  me: { displayName: "Ana Lima", initials: "AL", avatarUrl: null },
-  partner: { displayName: "Bruno Reis", initials: "BR", avatarUrl: null },
+  me: { displayName: "Ana Lima", firstName: "Ana", color: "orange" as const, initials: "AL", avatarUrl: null },
+  partner: { displayName: "Bruno Reis", firstName: "Bruno", color: "cyan" as const, initials: "BR", avatarUrl: null },
 };
 
 describe("CouplePlanningCard (dentro do CouplePanel)", () => {
@@ -56,7 +56,7 @@ describe("CouplePlanningCard (dentro do CouplePanel)", () => {
 
   it("sem o status do planejamento só mostra o cabeçalho do casal", () => {
     render(<CouplePanel couple={couple} />);
-    expect(screen.getByText("Ana Lima e Bruno Reis")).toBeInTheDocument();
+    expect(screen.getByText("Ana e Bruno")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
   });
 });

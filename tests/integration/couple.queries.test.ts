@@ -42,8 +42,14 @@ describe("getCouple", () => {
     await createCoupleRows(users.userA, users.userB);
 
     const couple = await getCouple(users.userA);
-    expect(couple?.me).toMatchObject({ displayName: "Ana Lima", initials: "AL", avatarUrl: null });
-    expect(couple?.partner).toMatchObject({ displayName: "Bruno Reis", initials: "BR" });
+    expect(couple?.me).toMatchObject({
+      displayName: "Ana Lima",
+      firstName: "Ana",
+      color: "blue",
+      initials: "AL",
+      avatarUrl: null,
+    });
+    expect(couple?.partner).toMatchObject({ displayName: "Bruno Reis", firstName: "Bruno", initials: "BR" });
     expect(couple?.partner.avatarUrl).toContain("/storage/v1/object/sign/avatars/");
   });
 
@@ -51,6 +57,7 @@ describe("getCouple", () => {
     await createCoupleRows(users.userA, users.userB);
     const couple = await getCouple(users.userA);
     expect(couple?.partner.displayName).toBe(TEST_USERS.b);
+    expect(couple?.partner.firstName).toBe(TEST_USERS.b);
     expect(couple?.me.displayName).toBe(TEST_USERS.a);
   });
 
