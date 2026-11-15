@@ -138,9 +138,9 @@ do tema em `src/app/globals.css`. O casal e a Home do casal estão em
 
 O que foi construído difere do design nestes pontos (spec `specs/012-couple-new-planning`):
 
-- **Cor das pessoas**: até a feature da cor, avatares, trechos da barra de proporção e faixas dos
-  cards da Revisão usam dois **cinzas** distintos (contraste ≥ 3:1 entre si e com o fundo, nos dois
-  temas); o nome de cada pessoa está sempre escrito.
+- **Cor das pessoas**: substituída pela feature 013 (`specs/013-user-colors`): avatares, trechos da
+  barra de proporção e faixas dos cards da Revisão usam a cor que cada pessoa escolhe no perfil
+  (11 tokens `--user-*`); o nome de cada pessoa está sempre escrito. Eram dois cinzas até então.
 - **Sem listas do casal**: os botões "Pendências", "Lista de desejos" e "Metas do casal" e a janela
   de escolha não existem nesta versão; os itens são digitados em cada etapa.
 - **Botão Voltar do navegador**: não é interceptado pelo aviso de dados não salvos (o App Router não

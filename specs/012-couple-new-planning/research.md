@@ -170,6 +170,9 @@ Decisões técnicas tomadas para o plano. Cada uma cita os requisitos da spec qu
 
 ## R11. Cor das pessoas e outras divergências do design
 
+> **Nota**: a parte dos cinzas provisórios foi substituída pela feature 013 (`specs/013-user-colors`):
+> as cores de pessoa vêm do perfil (`--user-*`) e `person-tone.ts` foi removido.
+
 - **Decision**: até a feature da cor, avatares (contorno), trechos da barra de proporção e faixas
   dos cards da Revisão usam os tokens de cinza já usados pelo avatar (`border-border` /
   `bg-muted-foreground` — os nomes exatos são os do tema em `globals.css`). Os dois trechos da barra

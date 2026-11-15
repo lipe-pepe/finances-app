@@ -177,10 +177,10 @@ escolhe outra antes de aceitar
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T040 Criar `tests/unit/specs/013-user-colors.spec.test.ts`, rastreável à spec (Princípio II), no padrão de `012-couple-new-planning.spec.test.ts`: ordem e quantidade das cores (FR-001/002), padrão `blue` (FR-009), contraste dos tokens (FR-011) e `getFirstNameOrEmail` (FR-012), com os FRs citados nos nomes dos testes
-- [ ] T041 [P] Rodar `tests/unit/design/scan-hardcoded.ts` (ou o teste que o usa) e `grep -rn "avatar-ring\|PERSON_TONE\|PersonTone" src tests`, para garantir que não sobrou valor visual escrito à mão nem referência ao cinza provisório
-- [ ] T042 [P] Atualizar a documentação que cita a cor provisória e o tom 1/2: `docs/design/new-planning/README.md` (se mencionar os cinzas), a research R11 da spec 012, com uma nota "substituída pela 013", e o `README.md` do projeto, se ele listar funcionalidades
-- [ ] T043 Rodar `npx tsc --noEmit`, `npm run lint` e `npx vitest run` (suíte inteira) e seguir a validação manual do [quickstart.md](quickstart.md) em 360 px, nos temas claro e escuro. Registrar no relatório o que não pôde rodar (ex.: integração sem Docker)
+- [X] T040 Criar `tests/unit/specs/013-user-colors.spec.test.ts`, rastreável à spec (Princípio II), no padrão de `012-couple-new-planning.spec.test.ts`: ordem e quantidade das cores (FR-001/002), padrão `blue` (FR-009), contraste dos tokens (FR-011) e `getFirstNameOrEmail` (FR-012), com os FRs citados nos nomes dos testes
+- [X] T041 [P] Rodar `tests/unit/design/scan-hardcoded.ts` (ou o teste que o usa) e `grep -rn "avatar-ring\|PERSON_TONE\|PersonTone" src tests`, para garantir que não sobrou valor visual escrito à mão nem referência ao cinza provisório
+- [X] T042 [P] Atualizar a documentação que cita a cor provisória e o tom 1/2: `docs/design/new-planning/README.md` (se mencionar os cinzas), a research R11 da spec 012, com uma nota "substituída pela 013", e o `README.md` do projeto, se ele listar funcionalidades
+- [X] T043 Rodar `npx tsc --noEmit`, `npm run lint` e `npx vitest run` (suíte inteira) e seguir a validação manual do [quickstart.md](quickstart.md) em 360 px, nos temas claro e escuro. Registrar no relatório o que não pôde rodar (ex.: integração sem Docker)
 
 ---
 

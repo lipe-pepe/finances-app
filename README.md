@@ -32,8 +32,9 @@ o seletor de idioma e o avatar. As duas partes:
   disponível e o uso; o gráfico mostra o gasto acumulado de cada parte com a sua linha de limite.
   A seleção de categoria filtra os gastos, nunca os limites.
 - **Perfil** (`/profile`): no canto direito do cabeçalho, o avatar do usuário (foto ou
-  iniciais, com borda cinza) abre um menu com **Perfil** e **Sair**. Na página de perfil o
-  usuário vê e edita nome, sobrenome e foto (JPG, PNG ou WebP de até 2 MB); o email é exibido
+  iniciais, com o contorno na cor da pessoa) abre um menu com **Perfil** e **Sair**. Na página de perfil o
+  usuário vê e edita nome, sobrenome, **cor** (11 opções, padrão Azul; nunca igual à do parceiro,
+  e quem aceita um convite com a mesma cor de quem convidou escolhe outra antes de aceitar) e foto (JPG, PNG ou WebP de até 2 MB); o email é exibido
   só para leitura. A **moeda** (Real brasileiro, Dólar americano, Dólar canadense, Libra esterlina
   ou Euro; padrão Real) fica num seletor próprio, sempre editável: escolher outra moeda abre um
   aviso de que nada será convertido e, ao confirmar, a troca é salva na hora.
@@ -59,7 +60,7 @@ o seletor de idioma e o avatar. As duas partes:
   não salvos ao sair por um link ou fechar a aba (o botão Voltar do navegador não é interceptado).
   A renda é a mesma do Planejamento individual das duas pessoas: qualquer um dos dois edita a renda
   do outro, e vale o último que salvar. Os gastos e metas do casal não aparecem no Planejamento
-  individual nem no Controle. Até a feature da cor, as pessoas aparecem em dois cinzas.
+  individual nem no Controle. Cada pessoa aparece na cor que escolheu no perfil (feature 013).
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
   escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
   `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
