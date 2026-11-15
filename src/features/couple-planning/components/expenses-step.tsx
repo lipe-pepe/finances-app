@@ -13,9 +13,11 @@ import {
   type GroupName,
 } from "@/features/couple-planning/components/planned-group";
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
+import { UnsavedChangesDialog } from "@/features/couple-planning/components/unsaved-changes-dialog";
 import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
 import { expensesStepSchema } from "@/features/couple-planning/schemas";
 import type { CategoryOption } from "@/features/planning/queries";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
@@ -34,7 +36,8 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
   const [messageKey, setMessageKey] = useState<string | null>(null);
   // Mantém o botão desativado enquanto a Revisão carrega, depois de salvar
   const [saved, setSaved] = useState(false);
-  const [, setEditing] = useState<Record<GroupName, boolean>>({
+  // Um item em edição no próprio item também conta como alteração não salva (FR-011)
+  const [editing, setEditing] = useState<Record<GroupName, boolean>>({
     essentials: false,
     free: false,
     goals: false,
@@ -45,7 +48,7 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
     handleSubmit,
     reset,
     getValues,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm<ExpensesStepValues>({
     defaultValues: {
       essentials: initial.essentials.map((item) => ({ ...item })),
@@ -53,6 +56,10 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
       goals: initial.goals.map((item) => ({ ...item })),
     },
   });
+
+  const { pendingHref, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(
+    !saved && (isDirty || Object.values(editing).some(Boolean)),
+  );
 
   const onEditingChange = (group: GroupName) => (editing: boolean) =>
     setEditing((current) => (current[group] === editing ? current : { ...current, [group]: editing }));
@@ -144,6 +151,7 @@ export function ExpensesStep({ month, initial, categories }: ExpensesStepProps) 
         pending={saved || isSubmitting}
         errorKey={messageKey}
       />
+      <UnsavedChangesDialog open={pendingHref !== null} onStay={cancelDiscard} onLeave={confirmDiscard} />
     </form>
   );
 }

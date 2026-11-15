@@ -14,8 +14,10 @@ import {
   type IncomeStepValues,
 } from "@/features/couple-planning/components/person-income-block";
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
+import { UnsavedChangesDialog } from "@/features/couple-planning/components/unsaved-changes-dialog";
 import type { CouplePersonIncome, CouplePlanningPerson } from "@/features/couple-planning/queries";
 import { incomeStepSchema } from "@/features/couple-planning/schemas";
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
 import { splitCouplePlanning } from "@/lib/couple-split";
@@ -39,14 +41,15 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
   const [messageKey, setMessageKey] = useState<string | null>(null);
   // Mantém o botão desativado enquanto a próxima etapa carrega, depois de salvar
   const [saved, setSaved] = useState(false);
-  const [, setEditing] = useState<boolean[]>([false, false]);
+  // Um ganho em edição no próprio item também conta como alteração não salva (FR-011)
+  const [editing, setEditing] = useState<boolean[]>([false, false]);
 
   const {
     control,
     handleSubmit,
     reset,
     getValues,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isDirty },
   } = useForm<IncomeStepValues>({
     defaultValues: {
       people: people.map((person) => ({
@@ -57,6 +60,10 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
       })),
     },
   });
+
+  const { pendingHref, confirmDiscard, cancelDiscard } = useUnsavedChangesGuard(
+    !saved && (isDirty || editing.some(Boolean)),
+  );
 
   const watched = useWatch({ control, name: "people" });
   const incomeTotals = people.map((_, index) =>
@@ -136,6 +143,7 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
         pending={saved || isSubmitting}
         errorKey={messageKey}
       />
+      <UnsavedChangesDialog open={pendingHref !== null} onStay={cancelDiscard} onLeave={confirmDiscard} />
     </form>
   );
 }

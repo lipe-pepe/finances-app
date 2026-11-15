@@ -162,8 +162,8 @@ recarregar a aba.
 **Independent Test**: em cada etapa, adicionar um item sem salvar e sair pelo cabeçalho, pelo
 indicador de etapas e fechando a aba; sem alterações, nenhum alerta (quickstart 3).
 
-- [ ] T042 [P] [US4] Escrever `tests/unit/components/couple-planning-unsaved.test.tsx`: na Receita e nos Gastos, depois de adicionar (ou com um item em edição) um clique em link interno abre o `UnsavedChangesDialog` ("Sair sem salvar" navega e descarta; "Continuar editando" fica com os dados); `beforeunload` é registrado só com alterações; sem alterações e logo depois de um Salvar bem-sucedido, clicar em link navega sem alerta
-- [ ] T043 [US4] Implementar `src/features/couple-planning/components/unsaved-changes-dialog.tsx` (`"use client"`: `AlertDialog` com `couplePlanning.unsaved.*`) e ligar `useUnsavedChangesGuard(isDirty)` em `income-step.tsx` e `expenses-step.tsx` com `isDirty = formState.isDirty || editando` (via `onEditingChange` do `PlannedItemList`); após sucesso do Salvar, `reset(valoresSalvos)` antes do `router.push` (research R6); até T042 passar
+- [X] T042 [P] [US4] Escrever `tests/unit/components/couple-planning-unsaved.test.tsx`: na Receita e nos Gastos, depois de adicionar (ou com um item em edição) um clique em link interno abre o `UnsavedChangesDialog` ("Sair sem salvar" navega e descarta; "Continuar editando" fica com os dados); `beforeunload` é registrado só com alterações; sem alterações e logo depois de um Salvar bem-sucedido, clicar em link navega sem alerta
+- [X] T043 [US4] Implementar `src/features/couple-planning/components/unsaved-changes-dialog.tsx` (`"use client"`: `AlertDialog` com `couplePlanning.unsaved.*`) e ligar `useUnsavedChangesGuard(isDirty)` em `income-step.tsx` e `expenses-step.tsx` com `isDirty = formState.isDirty || editando` (via `onEditingChange` do `PlannedItemList`); após sucesso do Salvar, `reset(valoresSalvos)` antes do `router.push` (research R6); até T042 passar
 
 **Checkpoint**: aviso de não salvos — quickstart 3.
 
