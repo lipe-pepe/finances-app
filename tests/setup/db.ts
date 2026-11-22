@@ -76,6 +76,8 @@ export async function resetDatabase(): Promise<void> {
     prisma.goal.deleteMany(),
     prisma.income.deleteMany(),
     prisma.allocation.deleteMany(),
+    // Planejamento individual confirmado (feature 015)
+    prisma.personalPlanning.deleteMany(),
   ]);
 }
 
@@ -127,6 +129,28 @@ export const TEST_MONTH_DATE = toDbDate(TEST_MONTH);
 export function freezeTestClock(iso = "2026-11-13T15:00:00Z"): void {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(iso));
+}
+
+/**
+ * Grava o planejamento individual de um mês (feature 015). Por padrão o mês fica confirmado, que é
+ * o que faz o mês contar como planejado; use `stamps` para simular um fluxo em andamento.
+ */
+export async function createPersonalPlanningRow(
+  userId: string,
+  month: string = TEST_MONTH,
+  stamps: { incomeSaved?: boolean; expensesSaved?: boolean; confirmed?: boolean } = { confirmed: true },
+): Promise<void> {
+  const now = new Date();
+  const data = {
+    incomeSavedAt: stamps.incomeSaved || stamps.confirmed ? now : null,
+    expensesSavedAt: stamps.expensesSaved || stamps.confirmed ? now : null,
+    confirmedAt: stamps.confirmed ? now : null,
+  };
+  await prisma.personalPlanning.upsert({
+    where: { userId_month: { userId, month: toDbDate(month) } },
+    create: { userId, month: toDbDate(month), ...data },
+    update: data,
+  });
 }
 
 /** Grava um ganho direto no banco. */

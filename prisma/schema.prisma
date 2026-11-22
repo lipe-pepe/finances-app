@@ -214,6 +214,22 @@ enum CoupleExpenseGroup {
   @@map("couple_expense_group")
 }
 
+// Planejamento individual de um mês (feature 015): carimbos do fluxo e a confirmação.
+// confirmedAt é o que faz o mês contar como planejado no individual; nunca volta a nulo.
+model PersonalPlanning {
+  userId          String    @map("user_id") @db.Uuid
+  // Sempre o dia 1 do mês
+  month           DateTime  @db.Date
+  incomeSavedAt   DateTime? @map("income_saved_at") @db.Timestamptz(6)
+  expensesSavedAt DateTime? @map("expenses_saved_at") @db.Timestamptz(6)
+  confirmedAt     DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([userId, month])
+  @@map("personal_plannings")
+}
+
 // Planejamento do casal em um mês (feature 012); criado no primeiro salvamento da Receita.
 // Os carimbos dizem quais etapas foram salvas; confirmedAt nunca volta a nulo.
 model CouplePlanning {
@@ -235,7 +251,8 @@ model CouplePlanning {
 }
 
 // Gasto planejado do casal (Momento Presente); a categoria é obrigatória e não pode ser apagada
-// enquanto estiver em uso. Não aparece no Planejamento individual nem no Controle (FR-016b).
+// enquanto estiver em uso. Não aparece como item do Planejamento individual: a parte do usuário
+// aparece como "Gastos do Casal", calculada na leitura (feature 015).
 model CoupleExpense {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   couplePlanningId String             @map("couple_planning_id") @db.Uuid
