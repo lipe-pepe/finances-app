@@ -55,6 +55,19 @@ describe("getHomeMonthData", () => {
     expect(data.status).toBe("unplanned");
   });
 
+  it("mês com ganho sem confirmação: unplanned no atual e closedUnplanned no anterior (feature 015)", async () => {
+    await createIncomeRow(users.userA, { name: "Novembro", amountCents: 100000, planned: false });
+    await createIncomeRow(users.userA, { name: "Outubro", amountCents: 100000, month: "2026-10-01", planned: false });
+
+    const current = await getHomeMonthData(users.userA, "2026-11-01", TODAY);
+    expect(current.status).toBe("unplanned");
+    // Os limites continuam calculados pela renda
+    expect(current.limits.revenueCents).toBe(100000);
+
+    const previous = await getHomeMonthData(users.userA, "2026-10-01", TODAY);
+    expect(previous.status).toBe("closedUnplanned");
+  });
+
   it("mês fechado com e sem planejamento (T021)", async () => {
     await createIncomeRow(users.userA, { name: "Setembro", amountCents: 300000, month: "2026-09-01" });
     await createIncomeRow(users.userA, { name: "Novembro", amountCents: 100000 });

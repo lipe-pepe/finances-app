@@ -153,20 +153,34 @@ export async function createPersonalPlanningRow(
   });
 }
 
-/** Grava um ganho direto no banco. */
+/**
+ * Grava um ganho direto no banco. Desde a feature 015, "mês planejado" é o mês confirmado; por isso,
+ * por padrão o mês do ganho também fica confirmado no individual (sem sobrescrever uma linha que já
+ * exista). Passe `planned: false` para semear um ganho num mês ainda não confirmado.
+ */
 export async function createIncomeRow(
   userId: string,
-  row: { name: string; amountCents: number; month?: string },
+  row: { name: string; amountCents: number; month?: string; planned?: boolean },
 ): Promise<{ id: string }> {
-  return prisma.income.create({
+  const month = toDbDate(row.month ?? TEST_MONTH);
+  const income = await prisma.income.create({
     data: {
       userId,
-      month: toDbDate(row.month ?? TEST_MONTH),
+      month,
       name: row.name,
       amount: centsToDecimalString(row.amountCents),
     },
     select: { id: true },
   });
+  if (row.planned !== false) {
+    const now = new Date();
+    await prisma.personalPlanning.upsert({
+      where: { userId_month: { userId, month } },
+      create: { userId, month, incomeSavedAt: now, expensesSavedAt: now, confirmedAt: now },
+      update: {},
+    });
+  }
+  return income;
 }
 
 /** Grava uma meta direto no banco. */

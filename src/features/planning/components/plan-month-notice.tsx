@@ -4,7 +4,8 @@ import { monthInSentence } from "@/lib/planning-month";
 
 /**
  * Aviso de mês sem planejamento (feature 010, FR-007): "Faça o planejamento de <mês>", a mesma
- * mensagem da Home (feature 009), e nada mais — sem botão e sem copiar o mês anterior.
+ * mensagem da Home (feature 009), sem copiar o mês anterior. Desde a feature 015 o botão
+ * "Confirmar planejamento individual" fica ao lado, na página Planejamento.
  */
 export async function PlanMonthNotice({ month }: { month: string }) {
   const { t, locale } = await getI18n();

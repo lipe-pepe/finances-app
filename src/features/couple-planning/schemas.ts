@@ -32,7 +32,7 @@ export const coupleGoalItemSchema = plannedItemSchema.extend({
 });
 
 /** Mês do planejamento: sempre o dia 1 ("YYYY-MM-01"). */
-const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, "validation.idInvalid");
+export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, "validation.idInvalid");
 
 const personIncomeSchema = z.object({
   userId: z.uuid("validation.idInvalid"),

@@ -37,7 +37,7 @@ export type GoalItem = {
 export type PlanningData = {
   /** Mês do planejamento, "YYYY-MM-01" (feature 010) */
   month: string;
-  /** O mês tem ao menos um ganho (feature 010, FR-006) */
+  /** O mês tem o planejamento individual confirmado (feature 015, FR-004) */
   hasPlanning: boolean;
   incomes: IncomeItem[];
   expenses: ExpenseItem[];
@@ -59,7 +59,7 @@ export type PlanningData = {
  */
 export async function getPlanningData(userId: string, month: string): Promise<PlanningData> {
   const monthDate = toDbDate(month);
-  const [incomeRows, expenseRows, goalRows, categoryRows, allocation] = await Promise.all([
+  const [incomeRows, expenseRows, goalRows, categoryRows, allocation, personalPlanning] = await Promise.all([
     prisma.income.findMany({ where: { userId, month: monthDate }, orderBy: { createdAt: "asc" } }),
     prisma.expense.findMany({
       where: { userId, month: monthDate },
@@ -73,6 +73,10 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
     }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
     prisma.allocation.findUnique({ where: { userId_month: { userId, month: monthDate } } }),
+    prisma.personalPlanning.findUnique({
+      where: { userId_month: { userId, month: monthDate } },
+      select: { confirmedAt: true },
+    }),
   ]);
 
   const incomes = incomeRows.map((row) => ({
@@ -102,7 +106,7 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
 
   return {
     month,
-    hasPlanning: incomes.length > 0,
+    hasPlanning: personalPlanning?.confirmedAt != null,
     incomes,
     expenses,
     goals,
@@ -130,19 +134,26 @@ export type MonthLimits = {
   partLimitCents: PartCents;
 };
 
-/** Limites do mês com o planejamento daquele mês; sem ganho, tudo zerado (FR-008, FR-010). */
+/**
+ * Limites do mês com o planejamento daquele mês; sem ganho, tudo zerado (FR-008, FR-010).
+ * `hasPlanning` é a confirmação do planejamento individual (feature 015); os limites seguem a renda.
+ */
 export async function getMonthLimits(userId: string, month: string): Promise<MonthLimits> {
   const monthDate = toDbDate(month);
-  const [incomeRows, allocation] = await Promise.all([
+  const [incomeRows, allocation, personalPlanning] = await Promise.all([
     prisma.income.findMany({ where: { userId, month: monthDate }, select: { amount: true } }),
     prisma.allocation.findUnique({ where: { userId_month: { userId, month: monthDate } } }),
+    prisma.personalPlanning.findUnique({
+      where: { userId_month: { userId, month: monthDate } },
+      select: { confirmedAt: true },
+    }),
   ]);
   const revenueCents = sumCents(incomeRows.map((row) => decimalToCents(row.amount)));
   const presentPercentage = allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
   const partPercentages = toPartPercentages(presentPercentage, allocation?.freePercentage ?? 0);
   return {
     month,
-    hasPlanning: incomeRows.length > 0,
+    hasPlanning: personalPlanning?.confirmedAt != null,
     revenueCents,
     presentPercentage,
     partPercentages,
@@ -151,13 +162,13 @@ export async function getMonthLimits(userId: string, month: string): Promise<Mon
   };
 }
 
-/** Meses com planejamento (com ganho), do mais recente ao mais antigo, e o primeiro deles. */
+/** Meses com o planejamento individual confirmado, do mais recente ao mais antigo, e o primeiro. */
 export type PlanningMonths = { months: string[]; firstPlannedMonth: string | null };
 
 export async function getPlanningMonths(userId: string): Promise<PlanningMonths> {
-  const rows = await prisma.income.findMany({
-    where: { userId },
-    distinct: ["month"],
+  // O mês conta como planejado com o planejamento individual confirmado (feature 015, FR-004)
+  const rows = await prisma.personalPlanning.findMany({
+    where: { userId, confirmedAt: { not: null } },
     select: { month: true },
     orderBy: { month: "desc" },
   });

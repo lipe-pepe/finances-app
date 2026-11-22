@@ -8,6 +8,7 @@ import {
   resetDatabase,
   type TestUsers,
   createIncomeRow,
+  createPersonalPlanningRow,
   createExpenseRow,
   createGoalRow,
   setAllocation,
@@ -190,6 +191,42 @@ describe("planejamento por mês (feature 010)", () => {
 
     await expect(getPlanningMonths(users.userA)).resolves.toEqual({
       months: [DECEMBER, TEST_MONTH],
+      firstPlannedMonth: TEST_MONTH,
+    });
+  });
+
+  it("mês com ganho e sem confirmação não conta como planejado, mas os limites seguem a renda (feature 015, FR-004)", async () => {
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000000, planned: false });
+    await setAllocation(users.userA, { essentialPercentage: 70, freePercentage: 5 });
+
+    const data = await getPlanningData(users.userA, TEST_MONTH);
+    expect(data.hasPlanning).toBe(false);
+    expect(data.revenueCents).toBe(1000000);
+
+    const limits = await getMonthLimits(users.userA, TEST_MONTH);
+    expect(limits.hasPlanning).toBe(false);
+    expect(limits.revenueCents).toBe(1000000);
+    expect(limits.presentLimitCents).toBe(700000);
+  });
+
+  it("mês confirmado conta como planejado", async () => {
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, planned: false });
+    await createPersonalPlanningRow(users.userA, TEST_MONTH);
+    expect((await getPlanningData(users.userA, TEST_MONTH)).hasPlanning).toBe(true);
+    expect((await getMonthLimits(users.userA, TEST_MONTH)).hasPlanning).toBe(true);
+  });
+
+  it("um fluxo em andamento (etapas salvas, sem confirmar) ainda não conta como planejado", async () => {
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, planned: false });
+    await createPersonalPlanningRow(users.userA, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+    expect((await getPlanningData(users.userA, TEST_MONTH)).hasPlanning).toBe(false);
+  });
+
+  it("getPlanningMonths lista só os meses confirmados", async () => {
+    await createIncomeRow(users.userA, { name: "Novembro", amountCents: 100 });
+    await createIncomeRow(users.userA, { name: "Dezembro", amountCents: 100, month: DECEMBER, planned: false });
+    await expect(getPlanningMonths(users.userA)).resolves.toEqual({
+      months: [TEST_MONTH],
       firstPlannedMonth: TEST_MONTH,
     });
   });

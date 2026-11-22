@@ -7,6 +7,7 @@ import { AppHeader } from "@/features/planning/components/app-header";
 import { PlanningTabs } from "@/features/planning/components/planning-tabs";
 import { getPlanningData } from "@/features/planning/queries";
 import { requireUserId } from "@/lib/auth";
+import { ConfirmPersonalPlanningButton } from "@/features/planning/components/confirm-personal-planning-button";
 import { PlanMonthNotice } from "@/features/planning/components/plan-month-notice";
 import { PlanningHeading } from "@/features/planning/components/planning-heading";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
@@ -36,7 +37,12 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
       >
         <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
           <PlanningHeading month={month} />
-          {!data.hasPlanning && <PlanMonthNotice month={month} />}
+          {!data.hasPlanning && (
+            <div className="flex flex-col gap-3 tablet:flex-row tablet:items-center tablet:justify-between">
+              <PlanMonthNotice month={month} />
+              <ConfirmPersonalPlanningButton month={month} />
+            </div>
+          )}
           <PlanningTabs
             initialTab={initialTab}
             revenueCents={data.revenueCents}
