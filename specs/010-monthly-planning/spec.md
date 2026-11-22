@@ -187,6 +187,7 @@ lista de meses com e sem planejamento estão corretos.
   com a divisão da receita e das partes no padrão de uma conta nova. Nada MUST ser copiado
   automaticamente do mês anterior.
 - **FR-006**: Um mês MUST ser considerado "com planejamento" quando tem ao menos um ganho cadastrado.
+  > **Alterado pela spec 015 (FR-004):** "com planejamento" passa a ser o planejamento individual **confirmado** do mês, não mais "ao menos um ganho". Os meses que já tinham ganho foram marcados como confirmados pela migração.
 - **FR-007**: Com o mês atual sem planejamento, o Planejamento MUST mostrar a mensagem "Faça o
   planejamento de <mês>" (nome do mês no idioma atual), a mesma da Home (feature 009), e nada mais
   além dos campos normais do Planejamento; MUST NOT oferecer cópia do mês anterior.

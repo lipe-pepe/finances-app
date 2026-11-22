@@ -235,6 +235,7 @@ anterior, sem somar aos itens que já estavam lá.
 - **Planejamento já confirmado**: abrir o fluxo de um mês já confirmado leva à Revisão, de onde o
   casal pode voltar às etapas pelo Editar; salvar uma etapa de novo mantém o planejamento como
   feito.
+  > **Alterado pela spec 015 (FR-015b):** depois de confirmado, o fluxo do casal fecha: toda página dele leva à página livre do casal (`/planning/couple`) e as ações de salvar etapa recusam o mês com `ALREADY_CONFIRMED`.
 - **Parceiro altera a minha renda**: a mudança aparece no meu Planejamento individual do mês, como
   se eu a tivesse feito (FR-032); o fluxo não registra quem fez cada alteração.
 - **Renda alterada no Planejamento individual depois da confirmação**: a Revisão e a divisão do
@@ -336,6 +337,7 @@ anterior, sem somar aos itens que já estavam lá.
   individual de cada uma muda junto.
 - **FR-016b**: Os gastos planejados e as metas do casal (etapa 2) MUST ficar separados do
   Planejamento individual: MUST NOT aparecer nele nem mudar seus limites ou o Controle individual.
+  > **Alterado pela spec 015 (FR-018):** a parte de cada pessoa nos gastos do casal aparece no Planejamento individual como o item bloqueado "Gastos do Casal" (essenciais, livres e metas), calculada na leitura e contada nos totais e alertas. O Controle individual não muda por isso.
 
 **Etapa 2 — Gastos planejados**
 

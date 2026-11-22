@@ -322,12 +322,14 @@ porcentagem foram para Gastos Essenciais e que o total do Momento Presente não 
   planejamento", em qualquer estado do mês; "Ver controle completo" MUST NOT aparecer na aba Casal
   (divergência do design, registrada no plano). A aba Individual mantém os dois atalhos.
 - **FR-020**: "Acessar planejamento" na aba Casal MUST abrir o planejamento do casal (spec 012).
+  > **Alterado pela spec 015 (FR-015f):** na aba Casal, "Acessar planejamento" abre a página livre do casal (`/planning/couple`), e não mais o fluxo; sem confirmação, essa página leva ao fluxo.
 - **FR-021**: A lista dos gastos do casal, com edição e exclusão (o Controle do casal), fica fora do
   escopo desta feature; um gasto do casal registrado não pode ser editado nem apagado até essa
   feature futura.
 - **FR-022**: Os gastos do casal MUST ficar separados dos gastos individuais: não aparecem nem contam
   na aba Individual nem no Controle individual (como os gastos planejados do casal na spec 012,
   FR-016b).
+  > **Alterado pela spec 015 (FR-025):** os gastos do casal que o próprio usuário registrou passam a aparecer e contar no Controle individual e na aba Individual, com o coração rosa e sem edição. Os do parceiro continuam fora.
 
 **Saída da parte Educação**
 

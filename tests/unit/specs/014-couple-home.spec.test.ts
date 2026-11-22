@@ -73,9 +73,9 @@ describe("Spec 014 — registrar gasto do casal (US3)", () => {
     expect(action).not.toMatch(/input\.(userId|coupleId)/);
   });
 
-  it("FR-022: o gasto do casal não revalida nem lê o Controle individual", () => {
+  it("FR-022 (alterado pela spec 015, FR-023): o gasto do casal revalida o Controle, mas nunca mexe nos gastos individuais", () => {
     const action = read("src/features/couple-home/actions.ts");
-    expect(action).not.toContain("CONTROL_ROUTE");
+    expect(action).toContain("CONTROL_ROUTE");
     expect(action).not.toContain("prisma.actualExpense");
   });
 

@@ -247,10 +247,10 @@ coração e sem edição (FR-023 a FR-025)
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T065 Escrever `tests/unit/specs/015-planning-journey.spec.test.ts` no padrão de `tests/unit/specs/014-couple-home.spec.test.ts`, rastreando à spec: FR-001 e FR-003 (`parseHomeView` e `resolveIndividualPlanHref`), FR-004 (regra de confirmação via `resolvePlanningStep`/estado), FR-012 e FR-013 (`getPersonalReview`), FR-015a e FR-015b (`resolveFlowRedirect`) e FR-018 (`getCoupleShare` com o exemplo do US4)
-- [ ] T066 [P] Registrar nas specs anteriores, numa linha por item, o que a 015 mudou: `specs/010-monthly-planning/spec.md` FR-006 ("ao menos um ganho" → confirmação, spec 015 FR-004); `specs/012-couple-new-planning/spec.md` borda "Planejamento já confirmado" e FR-016b (spec 015 FR-015b e FR-018); `specs/014-couple-home/spec.md` FR-020 e FR-022 (spec 015 FR-015f e FR-025)
-- [ ] T067 [P] Conferir a paridade de chaves dos dicionários e rodar `npx vitest run tests/unit/i18n`; procurar textos escritos à mão nos componentes novos (`grep -rn '"[A-Z][a-z]' src/features/personal-planning src/features/couple-planning/components/couple-plan-page`)
-- [ ] T068 Rodar `npm run test`, `npx tsc --noEmit` e `npm run lint`, e corrigir o que falhar
+- [X] T065 Escrever `tests/unit/specs/015-planning-journey.spec.test.ts` no padrão de `tests/unit/specs/014-couple-home.spec.test.ts`, rastreando à spec: FR-001 e FR-003 (`parseHomeView` e `resolveIndividualPlanHref`), FR-004 (regra de confirmação via `resolvePlanningStep`/estado), FR-012 e FR-013 (`getPersonalReview`), FR-015a e FR-015b (`resolveFlowRedirect`) e FR-018 (`getCoupleShare` com o exemplo do US4)
+- [X] T066 [P] Registrar nas specs anteriores, numa linha por item, o que a 015 mudou: `specs/010-monthly-planning/spec.md` FR-006 ("ao menos um ganho" → confirmação, spec 015 FR-004); `specs/012-couple-new-planning/spec.md` borda "Planejamento já confirmado" e FR-016b (spec 015 FR-015b e FR-018); `specs/014-couple-home/spec.md` FR-020 e FR-022 (spec 015 FR-015f e FR-025)
+- [X] T067 [P] Conferir a paridade de chaves dos dicionários e rodar `npx vitest run tests/unit/i18n`; procurar textos escritos à mão nos componentes novos (`grep -rn '"[A-Z][a-z]' src/features/personal-planning src/features/couple-planning/components/couple-plan-page`)
+- [X] T068 Rodar `npm run test`, `npx tsc --noEmit` e `npm run lint`, e corrigir o que falhar
 - [ ] T069 Validar manualmente os cenários 1 a 9 de `specs/015-planning-journey/quickstart.md` (incluindo 360 px, temas claro e escuro e en-US) e registrar o resultado no relatório final, dizendo o que não pôde ser conferido
 
 ---
