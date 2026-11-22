@@ -5,7 +5,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { saveCouplePlannedExpenses } from "@/features/couple-planning/actions";
 import { CopyPreviousButton } from "@/features/couple-planning/components/copy-previous-button";
 import { MomentCard } from "@/features/couple-planning/components/moment-card";
 import {
@@ -16,11 +15,16 @@ import {
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
 import { UnsavedChangesDialog } from "@/features/couple-planning/components/unsaved-changes-dialog";
 import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
-import { expensesStepSchema } from "@/features/couple-planning/schemas";
+import { expensesStepSchema, type ExpensesStepInput } from "@/features/couple-planning/schemas";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
+import type { ActionResult } from "@/lib/action-result";
+import {
+  COUPLE_PLANNING_STEP_PATHS,
+  COUPLE_PLAN_PAGE_PATH,
+  type PlanningStepPaths,
+} from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
 import { getPreviousPlanningMonth, monthInSentence } from "@/lib/planning-month";
 
@@ -31,6 +35,14 @@ type ExpensesStepProps = {
   previous?: CoupleExpensesLists;
   previousMonth?: string;
   categories: CategoryOption[];
+  /** Salva a etapa: a action do casal ou a do individual (feature 015) */
+  onSave: (input: ExpensesStepInput) => Promise<ActionResult<{ month: string }>>;
+  /** Chave do subtítulo, com `{month}`; o do casal por padrão */
+  subtitleKey?: string;
+  /** Caminhos das etapas do fluxo; depois de salvar vai à Revisão deste fluxo */
+  stepPaths?: PlanningStepPaths;
+  /** Para onde levar quando o servidor devolve ALREADY_CONFIRMED ou HAS_COUPLE */
+  errorRedirects?: Partial<Record<"ALREADY_CONFIRMED" | "HAS_COUPLE", string>>;
 };
 
 export function ExpensesStep({
@@ -39,6 +51,10 @@ export function ExpensesStep({
   previous = { essentials: [], free: [], goals: [] },
   previousMonth = getPreviousPlanningMonth(month),
   categories,
+  onSave,
+  subtitleKey = "couplePlanning.expenses.subtitle",
+  stepPaths = COUPLE_PLANNING_STEP_PATHS,
+  errorRedirects = { ALREADY_CONFIRMED: COUPLE_PLAN_PAGE_PATH },
 }: ExpensesStepProps) {
   const router = useRouter();
   const localizedPath = useLocalizedPath();
@@ -96,22 +112,33 @@ export function ExpensesStep({
       setMessageKey("couplePlanning.errors.saveFailed");
       return;
     }
-    const outcome = await runAction(() => saveCouplePlannedExpenses(parsed.data), {
+    let redirectTo: string | undefined;
+    const outcome = await runAction(() => onSave(parsed.data), {
       router,
+      onErrorCode: (code) => {
+        if (code === "ALREADY_CONFIRMED" || code === "HAS_COUPLE") redirectTo = errorRedirects[code];
+      },
       onValidationError: () => setMessageKey("couplePlanning.errors.saveFailed"),
       onSuccess: () => {
         reset(getValues());
         setSaved(true);
-        router.push(localizedPath(COUPLE_PLANNING_STEP_PATHS.review));
+        router.push(localizedPath(stepPaths.review));
       },
     });
+    // O mês foi confirmado (ou o casal formado) em outro lugar: segue para o fluxo certo
+    if (redirectTo) {
+      reset(getValues());
+      setSaved(true);
+      router.push(localizedPath(redirectTo));
+      return;
+    }
     if (outcome.messageKey) setMessageKey(outcome.messageKey);
   });
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
       <p className="text-muted-foreground">
-        {t("couplePlanning.expenses.subtitle", { month: monthInSentence(month, locale) })}
+        {t(subtitleKey, { month: monthInSentence(month, locale) })}
       </p>
       <MomentCard
         tone="present"

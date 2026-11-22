@@ -175,4 +175,23 @@ describe("AllocationSlider + PlannedAmount", () => {
     await screen.findByText("Salvo");
     expect(screen.getByTestId("parts")).toHaveTextContent("61/4");
   });
+
+  describe("modo controlado, sem salvar (feature 015, FR-006)", () => {
+    it("avisa onChange com a divisão e não chama a action nem mostra o estado de salvo", async () => {
+      const onChange = vi.fn();
+      render(
+        <AllocationProvider initialEssentialPercentage={70} initialFreePercentage={10} autoSave={false} onChange={onChange}>
+          <AllocationSlider revenueCents={600000} />
+        </AllocationProvider>,
+      );
+      await act(async () => {
+        fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" });
+      });
+      expect(screen.getByText("Momento Presente 71%")).toBeInTheDocument();
+      expect(onChange).toHaveBeenCalledWith({ presentPercentage: 71, freePercentage: 10 });
+      expect(saveAllocation).not.toHaveBeenCalled();
+      expect(screen.queryByText("Salvo")).not.toBeInTheDocument();
+      expect(screen.queryByText("Salvando…")).not.toBeInTheDocument();
+    });
+  });
 });

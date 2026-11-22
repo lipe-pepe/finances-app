@@ -3,26 +3,28 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { getI18n } from "@/i18n/dictionaries";
 import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
-import {
-  stepStatus,
-  type CouplePlanningStep,
-  type CouplePlanningStepState,
-  type StepStatus,
-} from "@/lib/couple-planning-step";
+import { stepStatus, type PlanningStep, type PlanningStepState, type StepStatus } from "@/lib/planning-step";
 
-const STEPS: CouplePlanningStep[] = ["income", "expenses", "review"];
+const STEPS: PlanningStep[] = ["income", "expenses", "review"];
 
 type PlanningStepperProps = {
-  state: CouplePlanningStepState;
-  current: CouplePlanningStep;
+  state: PlanningStepState;
+  current: PlanningStep;
+  /** Caminho de cada etapa; o do casal por padrão, o individual na feature 015 */
+  stepPaths?: Record<PlanningStep, string>;
 };
 
 /**
  * Indicador de etapas (feature 012, FR-004): a atual com contorno da marca e número, as já
  * abertas com check e link, as futuras em cinza e sem link. Círculos pequenos (size-8) e de fundo
- * opaco, com a linha numa camada abaixo (feature 013, FR-014).
+ * opaco, com a linha numa camada abaixo (feature 013, FR-014). Serve aos dois fluxos (casal e
+ * individual): só os caminhos das etapas mudam (feature 015).
  */
-export async function PlanningStepper({ state, current }: PlanningStepperProps) {
+export async function PlanningStepper({
+  state,
+  current,
+  stepPaths = COUPLE_PLANNING_STEP_PATHS,
+}: PlanningStepperProps) {
   const { t, localizePath } = await getI18n();
   const currentIndex = STEPS.indexOf(current);
 
@@ -64,7 +66,7 @@ export async function PlanningStepper({ state, current }: PlanningStepperProps) 
               )}
               {status === "done" ? (
                 <Link
-                  href={localizePath(COUPLE_PLANNING_STEP_PATHS[step])}
+                  href={localizePath(stepPaths[step])}
                   className="relative z-10 flex min-h-11 flex-col items-center gap-1.5 rounded-lg"
                 >
                   {content}

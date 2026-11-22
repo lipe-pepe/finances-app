@@ -10,7 +10,8 @@ import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
 import { monthInSentence } from "@/lib/planning-month";
 
-function SummaryCard({
+/** Card de resumo com o botão Editar; também usado na Revisão individual (feature 015). */
+export function SummaryCard({
   title,
   editHref,
   children,
@@ -36,7 +37,8 @@ function SummaryCard({
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+/** Linha rótulo/valor do card; também usada na Revisão individual (feature 015). */
+export function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className={`flex items-baseline justify-between gap-4 ${strong ? "border-t pt-3 font-semibold" : ""}`}>
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>

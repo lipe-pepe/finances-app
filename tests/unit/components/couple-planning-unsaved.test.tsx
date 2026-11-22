@@ -70,6 +70,7 @@ function renderExpenses() {
         month="2026-11-01"
         initial={{ essentials: [], free: [], goals: [] }}
         categories={[{ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", name: "Moradia" }]}
+        onSave={async () => ({ ok: true, data: { month: "2026-11-01" } })}
       />
     </Page>,
   );

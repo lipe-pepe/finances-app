@@ -66,6 +66,7 @@ function renderExpenses(initial: CoupleExpensesLists, previous: CoupleExpensesLi
       initial={initial}
       previous={previous}
       categories={[{ id: HOUSING, name: "Moradia" }]}
+      onSave={async () => ({ ok: true, data: { month: "2026-11-01" } })}
     />,
   );
 }

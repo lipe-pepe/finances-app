@@ -43,3 +43,6 @@ export const COUPLE_PLAN_PAGE_PATH = "/planning/couple";
 export const COUPLE_PLAN_PAGE_ROUTE = "/[lang]/planning/couple";
 /** Query que abre a Home na aba Individual (feature 015). */
 export const HOME_INDIVIDUAL_SEARCH = "?view=individual";
+
+/** Caminho de cada etapa de um fluxo de planejamento (casal ou individual). */
+export type PlanningStepPaths = Record<"income" | "expenses" | "review", string>;

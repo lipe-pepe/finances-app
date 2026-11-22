@@ -39,8 +39,14 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
   const router = useRouter();
   const i18n = useI18n();
   const { t, formatMoney } = i18n;
-  const { essentialPercentage: present, parts, setParts, splitSaveStatus, setSplitSaveStatus } =
-    useAllocation();
+  const {
+    essentialPercentage: present,
+    parts,
+    setParts,
+    splitSaveStatus,
+    setSplitSaveStatus,
+    autoSave,
+  } = useAllocation();
   // Identifica o salvamento mais recente: respostas de salvamentos antigos são ignoradas
   const latestRequestId = useRef(0);
 
@@ -99,10 +105,12 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
           thumbLabels={[thumbLabel(i18n, "essentials", "free")]}
           thumbValueTexts={[partSplitValueText(i18n, { essentials: parts.essentials, free: parts.free })]}
           onValueChange={(values) => setParts(splitFromThumbs(values, present))}
-          onValueCommit={(values) => void save(splitFromThumbs(values, present))}
+          // No fluxo individual (autoSave falso) só o botão da etapa salva (feature 015)
+          onValueCommit={(values) => autoSave && void save(splitFromThumbs(values, present))}
         />
       </div>
       {disabled && <p className="text-sm text-muted-foreground">{t("parts.presentZeroHint")}</p>}
+      {autoSave && (
       <div className="flex min-h-7 items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
         {splitSaveStatus === "saving" && <span>{t("common.saving")}</span>}
         {splitSaveStatus === "saved" && <span>{t("common.saved")}</span>}
@@ -115,6 +123,7 @@ export function PresentSplitSlider({ revenueCents }: PresentSplitSliderProps) {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

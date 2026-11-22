@@ -56,6 +56,23 @@ describe("PlanningStepper", () => {
   });
 });
 
+describe("PlanningStepper — caminhos do fluxo individual (feature 015)", () => {
+  it("usa os caminhos recebidos nos links das etapas abertas", async () => {
+    const state = { incomeSaved: true, expensesSaved: true, confirmed: false };
+    const stepPaths = {
+      income: "/personal-planning/income",
+      expenses: "/personal-planning/expenses",
+      review: "/personal-planning/review",
+    };
+    render(await resolveServer(<PlanningStepper state={state} current="review" stepPaths={stepPaths} />));
+    expect(screen.getByRole("link", { name: "Receita" })).toHaveAttribute("href", "/pt-BR/personal-planning/income");
+    expect(screen.getByRole("link", { name: "Gastos planejados" })).toHaveAttribute(
+      "href",
+      "/pt-BR/personal-planning/expenses",
+    );
+  });
+});
+
 describe("PlanningStepper — visual (feature 013, FR-014)", () => {
   it("círculos de size-8 com fundo opaco em todos os estados, nunca bg-background", async () => {
     const state = { incomeSaved: true, expensesSaved: false, confirmed: false };

@@ -81,4 +81,22 @@ describe("PresentSplitSlider (US1)", () => {
     expect(await screen.findByText("Divisão não salva")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeInTheDocument();
   });
+
+  it("em modo controlado, avisa onChange e não chama a action (feature 015, FR-008)", async () => {
+    const onChange = vi.fn();
+    render(
+      <AllocationProvider initialEssentialPercentage={70} initialFreePercentage={5} autoSave={false} onChange={onChange}>
+        <PresentSplitSlider revenueCents={1_000_000} />
+      </AllocationProvider>,
+    );
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole("slider", { name: "Divisão entre Gastos Essenciais e Livre" }), {
+        key: "ArrowLeft",
+      });
+    });
+    expect(screen.getByTestId("split-free")).toHaveTextContent("Livre 6%");
+    expect(onChange).toHaveBeenCalledWith({ presentPercentage: 70, freePercentage: 6 });
+    expect(savePresentSplit).not.toHaveBeenCalled();
+    expect(screen.queryByText("Salvo")).not.toBeInTheDocument();
+  });
 });

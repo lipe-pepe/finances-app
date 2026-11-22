@@ -24,9 +24,15 @@ const CATEGORIES = [
 const EMPTY: CoupleExpensesLists = { essentials: [], free: [], goals: [] };
 
 function renderStep(initial: CoupleExpensesLists = EMPTY, locale?: "pt-BR" | "en-US") {
-  return renderWithI18n(<ExpensesStep month="2026-12-01" initial={initial} categories={CATEGORIES} />, {
-    locale,
-  });
+  return renderWithI18n(
+    <ExpensesStep
+      month="2026-12-01"
+      initial={initial}
+      categories={CATEGORIES}
+      onSave={(input) => saveCouplePlannedExpenses(input)}
+    />,
+    { locale },
+  );
 }
 
 /** Bloco de um grupo, achado pelo título (h4). */
@@ -186,5 +192,53 @@ describe("ExpensesStep", () => {
     expect(screen.getByText("Record the couple's planned expenses for December.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Present Moment", level: 3 })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Essential expenses", level: 4 })).toBeInTheDocument();
+  });
+
+  describe("com as props do fluxo individual (feature 015)", () => {
+    const saveOther = vi.fn();
+
+    function renderPersonal() {
+      return renderWithI18n(
+        <ExpensesStep
+          month="2026-12-01"
+          initial={EMPTY}
+          categories={CATEGORIES}
+          onSave={(input) => saveOther(input)}
+          subtitleKey="personalPlanning.expenses.subtitle"
+          stepPaths={{
+            income: "/personal-planning/income",
+            expenses: "/personal-planning/expenses",
+            review: "/personal-planning/review",
+          }}
+          errorRedirects={{ ALREADY_CONFIRMED: "/planning", HAS_COUPLE: "/couple-planning" }}
+        />,
+      );
+    }
+
+    beforeEach(() => saveOther.mockReset());
+
+    it("mostra o subtítulo individual e chama a action recebida, indo à Revisão individual", async () => {
+      saveOther.mockResolvedValue({ ok: true, data: { month: "2026-12-01" } });
+      renderPersonal();
+      expect(screen.getByText("Registre os seus gastos planejados para dezembro.")).toBeInTheDocument();
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/personal-planning/review"));
+      expect(saveOther).toHaveBeenCalledWith({ month: "2026-12-01", essentials: [], free: [], goals: [] });
+      expect(saveCouplePlannedExpenses).not.toHaveBeenCalled();
+    });
+
+    it("HAS_COUPLE leva ao fluxo do casal e ALREADY_CONFIRMED à página Planejamento", async () => {
+      saveOther.mockResolvedValueOnce({ ok: false, error: { code: "HAS_COUPLE" } });
+      renderPersonal();
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/couple-planning"));
+    });
+
+    it("ALREADY_CONFIRMED leva à página Planejamento", async () => {
+      saveOther.mockResolvedValueOnce({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
+      renderPersonal();
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning"));
+    });
   });
 });

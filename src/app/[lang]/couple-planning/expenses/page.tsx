@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { saveCouplePlannedExpenses } from "@/features/couple-planning/actions";
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
 import { PlanningStepper } from "@/features/couple-planning/components/planning-stepper";
 import { PlanningTitle } from "@/features/couple-planning/components/planning-title";
@@ -40,6 +41,7 @@ export default async function CouplePlanningExpensesPage() {
         previous={data.previous}
         previousMonth={state.previousMonth}
         categories={data.categories}
+        onSave={saveCouplePlannedExpenses}
       />
     </>
   );
