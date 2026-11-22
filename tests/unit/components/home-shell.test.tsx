@@ -79,7 +79,12 @@ function bundle(month: string, status: HomeMonthStatus): HomeMonthBundle {
 }
 
 function renderShell(
-  options: { initialView?: "couple" | "individual"; current?: HomeMonthBundle; couple?: typeof COUPLE | null } = {},
+  options: {
+    initialView?: "couple" | "individual";
+    current?: HomeMonthBundle;
+    couple?: typeof COUPLE | null;
+    individualPlanHref?: string;
+  } = {},
 ) {
   const { initialView = "individual", current = bundle("2026-11-01", "open"), couple = COUPLE } = options;
   return renderWithI18n(
@@ -92,6 +97,7 @@ function renderShell(
       current={current}
       couple={couple}
       categories={CATEGORIES}
+      individualPlanHref={options.individualPlanHref ?? "/planning"}
       individualShortcuts={<nav aria-label="atalhos individuais" />}
       coupleShortcuts={<nav aria-label="atalhos do casal" />}
     />
@@ -135,6 +141,31 @@ describe("HomeShell — linha do topo", () => {
     renderShell({ initialView: "couple", couple: null, current: { individual: individualData("2026-11-01", "open"), couple: null } });
     expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "atalhos do casal" })).not.toBeInTheDocument();
+  });
+});
+
+describe("HomeShell — destino do Planejar e aba inicial (feature 015)", () => {
+  it("o Planejar da aba Individual usa o individualPlanHref recebido", () => {
+    renderShell({
+      current: bundle("2026-11-01", "unplanned"),
+      individualPlanHref: "/personal-planning",
+    });
+    expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute("href", "/pt-BR/personal-planning");
+  });
+
+  it("o Planejar da aba Casal continua indo ao fluxo do casal", () => {
+    renderShell({
+      initialView: "couple",
+      current: bundle("2026-11-01", "unplanned"),
+      individualPlanHref: "/personal-planning",
+    });
+    expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute("href", "/pt-BR/couple-planning");
+  });
+
+  it("a aba inicial vem de initialView", () => {
+    renderShell({ initialView: "couple" });
+    expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Individual" })).toHaveAttribute("aria-selected", "false");
   });
 });
 

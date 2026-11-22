@@ -29,6 +29,8 @@ type HomeViewProps = {
   categories: CategoryOption[];
   /** Volta ao mês atual (botão do aviso de mês fechado) */
   onGoToCurrent: () => void;
+  /** Destino do Planejar do mês sem planejamento, calculado no servidor (feature 015, FR-003) */
+  planHref?: string;
 };
 
 /**
@@ -36,7 +38,7 @@ type HomeViewProps = {
  * formulário, o aviso de mês fechado ou os convites de planejamento. O select de mês e o selo
  * FECHADO ficam na linha das abas (HomeShell, feature 014).
  */
-export function HomeView({ today, currentMonth, data, categories, onGoToCurrent }: HomeViewProps) {
+export function HomeView({ today, currentMonth, data, categories, onGoToCurrent, planHref }: HomeViewProps) {
   // A parte ativa vale só para o mês em que foi escolhida (FR-011): o pai remonta o componente
   // com `key` ao trocar de mês
   const [activePart, setActivePart] = useState<PresentPart | null>(null);
@@ -55,6 +57,7 @@ export function HomeView({ today, currentMonth, data, categories, onGoToCurrent 
         activePart={activePart}
         onTogglePart={togglePart}
         onGoToCurrent={onGoToCurrent}
+        planHref={planHref}
       />
       {data.status === "open" && <RegisterExpenseButton />}
     </ActualExpenseSheetProvider>
@@ -69,6 +72,7 @@ type HomeMonthContentProps = {
   activePart: PresentPart | null;
   onTogglePart: (part: PresentPart) => void;
   onGoToCurrent: () => void;
+  planHref?: string;
 };
 
 /** Conteúdo do mês conforme o estado (data-model.md, HomeMonthStatus). */
@@ -80,10 +84,11 @@ function HomeMonthContent({
   activePart,
   onTogglePart,
   onGoToCurrent,
+  planHref,
 }: HomeMonthContentProps) {
   const { t, locale } = useI18n();
 
-  if (data.status === "unplanned") return <UnplannedMonthCard month={data.month} />;
+  if (data.status === "unplanned") return <UnplannedMonthCard month={data.month} href={planHref} />;
   if (data.status === "closedUnplanned") return <NotPlannedMonthCard />;
 
   const isOpen = data.status === "open";

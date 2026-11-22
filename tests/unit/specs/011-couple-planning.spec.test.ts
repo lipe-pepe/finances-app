@@ -27,9 +27,9 @@ describe("Spec 011 — US1: convidar o parceiro", () => {
     expect(enUS.couple.invite).toBe("Invite partner");
   });
 
-  it("FR-003: ?view=couple abre a aba Casal; o resto abre Individual", () => {
-    expect(parseHomeView("couple")).toBe("couple");
-    expect(parseHomeView("outra")).toBe("individual");
+  it("FR-003: ?view=couple abre a aba Casal; sem casal, o resto abre Individual (feature 015)", () => {
+    expect(parseHomeView("couple", false)).toBe("couple");
+    expect(parseHomeView("outra", false)).toBe("individual");
   });
 
   it("FR-006/FR-007: um convite pendente por pessoa, válido por 7 dias, só o hash guardado", () => {

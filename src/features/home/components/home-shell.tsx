@@ -35,6 +35,8 @@ type HomeShellProps = {
   /** Casal do usuário; null sem parceiro */
   couple: CoupleView | null;
   categories: CategoryOption[];
+  /** Destino do Planejar da aba Individual, calculado no servidor (feature 015, FR-003) */
+  individualPlanHref: string;
   /** Atalhos do fim de cada aba (Server Components vindos da página) */
   individualShortcuts: ReactNode;
   coupleShortcuts: ReactNode;
@@ -53,6 +55,7 @@ export function HomeShell({
   current,
   couple,
   categories,
+  individualPlanHref,
   individualShortcuts,
   coupleShortcuts,
 }: HomeShellProps) {
@@ -145,6 +148,7 @@ export function HomeShell({
                 currentMonth={currentMonth}
                 data={data.individual}
                 categories={categories}
+                planHref={individualPlanHref}
                 onGoToCurrent={() => void selectMonth(currentMonth)}
               />
               {individualShortcuts}

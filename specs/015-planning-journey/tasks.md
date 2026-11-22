@@ -106,14 +106,14 @@ e conferir a aba aberta e o destino de **Planejar** (quickstart, cenário 2)
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] Em `tests/unit/lib/home-view.test.ts` (criar, se não existir): (a) `parseHomeView("couple", false)` → `"couple"`; (b) `parseHomeView("individual", true)` → `"individual"`; (c) `parseHomeView(undefined, true)` → `"couple"`; (d) `parseHomeView(undefined, false)` → `"individual"`; (e) valor inválido → padrão pela existência do casal. `resolveIndividualPlanHref`: `{ hasCouple: false }` → `PERSONAL_PLANNING_PATH`; `{ hasCouple: true, coupleConfirmed: false }` → `COUPLE_PLANNING_PATH`; `{ hasCouple: true, coupleConfirmed: true }` → `PLANNING_PATH`
-- [ ] T021 [P] [US1] Em `tests/unit/components/home-shell.test.tsx`: o `UnplannedMonthCard` da aba Individual usa o `individualPlanHref` recebido; o da aba Casal continua com `COUPLE_PLANNING_PATH`; a aba inicial vem de `initialView`
+- [X] T020 [P] [US1] Em `tests/unit/lib/home-view.test.ts` (criar, se não existir): (a) `parseHomeView("couple", false)` → `"couple"`; (b) `parseHomeView("individual", true)` → `"individual"`; (c) `parseHomeView(undefined, true)` → `"couple"`; (d) `parseHomeView(undefined, false)` → `"individual"`; (e) valor inválido → padrão pela existência do casal. `resolveIndividualPlanHref`: `{ hasCouple: false }` → `PERSONAL_PLANNING_PATH`; `{ hasCouple: true, coupleConfirmed: false }` → `COUPLE_PLANNING_PATH`; `{ hasCouple: true, coupleConfirmed: true }` → `PLANNING_PATH`
+- [X] T021 [P] [US1] Em `tests/unit/components/home-shell.test.tsx`: o `UnplannedMonthCard` da aba Individual usa o `individualPlanHref` recebido; o da aba Casal continua com `COUPLE_PLANNING_PATH`; a aba inicial vem de `initialView`
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Em `src/lib/home-view.ts`: mudar a assinatura para `parseHomeView(value: unknown, hasCouple: boolean)` (um `?view=` válido vale; sem ele, `couple` com casal) e criar `resolveIndividualPlanHref({ hasCouple, coupleConfirmed })` (FR-003), com comentários em português. Atualizar quem chama `parseHomeView` (`grep -rn parseHomeView src`). Faz o T020 passar
-- [ ] T023 [US1] Em `src/app/[lang]/page.tsx`, usar `parseHomeView(params[VIEW_PARAM], couple !== null)` e calcular `individualPlanHref` com `resolveIndividualPlanHref({ hasCouple: couple !== null, coupleConfirmed: <casal confirmado no mês atual> })`, lendo o status do casal já carregado (`coupleHome`/`getCouplePlanningStatus`). Passar `individualPlanHref` ao `HomeShell`
-- [ ] T024 [US1] Em `src/features/home/components/home-shell.tsx`, receber `individualPlanHref: string` e repassá-lo ao `UnplannedMonthCard` da aba Individual (`src/features/home/components/home-month-states.tsx` já aceita `href`). Faz o T021 passar
+- [X] T022 [US1] Em `src/lib/home-view.ts`: mudar a assinatura para `parseHomeView(value: unknown, hasCouple: boolean)` (um `?view=` válido vale; sem ele, `couple` com casal) e criar `resolveIndividualPlanHref({ hasCouple, coupleConfirmed })` (FR-003), com comentários em português. Atualizar quem chama `parseHomeView` (`grep -rn parseHomeView src`). Faz o T020 passar
+- [X] T023 [US1] Em `src/app/[lang]/page.tsx`, usar `parseHomeView(params[VIEW_PARAM], couple !== null)` e calcular `individualPlanHref` com `resolveIndividualPlanHref({ hasCouple: couple !== null, coupleConfirmed: <casal confirmado no mês atual> })`, lendo o status do casal já carregado (`coupleHome`/`getCouplePlanningStatus`). Passar `individualPlanHref` ao `HomeShell`
+- [X] T024 [US1] Em `src/features/home/components/home-shell.tsx`, receber `individualPlanHref: string` e repassá-lo ao `UnplannedMonthCard` da aba Individual (`src/features/home/components/home-month-states.tsx` já aceita `href`). Faz o T021 passar
 
 **Checkpoint**: a Home abre na aba certa e **Planejar** leva ao destino certo. Sem a US2, o destino
 `/personal-planning` ainda não existe (404).

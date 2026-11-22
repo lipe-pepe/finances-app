@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
-import { parseHomeView, type HomeViewOption } from "@/lib/home-view";
+import type { HomeViewOption } from "@/lib/home-view";
 import { renderWithI18n } from "../../setup/i18n";
 
 // Abas Casal e Individual com painéis (features 009 e 011)
@@ -83,14 +83,5 @@ describe("HomeViewTabs", () => {
   it("em inglês", () => {
     renderTabs({}, "en-US");
     expect(screen.getByRole("tab", { name: "Couple" })).toBeInTheDocument();
-  });
-});
-
-describe("parseHomeView", () => {
-  it("só couple abre a aba Casal", () => {
-    expect(parseHomeView("couple")).toBe("couple");
-    expect(parseHomeView("individual")).toBe("individual");
-    expect(parseHomeView(["couple"])).toBe("individual");
-    expect(parseHomeView(undefined)).toBe("individual");
   });
 });
