@@ -14,10 +14,16 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/planning/components/app-header", () => ({ AppHeader: () => null }));
+vi.mock("@/features/allocation/actions", () => ({ saveAllocation: vi.fn(), savePresentSplit: vi.fn() }));
 vi.mock("@/features/personal-planning/actions", () => ({
   savePersonalIncome: vi.fn(),
   savePersonalPlannedExpenses: vi.fn(),
   confirmPersonalPlanning: vi.fn(),
+}));
+
+const context = vi.fn();
+vi.mock("@/features/couple-planning/queries", () => ({
+  getCoupleContext: (...args: unknown[]) => context(...args),
 }));
 
 const state = vi.fn();
@@ -37,6 +43,7 @@ vi.mock("@/features/personal-planning/queries", () => ({
   getPersonalReviewData: vi.fn(async () => ({ month: "2026-11-01" })),
 }));
 
+import PersonalPlanningIncomePage from "@/app/[lang]/personal-planning/income/page";
 import PersonalPlanningExpensesPage from "@/app/[lang]/personal-planning/expenses/page";
 import PersonalPlanningEntryPage from "@/app/[lang]/personal-planning/page";
 import PersonalPlanningReviewPage from "@/app/[lang]/personal-planning/review/page";
@@ -62,10 +69,19 @@ const NOTHING = {
 };
 const INCOME = { ...NOTHING, incomeSaved: true };
 const BOTH = { ...INCOME, expensesSaved: true };
+const CONFIRMED = { ...BOTH, confirmed: true };
+const PAGES = [
+  PersonalPlanningEntryPage,
+  PersonalPlanningIncomePage,
+  PersonalPlanningExpensesPage,
+  PersonalPlanningReviewPage,
+];
 
 describe("navegação do fluxo individual", () => {
   beforeEach(() => {
     state.mockReset();
+    // Sem casal por padrão
+    context.mockReset().mockResolvedValue(null);
   });
 
   it("a entrada leva à etapa certa conforme os carimbos", async () => {
@@ -97,5 +113,22 @@ describe("navegação do fluxo individual", () => {
   it("a Revisão com as duas etapas salvas abre", async () => {
     state.mockResolvedValue(BOTH);
     expect(await destinationOf(PersonalPlanningReviewPage)).toBeNull();
+  });
+
+  it("com casal formado, toda página do fluxo leva ao fluxo do casal (FR-015a)", async () => {
+    context.mockResolvedValue({ coupleId: "c", memberIds: ["a", "b"] });
+    for (const confirmed of [false, true]) {
+      state.mockResolvedValue({ ...BOTH, confirmed });
+      for (const page of PAGES) {
+        expect(await destinationOf(page)).toBe("/pt-BR/couple-planning");
+      }
+    }
+  });
+
+  it("sem casal e com o mês confirmado, toda página do fluxo leva à página Planejamento (FR-015a)", async () => {
+    state.mockResolvedValue(CONFIRMED);
+    for (const page of PAGES) {
+      expect(await destinationOf(page)).toBe("/pt-BR/planning");
+    }
   });
 });

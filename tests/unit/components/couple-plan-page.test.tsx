@@ -1,0 +1,159 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderWithI18n } from "../../setup/i18n";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+const createCouplePlannedItem = vi.fn();
+const updateCouplePlannedItem = vi.fn();
+const deleteCouplePlannedItem = vi.fn();
+vi.mock("@/features/couple-planning/actions", () => ({
+  createCouplePlannedItem: (...args: unknown[]) => createCouplePlannedItem(...args),
+  updateCouplePlannedItem: (...args: unknown[]) => updateCouplePlannedItem(...args),
+  deleteCouplePlannedItem: (...args: unknown[]) => deleteCouplePlannedItem(...args),
+}));
+
+import {
+  CouplePlanTabs,
+  parseCouplePlanTab,
+} from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
+import type { CouplePlanPageData } from "@/features/couple-planning/queries";
+
+// Página livre do casal (feature 015, US6, FR-015c a FR-015e)
+
+const HOUSING = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const DATA: CouplePlanPageData = {
+  month: "2026-11-01",
+  essentials: [
+    { id: "e1", name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia" },
+  ],
+  free: [{ id: "f1", name: "Cinema", amountCents: 20_000, categoryId: HOUSING, categoryName: "Moradia" }],
+  goals: [{ id: "g1", name: "Viagem", amountCents: 100_000, categoryId: null, categoryName: null }],
+  essentialsCents: 250_000,
+  freeCents: 20_000,
+  goalsCents: 100_000,
+  categories: [{ id: HOUSING, name: "Moradia" }],
+};
+
+function renderTabs(initialTab: "present" | "future" = "present") {
+  return renderWithI18n(<CouplePlanTabs initialTab={initialTab} data={DATA} />);
+}
+
+describe("CouplePlanTabs", () => {
+  beforeEach(() => {
+    push.mockClear();
+    createCouplePlannedItem.mockReset().mockResolvedValue({ ok: true, data: { id: "novo" } });
+    updateCouplePlannedItem.mockReset().mockResolvedValue({ ok: true, data: { id: "e1" } });
+    deleteCouplePlannedItem.mockReset().mockResolvedValue({ ok: true, data: undefined });
+  });
+
+  it("tem só as abas Momento Presente e Momento Futuro, sem Receita", () => {
+    renderTabs();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs).toHaveLength(2);
+    expect(tabs[0]).toHaveTextContent("Momento Presente");
+    expect(tabs[1]).toHaveTextContent("Momento Futuro");
+    expect(screen.queryByRole("tab", { name: "Receita" })).not.toBeInTheDocument();
+  });
+
+  it("os cartões mostram o total de cada momento", () => {
+    renderTabs();
+    expect(screen.getByRole("tab", { name: "Momento Presente" })).toHaveAccessibleDescription(/R\$ 2\.700,00/);
+    expect(screen.getByRole("tab", { name: "Momento Futuro" })).toHaveAccessibleDescription(/R\$ 1\.000,00/);
+  });
+
+  it("o Momento Presente tem os grupos Gastos essenciais e Gastos livres com lista e total", () => {
+    renderTabs();
+    expect(screen.getByRole("heading", { name: "Gastos essenciais", level: 4 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Gastos livres", level: 4 })).toBeInTheDocument();
+    expect(screen.getByText("Aluguel")).toBeInTheDocument();
+    expect(screen.getByText("Total dos gastos essenciais").nextElementSibling).toHaveTextContent("R$ 2.500,00");
+    expect(screen.getByText("Total dos gastos livres").nextElementSibling).toHaveTextContent("R$ 200,00");
+  });
+
+  it("trocar de aba mostra as Metas", async () => {
+    renderTabs();
+    await userEvent.click(screen.getByRole("tab", { name: "Momento Futuro" }));
+    expect(await screen.findByRole("heading", { name: "Metas", level: 4 })).toBeInTheDocument();
+    expect(screen.getByText("Viagem")).toBeInTheDocument();
+  });
+
+  it("adicionar um gasto chama createCouplePlannedItem com o grupo e a categoria", async () => {
+    const user = userEvent.setup();
+    renderTabs();
+    const group = screen.getByRole("heading", { name: "Gastos essenciais", level: 4 }).parentElement as HTMLElement;
+    await user.type(within(group).getByLabelText("Nome do gasto"), "Condomínio");
+    await user.type(within(group).getByLabelText(/Valor/), "300");
+    await user.click(within(group).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: "Moradia" }));
+    await user.click(within(group).getByRole("button", { name: "Adicionar" }));
+    await waitFor(() =>
+      expect(createCouplePlannedItem).toHaveBeenCalledWith({
+        month: "2026-11-01",
+        group: "essentials",
+        name: "Condomínio",
+        amountCents: 30_000,
+        categoryId: HOUSING,
+      }),
+    );
+  });
+
+  it("editar nome e valor chama updateCouplePlannedItem com o id do item", async () => {
+    const user = userEvent.setup();
+    renderTabs();
+    await user.click(screen.getByRole("button", { name: "Editar Aluguel" }));
+    const row = screen.getByRole("group", { name: "Editar Aluguel" });
+    const name = within(row).getByLabelText("Nome");
+    await user.clear(name);
+    await user.type(name, "Aluguel novo");
+    const amount = within(row).getByLabelText(/Valor/);
+    await user.clear(amount);
+    await user.type(amount, "2600");
+    await user.click(within(row).getByRole("button", { name: "Salvar" }));
+    await waitFor(() =>
+      expect(updateCouplePlannedItem).toHaveBeenCalledWith({
+        month: "2026-11-01",
+        group: "essentials",
+        id: "e1",
+        name: "Aluguel novo",
+        amountCents: 260_000,
+      }),
+    );
+  });
+
+  it("apagar pede confirmação e chama deleteCouplePlannedItem", async () => {
+    const user = userEvent.setup();
+    renderTabs();
+    await user.click(screen.getByRole("button", { name: "Apagar Aluguel" }));
+    expect(deleteCouplePlannedItem).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog");
+    await user.click(within(dialog).getByRole("button", { name: "Apagar" }));
+    await waitFor(() =>
+      expect(deleteCouplePlannedItem).toHaveBeenCalledWith({ month: "2026-11-01", group: "essentials", id: "e1" }),
+    );
+  });
+
+  it("mostra o erro quando salvar falha e não deixa a tela em carregamento", async () => {
+    createCouplePlannedItem.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
+    const user = userEvent.setup();
+    renderTabs("future");
+    const group = screen.getByRole("heading", { name: "Metas", level: 4 }).parentElement as HTMLElement;
+    await user.type(within(group).getByLabelText("Nome da meta"), "Carro");
+    await user.type(within(group).getByLabelText(/Valor/), "1000");
+    await user.click(within(group).getByRole("button", { name: "Adicionar" }));
+    expect(await within(group.parentElement as HTMLElement).findByRole("alert")).toHaveTextContent(
+      "Não foi possível concluir a operação.",
+    );
+    expect(group).toHaveAttribute("aria-busy", "false");
+  });
+});
+
+describe("parseCouplePlanTab", () => {
+  it("só future abre o Momento Futuro; o resto abre o Presente", () => {
+    expect(parseCouplePlanTab("future")).toBe("future");
+    expect(parseCouplePlanTab("income")).toBe("present");
+    expect(parseCouplePlanTab(undefined)).toBe("present");
+    expect(parseCouplePlanTab(["future"])).toBe("present");
+  });
+});

@@ -189,4 +189,13 @@ describe("IncomeStep", () => {
     expect(screen.getByRole("region", { name: "Couple's total income" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
+
+  it("ALREADY_CONFIRMED leva à página livre do casal (feature 015)", async () => {
+    saveCoupleIncomes.mockResolvedValue({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
+    const user = userEvent.setup();
+    renderStep();
+    await addIncome(user, "Ana", "Salário", "100");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning/couple"));
+  });
 });

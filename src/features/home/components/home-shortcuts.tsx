@@ -6,7 +6,7 @@ import { CONTROL_PATH, PLANNING_PATH } from "@/lib/app-routes";
 type HomeShortcutsProps = {
   /** `false` esconde "Ver controle completo" (aba Casal, feature 014); padrão: mostra */
   showControl?: boolean;
-  /** Destino de "Acessar planejamento": o individual por padrão, ou o fluxo do casal */
+  /** Destino de "Acessar planejamento": o individual por padrão, ou a página livre do casal */
   planningHref?: string;
 };
 

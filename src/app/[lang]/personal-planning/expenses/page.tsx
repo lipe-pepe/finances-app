@@ -3,6 +3,7 @@ import { ExpensesStep } from "@/features/couple-planning/components/expenses-ste
 import { PlanningStepper } from "@/features/couple-planning/components/planning-stepper";
 import { PlanningTitle } from "@/features/couple-planning/components/planning-title";
 import { savePersonalPlannedExpenses } from "@/features/personal-planning/actions";
+import { guardPersonalFlow } from "@/features/personal-planning/guards";
 import { getPersonalExpensesStep, getPersonalPlanningState } from "@/features/personal-planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH } from "@/lib/app-routes";
@@ -15,6 +16,8 @@ import { canOpenStep, resolvePlanningStep } from "@/lib/planning-step";
 export default async function PersonalPlanningExpensesPage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
+  // Com casal ou com o mês confirmado, o fluxo individual não abre (feature 015, FR-015a)
+  await guardPersonalFlow(userId, month);
   const [state, data, { localizePath }] = await Promise.all([
     getPersonalPlanningState(userId, month),
     getPersonalExpensesStep(userId, month),

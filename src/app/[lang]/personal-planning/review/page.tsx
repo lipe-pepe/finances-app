@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { PlanningStepper } from "@/features/couple-planning/components/planning-stepper";
 import { PlanningTitle } from "@/features/couple-planning/components/planning-title";
 import { PersonalReviewStep } from "@/features/personal-planning/components/personal-review-step";
+import { guardPersonalFlow } from "@/features/personal-planning/guards";
 import { getPersonalPlanningState, getPersonalReviewData } from "@/features/personal-planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { PERSONAL_PLANNING_STEP_PATHS } from "@/lib/app-routes";
@@ -14,6 +15,8 @@ import { canOpenStep, resolvePlanningStep } from "@/lib/planning-step";
 export default async function PersonalPlanningReviewPage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
+  // Com casal ou com o mês confirmado, o fluxo individual não abre (feature 015, FR-015a)
+  await guardPersonalFlow(userId, month);
   const [state, data, { localizePath }] = await Promise.all([
     getPersonalPlanningState(userId, month),
     getPersonalReviewData(userId, month),

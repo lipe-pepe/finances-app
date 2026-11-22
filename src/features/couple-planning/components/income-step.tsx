@@ -19,7 +19,7 @@ import type { CouplePersonIncome, CouplePlanningPerson } from "@/features/couple
 import { incomeStepSchema } from "@/features/couple-planning/schemas";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { COUPLE_PLANNING_STEP_PATHS } from "@/lib/app-routes";
+import { COUPLE_PLANNING_STEP_PATHS, COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
 import { splitCouplePlanning } from "@/lib/couple-split";
 import { monthInSentence } from "@/lib/planning-month";
 import { runAction } from "@/lib/handle-action-result";
@@ -96,8 +96,12 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
       setMessageKey(issue?.message ?? "couplePlanning.errors.saveFailed");
       return;
     }
+    let confirmedElsewhere = false;
     const outcome = await runAction(() => saveCoupleIncomes(parsed.data), {
       router,
+      onErrorCode: (code) => {
+        if (code === "ALREADY_CONFIRMED") confirmedElsewhere = true;
+      },
       onValidationError: (fieldErrors) =>
         setMessageKey(fieldErrors.incomes?.[0] ?? "couplePlanning.errors.saveFailed"),
       onSuccess: () => {
@@ -107,6 +111,13 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
         router.push(localizedPath(COUPLE_PLANNING_STEP_PATHS.expenses));
       },
     });
+    // O planejamento foi confirmado em outro lugar: segue para a página livre do casal
+    if (confirmedElsewhere) {
+      reset(getValues());
+      setSaved(true);
+      router.push(localizedPath(COUPLE_PLAN_PAGE_PATH));
+      return;
+    }
     if (outcome.messageKey) setMessageKey(outcome.messageKey);
   });
 

@@ -1,0 +1,44 @@
+import { redirect } from "next/navigation";
+import { guardCouplePlanPage } from "@/features/couple-planning/guards";
+import { getCouplePlanPageData } from "@/features/couple-planning/queries";
+import {
+  CouplePlanTabs,
+  parseCouplePlanTab,
+} from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
+import { AppHeader } from "@/features/planning/components/app-header";
+import { getI18n } from "@/i18n/dictionaries";
+import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
+import { requireUserId } from "@/lib/auth";
+import { getCurrentPlanningMonth, monthInSentence } from "@/lib/planning-month";
+import { PLANNING_TAB_PARAM } from "@/lib/planning-tab";
+
+type CouplePlanPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+// Página livre do casal (feature 015, FR-015c): gastos e metas do casal depois da confirmação, com
+// as abas Momento Presente e Momento Futuro e salvamento por item. Sem casal volta à Home; com o
+// planejamento ainda não confirmado, leva ao fluxo do casal.
+export default async function CouplePlanPage({ searchParams }: CouplePlanPageProps) {
+  const userId = await requireUserId();
+  const month = getCurrentPlanningMonth(new Date());
+  await guardCouplePlanPage(userId, month);
+  const [data, params, { t, locale, localizePath }] = await Promise.all([
+    getCouplePlanPageData(userId, month),
+    searchParams,
+    getI18n(),
+  ]);
+  if (!data) redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
+
+  return (
+    <>
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
+        <h2 className="text-3xl font-bold tracking-tight tablet:text-4xl">
+          {t("couplePlanPage.title", { month: monthInSentence(month, locale) })}
+        </h2>
+        <CouplePlanTabs initialTab={parseCouplePlanTab(params[PLANNING_TAB_PARAM])} data={data} />
+      </main>
+    </>
+  );
+}

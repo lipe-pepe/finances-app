@@ -48,6 +48,44 @@ describe("planejamento do casal: Server Actions", () => {
 
   afterEach(() => vi.useRealTimers());
 
+  describe("mês confirmado fecha o fluxo (feature 015, FR-015b)", () => {
+    const incomes = () => ({
+      month: TEST_MONTH,
+      people: [
+        { userId: users.userA, incomes: [{ name: "Salário", amountCents: 900_000 }] },
+        { userId: users.userB, incomes: [{ name: "Freela", amountCents: 600_000 }] },
+      ],
+    });
+
+    it("saveCoupleIncomes devolve ALREADY_CONFIRMED e não muda nada", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+      await createIncomeRow(users.userA, { name: "Antigo", amountCents: 1 });
+      expect(await saveCoupleIncomes(incomes())).toEqual({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
+      const rows = await prisma.income.findMany({ where: { userId: users.userA } });
+      expect(rows.map((row) => row.name)).toEqual(["Antigo"]);
+    });
+
+    it("saveCouplePlannedExpenses devolve ALREADY_CONFIRMED e não muda nada", async () => {
+      const category = await getAnyCategory("Moradia");
+      const { id } = await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+      await createCoupleExpenseRow(id, { group: "essentials", name: "Aluguel", amountCents: 1, categoryId: category.id, position: 0 });
+      const result = await saveCouplePlannedExpenses({
+        month: TEST_MONTH,
+        essentials: [],
+        free: [],
+        goals: [],
+      });
+      expect(result).toEqual({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
+      expect(await prisma.coupleExpense.count({ where: { couplePlanningId: id } })).toBe(1);
+    });
+
+    it("antes da confirmação, saveCouplePlannedExpenses continua salvando", async () => {
+      await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
+      const result = await saveCouplePlannedExpenses({ month: TEST_MONTH, essentials: [], free: [], goals: [] });
+      expect(result.ok).toBe(true);
+    });
+  });
+
   describe("saveCoupleIncomes", () => {
     const input = (overrides: Record<string, unknown> = {}) => ({
       month: TEST_MONTH,
@@ -210,9 +248,9 @@ describe("planejamento do casal: Server Actions", () => {
       expect(await prisma.couplePlanning.count({ where: { coupleId } })).toBe(1);
     });
 
-    it("salvar de novo depois de confirmado mantém a confirmação", async () => {
+    it("salvar depois de confirmado é recusado e mantém a confirmação (feature 015)", async () => {
       await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
-      await saveCoupleIncomes(input());
+      expect(await saveCoupleIncomes(input())).toEqual({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
       const planning = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
       expect(planning.confirmedAt).not.toBeNull();
     });
@@ -334,9 +372,12 @@ describe("planejamento do casal: Server Actions", () => {
       expect(await prisma.allocation.count()).toBe(1);
     });
 
-    it("depois de confirmado, salvar mantém a confirmação", async () => {
+    it("depois de confirmado, salvar é recusado e mantém a confirmação (feature 015)", async () => {
       await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
-      await saveCouplePlannedExpenses(input());
+      expect(await saveCouplePlannedExpenses(input())).toEqual({
+        ok: false,
+        error: { code: "ALREADY_CONFIRMED" },
+      });
       const planning = await prisma.couplePlanning.findFirstOrThrow({ where: { coupleId } });
       expect(planning.confirmedAt).not.toBeNull();
     });

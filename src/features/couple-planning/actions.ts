@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import {
   COUPLE_PLANNING_ROUTE,
+  COUPLE_PLAN_PAGE_ROUTE,
   HOME_ROUTE,
   PLANNING_ROUTE,
 } from "@/lib/app-routes";
@@ -16,9 +17,15 @@ import { authenticatedAction } from "@/lib/server-action";
 import { getCoupleContext } from "@/features/couple-planning/queries";
 import {
   confirmStepSchema,
+  couplePlannedItemCreateSchema,
+  couplePlannedItemDeleteSchema,
+  couplePlannedItemUpdateSchema,
   expensesStepSchema,
   incomeStepSchema,
   type ConfirmStepInput,
+  type CouplePlannedItemCreateInput,
+  type CouplePlannedItemDeleteInput,
+  type CouplePlannedItemUpdateInput,
   type ExpensesStepInput,
   type IncomeStepInput,
 } from "@/features/couple-planning/schemas";
@@ -55,6 +62,12 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
     if (!isCouple) return fail({ code: "NOT_FOUND" });
 
     const monthDate = toDbDate(month);
+    // Confirmado, o fluxo fecha: a edição passa pela página livre do casal (feature 015, FR-015b)
+    const existing = await prisma.couplePlanning.findUnique({
+      where: { coupleId_month: { coupleId: couple.coupleId, month: monthDate } },
+      select: { confirmedAt: true },
+    });
+    if (existing?.confirmedAt) return fail({ code: "ALREADY_CONFIRMED" });
     // createdAt crescente na ordem da tela: o Planejamento individual ordena por ele
     const base = Date.now();
     await prisma.$transaction(async (tx) => {
@@ -90,8 +103,9 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
 
 /**
  * Salva os Gastos planejados do casal (essenciais, livres e metas): apaga e recria as listas do
- * planejamento do mês, na ordem da tela. Exige a Receita salva; não muda a confirmação e não mexe
- * no Planejamento individual nem no Controle (FR-016b).
+ * planejamento do mês, na ordem da tela. Exige a Receita salva e o mês ainda não confirmado; não
+ * muda a confirmação. A parte de cada pessoa aparece no Planejamento individual como "Gastos do
+ * Casal", calculada na leitura (feature 015, FR-018).
  */
 export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promise<MonthResult> {
   return authenticatedAction(async (userId) => {
@@ -105,9 +119,11 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     const monthDate = toDbDate(month);
     const planning = await prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: couple.coupleId, month: monthDate } },
-      select: { id: true, incomeSavedAt: true },
+      select: { id: true, incomeSavedAt: true, confirmedAt: true },
     });
     if (!planning?.incomeSavedAt) return fail({ code: "NOT_FOUND" });
+    // Confirmado, o fluxo fecha: a edição passa pela página livre do casal (feature 015, FR-015b)
+    if (planning.confirmedAt) return fail({ code: "ALREADY_CONFIRMED" });
 
     // Toda categoria informada precisa existir (a lista é global)
     const categoryIds = [
@@ -158,7 +174,8 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
       });
     });
 
-    // Só a Home e o fluxo do casal: o Planejamento individual e o Controle não mudam (FR-016b)
+    // A Home, o fluxo do casal e o Planejamento (o item "Gastos do Casal" muda, feature 015)
+    revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     return ok({ month });
@@ -193,5 +210,129 @@ export async function confirmCouplePlanning(input: ConfirmStepInput): Promise<Mo
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     return ok({ month });
+  });
+}
+
+/**
+ * Página livre do casal (feature 015, research R13): as actions por item exigem casal formado, mês
+ * atual e o planejamento do casal do mês confirmado. Devolvem o id do planejamento do casal, ou o
+ * erro que a action deve repassar.
+ */
+async function resolveConfirmedPlanning(
+  userId: string,
+  month: string,
+): Promise<{ planningId: string } | { error: ReturnType<typeof fail> }> {
+  if (!isCurrentMonth(month)) return { error: fail({ code: "MONTH_CHANGED" }) };
+  const couple = await getCoupleContext(userId);
+  if (!couple) return { error: fail({ code: "NOT_FOUND" }) };
+  const planning = await prisma.couplePlanning.findUnique({
+    where: { coupleId_month: { coupleId: couple.coupleId, month: toDbDate(month) } },
+    select: { id: true, confirmedAt: true },
+  });
+  if (!planning?.confirmedAt) return { error: fail({ code: "NOT_FOUND" }) };
+  return { planningId: planning.id };
+}
+
+/** A parte do casal no Planejamento individual, a Home e a própria página mudam com cada item. */
+function revalidateCouplePlanPage(): void {
+  revalidatePath(COUPLE_PLAN_PAGE_ROUTE, "page");
+  revalidatePath(PLANNING_ROUTE, "page");
+  revalidatePath(HOME_ROUTE, "page");
+}
+
+/** Cria um gasto essencial, livre ou uma meta, no fim do grupo (`position` = maior + 1). */
+export async function createCouplePlannedItem(
+  input: CouplePlannedItemCreateInput,
+): Promise<ActionResult<{ id: string }>> {
+  return authenticatedAction(async (userId) => {
+    const parsed = couplePlannedItemCreateSchema.safeParse(input);
+    if (!parsed.success) return validationError(parsed.error);
+    const { month, group, name, amountCents, categoryId } = parsed.data;
+    const resolved = await resolveConfirmedPlanning(userId, month);
+    if ("error" in resolved) return resolved.error;
+    const couplePlanningId = resolved.planningId;
+
+    if (categoryId !== null) {
+      const found = await prisma.category.count({ where: { id: categoryId } });
+      if (found === 0) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
+    }
+    const amount = centsToDecimalString(amountCents);
+
+    let id: string;
+    if (group === "goals") {
+      const last = await prisma.coupleGoal.aggregate({ where: { couplePlanningId }, _max: { position: true } });
+      const created = await prisma.coupleGoal.create({
+        data: { couplePlanningId, name, amount, categoryId, position: (last._max.position ?? -1) + 1 },
+        select: { id: true },
+      });
+      id = created.id;
+    } else {
+      // Categoria obrigatória fora das metas: já garantida pelo schema
+      const last = await prisma.coupleExpense.aggregate({
+        where: { couplePlanningId, group },
+        _max: { position: true },
+      });
+      const created = await prisma.coupleExpense.create({
+        data: {
+          couplePlanningId,
+          group,
+          name,
+          amount,
+          categoryId: categoryId as string,
+          position: (last._max.position ?? -1) + 1,
+        },
+        select: { id: true },
+      });
+      id = created.id;
+    }
+
+    revalidateCouplePlanPage();
+    return ok({ id });
+  });
+}
+
+/** Muda nome e valor de um item. O `id` precisa ser do planejamento do casal do usuário. */
+export async function updateCouplePlannedItem(
+  input: CouplePlannedItemUpdateInput,
+): Promise<ActionResult<{ id: string }>> {
+  return authenticatedAction(async (userId) => {
+    const parsed = couplePlannedItemUpdateSchema.safeParse(input);
+    if (!parsed.success) return validationError(parsed.error);
+    const { month, group, id, name, amountCents } = parsed.data;
+    const resolved = await resolveConfirmedPlanning(userId, month);
+    if ("error" in resolved) return resolved.error;
+    const couplePlanningId = resolved.planningId;
+    const data = { name, amount: centsToDecimalString(amountCents) };
+
+    // `updateMany` com o planejamento no filtro faz a conferência do dono na mesma consulta
+    const { count } =
+      group === "goals"
+        ? await prisma.coupleGoal.updateMany({ where: { id, couplePlanningId }, data })
+        : await prisma.coupleExpense.updateMany({ where: { id, couplePlanningId, group }, data });
+    if (count === 0) return fail({ code: "NOT_FOUND" });
+
+    revalidateCouplePlanPage();
+    return ok({ id });
+  });
+}
+
+/** Apaga um item, com a mesma conferência de dono. */
+export async function deleteCouplePlannedItem(input: CouplePlannedItemDeleteInput): Promise<ActionResult> {
+  return authenticatedAction(async (userId) => {
+    const parsed = couplePlannedItemDeleteSchema.safeParse(input);
+    if (!parsed.success) return validationError(parsed.error);
+    const { month, group, id } = parsed.data;
+    const resolved = await resolveConfirmedPlanning(userId, month);
+    if ("error" in resolved) return resolved.error;
+    const couplePlanningId = resolved.planningId;
+
+    const { count } =
+      group === "goals"
+        ? await prisma.coupleGoal.deleteMany({ where: { id, couplePlanningId } })
+        : await prisma.coupleExpense.deleteMany({ where: { id, couplePlanningId, group } });
+    if (count === 0) return fail({ code: "NOT_FOUND" });
+
+    revalidateCouplePlanPage();
+    return ok();
   });
 }

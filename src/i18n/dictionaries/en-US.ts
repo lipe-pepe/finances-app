@@ -315,11 +315,8 @@ export const enUS: Dictionary = {
     tabsLabel: "Couple plan sections",
     present: "Present Moment",
     future: "Future Moment",
-    deleteTitle: "Delete item?",
-    deleteDescription: "The item leaves the couple plan for both of you.",
-    edit: "Edit",
-    delete: "Delete",
-    cancel: "Cancel",
+    presentSummary: "The couple's essential and free expenses",
+    futureSummary: "The couple's goals",
   },
   home: {
     monthLabel: "Month",

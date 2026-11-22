@@ -356,3 +356,96 @@ export async function getCoupleReview(userId: string, month: string): Promise<Co
     excessCents: split.excessCents,
   };
 }
+
+export type CouplePlanPageItem = {
+  id: string;
+  name: string;
+  amountCents: number;
+  categoryId: string | null;
+  categoryName: string | null;
+};
+
+/** Dados da página livre do casal (feature 015): listas do mês com o `id` de cada item. */
+export type CouplePlanPageData = {
+  month: string;
+  essentials: CouplePlanPageItem[];
+  free: CouplePlanPageItem[];
+  goals: CouplePlanPageItem[];
+  /** Totais por grupo, em centavos */
+  essentialsCents: number;
+  freeCents: number;
+  goalsCents: number;
+  categories: CategoryOption[];
+};
+
+/**
+ * Gastos essenciais, livres e metas do casal no mês, com o `id` de cada item (para editar e
+ * apagar), os totais por grupo e as categorias. Null sem casal ou sem planejamento no mês.
+ */
+export async function getCouplePlanPageData(
+  userId: string,
+  month: string,
+): Promise<CouplePlanPageData | null> {
+  const context = await getCoupleContext(userId);
+  if (!context) return null;
+  const [planning, categories] = await Promise.all([
+    prisma.couplePlanning.findUnique({
+      where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
+      select: {
+        expenses: {
+          orderBy: [{ group: "asc" }, { position: "asc" }],
+          select: {
+            id: true,
+            group: true,
+            name: true,
+            amount: true,
+            categoryId: true,
+            category: { select: { name: true } },
+          },
+        },
+        goals: {
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            name: true,
+            amount: true,
+            categoryId: true,
+            category: { select: { name: true } },
+          },
+        },
+      },
+    }),
+    getCategoryOptions(),
+  ]);
+  if (!planning) return null;
+
+  const expenses = planning.expenses.map((row) => ({
+    group: row.group,
+    item: {
+      id: row.id,
+      name: row.name,
+      amountCents: decimalToCents(row.amount),
+      categoryId: row.categoryId,
+      categoryName: row.category.name,
+    },
+  }));
+  const essentials = expenses.filter((row) => row.group === "essentials").map((row) => row.item);
+  const free = expenses.filter((row) => row.group === "free").map((row) => row.item);
+  const goals = planning.goals.map((row) => ({
+    id: row.id,
+    name: row.name,
+    amountCents: decimalToCents(row.amount),
+    categoryId: row.categoryId,
+    categoryName: row.category?.name ?? null,
+  }));
+  return {
+    month,
+    essentials,
+    free,
+    goals,
+    essentialsCents: sumCents(essentials.map((item) => item.amountCents)),
+    freeCents: sumCents(free.map((item) => item.amountCents)),
+    goalsCents: sumCents(goals.map((item) => item.amountCents)),
+    categories,
+  };
+}

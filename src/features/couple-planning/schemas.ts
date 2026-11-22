@@ -67,6 +67,41 @@ export const expensesStepSchema = z.object({
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmStepSchema = z.object({ month: monthSchema });
 
+/** Grupos editáveis item a item na página livre do casal (feature 015, research R13). */
+export const COUPLE_PLANNED_GROUPS = ["essentials", "free", "goals"] as const;
+export type CouplePlannedGroup = (typeof COUPLE_PLANNED_GROUPS)[number];
+const groupSchema = z.enum(COUPLE_PLANNED_GROUPS);
+
+/** Item novo: categoria obrigatória em essenciais e livres, opcional em metas. */
+export const couplePlannedItemCreateSchema = z
+  .object({
+    month: monthSchema,
+    group: groupSchema,
+    name: nameSchema,
+    amountCents: amountCentsSchema,
+    categoryId: categoryIdSchema.nullable(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.group !== "goals" && value.categoryId === null) {
+      ctx.addIssue({ code: "custom", path: ["categoryId"], message: "validation.categoryRequired" });
+    }
+  });
+
+/** Edição de um item: só nome e valor mudam (como no fluxo). */
+export const couplePlannedItemUpdateSchema = z.object({
+  month: monthSchema,
+  group: groupSchema,
+  id: z.uuid("validation.idInvalid"),
+  name: nameSchema,
+  amountCents: amountCentsSchema,
+});
+
+export const couplePlannedItemDeleteSchema = z.object({
+  month: monthSchema,
+  group: groupSchema,
+  id: z.uuid("validation.idInvalid"),
+});
+
 /** Como a categoria entra no formulário de adicionar um item. */
 export type ItemCategoryMode = "none" | "required" | "optional";
 
@@ -91,3 +126,6 @@ export type CoupleGoalItem = z.infer<typeof coupleGoalItemSchema>;
 export type IncomeStepInput = z.input<typeof incomeStepSchema>;
 export type ExpensesStepInput = z.input<typeof expensesStepSchema>;
 export type ConfirmStepInput = z.input<typeof confirmStepSchema>;
+export type CouplePlannedItemCreateInput = z.input<typeof couplePlannedItemCreateSchema>;
+export type CouplePlannedItemUpdateInput = z.input<typeof couplePlannedItemUpdateSchema>;
+export type CouplePlannedItemDeleteInput = z.input<typeof couplePlannedItemDeleteSchema>;

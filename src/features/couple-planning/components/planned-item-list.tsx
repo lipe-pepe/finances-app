@@ -3,7 +3,7 @@
 // mudam só na tela até a etapa ser salva.
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
 import { CategoryIcon } from "@/components/category-icon";
@@ -32,7 +32,13 @@ type PlannedItemListProps = {
   showIcons?: boolean;
   /** Edita só nome e valor (a categoria não muda, FR-010) */
   onUpdate: (index: number, values: { name: string; amountCents: number }) => void;
-  onRemove: (index: number) => void;
+  /** Apaga na hora, sem confirmar (nas etapas dos fluxos, onde só a tela muda) */
+  onRemove?: (index: number) => void;
+  /**
+   * Substitui o botão de apagar, por exemplo por um diálogo de confirmação que apaga no servidor
+   * (página livre do casal, feature 015).
+   */
+  renderRemove?: (item: PlannedListItem, index: number) => ReactNode;
   /** Avisa quando há item em edição, para o aviso de não salvos (FR-011) */
   onEditingChange?: (editing: boolean) => void;
 };
@@ -43,6 +49,7 @@ export function PlannedItemList({
   showIcons = false,
   onUpdate,
   onRemove,
+  renderRemove,
   onEditingChange,
 }: PlannedItemListProps) {
   const { t, formatMoney } = useI18n();
@@ -107,15 +114,19 @@ export function PlannedItemList({
               >
                 <Pencil />
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("common.deleteLabel", { name: item.name })}
-                onClick={() => onRemove(index)}
-              >
-                <Trash2 />
-              </Button>
+              {renderRemove ? (
+                renderRemove(item, index)
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("common.deleteLabel", { name: item.name })}
+                  onClick={() => onRemove?.(index)}
+                >
+                  <Trash2 />
+                </Button>
+              )}
             </div>
           )}
         </li>

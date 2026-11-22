@@ -316,11 +316,8 @@ export const ptBR = {
     tabsLabel: "Partes do planejamento do casal",
     present: "Momento Presente",
     future: "Momento Futuro",
-    deleteTitle: "Apagar item?",
-    deleteDescription: "O item sai do planejamento do casal e dos dois.",
-    edit: "Editar",
-    delete: "Apagar",
-    cancel: "Cancelar",
+    presentSummary: "Gastos essenciais e livres do casal",
+    futureSummary: "Metas do casal",
   },
   home: {
     monthLabel: "Mês",

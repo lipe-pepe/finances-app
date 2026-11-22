@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveFlowRedirect } from "@/lib/planning-flow";
+import { flowRedirectPath, resolveFlowRedirect } from "@/lib/planning-flow";
 
 describe("resolveFlowRedirect", () => {
   describe("fluxo individual", () => {
@@ -36,5 +36,17 @@ describe("resolveFlowRedirect", () => {
     it("com casal confirmado, a página abre", () => {
       expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: true, confirmed: true })).toBeNull();
     });
+  });
+});
+
+describe("flowRedirectPath", () => {
+  it("o outro fluxo é sempre o fluxo do casal", () => {
+    expect(flowRedirectPath("personal", "other-flow")).toBe("/couple-planning");
+    expect(flowRedirectPath("couple-page", "other-flow")).toBe("/couple-planning");
+  });
+
+  it("a página livre do fluxo individual é o Planejamento; a do casal é /planning/couple", () => {
+    expect(flowRedirectPath("personal", "free-page")).toBe("/planning");
+    expect(flowRedirectPath("couple", "free-page")).toBe("/planning/couple");
   });
 });

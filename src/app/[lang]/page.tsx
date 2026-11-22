@@ -6,7 +6,7 @@ import { getHomeMonthData, getHomeMonths } from "@/features/home/queries";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { getCategoryOptions } from "@/features/planning/queries";
 import { requireUserId } from "@/lib/auth";
-import { COUPLE_PLANNING_PATH } from "@/lib/app-routes";
+import { COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
 import { getCouplePlanningStatus } from "@/features/couple-planning/queries";
 import { getToday } from "@/lib/calendar";
 import { parseHomeView, resolveIndividualPlanHref, VIEW_PARAM } from "@/lib/home-view";
@@ -54,7 +54,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           categories={categories}
           individualPlanHref={individualPlanHref}
           individualShortcuts={<HomeShortcuts />}
-          coupleShortcuts={<HomeShortcuts showControl={false} planningHref={COUPLE_PLANNING_PATH} />}
+          coupleShortcuts={<HomeShortcuts showControl={false} planningHref={COUPLE_PLAN_PAGE_PATH} />}
         />
       </main>
     </>

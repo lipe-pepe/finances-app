@@ -18,6 +18,9 @@ vi.mock("@/features/couple-planning/actions", () => ({
   saveCoupleIncomes: vi.fn(),
   saveCouplePlannedExpenses: vi.fn(),
   confirmCouplePlanning: vi.fn(),
+  createCouplePlannedItem: vi.fn(),
+  updateCouplePlannedItem: vi.fn(),
+  deleteCouplePlannedItem: vi.fn(),
 }));
 
 const state = vi.fn();
@@ -34,8 +37,19 @@ vi.mock("@/features/couple-planning/queries", () => ({
     categories: [],
   })),
   getCoupleReview: vi.fn(async () => ({ month: "2026-11-01" })),
+  getCouplePlanPageData: vi.fn(async () => ({
+    month: "2026-11-01",
+    essentials: [],
+    free: [],
+    goals: [],
+    essentialsCents: 0,
+    freeCents: 0,
+    goalsCents: 0,
+    categories: [],
+  })),
 }));
 
+import CouplePlanPage from "@/app/[lang]/planning/couple/page";
 import CouplePlanningLayout from "@/app/[lang]/couple-planning/layout";
 import CouplePlanningEntryPage from "@/app/[lang]/couple-planning/page";
 import CouplePlanningExpensesPage from "@/app/[lang]/couple-planning/expenses/page";
@@ -95,9 +109,16 @@ describe("navegação do fluxo do casal", () => {
     expect(await destinationOf(CouplePlanningEntryPage)).toBe("/pt-BR/couple-planning/review");
   });
 
-  it("planejamento confirmado: a entrada abre a Revisão", async () => {
+  it("planejamento confirmado: toda página do fluxo leva à página livre do casal (feature 015, FR-015b)", async () => {
     state.mockResolvedValue(CONFIRMED);
-    expect(await destinationOf(CouplePlanningEntryPage)).toBe("/pt-BR/couple-planning/review");
+    for (const page of [
+      CouplePlanningEntryPage,
+      CouplePlanningIncomePage,
+      CouplePlanningExpensesPage,
+      CouplePlanningReviewPage,
+    ]) {
+      expect(await destinationOf(page)).toBe("/pt-BR/planning/couple");
+    }
   });
 
   it("abrir Gastos ou Revisão antes da hora leva à primeira etapa não salva", async () => {
@@ -115,8 +136,25 @@ describe("navegação do fluxo do casal", () => {
     expect(await destinationOf(CouplePlanningExpensesPage)).toBeNull();
     state.mockResolvedValue(BOTH);
     expect(await destinationOf(CouplePlanningReviewPage)).toBeNull();
-    state.mockResolvedValue(CONFIRMED);
-    expect(await destinationOf(CouplePlanningIncomePage)).toBeNull();
-    expect(await destinationOf(CouplePlanningExpensesPage)).toBeNull();
+  });
+
+  describe("página livre do casal (feature 015, FR-015c)", () => {
+    const open = () => CouplePlanPage({ searchParams: Promise.resolve({}) });
+
+    it("sem casal, volta à aba Casal da Home", async () => {
+      context.mockResolvedValue(null);
+      state.mockResolvedValue(null);
+      expect(await destinationOf(open)).toBe("/pt-BR?view=couple");
+    });
+
+    it("com o planejamento do casal não confirmado, leva ao fluxo do casal", async () => {
+      state.mockResolvedValue(BOTH);
+      expect(await destinationOf(open)).toBe("/pt-BR/couple-planning");
+    });
+
+    it("com o planejamento do casal confirmado, abre", async () => {
+      state.mockResolvedValue(CONFIRMED);
+      expect(await destinationOf(open)).toBeNull();
+    });
   });
 });

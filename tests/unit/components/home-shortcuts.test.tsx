@@ -24,13 +24,13 @@ describe("HomeShortcuts", () => {
     expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveClass("min-h-18");
   });
 
-  it("na aba Casal, só 'Acessar planejamento' e com o link do fluxo do casal (feature 014)", async () => {
-    render(await resolveServer(<HomeShortcuts showControl={false} planningHref="/couple-planning" />));
+  it("na aba Casal, só 'Acessar planejamento' e com o link da página livre do casal (features 014 e 015)", async () => {
+    render(await resolveServer(<HomeShortcuts showControl={false} planningHref="/planning/couple" />));
     const nav = screen.getByRole("navigation", { name: "Atalhos" });
     expect(screen.getAllByRole("link")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute(
       "href",
-      "/pt-BR/couple-planning",
+      "/pt-BR/planning/couple",
     );
     expect(screen.queryByRole("link", { name: "Ver controle completo" })).not.toBeInTheDocument();
     expect(nav).toBeInTheDocument();

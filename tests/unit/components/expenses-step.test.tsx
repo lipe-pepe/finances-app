@@ -194,6 +194,13 @@ describe("ExpensesStep", () => {
     expect(screen.getByRole("heading", { name: "Essential expenses", level: 4 })).toBeInTheDocument();
   });
 
+  it("no fluxo do casal, ALREADY_CONFIRMED leva à página livre do casal (feature 015)", async () => {
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
+    renderStep();
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning/couple"));
+  });
+
   describe("com as props do fluxo individual (feature 015)", () => {
     const saveOther = vi.fn();
 

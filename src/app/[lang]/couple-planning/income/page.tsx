@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { guardCoupleFlow } from "@/features/couple-planning/guards";
 import { IncomeStep } from "@/features/couple-planning/components/income-step";
 import { PlanningStepper } from "@/features/couple-planning/components/planning-stepper";
 import { PlanningTitle } from "@/features/couple-planning/components/planning-title";
@@ -16,6 +17,8 @@ import { getCurrentPlanningMonth } from "@/lib/planning-month";
 export default async function CouplePlanningIncomePage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
+  // Sem casal volta à Home; confirmado vai à página livre do casal (feature 015, FR-015b)
+  await guardCoupleFlow(userId, month);
   const [people, state, income, { localizePath }] = await Promise.all([
     getCouplePlanningPeople(userId),
     getCouplePlanningState(userId, month),
