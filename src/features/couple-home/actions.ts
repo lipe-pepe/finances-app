@@ -2,13 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { getCoupleContext } from "@/features/couple-planning/queries";
-import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
-import { inputLocale, type WithLocale } from "@/i18n/locales";
-import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
+import { parseActualExpenseInput } from "@/features/control/parse-actual-expense";
+import type { ActualExpenseInput } from "@/features/control/schemas";
+import type { WithLocale } from "@/i18n/locales";
+import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
-import { getToday, toDbDate } from "@/lib/calendar";
-import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
-import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 
@@ -27,23 +25,14 @@ export async function createCoupleActualExpense(
     const context = await getCoupleContext(userId);
     if (!context) return fail({ code: "NOT_FOUND" });
 
-    // "Hoje" do momento da chamada (cobre a virada do mês) e o valor no formato do idioma
-    const schema = createActualExpenseSchema(getToday(new Date()), inputLocale(input));
-    const parsed = schema.safeParse(input);
-    if (!parsed.success) return validationError(parsed.error);
-    if (!(await categoryExists(parsed.data.categoryId))) {
-      return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
-    }
+    const parsed = await parseActualExpenseInput(input);
+    if (!parsed.valid) return parsed.failure;
 
     const expense = await prisma.coupleActualExpense.create({
       data: {
         coupleId: context.coupleId,
         userId,
-        name: parsed.data.name,
-        amount: centsToDecimalString(parsed.data.amount),
-        categoryId: parsed.data.categoryId,
-        spentOn: toDbDate(parsed.data.spentOn),
-        part: parsed.data.part,
+        ...parsed.data,
       },
       select: { id: true },
     });

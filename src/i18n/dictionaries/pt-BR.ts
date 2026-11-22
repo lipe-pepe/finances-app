@@ -319,6 +319,13 @@ export const ptBR = {
     presentSummary: "Gastos essenciais e livres do casal",
     futureSummary: "Metas do casal",
   },
+  // Página Controle do casal (feature 016)
+  coupleControl: {
+    title: "Controle do casal",
+    payerLabel: "Quem pagou",
+    allPayers: "Todos",
+    paidBy: "Pago por {name}",
+  },
   home: {
     monthLabel: "Mês",
     closedBadge: "FECHADO",
@@ -399,6 +406,8 @@ export const ptBR = {
     chartSummary: "{part}: gasto acumulado de {spent} de um limite de {limit}.",
     aboveLimit: "Acima do limite.",
     toggle: "{part}, {percentage}% da Receita, gasto {spent}",
+    percentOfLimit: "{part} · {percentage}% do limite",
+    toggleOfLimit: "{part}, {percentage}% do limite, gasto {spent}",
     optionExceeded: "{part} — excedida",
     empty: "Nenhum gasto em {part}.",
     total: "Total de {part}",

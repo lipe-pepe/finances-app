@@ -318,6 +318,13 @@ export const enUS: Dictionary = {
     presentSummary: "The couple's essential and free expenses",
     futureSummary: "The couple's goals",
   },
+  // Couple Control page (feature 016)
+  coupleControl: {
+    title: "Couple control",
+    payerLabel: "Paid by",
+    allPayers: "Everyone",
+    paidBy: "Paid by {name}",
+  },
   home: {
     monthLabel: "Month",
     closedBadge: "CLOSED",
@@ -398,6 +405,8 @@ export const enUS: Dictionary = {
     chartSummary: "{part}: cumulative spending of {spent} out of a limit of {limit}.",
     aboveLimit: "Above the limit.",
     toggle: "{part}, {percentage}% of Income, spent {spent}",
+    percentOfLimit: "{part} · {percentage}% of the limit",
+    toggleOfLimit: "{part}, {percentage}% of the limit, spent {spent}",
     optionExceeded: "{part} — exceeded",
     empty: "No expenses in {part}.",
     total: "{part} total",

@@ -1,14 +1,12 @@
 import { redirect } from "next/navigation";
 import { guardCouplePlanPage } from "@/features/couple-planning/guards";
 import { getCouplePlanPageData } from "@/features/couple-planning/queries";
-import {
-  CouplePlanTabs,
-  parseCouplePlanTab,
-} from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
+import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { getI18n } from "@/i18n/dictionaries";
 import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
+import { parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import { getCurrentPlanningMonth, monthInSentence } from "@/lib/planning-month";
 import { PLANNING_TAB_PARAM } from "@/lib/planning-tab";
 

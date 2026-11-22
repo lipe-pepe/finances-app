@@ -14,10 +14,8 @@ vi.mock("@/features/couple-planning/actions", () => ({
   deleteCouplePlannedItem: (...args: unknown[]) => deleteCouplePlannedItem(...args),
 }));
 
-import {
-  CouplePlanTabs,
-  parseCouplePlanTab,
-} from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
+import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
+import { buildCouplePlanTabUrl, parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
 
 // Página livre do casal (feature 015, US6, FR-015c a FR-015e)
@@ -77,6 +75,20 @@ describe("CouplePlanTabs", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Momento Futuro" }));
     expect(await screen.findByRole("heading", { name: "Metas", level: 4 })).toBeInTheDocument();
     expect(screen.getByText("Viagem")).toBeInTheDocument();
+  });
+
+  it("trocar de aba atualiza o endereço sem recarregar (FR-004)", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    renderTabs();
+    await userEvent.click(screen.getByRole("tab", { name: "Momento Futuro" }));
+    expect(replaceState).toHaveBeenLastCalledWith(
+      null,
+      "",
+      `/pt-BR${buildCouplePlanTabUrl("future")}`,
+    );
+    await userEvent.click(screen.getByRole("tab", { name: "Momento Presente" }));
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", `/pt-BR${buildCouplePlanTabUrl("present")}`);
+    replaceState.mockRestore();
   });
 
   it("adicionar um gasto chama createCouplePlannedItem com o grupo e a categoria", async () => {

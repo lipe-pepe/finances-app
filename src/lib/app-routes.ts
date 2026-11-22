@@ -41,6 +41,9 @@ export const PERSONAL_PLANNING_ROUTE = "/[lang]/personal-planning";
 /** Página livre do casal (feature 015): gastos e metas do casal depois da confirmação. */
 export const COUPLE_PLAN_PAGE_PATH = "/planning/couple";
 export const COUPLE_PLAN_PAGE_ROUTE = "/[lang]/planning/couple";
+/** Controle do casal (feature 016): gastos do casal no mês, com quem pagou cada um. */
+export const COUPLE_CONTROL_PATH = "/control/couple";
+export const COUPLE_CONTROL_ROUTE = "/[lang]/control/couple";
 /** Query que abre a Home na aba Individual (feature 015). */
 export const HOME_INDIVIDUAL_SEARCH = "?view=individual";
 

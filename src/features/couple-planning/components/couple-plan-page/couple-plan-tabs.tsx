@@ -9,17 +9,12 @@ import { MomentCard } from "@/features/couple-planning/components/moment-card";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
 import { SummaryTabCard } from "@/features/planning/components/summary-tab-card";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
-import { PLANNING_TAB_PARAM } from "@/lib/planning-tab";
-
-/** A página do casal não tem a aba Receita: só os dois momentos. */
-export const COUPLE_PLAN_TABS = ["present", "future"] as const;
-export type CouplePlanTab = (typeof COUPLE_PLAN_TABS)[number];
-
-/** Aba inicial a partir de `?tab=`; qualquer valor que não seja `future` abre o Momento Presente. */
-export function parseCouplePlanTab(value: string | string[] | undefined): CouplePlanTab {
-  return value === "future" ? "future" : "present";
-}
+import {
+  COUPLE_PLAN_TABS,
+  buildCouplePlanTabUrl,
+  parseCouplePlanTab,
+  type CouplePlanTab,
+} from "@/lib/couple-plan-tab";
 
 type CouplePlanTabsProps = {
   initialTab: CouplePlanTab;
@@ -39,13 +34,7 @@ export function CouplePlanTabs({ initialTab, data }: CouplePlanTabsProps) {
     const next = parseCouplePlanTab(value);
     setTab(next);
     // replaceState: atualiza o endereço sem recarregar e sem nova entrada no histórico
-    window.history.replaceState(
-      null,
-      "",
-      next === "present"
-        ? localizedPath(COUPLE_PLAN_PAGE_PATH)
-        : `${localizedPath(COUPLE_PLAN_PAGE_PATH)}?${PLANNING_TAB_PARAM}=${next}`,
-    );
+    window.history.replaceState(null, "", localizedPath(buildCouplePlanTabUrl(next)));
   }
 
   const cards: Record<CouplePlanTab, { label: string; amount: string; summary: string }> = {
