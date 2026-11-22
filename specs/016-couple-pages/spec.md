@@ -25,6 +25,11 @@ cada um), `specs/012-couple-new-planning` (planejamento do casal), `specs/003-sp
 
 - Q: Quem pode editar e apagar um gasto do casal no Controle do casal? → A: Qualquer um dos dois
   membros, inclusive o gasto que o outro registrou; quem pagou nunca muda.
+- Q: Os itens planejados do casal (essenciais, livres e metas) guardam e mostram quem os cadastrou?
+  → A: Não; só os gastos realizados têm autor (quem pagou). Os itens planejados são do casal, sem
+  autor.
+- Q: O Controle do casal tem filtro por quem pagou? → A: Sim: Todos, o usuário ou o outro membro;
+  filtra a lista, o resumo, as barras e o gráfico, e os limites continuam os do casal.
 
 ## Contexto
 
@@ -43,8 +48,7 @@ Um membro do casal, com o planejamento do casal do mês confirmado, abre a pági
 casal (pelo atalho da aba Casal da Home ou pelo endereço, com ou sem a aba no endereço). A página abre
 sem erro, na aba pedida, e funciona como a página Planejamento individual: cartões de resumo que
 trocam de aba, os grupos Essenciais e Livres no Momento Presente, as Metas no Momento Futuro, e
-criar, editar e apagar itens um a um. Todo item criado ali é do casal e fica registrado como criado
-por quem o cadastrou.
+criar, editar e apagar itens um a um. Todo item criado ali é do casal, sem autor.
 
 **Why this priority**: hoje a página quebra; sem ela o casal não ajusta o planejamento depois de
 confirmado.
@@ -62,8 +66,7 @@ totais.
 3. **Given** a página aberta, **When** o membro troca de aba, **Then** o endereço passa a indicar a
    aba atual sem recarregar a página, como na página Planejamento individual.
 4. **Given** a página aberta, **When** o membro cria, edita ou apaga um item de um grupo, **Then** o
-   total do grupo e o cartão de resumo da aba mudam, o item muda para os dois membros, e o item
-   criado fica marcado como cadastrado por ele.
+   total do grupo e o cartão de resumo da aba mudam, e o item muda para os dois membros.
 5. **Given** um usuário sem casal formado, **When** abre a página, **Then** vai à Home; **Given** o
    planejamento do casal do mês não confirmado, **When** abre a página, **Then** vai ao fluxo do
    casal (comportamento da spec 015, mantido).
@@ -77,16 +80,16 @@ totais.
 
 Um membro do casal abre a página Controle do casal, que funciona como o Controle individual mas com
 os gastos do casal: o mês atual, o limite do Momento Presente do casal, a barra de uso por parte
-(Essenciais e Livres) que filtra os gastos, o filtro por categoria, o resumo, o gráfico e a lista dos
-gastos realizados do casal. Cada gasto da lista mostra quem pagou (quem o registrou), pelo nome e
-pela cor da pessoa.
+(Essenciais e Livres) que filtra os gastos, o filtro por categoria, o filtro por quem pagou, o
+resumo, o gráfico e a lista dos gastos realizados do casal. Cada gasto da lista mostra quem pagou
+(quem o registrou), pelo nome e pela cor da pessoa.
 
 **Why this priority**: é a página que falta; sem ela o casal registra gastos mas não vê a lista nem
 quanto já usou de cada parte.
 
 **Independent Test**: com um casal com planejamento confirmado e gastos registrados pelos dois
 membros, abrir o Controle do casal com cada membro e conferir a lista (com quem pagou em cada gasto),
-os totais, as barras por parte, o filtro por categoria e o gráfico.
+os totais, as barras por parte, o filtro por categoria, o filtro por quem pagou e o gráfico.
 
 **Acceptance Scenarios**:
 
@@ -102,9 +105,13 @@ os totais, as barras por parte, o filtro por categoria e o gráfico.
    categoria, como no Controle individual.
 4. **Given** o outro membro registra um gasto do casal, **When** o membro abre ou recarrega o
    Controle do casal, **Then** o novo gasto aparece com o nome do outro membro.
-5. **Given** um usuário sem casal formado, **When** tenta abrir o Controle do casal, **Then** vai à
+5. **Given** o Controle do casal aberto com o filtro de quem pagou em "Todos", **When** o membro
+   escolhe uma pessoa (ele ou o outro membro), **Then** a lista, o resumo, as barras por parte e o
+   gráfico mostram só os gastos pagos por essa pessoa, somados aos filtros de parte e categoria
+   ativos, e os limites continuam os do casal; ao voltar para "Todos", aparecem os gastos dos dois.
+6. **Given** um usuário sem casal formado, **When** tenta abrir o Controle do casal, **Then** vai à
    Home, na aba Individual.
-6. **Given** um casal sem planejamento confirmado no mês atual, **When** um membro abre o Controle do
+7. **Given** um casal sem planejamento confirmado no mês atual, **When** um membro abre o Controle do
    casal, **Then** vê o convite para planejar o casal, que leva ao fluxo do casal, em vez do painel.
 
 ---
@@ -175,7 +182,9 @@ atalho.
 - Gasto do casal com data de um mês anterior: aparece só no Controle do mês dele, como no Controle
   individual (o Controle mostra o mês atual).
 - Troca de idioma com uma parte ativa no Controle do casal: a parte continua ativa, como no Controle
-  individual.
+  individual; o mesmo vale para o filtro de quem pagou.
+- Filtro de quem pagou numa pessoa sem gastos no mês (ou na parte e categoria ativas): o resumo
+  mostra uso zerado contra o limite do casal e a lista mostra a mensagem de lista vazia.
 
 ## Requirements *(mandatory)*
 
@@ -191,7 +200,8 @@ atalho.
   Livres e Metas e criação, edição e exclusão por item; e os mesmos redirecionamentos (sem casal vai à
   Home; sem planejamento do casal confirmado vai ao fluxo do casal).
 - **FR-003**: Todo item criado na página de Planejamento do casal MUST pertencer ao planejamento do
-  casal e registrar quem o cadastrou; os dois membros veem e alteram os mesmos itens.
+  casal, sem autor (o item é um acordo dos dois, não um gasto de um deles); os dois membros veem e
+  alteram os mesmos itens.
 - **FR-004**: A troca de aba na página de Planejamento do casal MUST atualizar o endereço sem
   recarregar e sem criar entrada no histórico, como na página Planejamento individual.
 
@@ -211,6 +221,11 @@ atalho.
   do casal naquela parte (Essenciais ou Livres).
 - **FR-010**: Cada gasto da lista do Controle do casal MUST mostrar quem pagou (quem registrou) pelo
   primeiro nome da pessoa e pela cor dela; a cor nunca aparece sem o nome.
+- **FR-010a**: O Controle do casal MUST ter um filtro por quem pagou, com as opções "Todos" (padrão
+  ao abrir), o usuário e o outro membro, cada pessoa pelo primeiro nome e pela cor. O filtro MUST se
+  somar aos filtros de parte e de categoria e filtrar a lista, o resumo, as barras por parte e o
+  gráfico; os limites MUST continuar os do casal. Como a parte ativa, o filtro não fica no endereço
+  e continua ativo na troca de idioma.
 - **FR-011**: O Controle do casal MUST ter o formulário de registro do Controle individual (mesmos
   campos, validações e mensagens); todo gasto registrado ali MUST ser do casal e de quem o registrou,
   definido pela sessão e nunca pelos dados enviados.
@@ -243,8 +258,8 @@ atalho.
 - **Gasto realizado do casal**: gasto do mês pago por um membro em nome do casal; tem nome, valor,
   categoria, data, parte do Momento Presente (Essenciais ou Livres), o casal e quem o registrou (quem
   pagou). Já existe (spec 014).
-- **Planejamento do casal do mês**: gastos essenciais, livres e metas do casal; define os limites do
-  Controle do casal. Já existe (spec 012).
+- **Planejamento do casal do mês**: gastos essenciais, livres e metas do casal, sem autor por item;
+  define os limites do Controle do casal. Já existe (spec 012).
 - **Membro do casal**: pessoa com primeiro nome e cor, usada para mostrar quem pagou cada gasto.
 
 ## Success Criteria *(mandatory)*
