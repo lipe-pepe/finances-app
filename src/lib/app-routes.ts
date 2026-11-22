@@ -28,3 +28,18 @@ export const HOME_ROUTE = "/[lang]";
 /** Layout raiz por idioma: revalidá-lo atualiza todas as páginas (ex.: perfil e moeda). */
 export const ROOT_LAYOUT_ROUTE = "/[lang]";
 
+
+/** Fluxo de planejamento individual (feature 015): entrada e uma rota por etapa. */
+export const PERSONAL_PLANNING_PATH = "/personal-planning";
+export const PERSONAL_PLANNING_STEP_PATHS = {
+  income: "/personal-planning/income",
+  expenses: "/personal-planning/expenses",
+  review: "/personal-planning/review",
+} as const;
+/** Rota do fluxo individual com o segmento de idioma: revalidada com "layout" nas 3 etapas. */
+export const PERSONAL_PLANNING_ROUTE = "/[lang]/personal-planning";
+/** Página livre do casal (feature 015): gastos e metas do casal depois da confirmação. */
+export const COUPLE_PLAN_PAGE_PATH = "/planning/couple";
+export const COUPLE_PLAN_PAGE_ROUTE = "/[lang]/planning/couple";
+/** Query que abre a Home na aba Individual (feature 015). */
+export const HOME_INDIVIDUAL_SEARCH = "?view=individual";
