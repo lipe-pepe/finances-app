@@ -27,9 +27,9 @@ describe("migração do planejamento individual confirmado", () => {
   });
 
   it("o backfill cria uma linha confirmada por (usuário, mês) com ganho e nenhuma para quem não tem", async () => {
-    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, month: TEST_MONTH });
-    await createIncomeRow(users.userA, { name: "Extra", amountCents: 500, month: TEST_MONTH });
-    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, month: "2026-10-01" });
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, month: TEST_MONTH, planned: false });
+    await createIncomeRow(users.userA, { name: "Extra", amountCents: 500, month: TEST_MONTH, planned: false });
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 1000, month: "2026-10-01", planned: false });
     // userB não tem ganho nenhum.
 
     await prisma.$executeRaw`
