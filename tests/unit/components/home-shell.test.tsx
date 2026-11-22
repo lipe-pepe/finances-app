@@ -55,7 +55,7 @@ function individualData(month: string, status: HomeMonthStatus, spentCents = 100
     status,
     limits: { ...LIMITS, month, hasPlanning: status === "open" || status === "closed" },
     actualExpenses: [
-      { id: `${month}-1`, name: "Mercado", amountCents: spentCents, categoryId: CATEGORIES[0].id, categoryName: "Moradia", spentOn: month.replace("-01", "-05"), part: "essentials" },
+      { id: `${month}-1`, name: "Mercado", amountCents: spentCents, categoryId: CATEGORIES[0].id, categoryName: "Moradia", spentOn: month.replace("-01", "-05"), part: "essentials", source: "personal" },
     ],
   };
 }

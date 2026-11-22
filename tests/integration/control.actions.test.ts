@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import {
   TEST_MONTH_DATE,
   createActualExpenseRow,
+  createCoupleActualExpenseRow,
+  createCoupleWithInvite,
   createTestUsers,
   getAnyCategory,
   prisma,
@@ -258,5 +260,22 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     });
     expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["validation.partRequired"] } } });
     expect(await prisma.actualExpense.count()).toBe(0);
+  });
+
+  it("um id de gasto do casal devolve NOT_FOUND em editar e apagar, e o gasto continua lá (feature 015, FR-024)", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    const { id } = await createCoupleActualExpenseRow(coupleId, users.userA, {
+      name: "Do casal",
+      amountCents: 5_000,
+      categoryId,
+      spentOn: "2026-11-09",
+    });
+    const notFound = { ok: false, error: { code: "NOT_FOUND" } };
+    await expect(
+      updateActualExpense(id, { name: "Invadido", amount: "1", categoryId, spentOn: "2026-11-09", part: "essentials" as const }),
+    ).resolves.toEqual(notFound);
+    await expect(deleteActualExpense(id)).resolves.toEqual(notFound);
+    const row = await prisma.coupleActualExpense.findUniqueOrThrow({ where: { id } });
+    expect(row.name).toBe("Do casal");
   });
 });

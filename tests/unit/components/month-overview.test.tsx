@@ -8,8 +8,8 @@ import { renderWithI18n } from "../../setup/i18n";
 // Painel do mês compartilhado por Controle e Home (feature 009, R3)
 
 const EXPENSES: ActualExpenseItem[] = [
-  { id: "a1", name: "Mercado", amountCents: 100000, categoryId: "c1", categoryName: "Alimentação", spentOn: "2026-11-05", part: "essentials" },
-  { id: "a2", name: "Livro", amountCents: 60000, categoryId: "c2", categoryName: "Educação", spentOn: "2026-11-06", part: "free" },
+  { id: "a1", name: "Mercado", amountCents: 100000, categoryId: "c1", categoryName: "Alimentação", spentOn: "2026-11-05", part: "essentials", source: "personal" },
+  { id: "a2", name: "Livro", amountCents: 60000, categoryId: "c2", categoryName: "Educação", spentOn: "2026-11-06", part: "free", source: "personal" },
 ];
 
 const BASE = {
@@ -50,5 +50,16 @@ describe("MonthOverview", () => {
     const group = screen.getByRole("group", { name: "Partes do Momento Presente" });
     await userEvent.click(within(group).getByRole("button", { name: /^Livre,/ }));
     expect(onTogglePart).toHaveBeenCalledWith("free");
+  });
+
+  it("o gasto do casal entra nas somas de gasto e disponível pelo valor integral (feature 015, FR-025)", () => {
+    const withCouple: ActualExpenseItem[] = [
+      ...EXPENSES,
+      { id: "c1", name: "Jantar do casal", amountCents: 40000, categoryId: "c1", categoryName: "Alimentação", spentOn: "2026-11-07", part: "essentials", source: "couple" },
+    ];
+    renderWithI18n(<MonthOverview {...BASE} actualExpenses={withCouple} activePart={null} onTogglePart={vi.fn()} />);
+    expect(summaryValue("Gasto")).toBe("R$ 2.000,00");
+    // Disponível = limite 7.000 − gasto 2.000
+    expect(screen.getByText("R$ 5.000,00")).toBeInTheDocument();
   });
 });

@@ -17,6 +17,7 @@ import { mockAuthenticatedUser } from "../setup/mocks";
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
 import { getActualExpensesOfMonth } from "@/features/control/queries";
+import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { createCoupleActualExpense } from "@/features/couple-home/actions";
 import { getCoupleHomeMonthData } from "@/features/couple-home/queries";
 
@@ -95,12 +96,22 @@ describe("createCoupleActualExpense", () => {
       name: "Mercado",
       part: "essentials",
     });
-    expect(revalidatePath).toHaveBeenCalledTimes(1);
+    // Home e Controle (o gasto aparece no Controle individual de quem registrou, feature 015)
+    expect(revalidatePath).toHaveBeenCalledTimes(2);
   });
 
-  it("o gasto não aparece no Controle individual de nenhum dos dois", async () => {
+  it("revalida a Home e o Controle (feature 015, FR-023)", async () => {
     await createCoupleActualExpense({ ...VALID, categoryId });
-    await expect(getActualExpensesOfMonth(users.userA, TEST_MONTH)).resolves.toEqual([]);
+    const routes = vi.mocked(revalidatePath).mock.calls.map(([route]) => route);
+    expect(routes).toContain(HOME_ROUTE);
+    expect(routes).toContain(CONTROL_ROUTE);
+  });
+
+  it("o gasto aparece só no Controle individual de quem registrou, com source couple (feature 015)", async () => {
+    await createCoupleActualExpense({ ...VALID, categoryId });
+    const forA = await getActualExpensesOfMonth(users.userA, TEST_MONTH);
+    expect(forA).toHaveLength(1);
+    expect(forA[0]).toMatchObject({ name: "Mercado", amountCents: 5_000, source: "couple" });
     await expect(getActualExpensesOfMonth(users.userB, TEST_MONTH)).resolves.toEqual([]);
   });
 

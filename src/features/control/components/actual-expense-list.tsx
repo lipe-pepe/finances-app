@@ -1,3 +1,4 @@
+import { Heart } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { deleteActualExpense } from "@/features/control/actions";
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
@@ -17,7 +18,9 @@ type ActualExpenseListProps = {
 
 /**
  * Lista de gastos realizados do mês, com editar e apagar por item (FR-012, FR-016). Renderizada
- * dentro do ControlDashboard (cliente), por isso usa o I18nProvider.
+ * dentro do ControlDashboard (cliente), por isso usa o I18nProvider. Os gastos do casal que o
+ * usuário registrou (`source = "couple"`, feature 015) vêm com o coração rosa e o rótulo "Gasto do
+ * casal", sem editar nem apagar.
  */
 export function ActualExpenseList({
   actualExpenses,
@@ -47,16 +50,28 @@ export function ActualExpenseList({
               {/* A parte aparece sempre, mesmo com uma categoria selecionada (FR-016) */}
               <span aria-hidden="true">·</span>
               <PartBadge part={item.part} />
+              {item.source === "couple" && (
+                // O coração vem sempre com o texto, para não depender só da cor
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-brand-ink">
+                    <Heart aria-hidden="true" className="size-3.5 fill-current" />
+                    {t("control.coupleExpenseLabel")}
+                  </span>
+                </>
+              )}
             </span>
           </div>
           <span className="font-semibold tabular-nums">{formatMoney(item.amountCents)}</span>
-          <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
-            <ActualExpenseForm mode="edit" actualExpense={item} categories={categories} />
-            <DeleteConfirmDialog
-              itemName={item.name}
-              action={deleteActualExpense.bind(null, item.id)}
-            />
-          </div>
+          {item.source === "personal" && (
+            <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
+              <ActualExpenseForm mode="edit" actualExpense={item} categories={categories} />
+              <DeleteConfirmDialog
+                itemName={item.name}
+                action={deleteActualExpense.bind(null, item.id)}
+              />
+            </div>
+          )}
         </li>
       ))}
     </ul>

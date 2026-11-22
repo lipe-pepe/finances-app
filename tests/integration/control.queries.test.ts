@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   TEST_MONTH_DATE,
   createActualExpenseRow,
+  createCoupleActualExpenseRow,
+  createCoupleWithInvite,
   createTestUsers,
   getAnyCategory,
   prisma,
@@ -11,6 +13,7 @@ import {
   createIncomeRow,
 } from "../setup/db";
 import { getActualExpensesOfMonth, getControlData } from "@/features/control/queries";
+import { getHomeMonthData } from "@/features/home/queries";
 
 describe("getControlData", () => {
   let users: TestUsers;
@@ -151,5 +154,59 @@ describe("getActualExpensesOfMonth (feature 009)", () => {
 
     const items = await getActualExpensesOfMonth(users.userA, "2026-10-01");
     expect(items.map((item) => item.name)).toEqual(["Fim de outubro", "Início de outubro"]);
+  });
+});
+
+// Gastos do casal no Controle individual (feature 015, T060)
+describe("gastos do casal no Controle individual", () => {
+  let users: TestUsers;
+  let categoryId: string;
+  let coupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    categoryId = (await getAnyCategory("Moradia")).id;
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+  });
+
+  it("traz os gastos individuais e os do casal registrados pelo usuário, com o source certo e ordenados", async () => {
+    await createActualExpenseRow(users.userA, { name: "Individual dia 5", amountCents: 1_000, categoryId, spentOn: "2026-11-05" });
+    await createCoupleActualExpenseRow(coupleId, users.userA, { name: "Casal dia 9", amountCents: 20_000, categoryId, spentOn: "2026-11-09" });
+    await createCoupleActualExpenseRow(coupleId, users.userA, { name: "Casal dia 5", amountCents: 3_000, categoryId, spentOn: "2026-11-05" });
+
+    const items = await getActualExpensesOfMonth(users.userA, "2026-11-01");
+    expect(items.map((item) => [item.name, item.source])).toEqual([
+      ["Casal dia 9", "couple"],
+      // Mesmo dia: o mais recente criado primeiro
+      ["Casal dia 5", "couple"],
+      ["Individual dia 5", "personal"],
+    ]);
+    expect(items[0]).toMatchObject({ amountCents: 20_000, categoryName: "Moradia", spentOn: "2026-11-09" });
+  });
+
+  it("os gastos do casal do parceiro não aparecem", async () => {
+    await createCoupleActualExpenseRow(coupleId, users.userB, { name: "Do parceiro", amountCents: 500, categoryId, spentOn: "2026-11-05" });
+    await expect(getActualExpensesOfMonth(users.userA, "2026-11-01")).resolves.toEqual([]);
+    expect((await getActualExpensesOfMonth(users.userB, "2026-11-01")).map((item) => item.name)).toEqual(["Do parceiro"]);
+  });
+
+  it("só o mês pedido", async () => {
+    await createCoupleActualExpenseRow(coupleId, users.userA, { name: "Outubro", amountCents: 500, categoryId, spentOn: "2026-10-31" });
+    await expect(getActualExpensesOfMonth(users.userA, "2026-11-01")).resolves.toEqual([]);
+  });
+
+  it("getControlData e getHomeMonthData incluem os dois", async () => {
+    await createActualExpenseRow(users.userA, { name: "Individual", amountCents: 1_000, categoryId, spentOn: "2026-11-05" });
+    await createCoupleActualExpenseRow(coupleId, users.userA, { name: "Casal", amountCents: 2_000, categoryId, spentOn: "2026-11-06" });
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 100_000 });
+
+    const control = await getControlData(users.userA, "2026-11-09");
+    expect(control.actualExpenses.map((item) => item.name).sort()).toEqual(["Casal", "Individual"]);
+    const home = await getHomeMonthData(users.userA, "2026-11-01", "2026-11-09");
+    expect(home.actualExpenses.map((item) => item.name).sort()).toEqual(["Casal", "Individual"]);
   });
 });

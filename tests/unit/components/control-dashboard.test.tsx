@@ -26,9 +26,9 @@ const PRESENT_LIMIT = 700000;
 const PART_LIMITS = { essentials: 650000, free: 50000 };
 
 const EXPENSES: ActualExpenseItem[] = [
-  { id: "a1", name: "Mercado", amountCents: 120000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-08", part: "essentials" },
-  { id: "a2", name: "Livro", amountCents: 10000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-02", part: "essentials" },
-  { id: "a3", name: "Cinema", amountCents: 5000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-03", part: "free" },
+  { id: "a1", name: "Mercado", amountCents: 120000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-08", part: "essentials", source: "personal" },
+  { id: "a2", name: "Livro", amountCents: 10000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-02", part: "essentials", source: "personal" },
+  { id: "a3", name: "Cinema", amountCents: 5000, categoryId: FOOD, categoryName: "Alimentação", spentOn: "2026-11-03", part: "free", source: "personal" },
 ];
 
 function summaryValue(label: string) {
@@ -125,7 +125,7 @@ describe("ControlDashboard", () => {
         categories={CATEGORIES}
         actualExpenses={[
           ...EXPENSES,
-          { id: "a4", name: "Aluguel", amountCents: 700000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-09", part: "essentials" },
+          { id: "a4", name: "Aluguel", amountCents: 700000, categoryId: HOUSING, categoryName: "Moradia", spentOn: "2026-11-09", part: "essentials", source: "personal" },
         ]}
         partPercentages={PERCENTAGES}
         presentLimitCents={PRESENT_LIMIT}

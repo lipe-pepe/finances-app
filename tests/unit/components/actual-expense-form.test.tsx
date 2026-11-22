@@ -157,6 +157,7 @@ describe("ActualExpenseForm", () => {
           categoryName: "Alimentação",
           spentOn: "2026-11-05",
           part: "essentials",
+          source: "personal",
         }}
       />,
     );
@@ -200,6 +201,7 @@ describe("ActualExpenseForm", () => {
           categoryName: "Alimentação",
           spentOn: "2026-11-05",
           part: "essentials",
+          source: "personal",
         }}
       />,
     );

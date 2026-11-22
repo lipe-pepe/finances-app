@@ -5,20 +5,20 @@ import { getCoupleContext } from "@/features/couple-planning/queries";
 import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
 import { inputLocale, type WithLocale } from "@/i18n/locales";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
-import { HOME_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { getToday, toDbDate } from "@/lib/calendar";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 
-// Gastos realizados do casal (feature 014). Nenhuma action lê ou altera os gastos individuais
-// (FR-022); editar e apagar gastos do casal ficam fora do escopo (FR-021).
+// Gastos realizados do casal (feature 014). Nenhuma action altera os gastos individuais (FR-022);
+// editar e apagar gastos do casal ficam fora do escopo (FR-021).
 
 /**
  * Registra um gasto do casal para quem o registrou. O casal e o autor vêm da sessão: o corpo da
- * chamada nunca decide `coupleId` nem `userId`. Só a Home é revalidada; o Controle individual não
- * mostra gastos do casal.
+ * chamada nunca decide `coupleId` nem `userId`. Revalida a Home e o Controle: o gasto aparece no
+ * Controle individual de quem registrou, com o coração e sem edição (feature 015).
  */
 export async function createCoupleActualExpense(
   input: WithLocale<ActualExpenseInput>,
@@ -48,6 +48,8 @@ export async function createCoupleActualExpense(
       select: { id: true },
     });
     revalidatePath(HOME_ROUTE, "page");
+    // O gasto também aparece no Controle individual de quem registrou (feature 015, FR-023)
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ id: expense.id });
   });
 }

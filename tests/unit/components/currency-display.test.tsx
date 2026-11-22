@@ -73,6 +73,7 @@ describe("valores na moeda configurada (US3)", () => {
             categoryName: "Alimentação",
             spentOn: "2026-11-09",
             part: "essentials",
+            source: "personal",
           },
         ]}
       />,

@@ -19,6 +19,11 @@ export type ActualExpenseItem = {
   spentOn: string;
   /** Parte do Momento Presente (feature 006) */
   part: PresentPart;
+  /**
+   * De onde vem o gasto (feature 015): `personal` é um gasto individual, editável; `couple` é um
+   * gasto do casal registrado pelo usuário, que aparece com o coração e não se edita.
+   */
+  source: "personal" | "couple";
 };
 
 export type ControlData = {
@@ -39,19 +44,37 @@ export type ControlData = {
 
 /**
  * Gastos realizados de um usuário num mês ("YYYY-MM-01"), mais recentes primeiro. Usado pelo
- * Controle e pela Home (feature 009).
+ * Controle e pela Home (feature 009). Desde a feature 015, inclui os gastos do casal que o próprio
+ * usuário registrou (`source = "couple"`), pelo valor integral; os do parceiro não entram.
  */
 export async function getActualExpensesOfMonth(
   userId: string,
   month: string,
 ): Promise<ActualExpenseItem[]> {
   const { first, last } = getMonthRange(month);
-  const rows = await prisma.actualExpense.findMany({
-    where: { userId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
-    include: { category: true },
-    orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
-  });
-  return rows.map((row) => ({
+  const spentOn = { gte: toDbDate(first), lte: toDbDate(last) };
+  const [personalRows, coupleRows] = await Promise.all([
+    prisma.actualExpense.findMany({
+      where: { userId, spentOn },
+      include: { category: true },
+    }),
+    // Só os gastos do casal registrados por este usuário (o autor é sempre membro do casal)
+    prisma.coupleActualExpense.findMany({
+      where: { userId, spentOn },
+      include: { category: true },
+    }),
+  ]);
+
+  const rows = [
+    ...personalRows.map((row) => ({ row, source: "personal" as const })),
+    ...coupleRows.map((row) => ({ row, source: "couple" as const })),
+  ].sort(
+    (a, b) =>
+      b.row.spentOn.getTime() - a.row.spentOn.getTime() ||
+      b.row.createdAt.getTime() - a.row.createdAt.getTime(),
+  );
+
+  return rows.map(({ row, source }) => ({
     id: row.id,
     name: row.name,
     amountCents: decimalToCents(row.amount),
@@ -59,6 +82,7 @@ export async function getActualExpensesOfMonth(
     categoryName: row.category.name,
     spentOn: fromDbDate(row.spentOn),
     part: row.part,
+    source,
   }));
 }
 

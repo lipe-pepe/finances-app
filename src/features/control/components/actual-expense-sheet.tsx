@@ -49,7 +49,10 @@ export function ActualExpenseSheetProvider({
     };
     return {
       openCreate: () => open(null),
-      openEdit: (item) => open(item),
+      // Um gasto do casal nunca se edita por aqui (feature 015, FR-024)
+      openEdit: (item) => {
+        if (item.source === "personal") open(item);
+      },
       close: () => setState({ open: false }),
     };
   }, []);

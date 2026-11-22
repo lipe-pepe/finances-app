@@ -41,6 +41,7 @@ function monthData(month: string, status: HomeMonthStatus, spentCents = 100000):
         categoryName: "Moradia",
         spentOn: month.replace("-01", "-05"),
         part: "essentials",
+        source: "personal",
       },
     ],
   };
