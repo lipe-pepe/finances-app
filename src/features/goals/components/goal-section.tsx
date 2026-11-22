@@ -5,6 +5,7 @@ import { OverBudgetAlert } from "@/features/planning/components/over-budget-aler
 import { SectionTotal } from "@/features/planning/components/section-total";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
+import type { CoupleShareCents } from "@/lib/couple-share";
 import { sectionName, sectionTotalLabel } from "@/lib/planning-labels";
 
 type GoalSectionProps = {
@@ -12,6 +13,8 @@ type GoalSectionProps = {
   categories: CategoryOption[];
   goalsTotalCents: number;
   revenueCents: number;
+  /** Parte do usuário nas metas do casal (feature 015); null sem casal */
+  coupleShare?: CoupleShareCents | null;
 };
 
 /** Seção do Momento Futuro: planejado, alerta, formulário em linha, lista e soma das metas. */
@@ -20,6 +23,7 @@ export async function GoalSection({
   categories,
   goalsTotalCents,
   revenueCents,
+  coupleShare = null,
 }: GoalSectionProps) {
   const i18n = await getI18n();
   return (
@@ -34,7 +38,7 @@ export async function GoalSection({
       <div className="rounded-2xl border bg-card p-4">
         <GoalForm mode="create" categories={categories} />
       </div>
-      <GoalList goals={goals} categories={categories} />
+      <GoalList goals={goals} categories={categories} coupleShareCents={coupleShare?.goalsCents ?? 0} />
       <SectionTotal label={sectionTotalLabel(i18n, "goals")} totalCents={goalsTotalCents} />
     </section>
   );

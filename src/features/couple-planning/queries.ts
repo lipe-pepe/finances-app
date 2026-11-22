@@ -3,10 +3,11 @@ import { cache } from "react";
 import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { toDbDate } from "@/lib/calendar";
+import { getCoupleShare, type CoupleShareCents } from "@/lib/couple-share";
 import { splitCouplePlanning } from "@/lib/couple-split";
 import { decimalToCents } from "@/lib/money";
 import { sumCents } from "@/lib/planning";
-import { getCategoryOptions, type CategoryOption } from "@/features/planning/queries";
+import { getCategoryOptions, type CategoryOption } from "@/features/planning/categories";
 import type { CouplePlanningStepState } from "@/lib/couple-planning-step";
 import { DEFAULT_USER_COLOR, type UserColor } from "@/lib/user-color";
 import { getFirstNameOrEmail, getInitials } from "@/lib/initials";
@@ -448,4 +449,42 @@ export async function getCouplePlanPageData(
     goalsCents: sumCents(goals.map((item) => item.amountCents)),
     categories,
   };
+}
+
+/**
+ * Parte do usuário logado nos gastos do casal do mês (feature 015, FR-018 a FR-021): cada balde
+ * (gastos essenciais, livres e metas) dividido pela renda dos dois no mês, na ordem convidou/aceitou.
+ * Calculada na leitura, nunca guardada. Null sem casal ou sem a etapa Gastos salva no mês.
+ */
+export async function getCoupleShareOfMonth(
+  userId: string,
+  month: string,
+): Promise<CoupleShareCents | null> {
+  const context = await getCoupleContext(userId);
+  if (!context) return null;
+  const monthDate = toDbDate(month);
+  const planning = await prisma.couplePlanning.findUnique({
+    where: { coupleId_month: { coupleId: context.coupleId, month: monthDate } },
+    select: { expensesSavedAt: true },
+  });
+  if (!planning?.expensesSavedAt) return null;
+
+  const [incomeRows, lists] = await Promise.all([
+    prisma.income.findMany({
+      where: { userId: { in: context.memberIds }, month: monthDate },
+      select: { userId: true, amount: true },
+    }),
+    readExpensesLists(context.coupleId, month),
+  ]);
+  const incomeOf = (memberId: string) =>
+    sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
+  const [firstId, secondId] = context.memberIds;
+  const share = getCoupleShare({
+    first: { incomeCents: incomeOf(firstId) },
+    second: { incomeCents: incomeOf(secondId) },
+    essentialsCents: sumCents(lists.essentials.map((item) => item.amountCents)),
+    freeCents: sumCents(lists.free.map((item) => item.amountCents)),
+    goalsCents: sumCents(lists.goals.map((item) => item.amountCents)),
+  });
+  return userId === firstId ? share.first : share.second;
 }

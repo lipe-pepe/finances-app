@@ -62,6 +62,7 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
                 expensesTotalCents={data.expensesTotalCents}
                 expensesTotalCentsByPart={data.expensesTotalCentsByPart}
                 revenueCents={data.revenueCents}
+                coupleShare={data.coupleShare}
               />
             }
             future={
@@ -70,6 +71,7 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
                 categories={data.categories}
                 goalsTotalCents={data.goalsTotalCents}
                 revenueCents={data.revenueCents}
+                coupleShare={data.coupleShare}
               />
             }
           />

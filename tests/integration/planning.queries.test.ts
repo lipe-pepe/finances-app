@@ -11,6 +11,10 @@ import {
   createPersonalPlanningRow,
   createExpenseRow,
   createGoalRow,
+  createCoupleExpenseRow,
+  createCoupleGoalRow,
+  createCoupleWithInvite,
+  createCouplePlanningRow,
   setAllocation,
 } from "../setup/db";
 import { getMonthLimits, getPlanningData, getPlanningMonths } from "@/features/planning/queries";
@@ -236,5 +240,92 @@ describe("planejamento por mês (feature 010)", () => {
       months: [],
       firstPlannedMonth: null,
     });
+  });
+});
+
+// Parte do casal no Planejamento individual (feature 015, T052)
+describe("getPlanningData — parte do casal", () => {
+  let users: TestUsers;
+  let categoryId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    categoryId = (await getAnyCategory()).id;
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+  });
+
+  /** Casal com rendas 9.000 (quem convidou) e 6.000, e os gastos do exemplo do US4. */
+  async function seedCouple(stamps: { expensesSaved?: boolean } = { expensesSaved: true }) {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    await createIncomeRow(users.userA, { name: "Salário A", amountCents: 900_000 });
+    await createIncomeRow(users.userB, { name: "Salário B", amountCents: 600_000 });
+    const { id } = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, ...stamps });
+    await createCoupleExpenseRow(id, { name: "Aluguel", amountCents: 680_000, categoryId, group: "essentials", position: 0 });
+    await createCoupleExpenseRow(id, { name: "Cinema", amountCents: 52_000, categoryId, group: "free", position: 0 });
+    await createCoupleGoalRow(id, { name: "Viagem", amountCents: 350_000, position: 0 });
+    return { coupleId, planningId: id };
+  }
+
+  it("com a etapa Gastos do casal salva (sem confirmar), cada membro recebe a parte dele nos totais", async () => {
+    await seedCouple();
+    await createExpenseRow(users.userA, { name: "Meu gasto", amountCents: 10_000, categoryId, part: "essentials" });
+    await createGoalRow(users.userA, { name: "Minha meta", amountCents: 5_000 });
+
+    const a = await getPlanningData(users.userA, TEST_MONTH);
+    expect(a.coupleShare).toEqual({ essentialsCents: 408_000, freeCents: 31_200, goalsCents: 210_000 });
+    expect(a.expensesTotalCentsByPart).toEqual({ essentials: 418_000, free: 31_200 });
+    expect(a.expensesTotalCents).toBe(449_200);
+    expect(a.goalsTotalCents).toBe(215_000);
+    // A lista de gastos próprios não ganha o item: ele nunca vai ao banco
+    expect(a.expenses.map((item) => item.name)).toEqual(["Meu gasto"]);
+
+    const b = await getPlanningData(users.userB, TEST_MONTH);
+    expect(b.coupleShare).toEqual({ essentialsCents: 272_000, freeCents: 20_800, goalsCents: 140_000 });
+    expect(b.expensesTotalCents).toBe(292_800);
+    expect(b.goalsTotalCents).toBe(140_000);
+  });
+
+  it("as partes das duas pessoas somam o total do casal em cada balde", async () => {
+    await seedCouple();
+    const a = (await getPlanningData(users.userA, TEST_MONTH)).coupleShare!;
+    const b = (await getPlanningData(users.userB, TEST_MONTH)).coupleShare!;
+    expect(a.essentialsCents + b.essentialsCents).toBe(680_000);
+    expect(a.freeCents + b.freeCents).toBe(52_000);
+    expect(a.goalsCents + b.goalsCents).toBe(350_000);
+  });
+
+  it("sem casal, ou com o casal sem a etapa Gastos salva, coupleShare é null e os totais não mudam", async () => {
+    const solo = await getPlanningData(users.userA, TEST_MONTH);
+    expect(solo.coupleShare).toBeNull();
+    expect(solo.expensesTotalCents).toBe(0);
+
+    await seedCouple({ expensesSaved: false });
+    const pending = await getPlanningData(users.userA, TEST_MONTH);
+    expect(pending.coupleShare).toBeNull();
+    expect(pending.expensesTotalCents).toBe(0);
+    expect(pending.goalsTotalCents).toBe(0);
+  });
+
+  it("mudar a renda de um membro muda a parte dos dois na leitura seguinte (FR-021)", async () => {
+    await seedCouple();
+    const before = (await getPlanningData(users.userA, TEST_MONTH)).coupleShare!;
+    await prisma.income.updateMany({
+      where: { userId: users.userB, month: TEST_MONTH_DATE },
+      data: { amount: "9000.00" },
+    });
+    const afterA = (await getPlanningData(users.userA, TEST_MONTH)).coupleShare!;
+    const afterB = (await getPlanningData(users.userB, TEST_MONTH)).coupleShare!;
+    expect(afterA.essentialsCents).toBe(340_000);
+    expect(afterA.essentialsCents).toBeLessThan(before.essentialsCents);
+    expect(afterA.essentialsCents + afterB.essentialsCents).toBe(680_000);
+  });
+
+  it("só o mês pedido: a parte do casal de outro mês não entra", async () => {
+    await seedCouple();
+    const other = await getPlanningData(users.userA, "2026-10-01");
+    expect(other.coupleShare).toBeNull();
   });
 });

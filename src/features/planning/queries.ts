@@ -1,5 +1,8 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { getCoupleShareOfMonth } from "@/features/couple-planning/queries";
+import type { CoupleShareCents } from "@/lib/couple-share";
+import type { CategoryOption } from "@/features/planning/categories";
 import { decimalToCents } from "@/lib/money";
 import { fromDbDate, toDbDate } from "@/lib/calendar";
 import { DEFAULT_ESSENTIAL_PERCENTAGE, calculatePlannedCents, sumCents } from "@/lib/planning";
@@ -16,7 +19,6 @@ import {
 // prontos para Server e Client Components.
 
 export type IncomeItem = { id: string; name: string; amountCents: number };
-export type CategoryOption = { id: string; name: string };
 export type ExpenseItem = {
   id: string;
   name: string;
@@ -51,6 +53,12 @@ export type PlanningData = {
   /** Soma dos gastos planejados por parte (feature 006, FR-013) */
   expensesTotalCentsByPart: PartCents;
   goalsTotalCents: number;
+  /**
+   * Parte do usuário nos gastos do casal (feature 015): vira o item bloqueado "Gastos do Casal".
+   * Null sem casal ou sem a etapa Gastos do casal salva no mês; quando existe, os totais acima já
+   * a incluem.
+   */
+  coupleShare: CoupleShareCents | null;
 };
 
 /**
@@ -59,7 +67,7 @@ export type PlanningData = {
  */
 export async function getPlanningData(userId: string, month: string): Promise<PlanningData> {
   const monthDate = toDbDate(month);
-  const [incomeRows, expenseRows, goalRows, categoryRows, allocation, personalPlanning] = await Promise.all([
+  const [incomeRows, expenseRows, goalRows, categoryRows, allocation, personalPlanning, coupleShare] = await Promise.all([
     prisma.income.findMany({ where: { userId, month: monthDate }, orderBy: { createdAt: "asc" } }),
     prisma.expense.findMany({
       where: { userId, month: monthDate },
@@ -77,6 +85,7 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
       where: { userId_month: { userId, month: monthDate } },
       select: { confirmedAt: true },
     }),
+    getCoupleShareOfMonth(userId, month),
   ]);
 
   const incomes = incomeRows.map((row) => ({
@@ -104,6 +113,8 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
     .map((row) => ({ id: row.id, name: row.name }))
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
+  const byPart = sumByPart(expenses);
+
   return {
     month,
     hasPlanning: personalPlanning?.confirmedAt != null,
@@ -114,9 +125,16 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
     essentialPercentage: allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE,
     freePercentage: allocation?.freePercentage ?? 0,
     revenueCents: sumCents(incomes.map((income) => income.amountCents)),
-    expensesTotalCents: sumCents(expenses.map((expense) => expense.amountCents)),
-    expensesTotalCentsByPart: sumByPart(expenses),
-    goalsTotalCents: sumCents(goals.map((goal) => goal.amountCents)),
+    // A parte do casal entra em todos os totais (feature 015, FR-020)
+    expensesTotalCents:
+      sumCents(expenses.map((expense) => expense.amountCents)) +
+      (coupleShare ? coupleShare.essentialsCents + coupleShare.freeCents : 0),
+    expensesTotalCentsByPart: {
+      essentials: byPart.essentials + (coupleShare?.essentialsCents ?? 0),
+      free: byPart.free + (coupleShare?.freeCents ?? 0),
+    },
+    goalsTotalCents: sumCents(goals.map((goal) => goal.amountCents)) + (coupleShare?.goalsCents ?? 0),
+    coupleShare,
   };
 }
 
@@ -176,8 +194,6 @@ export async function getPlanningMonths(userId: string): Promise<PlanningMonths>
   return { months, firstPlannedMonth: months.at(-1) ?? null };
 }
 
-/** Categorias globais em ordem alfabética (pt-BR), para os seletores de categoria. */
-export async function getCategoryOptions(): Promise<CategoryOption[]> {
-  const rows = await prisma.category.findMany({ select: { id: true, name: true } });
-  return rows.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-}
+// Reexportados para quem já importava daqui (a definição fica em categories.ts, sem ciclo de imports)
+export { getCategoryOptions } from "@/features/planning/categories";
+export type { CategoryOption } from "@/features/planning/categories";

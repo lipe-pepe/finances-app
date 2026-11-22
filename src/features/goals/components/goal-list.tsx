@@ -1,6 +1,7 @@
 import { CategoryIcon } from "@/components/category-icon";
 import { deleteGoal } from "@/features/goals/actions";
 import { GoalForm } from "@/features/goals/components/goal-form";
+import { CoupleShareRow } from "@/features/planning/components/couple-share-row";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
@@ -9,17 +10,29 @@ import { categoryDisplayName } from "@/lib/category-style";
 type GoalListProps = {
   goals: GoalItem[];
   categories: CategoryOption[];
+  /** Parte do usuário nas metas do casal; a linha bloqueada só aparece com valor > 0 */
+  coupleShareCents?: number;
 };
 
-/** Lista de metas do Momento Futuro (renderizada no servidor), com editar e apagar por item. */
-export async function GoalList({ goals, categories }: GoalListProps) {
+/**
+ * Lista de metas do Momento Futuro (renderizada no servidor), com editar e apagar por item. Com a
+ * parte do casal, ela vem como a linha bloqueada "Gastos do Casal" (feature 015).
+ */
+export async function GoalList({ goals, categories, coupleShareCents = 0 }: GoalListProps) {
   const { t, formatMoney } = await getI18n();
-  if (goals.length === 0) {
+  if (goals.length === 0 && coupleShareCents <= 0) {
     return <p className="text-sm text-muted-foreground">{t("goals.empty")}</p>;
   }
 
   return (
     <ul className="divide-y border-b">
+      {coupleShareCents > 0 && (
+        <CoupleShareRow
+          name={t("planning.coupleShare.name")}
+          hint={t("planning.coupleShare.locked")}
+          amount={formatMoney(coupleShareCents)}
+        />
+      )}
       {goals.map((goal) => (
         <li key={goal.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3">
           <CategoryIcon categoryName={goal.categoryName} />
