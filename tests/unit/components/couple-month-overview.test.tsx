@@ -38,6 +38,7 @@ const DATA: CoupleHomeMonthData = {
   status: "open",
   people: [ANA, BRUNO],
   togetherLimitCents: 1_000_000,
+  personalPlanningPending: false,
   expenses: [
     { userId: "a", amountCents: 590_000, spentOn: "2026-11-05", part: "essentials" },
     { userId: "b", amountCents: 455_000, spentOn: "2026-11-06", part: "free" },

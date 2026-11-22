@@ -70,6 +70,7 @@ function coupleData(month: string, status: HomeMonthStatus): CoupleHomeMonthData
       { userId: "b", firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: planned ? 400_000 : 0 },
     ],
     togetherLimitCents: planned ? 1_000_000 : 0,
+    personalPlanningPending: false,
     expenses: planned ? [{ userId: "a", amountCents: 700_000, spentOn: month.replace("-01", "-05"), part: "essentials" }] : [],
   };
 }

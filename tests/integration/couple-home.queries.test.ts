@@ -8,6 +8,7 @@ import {
   createCouplePlanningRow,
   createCoupleWithInvite,
   createIncomeRow,
+  createPersonalPlanningRow,
   createProfileRow,
   createTestUsers,
   freezeTestClock,
@@ -114,5 +115,63 @@ describe("getCoupleHomeMonthData", () => {
   it("sem casal devolve null", async () => {
     await resetDatabase();
     expect(await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY)).toBeNull();
+  });
+});
+
+// Aviso de planejamento individual pendente na aba Casal (feature 015, T057)
+describe("getCoupleHomeMonthData — personalPlanningPending", () => {
+  let users: TestUsers;
+  let coupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    freezeTestClock();
+    await resetDatabase();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    await createProfileRow(users.userA, { firstName: "Ana", color: "pink" });
+    await createProfileRow(users.userB, { firstName: "Bruno", color: "green" });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function seedCouple(month: string, stamps: { confirmed?: boolean; incomeSaved?: boolean }) {
+    // Rendas sem confirmar o individual: o que importa aqui é personal_plannings.confirmed_at
+    await createIncomeRow(users.userA, { name: "Salário", amountCents: 900_000, month, planned: false });
+    await createIncomeRow(users.userB, { name: "Salário", amountCents: 600_000, month, planned: false });
+    await createCouplePlanningRow(coupleId, month, stamps);
+  }
+
+  it("é true só no mês atual, com o casal confirmado e o usuário sem confirmação individual", async () => {
+    await seedCouple(TEST_MONTH, { confirmed: true });
+    const data = await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY);
+    expect(data?.personalPlanningPending).toBe(true);
+  });
+
+  it("é false com o individual confirmado", async () => {
+    await seedCouple(TEST_MONTH, { confirmed: true });
+    await createPersonalPlanningRow(users.userA, TEST_MONTH);
+    expect((await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY))?.personalPlanningPending).toBe(false);
+  });
+
+  it("é false com o casal ainda não confirmado", async () => {
+    await seedCouple(TEST_MONTH, { incomeSaved: true });
+    expect((await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY))?.personalPlanningPending).toBe(false);
+  });
+
+  it("é false em mês anterior, mesmo com o casal confirmado", async () => {
+    await seedCouple("2026-10-01", { confirmed: true });
+    expect((await getCoupleHomeMonthData(users.userA, "2026-10-01", TODAY))?.personalPlanningPending).toBe(false);
+  });
+
+  it("cada membro vê o próprio aviso: o parceiro confirmado vê false enquanto o usuário vê true", async () => {
+    await seedCouple(TEST_MONTH, { confirmed: true });
+    await createPersonalPlanningRow(users.userB, TEST_MONTH);
+    expect((await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY))?.personalPlanningPending).toBe(true);
+    expect((await getCoupleHomeMonthData(users.userB, TEST_MONTH, TODAY))?.personalPlanningPending).toBe(false);
   });
 });

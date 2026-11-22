@@ -9,6 +9,7 @@ import {
 } from "@/features/control/components/actual-expense-sheet";
 import { CoupleMonthOverview } from "@/features/couple-home/components/couple-month-overview";
 import { OverLimitAlerts } from "@/features/couple-home/components/over-limit-alerts";
+import { PersonalPlanningNotice } from "@/features/couple-home/components/personal-planning-notice";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import {
   ClosedMonthNotice,
@@ -36,6 +37,7 @@ type CoupleHomeViewProps = {
 /**
  * Conteúdo da aba Casal no mês (feature 014), conforme o estado dele: o painel das duas pessoas e
  * de Juntos com os avisos e o formulário, o aviso de mês fechado ou os convites de planejamento.
+ * Com o planejamento individual pendente, o aviso vem acima dos avisos de limite (feature 015).
  * O filtro de pessoa vale só para o mês e a aba abertos.
  */
 export function CoupleHomeView({
@@ -73,6 +75,7 @@ export function CoupleHomeView({
           aria-label={t("couple.home.sectionLabel")}
           className="flex min-w-0 flex-[999_1_560px] flex-col gap-5"
         >
+          {data.personalPlanningPending && <PersonalPlanningNotice month={data.month} />}
           <OverLimitAlerts alerts={alerts} />
           <CoupleMonthOverview
             data={data}

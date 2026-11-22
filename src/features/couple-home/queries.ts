@@ -43,6 +43,11 @@ export type CoupleHomeMonthData = {
   /** Limite de Juntos: gastos essenciais e livres do planejamento do casal (sem as metas) */
   togetherLimitCents: number;
   expenses: CoupleHomeExpense[];
+  /**
+   * Falta o planejamento individual do usuário (feature 015, FR-016): só no mês atual, com o casal
+   * confirmado e o individual do usuário sem confirmação. Cada membro vê o próprio aviso.
+   */
+  personalPlanningPending: boolean;
 };
 
 /** Primeiro dia e último do mês, como datas do banco. */
@@ -66,7 +71,7 @@ export async function getCoupleHomeMonthData(
   ]);
   if (!context || !people) return null;
 
-  const [planning, incomeRows] = await Promise.all([
+  const [planning, incomeRows, personalPlanning] = await Promise.all([
     prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
       select: {
@@ -77,6 +82,10 @@ export async function getCoupleHomeMonthData(
     prisma.income.findMany({
       where: { userId: { in: context.memberIds }, month: toDbDate(month) },
       select: { userId: true, amount: true },
+    }),
+    prisma.personalPlanning.findUnique({
+      where: { userId_month: { userId, month: toDbDate(month) } },
+      select: { confirmedAt: true },
     }),
   ]);
 
@@ -137,5 +146,6 @@ export async function getCoupleHomeMonthData(
     people: withLimit,
     togetherLimitCents: limits.togetherLimitCents,
     expenses,
+    personalPlanningPending: !closed && confirmed && personalPlanning?.confirmedAt == null,
   };
 }

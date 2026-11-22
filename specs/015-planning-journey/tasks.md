@@ -212,12 +212,12 @@ FR-015f)
 
 ### Tests for User Story 3
 
-- [ ] T057 [P] [US3] Em `tests/integration/couple-home.queries.test.ts`: `personalPlanningPending` é `true` só com o mês atual, o casal confirmado e o usuário sem confirmação individual; é `false` em mês anterior, com o casal não confirmado ou com o individual confirmado; o parceiro confirmado vê `false` enquanto o usuário vê `true`. Em `tests/unit/components/couple-home-view.test.tsx` (ou um teste novo, `personal-planning-notice.test.tsx`): o aviso mostra "Falta o seu planejamento individual de <mês>" e o botão leva a `/planning`; sem pendência, nada aparece
+- [X] T057 [P] [US3] Em `tests/integration/couple-home.queries.test.ts`: `personalPlanningPending` é `true` só com o mês atual, o casal confirmado e o usuário sem confirmação individual; é `false` em mês anterior, com o casal não confirmado ou com o individual confirmado; o parceiro confirmado vê `false` enquanto o usuário vê `true`. Em `tests/unit/components/couple-home-view.test.tsx` (ou um teste novo, `personal-planning-notice.test.tsx`): o aviso mostra "Falta o seu planejamento individual de <mês>" e o botão leva a `/planning`; sem pendência, nada aparece
 
 ### Implementation for User Story 3
 
-- [ ] T058 [US3] Em `src/features/couple-home/queries.ts`, adicionar `personalPlanningPending: boolean` a `CoupleHomeMonthData`: verdadeiro só quando `month` é o mês atual, o casal está confirmado e `personalPlanning.confirmedAt` do `userId` é nulo. Conferir que `src/features/home/actions.ts` (troca de mês) já devolve o campo
-- [ ] T059 [US3] Criar `src/features/couple-home/components/personal-planning-notice.tsx` (texto `home.personalPlanningPending` com o mês e o botão `home.personalPlanningPendingAction`, um `Link` para `localizedPath(PLANNING_PATH)`, com ícone e texto; tokens de aviso neutro, não de erro) e mostrá-lo em `src/features/couple-home/components/couple-home-view.tsx` acima dos avisos de limite, quando `personalPlanningPending` for verdadeiro. Faz o T057 passar
+- [X] T058 [US3] Em `src/features/couple-home/queries.ts`, adicionar `personalPlanningPending: boolean` a `CoupleHomeMonthData`: verdadeiro só quando `month` é o mês atual, o casal está confirmado e `personalPlanning.confirmedAt` do `userId` é nulo. Conferir que `src/features/home/actions.ts` (troca de mês) já devolve o campo
+- [X] T059 [US3] Criar `src/features/couple-home/components/personal-planning-notice.tsx` (texto `home.personalPlanningPending` com o mês e o botão `home.personalPlanningPendingAction`, um `Link` para `localizedPath(PLANNING_PATH)`, com ícone e texto; tokens de aviso neutro, não de erro) e mostrá-lo em `src/features/couple-home/components/couple-home-view.tsx` acima dos avisos de limite, quando `personalPlanningPending` for verdadeiro. Faz o T057 passar
 
 **Checkpoint**: quem tem casal é lembrado de fazer a própria parte
 

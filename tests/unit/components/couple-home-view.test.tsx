@@ -43,6 +43,7 @@ function makeData(overrides: Partial<CoupleHomeMonthData> = {}): CoupleHomeMonth
       { userId: "a", amountCents: 590_000, spentOn: "2026-11-05", part: "essentials" },
       { userId: "b", amountCents: 455_000, spentOn: "2026-11-06", part: "free" },
     ],
+    personalPlanningPending: false,
     ...overrides,
   };
 }
@@ -151,5 +152,42 @@ describe("CoupleHomeView — acessibilidade (T045)", () => {
     expect(group).toHaveTextContent("Ana");
     expect(group).toHaveTextContent("Bruno");
     expect(screen.getByRole("status")).toHaveTextContent("Bruno");
+  });
+});
+
+describe("CoupleHomeView — planejamento individual pendente (feature 015, US3)", () => {
+  it("mostra o aviso com o mês e o botão que leva à página Planejamento", () => {
+    renderWithI18n(
+      <CoupleHomeView data={makeData({ personalPlanningPending: true })} today="2026-11-13" categories={CATEGORIES} />,
+    );
+    expect(screen.getByText("Falta o seu planejamento individual de novembro")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Fazer planejamento individual" })).toHaveAttribute(
+      "href",
+      "/pt-BR/planning",
+    );
+  });
+
+  it("o aviso vem acima dos avisos de limite", () => {
+    renderWithI18n(
+      <CoupleHomeView data={makeData({ personalPlanningPending: true })} today="2026-11-13" categories={CATEGORIES} />,
+    );
+    const notice = screen.getByText("Falta o seu planejamento individual de novembro");
+    const overLimit = screen.getByText("Bruno gastou R$ 550,00 além do planejado.");
+    expect(notice.compareDocumentPosition(overLimit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sem pendência, nada aparece", () => {
+    renderWithI18n(<CoupleHomeView data={makeData()} today="2026-11-13" categories={CATEGORIES} />);
+    expect(screen.queryByText(/Falta o seu planejamento individual/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Fazer planejamento individual" })).not.toBeInTheDocument();
+  });
+
+  it("em inglês, usa os textos do dicionário", () => {
+    renderWithI18n(
+      <CoupleHomeView data={makeData({ personalPlanningPending: true })} today="2026-11-13" categories={CATEGORIES} />,
+      { locale: "en-US" },
+    );
+    expect(screen.getByText("Your individual plan for November is missing")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Make individual plan" })).toBeInTheDocument();
   });
 });
