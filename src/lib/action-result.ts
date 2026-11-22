@@ -9,6 +9,12 @@ export type ActionError =
   | { code: "INVALID_CREDENTIALS" }
   // O mês atual mudou com a tela aberta (planejamento do casal, feature 012)
   | { code: "MONTH_CHANGED" }
+  // Salvar uma etapa de um fluxo cujo mês já está confirmado (feature 015)
+  | { code: "ALREADY_CONFIRMED" }
+  // Salvar uma etapa do fluxo individual com casal formado (feature 015)
+  | { code: "HAS_COUPLE" }
+  // Confirmar o planejamento individual sem renda no mês (feature 015)
+  | { code: "INCOME_REQUIRED" }
   | { code: "UNKNOWN" };
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: ActionError };

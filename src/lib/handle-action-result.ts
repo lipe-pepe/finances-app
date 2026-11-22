@@ -1,4 +1,4 @@
-import type { ActionResult } from "@/lib/action-result";
+import type { ActionError, ActionResult } from "@/lib/action-result";
 import { LOGIN_PATH } from "@/lib/auth-redirect";
 
 // Tratamento padronizado do retorno das Server Actions no cliente (formulários e slider)
@@ -8,6 +8,9 @@ export const CONNECTION_ERROR_MESSAGE = "errors.connection";
 export const GENERIC_ERROR_MESSAGE = "errors.generic";
 export const INVALID_CREDENTIALS_MESSAGE = "errors.invalidCredentials";
 export const MONTH_CHANGED_MESSAGE = "couplePlanning.errors.monthChanged";
+export const ALREADY_CONFIRMED_MESSAGE = "errors.ALREADY_CONFIRMED";
+export const HAS_COUPLE_MESSAGE = "errors.HAS_COUPLE";
+export const INCOME_REQUIRED_MESSAGE = "errors.INCOME_REQUIRED";
 
 type RouterLike = { push(href: string): void };
 
@@ -15,6 +18,11 @@ export type RunActionOptions<T> = {
   router: RouterLike;
   onSuccess?: (data: T) => void;
   onValidationError?: (fieldErrors: Record<string, string[]>) => void;
+  /**
+   * Chamado com o código de qualquer erro de ação (feature 015). Serve para a tela reagir a um
+   * código específico, como levar ao fluxo certo em HAS_COUPLE e ALREADY_CONFIRMED.
+   */
+  onErrorCode?: (code: ActionError["code"]) => void;
 };
 
 /**
@@ -29,6 +37,7 @@ export type RunActionOutcome = { ok: boolean; messageKey: string | null };
  * - UNAUTHENTICATED (sessão expirada) → redireciona para /login
  * - VALIDATION → repassa os erros por campo
  * - MONTH_CHANGED → aviso de que o mês mudou (planejamento do casal)
+ * - ALREADY_CONFIRMED / HAS_COUPLE / INCOME_REQUIRED → mensagem própria (planejamento individual)
  * - NOT_FOUND / UNKNOWN → mensagem genérica
  */
 export async function runAction<T>(
@@ -52,6 +61,7 @@ export async function runAction<T>(
     return { ok: true, messageKey: null };
   }
 
+  options.onErrorCode?.(result.error.code);
   switch (result.error.code) {
     case "UNAUTHENTICATED":
       options.router.push(LOGIN_PATH);
@@ -63,6 +73,12 @@ export async function runAction<T>(
       return { ok: false, messageKey: INVALID_CREDENTIALS_MESSAGE };
     case "MONTH_CHANGED":
       return { ok: false, messageKey: MONTH_CHANGED_MESSAGE };
+    case "ALREADY_CONFIRMED":
+      return { ok: false, messageKey: ALREADY_CONFIRMED_MESSAGE };
+    case "HAS_COUPLE":
+      return { ok: false, messageKey: HAS_COUPLE_MESSAGE };
+    case "INCOME_REQUIRED":
+      return { ok: false, messageKey: INCOME_REQUIRED_MESSAGE };
     default:
       return { ok: false, messageKey: GENERIC_ERROR_MESSAGE };
   }

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  ALREADY_CONFIRMED_MESSAGE,
   CONNECTION_ERROR_MESSAGE,
+  HAS_COUPLE_MESSAGE,
+  INCOME_REQUIRED_MESSAGE,
   GENERIC_ERROR_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
   MONTH_CHANGED_MESSAGE,
@@ -90,5 +93,22 @@ describe("mensagens como chaves (feature 008, research R7)", () => {
       { router: createRouter() },
     );
     expect(result).toEqual({ ok: false, messageKey: MONTH_CHANGED_MESSAGE });
+  });
+
+  it("traduz os códigos do planejamento individual em mensagens próprias e avisa onErrorCode", async () => {
+    const cases = [
+      ["ALREADY_CONFIRMED", ALREADY_CONFIRMED_MESSAGE],
+      ["HAS_COUPLE", HAS_COUPLE_MESSAGE],
+      ["INCOME_REQUIRED", INCOME_REQUIRED_MESSAGE],
+    ] as const;
+    for (const [code, messageKey] of cases) {
+      const onErrorCode = vi.fn();
+      const result = await runAction(async () => ({ ok: false as const, error: { code } }), {
+        router: createRouter(),
+        onErrorCode,
+      });
+      expect(result).toEqual({ ok: false, messageKey });
+      expect(onErrorCode).toHaveBeenCalledWith(code);
+    }
   });
 });

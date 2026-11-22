@@ -159,6 +159,7 @@ export const ptBR = {
     dateHint: "Somente dias de {month}.",
     add: "Adicionar gasto",
     overLimit: "Acima do limite em {amount}",
+    coupleExpenseLabel: "Gasto do casal",
   },
   couple: {
     home: {
@@ -285,6 +286,43 @@ export const ptBR = {
       saveFailed: "Não foi possível salvar. Tente novamente.",
     },
   },
+  personalPlanning: {
+    income: {
+      subtitle: "Registre a renda que você recebeu em {month}",
+      splitTitle: "Divisão da receita",
+    },
+    expenses: {
+      subtitle: "Registre os seus gastos planejados para {month}.",
+    },
+    review: {
+      subtitle: "Revise o seu planejamento antes de confirmar.",
+      incomeCard: "Renda de {month}",
+      splitCard: "Divisão",
+      plannedCard: "Planejado para {month}",
+      presentMoment: "Momento Presente",
+      futureMoment: "Momento Futuro",
+      percentOfRevenue: "{percentage}% da receita",
+      reserved: "Reservado",
+      planned: "Planejado",
+      remaining: "Restante",
+      overTitle: "Planejado acima do reservado",
+      overDescription: "{part} passa o valor reservado em {amount}.",
+    },
+    errors: {
+      incomeRequired: "Registre ao menos uma fonte de renda para continuar.",
+    },
+  },
+  couplePlanPage: {
+    title: "Planejamento do casal de {month}",
+    tabsLabel: "Partes do planejamento do casal",
+    present: "Momento Presente",
+    future: "Momento Futuro",
+    deleteTitle: "Apagar item?",
+    deleteDescription: "O item sai do planejamento do casal e dos dois.",
+    edit: "Editar",
+    delete: "Apagar",
+    cancel: "Cancelar",
+  },
   home: {
     monthLabel: "Mês",
     closedBadge: "FECHADO",
@@ -292,6 +330,8 @@ export const ptBR = {
     goToCurrent: "Ir para {month}",
     notPlanned: "Este mês não foi planejado.",
     planButton: "Planejar",
+    personalPlanningPending: "Falta o seu planejamento individual de {month}",
+    personalPlanningPendingAction: "Fazer planejamento individual",
     loading: "Carregando o mês…",
     shortcutsLabel: "Atalhos",
     shortcuts: {
@@ -308,6 +348,12 @@ export const ptBR = {
     title: "Planejamento",
     monthLabel: "{month}",
     planMonth: "Faça o planejamento de {month}",
+    confirmIndividual: "Confirmar planejamento individual",
+    confirmIndividualPending: "Confirmando…",
+    coupleShare: {
+      name: "Gastos do Casal",
+      locked: "Vem do planejamento do casal",
+    },
     subtitle: "Defina sua receita e divida entre o Momento Presente e o Momento Futuro.",
     sections: {
       expenses: "Momento Presente",
@@ -406,6 +452,9 @@ export const ptBR = {
   errors: {
     connection: "Não foi possível salvar. Verifique sua conexão e tente novamente.",
     generic: "Não foi possível concluir a operação. Tente novamente.",
+    ALREADY_CONFIRMED: "Este planejamento já foi confirmado. Edite-o pela página de planejamento.",
+    HAS_COUPLE: "Você faz parte de um casal. Use o planejamento do casal.",
+    INCOME_REQUIRED: "Registre ao menos uma fonte de renda para continuar.",
     invalidCredentials: "Email ou senha inválidos.",
   },
 };

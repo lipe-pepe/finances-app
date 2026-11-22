@@ -158,6 +158,7 @@ export const enUS: Dictionary = {
     dateHint: "Only days in {month}.",
     add: "Add expense",
     overLimit: "Above the limit by {amount}",
+    coupleExpenseLabel: "Couple expense",
   },
   couple: {
     home: {
@@ -284,6 +285,43 @@ export const enUS: Dictionary = {
       saveFailed: "Could not save. Please try again.",
     },
   },
+  personalPlanning: {
+    income: {
+      subtitle: "Record the income you received in {month}",
+      splitTitle: "Income split",
+    },
+    expenses: {
+      subtitle: "Record your planned expenses for {month}.",
+    },
+    review: {
+      subtitle: "Review your plan before confirming.",
+      incomeCard: "Income of {month}",
+      splitCard: "Split",
+      plannedCard: "Planned for {month}",
+      presentMoment: "Present Moment",
+      futureMoment: "Future Moment",
+      percentOfRevenue: "{percentage}% of income",
+      reserved: "Reserved",
+      planned: "Planned",
+      remaining: "Remaining",
+      overTitle: "Planned above the reserved amount",
+      overDescription: "{part} goes over the reserved amount by {amount}.",
+    },
+    errors: {
+      incomeRequired: "Record at least one income source to continue.",
+    },
+  },
+  couplePlanPage: {
+    title: "Couple plan for {month}",
+    tabsLabel: "Couple plan sections",
+    present: "Present Moment",
+    future: "Future Moment",
+    deleteTitle: "Delete item?",
+    deleteDescription: "The item leaves the couple plan for both of you.",
+    edit: "Edit",
+    delete: "Delete",
+    cancel: "Cancel",
+  },
   home: {
     monthLabel: "Month",
     closedBadge: "CLOSED",
@@ -291,6 +329,8 @@ export const enUS: Dictionary = {
     goToCurrent: "Go to {month}",
     notPlanned: "This month was not planned.",
     planButton: "Plan",
+    personalPlanningPending: "Your individual plan for {month} is missing",
+    personalPlanningPendingAction: "Make individual plan",
     loading: "Loading month…",
     shortcutsLabel: "Shortcuts",
     shortcuts: {
@@ -307,6 +347,12 @@ export const enUS: Dictionary = {
     title: "Planning",
     monthLabel: "{month}",
     planMonth: "Plan {month}",
+    confirmIndividual: "Confirm individual plan",
+    confirmIndividualPending: "Confirming…",
+    coupleShare: {
+      name: "Couple expenses",
+      locked: "Comes from the couple plan",
+    },
     subtitle: "Set your income and split it between the Present Moment and the Future Moment.",
     sections: {
       expenses: "Present Moment",
@@ -405,6 +451,9 @@ export const enUS: Dictionary = {
   errors: {
     connection: "Could not save. Check your connection and try again.",
     generic: "Could not complete the operation. Try again.",
+    ALREADY_CONFIRMED: "This plan is already confirmed. Edit it on the planning page.",
+    HAS_COUPLE: "You are part of a couple. Use the couple plan.",
+    INCOME_REQUIRED: "Record at least one income source to continue.",
     invalidCredentials: "Invalid email or password.",
   },
 };
