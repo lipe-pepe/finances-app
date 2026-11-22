@@ -4,14 +4,23 @@ import type { PresentPart } from "@/lib/present-parts";
 // Textos das partes do Momento Presente (specs/006-present-moment-parts/contracts/ui.md). Os
 // textos ficam no dicionário (parts.*); estas funções só montam as frases com os valores.
 
+/** Base da porcentagem das partes: Receita (individual) ou limite do Momento Presente (casal). */
+export type PercentBase = "revenue" | "limit";
+
 /** Nome da parte no idioma atual (ex.: "Gastos Essenciais" / "Essentials"). */
 export function partName(i18n: LabelI18n, part: PresentPart): string {
   return i18n.t(`parts.names.${part}`);
 }
 
 /** Tooltip da barra de uso. Ex.: "Livre · 5% da Receita". */
-export function partPercentLabel(i18n: LabelI18n, part: PresentPart, percentage: number): string {
-  return i18n.t("parts.percentOfRevenue", { part: partName(i18n, part), percentage });
+export function partPercentLabel(
+  i18n: LabelI18n,
+  part: PresentPart,
+  percentage: number,
+  base: PercentBase = "revenue",
+): string {
+  const key = base === "limit" ? "parts.percentOfLimit" : "parts.percentOfRevenue";
+  return i18n.t(key, { part: partName(i18n, part), percentage });
 }
 
 /** Total do Momento Presente na aba. Ex.: "70% da Receita · R$ 7.000,00". */
@@ -86,8 +95,9 @@ export function partToggleLabel(
   part: PresentPart,
   percentage: number,
   spentCents: number,
+  base: PercentBase = "revenue",
 ): string {
-  return i18n.t("parts.toggle", {
+  return i18n.t(base === "limit" ? "parts.toggleOfLimit" : "parts.toggle", {
     part: partName(i18n, part),
     percentage,
     spent: i18n.formatMoney(spentCents),

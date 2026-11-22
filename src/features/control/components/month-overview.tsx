@@ -7,6 +7,7 @@ import { PartUsageBar } from "@/features/control/components/part-usage-bar";
 import { SpendingChart } from "@/features/control/components/spending-chart";
 import { SpendingSummary } from "@/features/control/components/spending-summary";
 import type { ActualExpenseItem } from "@/features/control/queries";
+import type { PercentBase } from "@/lib/part-labels";
 import {
   PRESENT_PARTS,
   buildPartSeries,
@@ -24,6 +25,8 @@ type MonthOverviewProps = {
   endDate: string;
   monthLabel: string;
   partPercentages: PartPercentages;
+  /** Base dos textos de porcentagem das partes (padrão: Receita; o casal usa o limite) */
+  percentBase?: PercentBase;
   presentLimitCents: number;
   partLimitCents: PartCents;
   activePart: PresentPart | null;
@@ -40,6 +43,7 @@ export function MonthOverview({
   endDate,
   monthLabel,
   partPercentages,
+  percentBase,
   presentLimitCents,
   partLimitCents,
   activePart,
@@ -61,6 +65,7 @@ export function MonthOverview({
         spentByPart={view.spentByPart}
         limitCents={presentLimitCents}
         percentages={partPercentages}
+        percentBase={percentBase}
         activePart={activePart}
         onToggle={onTogglePart}
       />

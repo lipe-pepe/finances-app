@@ -6,7 +6,7 @@ import { parseActualExpenseInput } from "@/features/control/parse-actual-expense
 import type { ActualExpenseInput } from "@/features/control/schemas";
 import type { WithLocale } from "@/i18n/locales";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
-import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, COUPLE_CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
 
@@ -39,6 +39,7 @@ export async function createCoupleActualExpense(
     revalidatePath(HOME_ROUTE, "page");
     // O gasto também aparece no Controle individual de quem registrou (feature 015, FR-023)
     revalidatePath(CONTROL_ROUTE, "page");
+    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
     return ok({ id: expense.id });
   });
 }

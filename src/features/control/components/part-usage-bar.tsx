@@ -4,7 +4,7 @@
 import { SeriesUsageBar, type UsageSeries } from "@/features/control/components/series-usage-bar";
 import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import { useI18n } from "@/i18n/i18n-provider";
-import { partName, partPercentLabel, partToggleLabel } from "@/lib/part-labels";
+import { partName, partPercentLabel, partToggleLabel, type PercentBase } from "@/lib/part-labels";
 import {
   PRESENT_PARTS,
   type PartCents,
@@ -18,6 +18,8 @@ type PartUsageBarProps = {
   /** Limite de todo o Momento Presente */
   limitCents: number;
   percentages: PartPercentages;
+  /** Base dos textos de porcentagem: Receita (padrão) ou limite do casal (feature 016) */
+  percentBase?: PercentBase;
   activePart: PresentPart | null;
   onToggle: (part: PresentPart) => void;
 };
@@ -26,7 +28,14 @@ type PartUsageBarProps = {
  * Barra de uso do Momento Presente com um trecho por parte (feature 006, FR-024–FR-030): a parte
  * é só a configuração das séries da barra genérica (feature 014).
  */
-export function PartUsageBar({ spentByPart, limitCents, percentages, activePart, onToggle }: PartUsageBarProps) {
+export function PartUsageBar({
+  spentByPart,
+  limitCents,
+  percentages,
+  percentBase = "revenue",
+  activePart,
+  onToggle,
+}: PartUsageBarProps) {
   const i18n = useI18n();
   const series: UsageSeries[] = PRESENT_PARTS.map((part) => ({
     key: part,
@@ -34,8 +43,8 @@ export function PartUsageBar({ spentByPart, limitCents, percentages, activePart,
     dotClass: PART_DOT_CLASSES[part],
     percent: percentages[part],
     spentCents: spentByPart[part],
-    toggleLabel: partToggleLabel(i18n, part, percentages[part], spentByPart[part]),
-    tooltip: partPercentLabel(i18n, part, percentages[part]),
+    toggleLabel: partToggleLabel(i18n, part, percentages[part], spentByPart[part], percentBase),
+    tooltip: partPercentLabel(i18n, part, percentages[part], percentBase),
   }));
 
   return (

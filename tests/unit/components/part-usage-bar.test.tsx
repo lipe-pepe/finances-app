@@ -66,3 +66,28 @@ describe("PartUsageBar (US5)", () => {
     expect(onToggle).toHaveBeenCalledWith("free");
   });
 });
+
+describe("PartUsageBar com percentBase=\"limit\" (feature 016, FR-009)", () => {
+  it("usa os textos de porcentagem do limite", async () => {
+    render(
+      <PartUsageBar
+        spentByPart={SPENT}
+        limitCents={700000}
+        percentages={{ essentials: 60, free: 40 }}
+        percentBase="limit"
+        activePart={null}
+        onToggle={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Livre, 40% do limite, gasto R$ 50,00" }),
+    ).toBeInTheDocument();
+    await userEvent.hover(screen.getByTestId("part-segment-essentials"));
+    expect(await screen.findAllByText("Gastos Essenciais · 60% do limite")).not.toHaveLength(0);
+  });
+
+  it("sem o prop, os textos continuam sendo da Receita", () => {
+    renderBar();
+    expect(screen.getByRole("button", { name: "Livre, 5% da Receita, gasto R$ 50,00" })).toBeInTheDocument();
+  });
+});

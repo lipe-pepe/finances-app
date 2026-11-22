@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import {
+  COUPLE_CONTROL_ROUTE,
   COUPLE_PLANNING_ROUTE,
   COUPLE_PLAN_PAGE_ROUTE,
   HOME_ROUTE,
@@ -97,6 +98,8 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
     revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
+    // Os limites do Controle do casal vêm do planejado (feature 016)
+    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -178,6 +181,8 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     revalidatePath(PLANNING_ROUTE, "page");
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
+    // Os limites do Controle do casal vêm do planejado (feature 016)
+    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -209,6 +214,8 @@ export async function confirmCouplePlanning(input: ConfirmStepInput): Promise<Mo
     // A aba Casal da Home passa a mostrar "Acessar planejamento"
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
+    // Os limites do Controle do casal vêm do planejado (feature 016)
+    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -236,6 +243,7 @@ async function resolveConfirmedPlanning(
 /** A parte do casal no Planejamento individual, a Home e a própria página mudam com cada item. */
 function revalidateCouplePlanPage(): void {
   revalidatePath(COUPLE_PLAN_PAGE_ROUTE, "page");
+  revalidatePath(COUPLE_CONTROL_ROUTE, "page");
   revalidatePath(PLANNING_ROUTE, "page");
   revalidatePath(HOME_ROUTE, "page");
 }

@@ -9,6 +9,8 @@ vi.mock("@/features/control/actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
+import type { CoupleControlExpense, CoupleControlPerson } from "@/lib/couple-control";
+import { USER_COLOR_BG_CLASSES } from "@/lib/user-color";
 
 const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Alimentação" }];
 const ITEMS = [
@@ -108,6 +110,42 @@ describe("ActualExpenseList", () => {
       );
       expect(screen.getAllByRole("button", { name: /Editar/ })).toHaveLength(1);
       expect(screen.getAllByRole("button", { name: /Apagar/ })).toHaveLength(1);
+    });
+  });
+
+  describe("modo casal (feature 016, FR-010)", () => {
+    const ANA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const BRUNO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const PEOPLE: CoupleControlPerson[] = [
+      { userId: ANA, firstName: "Ana", color: "pink", isMe: true },
+      { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false },
+    ];
+    const BY_ANA: CoupleControlExpense = { ...ITEMS[0], id: "c1", name: "Mercado da Ana", source: "couple", paidByUserId: ANA };
+    const BY_BRUNO: CoupleControlExpense = { ...ITEMS[0], id: "c2", name: "Cinema do Bruno", source: "couple", paidByUserId: BRUNO };
+
+    it("mostra quem pagou com o primeiro nome e o ponto de cor, sem o coração", () => {
+      const { container } = render(
+        <ActualExpenseList
+          actualExpenses={[BY_ANA, BY_BRUNO]}
+          categories={CATEGORIES}
+          showCategory
+          couple={{ people: PEOPLE }}
+        />,
+      );
+      const ana = screen.getByText("Pago por Ana");
+      const bruno = screen.getByText("Pago por Bruno");
+      const dot = ana.parentElement?.querySelector("[aria-hidden='true']");
+      expect(dot).toHaveClass(USER_COLOR_BG_CLASSES.pink);
+      expect(bruno.parentElement?.querySelector("[aria-hidden='true']")).toHaveClass(USER_COLOR_BG_CLASSES.green);
+      expect(screen.queryByText("Gasto do casal")).not.toBeInTheDocument();
+      expect(container.querySelector("svg.lucide-heart")).toBeNull();
+    });
+
+    it("sem o prop couple, o comportamento do Controle individual não muda (FR-015)", () => {
+      render(<ActualExpenseList actualExpenses={[{ ...BY_ANA }]} categories={CATEGORIES} showCategory />);
+      expect(screen.getByText("Gasto do casal")).toBeInTheDocument();
+      expect(screen.queryByText(/Pago por/)).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
     });
   });
 });
