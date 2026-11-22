@@ -4,22 +4,22 @@ import { getI18n } from "@/i18n/dictionaries";
 import { CONTROL_PATH, PLANNING_PATH } from "@/lib/app-routes";
 
 type HomeShortcutsProps = {
-  /** `false` esconde "Ver controle completo" (aba Casal, feature 014); padrão: mostra */
-  showControl?: boolean;
+  /** Destino de "Ver controle completo": o individual por padrão; `null` esconde o atalho */
+  controlHref?: string | null;
   /** Destino de "Acessar planejamento": o individual por padrão, ou a página livre do casal */
   planningHref?: string;
 };
 
 /** Atalhos para Planejamento e Controle no fim da Home (feature 009, FR-004). */
 export async function HomeShortcuts({
-  showControl = true,
+  controlHref = CONTROL_PATH,
   planningHref = PLANNING_PATH,
 }: HomeShortcutsProps = {}) {
   const { t, localizePath } = await getI18n();
   const links = [
     { href: planningHref, label: t("home.shortcuts.planning"), Icon: PieChart },
-    ...(showControl
-      ? [{ href: CONTROL_PATH, label: t("home.shortcuts.control"), Icon: ChartLine }]
+    ...(controlHref !== null
+      ? [{ href: controlHref, label: t("home.shortcuts.control"), Icon: ChartLine }]
       : []),
   ];
   return (

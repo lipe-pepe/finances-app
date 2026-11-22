@@ -391,6 +391,8 @@ que a aba Casal da Home e o item "Gastos do Casal" do Planejamento mostram o val
   Presente (Gastos essenciais e Gastos livres) e Momento Futuro (Metas) do casal, com os mesmos
   campos, regras de validação, totais e itens com categoria do fluxo do casal. Ela MUST NOT ter aba
   nem bloco de Receita.
+  > **Nota (feature 016)**: o erro que impedia a página de abrir (a função da aba exportada de um
+  > arquivo `"use client"` e chamada no servidor) foi corrigido na spec 016, FR-001.
 - **FR-015d**: Na página de planejamento do casal, adicionar, editar e apagar gastos e metas MUST
   salvar como na página Planejamento individual, sem botão Salvar de etapa, e alterar o
   planejamento do casal do mês para os dois membros (vale o último que salvar, spec 012).

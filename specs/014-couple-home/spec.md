@@ -326,6 +326,8 @@ porcentagem foram para Gastos Essenciais e que o total do Momento Presente não 
 - **FR-021**: A lista dos gastos do casal, com edição e exclusão (o Controle do casal), fica fora do
   escopo desta feature; um gasto do casal registrado não pode ser editado nem apagado até essa
   feature futura.
+  > **Nota (feature 016)**: substituído pelo FR-019 da spec 016: a lista dos gastos do casal, com
+  > edição e exclusão por qualquer membro, passou a existir no Controle do casal.
 - **FR-022**: Os gastos do casal MUST ficar separados dos gastos individuais: não aparecem nem contam
   na aba Individual nem no Controle individual (como os gastos planejados do casal na spec 012,
   FR-016b).

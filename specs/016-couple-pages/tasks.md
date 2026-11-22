@@ -158,11 +158,11 @@ US3 (P2) estende a página da US2; US4 (P3) só troca os atalhos.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T034 [P] [US4] Em `tests/unit/components/home-shortcuts.test.tsx`, trocar os casos de `showControl` por `controlHref`: padrão `CONTROL_PATH`; `controlHref={COUPLE_CONTROL_PATH}` leva a `/control/couple`; `controlHref={null}` esconde o atalho
+- [X] T034 [P] [US4] Em `tests/unit/components/home-shortcuts.test.tsx`, trocar os casos de `showControl` por `controlHref`: padrão `CONTROL_PATH`; `controlHref={COUPLE_CONTROL_PATH}` leva a `/control/couple`; `controlHref={null}` esconde o atalho
 
 ### Implementation for User Story 4
 
-- [ ] T035 [US4] Em `src/features/home/components/home-shortcuts.tsx`, trocar `showControl` por `controlHref?: string | null` (padrão `CONTROL_PATH`; `null` esconde). Em `src/app/[lang]/page.tsx`, a aba Casal passa `planningHref={COUPLE_PLAN_PAGE_PATH}` e `controlHref={COUPLE_CONTROL_PATH}`. Rodar `grep -rn "showControl" src tests` e corrigir o resto. Faz T034 passar
+- [X] T035 [US4] Em `src/features/home/components/home-shortcuts.tsx`, trocar `showControl` por `controlHref?: string | null` (padrão `CONTROL_PATH`; `null` esconde). Em `src/app/[lang]/page.tsx`, a aba Casal passa `planningHref={COUPLE_PLAN_PAGE_PATH}` e `controlHref={COUPLE_CONTROL_PATH}`. Rodar `grep -rn "showControl" src tests` e corrigir o resto. Faz T034 passar
 
 **Checkpoint**: todas as histórias funcionando
 
@@ -170,8 +170,8 @@ US3 (P2) estende a página da US2; US4 (P3) só troca os atalhos.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Escrever `tests/unit/specs/016-couple-pages.spec.test.ts` no padrão de `tests/unit/specs/015-planning-journey.spec.test.ts`, rastreável à spec 016: FR-001 (`parseCouplePlanTab` em módulo comum, todas as combinações), FR-009/FR-010a (`getCouplePartPercentages`, `filterByPayer`, `parsePayer`), FR-010 (lista no modo casal com nome + cor), FR-015 (lista sem `couple` sem edição para gastos do casal), FR-017 (atalhos). (O plano cita `couple-pages.test.tsx`; segue-se a convenção `NNN-nome.spec.test.ts` da pasta)
-- [ ] T037 [P] Docs: em `specs/014-couple-home/spec.md`, nota no FR-021 de que foi substituído pelo FR-019 da spec 016; em `specs/015-planning-journey/spec.md`, nota no FR-015c de que a página do casal teve o erro de aba corrigido na 016
+- [X] T036 [P] Escrever `tests/unit/specs/016-couple-pages.spec.test.ts` no padrão de `tests/unit/specs/015-planning-journey.spec.test.ts`, rastreável à spec 016: FR-001 (`parseCouplePlanTab` em módulo comum, todas as combinações), FR-009/FR-010a (`getCouplePartPercentages`, `filterByPayer`, `parsePayer`), FR-010 (lista no modo casal com nome + cor), FR-015 (lista sem `couple` sem edição para gastos do casal), FR-017 (atalhos). (O plano cita `couple-pages.test.tsx`; segue-se a convenção `NNN-nome.spec.test.ts` da pasta)
+- [X] T037 [P] Docs: em `specs/014-couple-home/spec.md`, nota no FR-021 de que foi substituído pelo FR-019 da spec 016; em `specs/015-planning-journey/spec.md`, nota no FR-015c de que a página do casal teve o erro de aba corrigido na 016
 - [ ] T038 Rodar `npx vitest run tests/unit`, `npx tsc --noEmit` e `npm run lint`; validar o cenário 8 e 9 do quickstart.md (atalhos, temas claro/escuro, 360 px sem rolagem horizontal). Registrar no relatório que `tests/integration/couple-home.actions.test.ts` e `tests/integration/couple-control.queries.test.ts` não rodaram (sem banco de teste)
 
 ---
