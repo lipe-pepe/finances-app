@@ -49,13 +49,14 @@ export function ActualExpenseSheetProvider({
     };
     return {
       openCreate: () => open(null),
-      // Um gasto do casal nunca se edita por aqui (feature 015, FR-024)
+      // No Controle individual, um gasto do casal nunca se edita (feature 015, FR-024); no Controle
+      // do casal, só os gastos do casal se editam (feature 016, FR-012)
       openEdit: (item) => {
-        if (item.source === "personal") open(item);
+        if (item.source === (target === "couple" ? "couple" : "personal")) open(item);
       },
       close: () => setState({ open: false }),
     };
-  }, []);
+  }, [target]);
 
   const item = state.open ? state.item : null;
 
@@ -87,6 +88,7 @@ export function ActualExpenseSheetProvider({
                 showTrigger={false}
                 actualExpense={item}
                 categories={categories}
+                target={target}
                 onSuccess={api.close}
                 onCancel={api.close}
               />

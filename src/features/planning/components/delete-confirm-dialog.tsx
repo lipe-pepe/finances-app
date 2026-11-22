@@ -17,16 +17,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useI18n } from "@/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
-import type { ActionResult } from "@/lib/action-result";
+import type { ActionError, ActionResult } from "@/lib/action-result";
 import { runAction } from "@/lib/handle-action-result";
 
 type DeleteConfirmDialogProps = {
   itemName: string;
   /** Server Action já vinculada ao id do item (ex.: deleteIncome.bind(null, id)) */
   action: () => Promise<ActionResult>;
+  /** Chamado com o código de erro da action (ex.: atualizar a lista em NOT_FOUND) */
+  onErrorCode?: (code: ActionError["code"]) => void;
 };
 
-export function DeleteConfirmDialog({ itemName, action }: DeleteConfirmDialogProps) {
+export function DeleteConfirmDialog({ itemName, action, onErrorCode }: DeleteConfirmDialogProps) {
   const router = useRouter();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -36,7 +38,7 @@ export function DeleteConfirmDialog({ itemName, action }: DeleteConfirmDialogPro
   async function handleConfirm() {
     setPending(true);
     setMessage(null);
-    const outcome = await runAction(action, { router });
+    const outcome = await runAction(action, { router, onErrorCode });
     setPending(false);
     if (outcome.ok) {
       setOpen(false);

@@ -5,15 +5,18 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 const createActualExpense = vi.fn();
 const updateActualExpense = vi.fn();
 const createCoupleActualExpense = vi.fn();
+const updateCoupleActualExpense = vi.fn();
 const push = vi.fn();
+const refresh = vi.fn();
 vi.mock("@/features/couple-home/actions", () => ({
   createCoupleActualExpense: (...args: unknown[]) => createCoupleActualExpense(...args),
+  updateCoupleActualExpense: (...args: unknown[]) => updateCoupleActualExpense(...args),
 }));
 vi.mock("@/features/control/actions", () => ({
   createActualExpense: (...args: unknown[]) => createActualExpense(...args),
   updateActualExpense: (...args: unknown[]) => updateActualExpense(...args),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
 import { renderWithI18n } from "../../setup/i18n";
@@ -43,7 +46,9 @@ describe("ActualExpenseForm", () => {
     createActualExpense.mockReset();
     updateActualExpense.mockReset();
     createCoupleActualExpense.mockReset();
+    updateCoupleActualExpense.mockReset();
     push.mockReset();
+    refresh.mockReset();
   });
 
   it("com target couple, envia para a action do casal e não para a do Controle (feature 014)", async () => {
@@ -173,6 +178,58 @@ describe("ActualExpenseForm", () => {
       categoryId: CATEGORIES[1].id,
       spentOn: "2026-11-05",
       part: "essentials",
+    });
+  });
+
+  describe("edição no alvo casal (feature 016, FR-012)", () => {
+    const COUPLE_EXPENSE = {
+      id: "c1",
+      name: "Cinema",
+      amountCents: 3000,
+      categoryId: CATEGORIES[0].id,
+      categoryName: "Alimentação",
+      spentOn: "2026-11-05",
+      part: "free" as const,
+      source: "couple" as const,
+    };
+
+    async function openEdit() {
+      render(<ActualExpenseForm mode="edit" target="couple" categories={CATEGORIES} actualExpense={COUPLE_EXPENSE} />);
+      await userEvent.click(screen.getByRole("button", { name: "Editar Cinema" }));
+    }
+
+    it("salvar chama updateCoupleActualExpense e não updateActualExpense", async () => {
+      updateCoupleActualExpense.mockResolvedValue({ ok: true, data: { id: "c1" } });
+      await openEdit();
+      await chooseCategory("Moradia");
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(updateCoupleActualExpense).toHaveBeenCalledWith("c1", {
+        locale: "pt-BR",
+        name: "Cinema",
+        amount: "30,00",
+        categoryId: CATEGORIES[1].id,
+        spentOn: "2026-11-05",
+        part: "free",
+      });
+      expect(updateActualExpense).not.toHaveBeenCalled();
+    });
+
+    it("valida como o individual: valor zerado, sem categoria e data fora do mês", async () => {
+      await openEdit();
+      await userEvent.clear(screen.getByLabelText("Valor (R$)"));
+      await userEvent.type(screen.getByLabelText("Valor (R$)"), "0");
+      fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-10-31" } });
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(await screen.findByText("A data deve estar dentro do mês atual.")).toBeInTheDocument();
+      expect(updateCoupleActualExpense).not.toHaveBeenCalled();
+    });
+
+    it("NOT_FOUND mostra a mensagem genérica e atualiza a lista", async () => {
+      updateCoupleActualExpense.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
+      await openEdit();
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a operação.");
+      expect(refresh).toHaveBeenCalled();
     });
   });
 

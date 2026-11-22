@@ -4,11 +4,17 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const createActualExpense = vi.fn();
 const updateActualExpense = vi.fn();
+const updateCoupleActualExpense = vi.fn();
 const narrow = { value: true };
 vi.mock("@/features/control/actions", () => ({
   createActualExpense: (...args: unknown[]) => createActualExpense(...args),
   updateActualExpense: (...args: unknown[]) => updateActualExpense(...args),
   deleteActualExpense: vi.fn(),
+}));
+vi.mock("@/features/couple-home/actions", () => ({
+  createCoupleActualExpense: vi.fn(),
+  updateCoupleActualExpense: (...args: unknown[]) => updateCoupleActualExpense(...args),
+  deleteCoupleActualExpense: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/hooks/use-is-narrow", () => ({
@@ -20,6 +26,7 @@ import {
   ActualExpenseSheetProvider,
   RegisterExpenseButton,
 } from "@/features/control/components/actual-expense-sheet";
+import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
 
 const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Alimentação" }];
@@ -62,6 +69,45 @@ describe("ActualExpenseSheet do casal (feature 014)", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Registrar gasto do casal" }));
     expect(await screen.findByRole("dialog", { name: "Registrar gasto do casal" })).toBeInTheDocument();
+  });
+});
+
+describe("ActualExpenseSheet: edição de gasto do casal (feature 016, FR-012, FR-015)", () => {
+  const COUPLE_ITEM = { ...ITEM, id: "c1", name: "Jantar", source: "couple" as const };
+
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-09T15:00:00Z"));
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  function renderWith(target: "individual" | "couple") {
+    return render(
+      <ActualExpenseSheetProvider categories={CATEGORIES} target={target}>
+        <ActualExpenseForm mode="edit" target={target} actualExpense={COUPLE_ITEM} categories={CATEGORIES} />
+      </ActualExpenseSheetProvider>,
+    );
+  }
+
+  it("com target couple, o lápis abre o painel de edição e salva pela action do casal", async () => {
+    narrow.value = true;
+    updateCoupleActualExpense.mockResolvedValue({ ok: true, data: { id: "c1" } });
+    renderWith("couple");
+    await userEvent.click(screen.getByRole("button", { name: "Editar Jantar" }));
+    await screen.findByRole("dialog", { name: "Editar gasto" });
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(updateCoupleActualExpense).toHaveBeenCalledWith("c1", expect.objectContaining({ name: "Jantar" }));
+    expect(updateActualExpense).not.toHaveBeenCalled();
+  });
+
+  it("com target individual, um gasto do casal não abre o painel (FR-015)", async () => {
+    narrow.value = true;
+    renderWith("individual");
+    await userEvent.click(screen.getByRole("button", { name: "Editar Jantar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
 

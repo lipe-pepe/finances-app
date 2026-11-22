@@ -1,12 +1,20 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const refresh = vi.fn();
+const deleteCoupleActualExpense = vi.fn();
 vi.mock("@/features/control/actions", () => ({
   createActualExpense: vi.fn(),
   updateActualExpense: vi.fn(),
   deleteActualExpense: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/features/couple-home/actions", () => ({
+  createCoupleActualExpense: vi.fn(),
+  updateCoupleActualExpense: vi.fn(),
+  deleteCoupleActualExpense: (...args: unknown[]) => deleteCoupleActualExpense(...args),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh }) }));
 
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
 import type { CoupleControlExpense, CoupleControlPerson } from "@/lib/couple-control";
@@ -139,6 +147,49 @@ describe("ActualExpenseList", () => {
       expect(bruno.parentElement?.querySelector("[aria-hidden='true']")).toHaveClass(USER_COLOR_BG_CLASSES.green);
       expect(screen.queryByText("Gasto do casal")).not.toBeInTheDocument();
       expect(container.querySelector("svg.lucide-heart")).toBeNull();
+    });
+
+    describe("editar e apagar por qualquer membro (FR-012)", () => {
+      beforeEach(() => {
+        refresh.mockReset();
+        deleteCoupleActualExpense.mockReset();
+      });
+
+      function renderCouple() {
+        return render(
+          <ActualExpenseList
+            actualExpenses={[BY_ANA, BY_BRUNO]}
+            categories={CATEGORIES}
+            showCategory
+            couple={{ people: PEOPLE }}
+          />,
+        );
+      }
+
+      it("todas as linhas têm lápis e lixeira, inclusive as do outro membro", () => {
+        renderCouple();
+        expect(screen.getByRole("button", { name: "Editar Mercado da Ana" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Editar Cinema do Bruno" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Apagar Mercado da Ana" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Apagar Cinema do Bruno" })).toBeInTheDocument();
+      });
+
+      it("confirmar a exclusão chama deleteCoupleActualExpense com o id", async () => {
+        deleteCoupleActualExpense.mockResolvedValue({ ok: true, data: undefined });
+        renderCouple();
+        await userEvent.click(screen.getByRole("button", { name: "Apagar Cinema do Bruno" }));
+        await userEvent.click(await screen.findByRole("button", { name: "Apagar" }));
+        await waitFor(() => expect(deleteCoupleActualExpense).toHaveBeenCalledWith("c2"));
+      });
+
+      it("NOT_FOUND mostra a mensagem genérica e atualiza a lista", async () => {
+        deleteCoupleActualExpense.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
+        renderCouple();
+        await userEvent.click(screen.getByRole("button", { name: "Apagar Cinema do Bruno" }));
+        await userEvent.click(await screen.findByRole("button", { name: "Apagar" }));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a operação.");
+        expect(refresh).toHaveBeenCalled();
+      });
     });
 
     it("sem o prop couple, o comportamento do Controle individual não muda (FR-015)", () => {

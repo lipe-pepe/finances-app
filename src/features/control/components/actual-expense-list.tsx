@@ -1,6 +1,8 @@
 import { Heart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { deleteActualExpense } from "@/features/control/actions";
+import { deleteCoupleActualExpense } from "@/features/couple-home/actions";
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
 import type { ActualExpenseItem } from "@/features/control/queries";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
@@ -27,7 +29,8 @@ type ActualExpenseListProps = {
  * Lista de gastos realizados do mês, com editar e apagar por item (FR-012, FR-016). Renderizada
  * dentro do ControlDashboard (cliente), por isso usa o I18nProvider. Os gastos do casal que o
  * usuário registrou (`source = "couple"`, feature 015) vêm com o coração rosa e o rótulo "Gasto do
- * casal", sem editar nem apagar. No modo casal (feature 016), cada gasto mostra quem pagou.
+ * casal", sem editar nem apagar. No modo casal (feature 016), cada gasto mostra quem pagou e
+ * qualquer membro edita e apaga pelas actions do casal.
  */
 export function ActualExpenseList({
   actualExpenses,
@@ -36,6 +39,7 @@ export function ActualExpenseList({
   couple,
 }: ActualExpenseListProps) {
   const { t, formatMoney, formatDate } = useI18n();
+  const router = useRouter();
   if (actualExpenses.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">{t("control.empty")}</p>
@@ -103,16 +107,30 @@ export function ActualExpenseList({
             <span className="font-semibold tabular-nums">
               {formatMoney(item.amountCents)}
             </span>
-            {item.source === "personal" && (
+            {(couple
+              ? item.source === "couple"
+              : item.source === "personal") && (
               <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
                 <ActualExpenseForm
                   mode="edit"
                   actualExpense={item}
                   categories={categories}
+                  target={couple ? "couple" : "individual"}
                 />
                 <DeleteConfirmDialog
                   itemName={item.name}
-                  action={deleteActualExpense.bind(null, item.id)}
+                  action={(couple
+                    ? deleteCoupleActualExpense
+                    : deleteActualExpense
+                  ).bind(null, item.id)}
+                  // Gasto do casal já apagado pelo outro membro: atualiza a lista (research R10)
+                  onErrorCode={
+                    couple
+                      ? (code) => {
+                          if (code === "NOT_FOUND") router.refresh();
+                        }
+                      : undefined
+                  }
                 />
               </div>
             )}

@@ -1,4 +1,9 @@
 import { redirect } from "next/navigation";
+import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
+import {
+  ActualExpenseSheetProvider,
+  RegisterExpenseButton,
+} from "@/features/control/components/actual-expense-sheet";
 import { CoupleControlDashboard } from "@/features/couple-control/components/couple-control-dashboard";
 import { getCoupleControlData } from "@/features/couple-control/queries";
 import { UnplannedMonthCard } from "@/features/home/components/home-month-states";
@@ -34,21 +39,37 @@ export default async function CoupleControlPage() {
     );
   }
 
+  // Desktop: painel à esquerda e card de registro à direita; abaixo de 720 px, botão fixo no rodapé
+  // que abre o formulário num painel (mesmo desenho do Controle individual)
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-28 tablet:px-6 tablet:py-10">
-        {title}
-        <CoupleControlDashboard
-          today={data.today}
-          categories={data.categories}
-          people={data.people}
-          expenses={data.expenses}
-          partPercentages={data.partPercentages}
-          presentLimitCents={data.presentLimitCents}
-          partLimitCents={data.partLimitCents}
-        />
-      </main>
+      <ActualExpenseSheetProvider categories={data.categories} target="couple">
+        <main className="mx-auto flex w-full max-w-6xl flex-wrap items-start gap-10 px-4 pt-8 pb-28 tablet:px-6 tablet:py-10">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+            {title}
+            <CoupleControlDashboard
+              today={data.today}
+              categories={data.categories}
+              people={data.people}
+              expenses={data.expenses}
+              partPercentages={data.partPercentages}
+              presentLimitCents={data.presentLimitCents}
+              partLimitCents={data.partLimitCents}
+            />
+          </div>
+          <aside
+            aria-labelledby="register-couple-expense-title"
+            className="hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
+          >
+            <h2 id="register-couple-expense-title" className="font-semibold">
+              {t("couple.home.registerTitle")}
+            </h2>
+            <ActualExpenseForm mode="create" target="couple" categories={data.categories} />
+          </aside>
+        </main>
+        <RegisterExpenseButton target="couple" />
+      </ActualExpenseSheetProvider>
     </>
   );
 }
