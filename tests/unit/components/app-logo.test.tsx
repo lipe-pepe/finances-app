@@ -18,7 +18,7 @@ describe("AppLogo", () => {
   it("só uma imagem tem o nome do produto como alt; a outra é decorativa", () => {
     const { container } = render(<AppLogo />);
     const alts = [...container.querySelectorAll("img")].map((image) => image.getAttribute("alt"));
-    expect(alts).toEqual(["finances", ""]);
+    expect(alts).toEqual(["Duplan", ""]);
   });
 
   it("não pré-carrega as imagens e usa a proporção 3:1 com altura por classe", () => {

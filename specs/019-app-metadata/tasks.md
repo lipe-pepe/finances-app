@@ -40,7 +40,7 @@ independentes. Só o `src/app/[lang]/layout.tsx` é tocado pela US2; a US1 só m
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirmar a branch `019-app-metadata` e rodar `npx vitest run tests/unit` para ter a linha de base verde
+- [X] T001 Confirmar a branch `019-app-metadata` e rodar `npx vitest run tests/unit` para ter a linha de base verde
 
 ---
 
@@ -59,18 +59,18 @@ Nenhuma tarefa: as duas histórias não dividem infraestrutura nova.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T002 [P] [US1] Trocar a expectativa "finances" por "Duplan" nos testes de componente:
+- [X] T002 [P] [US1] Trocar a expectativa "finances" por "Duplan" nos testes de componente:
   - `tests/unit/components/app-logo.test.tsx` (alts `["Duplan", ""]`);
   - `tests/unit/components/login-page.test.tsx` (heading "Duplan"; ajustar também o título do caso "mostra a logo 'finances'…" para "Duplan");
   - `tests/unit/components/invite-page.test.tsx` (heading "Duplan");
   - `tests/unit/components/app-header.test.tsx` (link e heading "Duplan", inclusive o caso em en-US).
-- [ ] T003 [P] [US1] Ajustar os testes rastreáveis das specs anteriores (research R4):
+- [X] T003 [P] [US1] Ajustar os testes rastreáveis das specs anteriores (research R4):
   - `tests/unit/specs/017-ui-adjustments.spec.test.tsx`: alt do logo `["Duplan", ""]`;
   - `tests/unit/specs/008-i18n-currency.spec.test.ts`: o caso "FR-005/FR-023" deixa de fixar "finances"; passa a conferir que `APP_NAME` não está em nenhum dos dois dicionários (`JSON.stringify` de pt-BR e en-US não contém o valor) e mantém a checagem de "Finanças Pessoais"; o título do caso cita que o valor do nome vem da spec 019.
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Em `src/lib/app-name.ts`, `APP_NAME = "Duplan"` e reescrever o comentário: nome da plataforma (features 008 e 019), igual nos dois idiomas, fora dos dicionários por não ser traduzido; a spec 019 substitui a regra de minúsculas da 008 (o logo em minúsculas é só a imagem)
+- [X] T004 [US1] Em `src/lib/app-name.ts`, `APP_NAME = "Duplan"` e reescrever o comentário: nome da plataforma (features 008 e 019), igual nos dois idiomas, fora dos dicionários por não ser traduzido; a spec 019 substitui a regra de minúsculas da 008 (o logo em minúsculas é só a imagem)
 
 **Checkpoint**: US1 testável sozinha; `grep -rn '"finances"' src tests` não acha nada.
 

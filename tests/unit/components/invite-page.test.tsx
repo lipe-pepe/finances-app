@@ -30,7 +30,7 @@ describe("InvitePage", () => {
     });
     const { container } = render(await InvitePage(props()));
     expect(previewPartnerInvite).toHaveBeenCalledWith("user-b", TOKEN);
-    expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Duplan" })).toBeInTheDocument();
     // Logo no lugar do ícone de carteira (feature 017, FR-019)
     expect(container.querySelectorAll("h1 img")).toHaveLength(2);
     expect(container.querySelector("svg.lucide-wallet")).toBeNull();

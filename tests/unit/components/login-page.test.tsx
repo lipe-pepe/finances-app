@@ -22,9 +22,9 @@ const INVITE_NOTICE =
 
 // Tela de login com o nome da plataforma (feature 008, FR-023/FR-024) e a logo (feature 017)
 describe("LoginPage", () => {
-  it("mostra a logo 'finances', sem o ícone de carteira (feature 017, FR-019)", async () => {
+  it("mostra a logo 'Duplan', sem o ícone de carteira (feature 017, FR-019)", async () => {
     const { container } = render(await LoginPage(pageProps()));
-    expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Duplan" })).toBeInTheDocument();
     expect(container.querySelectorAll("h1 img")).toHaveLength(2);
     expect(container.querySelector("svg.lucide-wallet")).toBeNull();
   });
@@ -33,7 +33,7 @@ describe("LoginPage", () => {
     serverI18nState.locale = "en-US";
     try {
       render(await LoginPage(pageProps()));
-      expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Duplan" })).toBeInTheDocument();
       expect(
         screen.getByText("Sign in with your email and password to access your planning."),
       ).toBeInTheDocument();

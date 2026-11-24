@@ -126,7 +126,7 @@ describe("Spec 017 — Ajustes de interface", () => {
   it("US6: a logo tem uma versão clara e uma escura, com o nome do produto no alt", () => {
     const { container } = render(<AppLogo />);
     const images = [...container.querySelectorAll("img")];
-    expect(images.map((image) => image.getAttribute("alt"))).toEqual(["finances", ""]);
+    expect(images.map((image) => image.getAttribute("alt"))).toEqual(["Duplan", ""]);
     expect(images[0]).toHaveClass("dark:hidden");
     expect(images[1]).toHaveClass("hidden", "dark:block");
   });
