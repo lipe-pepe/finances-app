@@ -71,8 +71,10 @@ describe("Spec 008 — US1: trocar o idioma", () => {
     expect(categoryDisplayName(en.t, "Minha categoria")).toBe("Minha categoria");
   });
 
-  it("FR-005/FR-023: o nome da plataforma é 'finances', sem tradução", () => {
-    expect(APP_NAME).toBe("finances");
+  it("FR-005/FR-023: o nome da plataforma não é traduzido (o valor vem da spec 019)", () => {
+    // Igual nos dois idiomas: não está em nenhum dicionário
+    expect(JSON.stringify(ptBR)).not.toContain(APP_NAME);
+    expect(JSON.stringify(enUS)).not.toContain(APP_NAME);
     expect(JSON.stringify(ptBR)).not.toContain("Finanças Pessoais");
   });
 

@@ -35,15 +35,15 @@ describe("AppHeader", () => {
 
   it("o nome da plataforma leva à Home (FR-003)", async () => {
     render(await AppHeader());
-    const home = screen.getByRole("link", { name: "finances" });
+    const home = screen.getByRole("link", { name: "Duplan" });
     expect(home).toHaveAttribute("href", "/pt-BR");
-    expect(within(home).getByRole("heading", { name: "finances" })).toBeInTheDocument();
+    expect(within(home).getByRole("heading", { name: "Duplan" })).toBeInTheDocument();
     expect(home).toHaveClass("min-h-11");
   });
 
   it("mostra a logo da marca no link da Home, sem o ícone de carteira (feature 017, FR-018)", async () => {
     const { container } = render(await AppHeader());
-    const home = screen.getByRole("link", { name: "finances" });
+    const home = screen.getByRole("link", { name: "Duplan" });
     expect(home.querySelectorAll("img")).toHaveLength(2);
     expect(container.querySelector("svg.lucide-wallet")).toBeNull();
   });
@@ -62,7 +62,7 @@ describe("AppHeader em inglês (feature 008)", () => {
     serverI18nState.locale = "en-US";
     try {
       render(await AppHeader(), { wrapper: EnglishWrapper });
-      expect(screen.getByRole("link", { name: "finances" })).toHaveAttribute("href", "/en-US");
+      expect(screen.getByRole("link", { name: "Duplan" })).toHaveAttribute("href", "/en-US");
       expect(screen.getByRole("button", { name: "Account menu for Ana Souza" })).toBeInTheDocument();
     } finally {
       serverI18nState.locale = undefined;
