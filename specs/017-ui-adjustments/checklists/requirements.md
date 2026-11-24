@@ -33,5 +33,6 @@
 
 - Os caminhos dos arquivos da logo aparecem só nas Assumptions, porque foram dados pelo usuário.
 - Decisões tomadas sem perguntar (registradas em Assumptions): nomes do seletor ("Quem gastou" /
-  "Tipo de gasto"), visão inicial "Tipo de gasto", "Voltar" sempre para a Home, logo no cabeçalho,
-  login e convite.
+  "Tipo de gasto"), "Voltar" sempre para a Home, logo no cabeçalho, login e convite.
+- Clarify 2026-11-23: visão inicial "Quem gastou"; divisão só pelo total da aba; sem "Voltar" nos
+  fluxos de planejamento.

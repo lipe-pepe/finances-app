@@ -25,6 +25,17 @@ tema claro e public/logoDark.png no tema escuro), sem o ícone no título."
 (gráfico por parte do Controle individual), `specs/009-home-dashboard` (cabeçalho com o nome da
 plataforma).
 
+## Clarifications
+
+### Session 2026-11-23
+
+- Q: Quando alguém abre o Controle do casal, o gráfico começa em qual visão? → A: "Quem gastou"
+  (cada pessoa e Juntos), igual à aba Casal da Home.
+- Q: O bloco de divisão do Momento Presente mostra só o total ou também Essenciais e Livres? → A: Só
+  o total da aba (essenciais + livres), uma linha por pessoa com valor e porcentagem.
+- Q: O que acontece ao tocar em "Voltar" no meio de um fluxo de planejamento com mudanças não
+  salvas? → A: Os fluxos de planejamento (individual e do casal) não têm o botão "Voltar".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver a divisão do planejamento do casal entre os dois (Priority: P1)
@@ -72,7 +83,7 @@ linhas, os limites e a legenda de cada visão; combinar com os filtros de parte,
 **Acceptance Scenarios**:
 
 1. **Given** o Controle do casal aberto pela primeira vez, **When** o membro olha o gráfico,
-   **Then** o seletor está em "Tipo de gasto" e o gráfico mostra Essenciais, Livre e Tudo.
+   **Then** o seletor está em "Quem gastou" e o gráfico mostra uma linha por pessoa e "Juntos".
 2. **Given** o seletor em "Tipo de gasto", **When** o membro vê o gráfico, **Then** a linha "Tudo" é
    cinza, aparece na legenda com o nome "Tudo", soma os gastos essenciais e livres dia a dia e tem
    como limite o limite do Momento Presente do casal (essenciais + livres planejados).
@@ -113,7 +124,7 @@ funciona sem ela.
 
 ### User Story 4 - Voltar para a Home de qualquer tela (Priority: P2)
 
-Em toda tela da área logada que não seja a Home, há um botão "Voltar" no início da tela, no canto
+Em toda tela da área logada que não seja a Home nem uma etapa de fluxo de planejamento, há um botão "Voltar" no início da tela, no canto
 esquerdo, acima do título (o padrão conhecido como *back button* / navegação "para cima"). Ele
 sempre leva à Home.
 
@@ -123,13 +134,14 @@ sempre leva à Home.
 
 **Acceptance Scenarios**:
 
-1. **Given** o usuário em qualquer tela da área logada que não seja a Home, **When** olha o início
+1. **Given** o usuário em qualquer tela listada no FR-012, **When** olha o início
    da tela, **Then** vê o botão "Voltar" com uma seta para a esquerda, no canto esquerdo, antes do
    título.
-2. **Given** o botão "Voltar" numa tela do casal (Planejamento do casal, Controle do casal ou o fluxo
-   do casal), **When** o usuário toca nele, **Then** vai à Home na aba Casal; nas demais telas, vai à
+2. **Given** o botão "Voltar" numa tela do casal (Planejamento do casal ou Controle do casal),
+   **When** o usuário toca nele, **Then** vai à Home na aba Casal; nas demais telas, vai à
    Home na aba Individual.
-3. **Given** a Home, **When** o usuário olha o início da tela, **Then** não há botão "Voltar".
+3. **Given** a Home ou uma etapa de um fluxo de planejamento (individual ou do casal), **When** o
+   usuário olha o início da tela, **Then** não há botão "Voltar".
 
 ---
 
@@ -203,8 +215,8 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
   subtítulo logo abaixo, o mês e o ano do planejamento por extenso, com a primeira letra maiúscula, no
   idioma escolhido (ex.: "Novembro de 2026", "November 2026").
 - **FR-002**: No fim da aba Momento Presente, a página MUST mostrar um bloco com a parte de cada pessoa
-  do casal no total planejado da aba (gastos essenciais + livres): nome e cor da pessoa (a cor nunca
-  sozinha), valor e porcentagem.
+  do casal no total planejado da aba (gastos essenciais + livres): uma linha por pessoa, com nome e cor
+  (a cor nunca sozinha), valor e porcentagem; sem detalhe por grupo.
 - **FR-003**: No fim da aba Momento Futuro, a página MUST mostrar o mesmo bloco para o total das metas
   do casal.
 - **FR-004**: A porcentagem de cada pessoa MUST ser a proporção da renda dela na renda do casal no
@@ -217,7 +229,7 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
 **Gráfico do Controle**
 
 - **FR-006**: O Controle do casal MUST ter um seletor do gráfico com duas opções, "Quem gastou" e
-  "Tipo de gasto"; a opção inicial é "Tipo de gasto".
+  "Tipo de gasto"; a opção inicial é "Quem gastou".
 - **FR-007**: Em "Tipo de gasto", o gráfico MUST mostrar as linhas Essenciais, Livre e "Tudo". "Tudo"
   é o gasto acumulado das duas partes, em cinza (cor neutra do tema, com valor nos dois temas e
   contraste mínimo de 3:1), com o limite do Momento Presente do casal como linha tracejada.
@@ -232,13 +244,14 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
 
 **Botão Voltar**
 
-- **FR-012**: Toda tela da área logada que não seja a Home MUST ter um botão "Voltar", com uma seta
+- **FR-012**: As telas da área logada abaixo MUST ter um botão "Voltar", com uma seta
   para a esquerda e o texto "Voltar", no canto esquerdo, no início do conteúdo, antes do título:
-  Planejamento, Planejamento do casal, Controle, Controle do casal, Perfil, o fluxo de planejamento
-  individual (Receita, Gastos, Revisão) e o fluxo do casal (Receita, Gastos, Revisão).
+  Planejamento, Planejamento do casal, Controle, Controle do casal e Perfil.
 - **FR-013**: O botão "Voltar" MUST levar sempre à Home (não ao histórico do navegador): na aba Casal a
   partir das telas do casal, e na aba Individual a partir das demais.
-- **FR-014**: A Home, o login e o convite MUST NOT ter o botão "Voltar".
+- **FR-014**: A Home, o login, o convite e as etapas dos fluxos de planejamento (individual e do
+  casal: Receita, Gastos, Revisão) MUST NOT ter o botão "Voltar"; os fluxos mantêm só a navegação
+  de etapas que já têm.
 
 **Lista de gastos do Controle**
 
@@ -284,7 +297,7 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
   "Gastos do Casal" do Planejamento individual do mesmo mês.
 - **SC-003**: Um membro do casal descobre quanto cada pessoa gastou no mês, no Controle do casal, com
   no máximo 1 toque a partir da página aberta.
-- **SC-004**: De qualquer tela da área logada (exceto a Home), o usuário chega à Home com 1 toque no
+- **SC-004**: De qualquer tela listada no FR-012, o usuário chega à Home com 1 toque no
   botão "Voltar".
 - **SC-005**: Cada linha da lista de gastos do Controle tem uma linha de texto a menos que hoje, sem
   perder nenhuma informação (a categoria segue acessível no ícone).
@@ -295,12 +308,10 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
 - Nomes do seletor: "Quem gastou" e "Tipo de gasto" (o usuário deixou a escolha livre e não gostou de
   "Por pessoa"); a linha somada se chama "Tudo", como pedido, e a linha conjunta por pessoa continua
   "Juntos", como na Home.
-- A visão inicial do gráfico do casal é "Tipo de gasto", para manter o que a página mostra hoje.
 - A visão escolhida é guardada no endereço da página, como a parte ativa e o filtro de quem pagou,
   para sobreviver à troca de idioma e ao recarregamento; não é gravada no perfil.
 - "Porcentagem destinada a cada casal" foi entendida como a parte de cada pessoa do casal.
-- O botão "Voltar" vai sempre à Home (pedido do usuário), e não ao passo anterior do fluxo; o fluxo
-  mantém os botões de etapa que já tem.
+- O botão "Voltar" vai sempre à Home (pedido do usuário), e não à página anterior do navegador.
 - "Onde mais tiver o título do projeto" foi entendido como o cabeçalho, o login e o convite (os
   lugares em que o nome aparece na tela hoje); o título da aba do navegador continua em texto.
 - Os arquivos da logo já estão no projeto (`public/logoBright.png` e `public/logoDark.png`) e são
