@@ -5,11 +5,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { acceptInvite } from "@/features/couple/actions";
 import { InviteRefusal } from "@/features/couple/components/invite-refusal";
-import { ColorPicker } from "@/features/profile/components/color-picker";
+import { ColorSelect } from "@/features/profile/components/color-select";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { HOME_PATH } from "@/lib/app-routes";
@@ -38,7 +38,7 @@ export function InviteConfirmation({ token, inviter, viewerColor }: InviteConfir
 
   // Cores iguais (feature 013, FR-009): quem aceita escolhe outra antes de aceitar
   const needsColor = viewerColor === inviter.color;
-  const { register, handleSubmit, setError, control, formState: { errors } } = useForm<ColorFormValues>();
+  const { handleSubmit, setError, control, formState: { errors } } = useForm<ColorFormValues>();
   const chosenColor = useWatch({ control, name: "color" });
 
   const accept = handleSubmit(async (values) => {
@@ -82,13 +82,21 @@ export function InviteConfirmation({ token, inviter, viewerColor }: InviteConfir
       {needsColor && (
         <div className="flex w-full flex-col gap-3 text-left">
           <p className="text-center text-sm text-muted-foreground">{t("couple.confirm.chooseColor")}</p>
-          <ColorPicker
-            register={register("color")}
-            unavailable={{
-              color: inviter.color,
-              label: t("profile.color.partnerLabel", { name: inviter.displayName }),
-            }}
-            errorMessage={errors.color?.message}
+          <Controller
+            name="color"
+            control={control}
+            render={({ field }) => (
+              <ColorSelect
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                unavailable={{
+                  color: inviter.color,
+                  label: t("profile.color.partnerLabel", { name: inviter.displayName }),
+                }}
+                errorMessage={errors.color?.message}
+              />
+            )}
           />
         </div>
       )}

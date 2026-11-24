@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormFieldError } from "@/components/form-field-error";
 import {
   AlertDialog,
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ColorPicker } from "@/features/profile/components/color-picker";
+import { ColorSelect } from "@/features/profile/components/color-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/features/profile/actions";
@@ -259,10 +259,18 @@ export function ProfileEditor({ profile, partner }: ProfileEditorProps) {
                 />
                 <FormFieldError id={`${lastNameId}-error`} message={errors.lastName?.message} />
               </div>
-              <ColorPicker
-                register={register("color")}
-                unavailable={partnerColor}
-                errorMessage={errors.color?.message}
+              <Controller
+                name="color"
+                control={control}
+                render={({ field }) => (
+                  <ColorSelect
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    unavailable={partnerColor}
+                    errorMessage={errors.color?.message}
+                  />
+                )}
               />
               <div className="min-w-0 text-sm">
                 <p className="text-muted-foreground">{t("profile.email")}</p>

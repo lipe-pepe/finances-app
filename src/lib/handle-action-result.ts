@@ -46,8 +46,9 @@ function isNavigationError(error: unknown): boolean {
   try {
     unstable_rethrow(error);
     return false;
-  } catch {
-    return true;
+  } catch (rethrown) {
+    // Só conta se for o próprio erro relançado (qualquer outra falha não é navegação)
+    return rethrown === error;
   }
 }
 

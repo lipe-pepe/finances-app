@@ -104,7 +104,7 @@ describe("InviteConfirmation", () => {
 
   it("com cores diferentes o seletor não aparece", () => {
     renderConfirmation();
-    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Cor" })).not.toBeInTheDocument();
   });
 
   it("com cores iguais exige escolher outra: Aceitar fica desabilitado e envia a cor", async () => {
@@ -112,11 +112,15 @@ describe("InviteConfirmation", () => {
     const user = userEvent.setup();
     renderConfirmation(undefined, "blue");
     expect(screen.getByText(/mesma cor/)).toBeInTheDocument();
-    expect(screen.getAllByRole("radio").every((radio) => !(radio as HTMLInputElement).checked)).toBe(true);
-    expect(screen.getByRole("radio", { name: /^Azul\s*Cor de Ana Lima$/ })).toBeDisabled();
+    const select = screen.getByRole("combobox", { name: "Cor" });
+    expect(select).toHaveTextContent("Escolha uma cor");
+    await user.click(select);
+    expect(await screen.findByRole("option", { name: /^Azul\s*Cor de Ana Lima$/ })).toHaveAttribute("aria-disabled", "true");
+    await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Aceitar" })).toBeDisabled();
 
-    await user.click(screen.getByRole("radio", { name: "Ciano" }));
+    await user.click(select);
+    await user.click(await screen.findByRole("option", { name: "Ciano" }));
     expect(screen.getByRole("button", { name: "Aceitar" })).toBeEnabled();
     await user.click(screen.getByRole("button", { name: "Aceitar" }));
     expect(acceptInvite).toHaveBeenCalledWith({ token: TOKEN, locale: "pt-BR", color: "cyan" });
@@ -129,7 +133,8 @@ describe("InviteConfirmation", () => {
     });
     const user = userEvent.setup();
     renderConfirmation(undefined, "blue");
-    await user.click(screen.getByRole("radio", { name: "Ciano" }));
+    await user.click(screen.getByRole("combobox", { name: "Cor" }));
+    await user.click(await screen.findByRole("option", { name: "Ciano" }));
     await user.click(screen.getByRole("button", { name: "Aceitar" }));
     expect(await screen.findByText("Escolha uma cor diferente da de quem te convidou.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
