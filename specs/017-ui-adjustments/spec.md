@@ -293,8 +293,9 @@ nome escritos. A logo muda com o tema: a versão clara no tema claro e a escura 
 
 - **SC-001**: Em 100% dos casos, a soma dos valores do bloco de divisão é igual ao total da aba,
   centavo por centavo, e a soma das porcentagens é 100%.
-- **SC-002**: Os valores do bloco de divisão são iguais aos mostrados na Revisão do casal e no item
-  "Gastos do Casal" do Planejamento individual do mesmo mês.
+- **SC-002**: Os valores do bloco de divisão são iguais aos do item "Gastos do Casal" do Planejamento
+  individual de cada pessoa no mesmo mês (no Momento Presente, a soma dos dois itens, Gastos
+  Essenciais e Livre), e as porcentagens são iguais às da aba Casal da Home.
 - **SC-003**: Um membro do casal descobre quanto cada pessoa gastou no mês, no Controle do casal, com
   no máximo 1 toque a partir da página aberta.
 - **SC-004**: De qualquer tela listada no FR-012, o usuário chega à Home com 1 toque no
