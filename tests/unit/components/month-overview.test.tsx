@@ -63,14 +63,6 @@ describe("MonthOverview", () => {
     expect(screen.getByText("R$ 5.000,00")).toBeInTheDocument();
   });
 
-  it("com `chart`, mostra o gráfico recebido no lugar do padrão (feature 017)", () => {
-    renderWithI18n(
-      <MonthOverview {...BASE} activePart={null} onTogglePart={vi.fn()} chart={<div data-testid="custom-chart" />} />,
-    );
-    expect(screen.getByTestId("custom-chart")).toBeInTheDocument();
-    expect(screen.queryAllByTestId(/^chart-legend-/)).toHaveLength(0);
-  });
-
   it("com showTotal e sem parte ativa, o gráfico tem a linha Tudo (feature 017)", () => {
     renderWithI18n(<MonthOverview {...BASE} activePart={null} onTogglePart={vi.fn()} showTotal />);
     expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Tudo");

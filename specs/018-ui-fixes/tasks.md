@@ -49,7 +49,7 @@ independentes entre si; a US2 e a US3 mexem no mesmo `login-form.tsx` (fazer uma
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirmar a branch `018-ui-fixes` e rodar `npx vitest run tests/unit` para ter a linha de base verde antes de mudar qualquer coisa
+- [X] T001 Confirmar a branch `018-ui-fixes` e rodar `npx vitest run tests/unit` para ter a linha de base verde antes de mudar qualquer coisa
 
 ---
 
@@ -71,7 +71,7 @@ escolha desfeita; a categoria vale nas duas (quickstart, passo 1).
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T002 [US1] Reescrever `tests/unit/components/couple-control-dashboard.test.tsx` para o comportamento novo (data-model.md, "Estado do Controle do casal"):
+- [X] T002 [US1] Reescrever `tests/unit/components/couple-control-dashboard.test.tsx` para o comportamento novo (data-model.md, "Estado do Controle do casal"):
   - não existe o grupo "Quem pagou" nem os botões "Todos" / "Ana" / "Bruno" dele;
   - o grupo "Ver gráfico por" vem antes do combobox "Categoria" na ordem do documento e fora da região do gráfico;
   - em "Quem gastou" (padrão), a barra tem o grupo "Pessoas do casal" com Ana, Bruno e Juntos, e o gráfico tem as duas pessoas + `chart-legend-together`;
@@ -81,11 +81,11 @@ escolha desfeita; a categoria vale nas duas (quickstart, passo 1).
   - a troca de visão chama `history.replaceState` com `?chart=type` e sem parâmetro para "Quem gastou";
   - na troca de idioma, a pessoa escolhida continua (carry `coupleControl.person`) e um id inválido volta ao casal;
   - a lista continua com "Pago por {nome}" nas duas visões.
-- [ ] T003 [P] [US1] Em `tests/unit/components/month-overview.test.tsx`, remover o caso da prop `chart` (feature 017), que deixa de existir
+- [X] T003 [P] [US1] Em `tests/unit/components/month-overview.test.tsx`, remover o caso da prop `chart` (feature 017), que deixa de existir
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Em `src/features/couple-control/components/couple-control-dashboard.tsx` (research R1 e R2):
+- [X] T004 [US1] Em `src/features/couple-control/components/couple-control-dashboard.tsx` (research R1 e R2):
   - remover o `PayerFilter`, o estado `payer` e o `chart` passado ao `MonthOverview`;
   - estado `person: string | null` (carry `useLocaleSwitchCarry("coupleControl.person", …)` com `parsePayer`), `activePart` (carry `control.part`), `view` e a categoria;
   - `changeView(next)` zera `person` e `activePart` e faz `window.history.replaceState(null, "", localizedPath(buildCoupleChartViewUrl(next)))`;
@@ -93,9 +93,9 @@ escolha desfeita; a categoria vale nas duas (quickstart, passo 1).
   - `view === "people"`: `CoupleMonthOverview` com `data={{ people, togetherLimitCents: presentLimitCents, expenses: byCategory.map((item) => ({ userId: item.paidByUserId, amountCents: item.amountCents, spentOn: item.spentOn, part: item.part })) }}`, `endDate={today}`, `monthLabel`, `activeUserId={person}`, `onSelect={setPerson}`; lista = `filterByPayer(byCategory, person)`;
   - `view === "type"`: `MonthOverview` com `actualExpenses={byCategory}`, `percentBase="limit"`, `showTotal`, `activePart`, `onTogglePart`; lista = `byCategory` filtrado pela parte ativa;
   - atualizar o comentário do topo do arquivo (o `"use client"` continua justificado)
-- [ ] T005 [US1] Em `src/features/control/components/month-overview.tsx`, remover a prop `chart?: ReactNode` e o import de `ReactNode`; o `SpendingChart` volta a ser sempre desenhado
-- [ ] T006 [US1] Remover `src/features/couple-control/components/payer-filter.tsx` e `tests/unit/components/payer-filter.test.tsx`; remover `coupleControl.payerLabel` e `coupleControl.allPayers` de `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` se `grep -rn "payerLabel\|allPayers" src tests` não achar outro uso
-- [ ] T007 [US1] Ajustar `tests/unit/specs/016-couple-pages.spec.test.tsx` e `tests/unit/specs/017-ui-adjustments.spec.test.tsx` onde dependam do filtro de quem pagou ou do seletor acima do gráfico, mantendo o que a spec 016/017 ainda exige
+- [X] T005 [US1] Em `src/features/control/components/month-overview.tsx`, remover a prop `chart?: ReactNode` e o import de `ReactNode`; o `SpendingChart` volta a ser sempre desenhado
+- [X] T006 [US1] Remover `src/features/couple-control/components/payer-filter.tsx` e `tests/unit/components/payer-filter.test.tsx`; remover `coupleControl.payerLabel` e `coupleControl.allPayers` de `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` se `grep -rn "payerLabel\|allPayers" src tests` não achar outro uso
+- [X] T007 [US1] Ajustar `tests/unit/specs/016-couple-pages.spec.test.tsx` e `tests/unit/specs/017-ui-adjustments.spec.test.tsx` onde dependam do filtro de quem pagou ou do seletor acima do gráfico, mantendo o que a spec 016/017 ainda exige
 
 **Checkpoint**: US1 testável sozinha (quickstart, passo 1).
 

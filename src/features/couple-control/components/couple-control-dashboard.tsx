@@ -1,15 +1,13 @@
 "use client";
-// Client Component: guarda quem pagou, a categoria e a parte ativa e filtra os gastos do mês no
-// navegador, sem ida ao servidor a cada troca (feature 016, FR-010a; mesmo padrão do Controle).
+// Client Component: guarda a visão, a pessoa ou a parte ativa e a categoria, e filtra os gastos do
+// mês no navegador, sem ida ao servidor a cada troca (features 016 e 018; mesmo padrão do Controle).
 
 import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
-import { SpendingChart } from "@/features/control/components/spending-chart";
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
 import { MonthOverview } from "@/features/control/components/month-overview";
 import { CoupleChartViewToggle } from "@/features/couple-control/components/couple-chart-view-toggle";
-import { PayerFilter } from "@/features/couple-control/components/payer-filter";
-import { CouplePeopleChart } from "@/features/couple-home/components/couple-people-chart";
+import { CoupleMonthOverview } from "@/features/couple-home/components/couple-month-overview";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
@@ -22,8 +20,6 @@ import {
   type CoupleControlPerson,
 } from "@/lib/couple-control";
 import {
-  PRESENT_PARTS,
-  buildPartSeries,
   parsePresentPart,
   type PartCents,
   type PartPercentages,
@@ -34,7 +30,8 @@ import { ALL_CATEGORIES, filterActualExpenses, type CategorySelection } from "@/
 type CoupleControlDashboardProps = {
   today: string;
   categories: CategoryOption[];
-  people: CoupleControlPerson[];
+  /** As duas pessoas do casal, o usuário logado primeiro */
+  people: [CoupleControlPerson, CoupleControlPerson];
   expenses: CoupleControlExpense[];
   partPercentages: PartPercentages;
   presentLimitCents: number;
@@ -44,9 +41,9 @@ type CoupleControlDashboardProps = {
 };
 
 /**
- * Dashboard do mês do casal: quem pagou, categoria, barra de uso por parte, resumo, gráfico e lista
- * dos gastos. Ordem dos filtros: quem pagou → categoria → parte. Os limites (do planejamento do
- * casal) nunca mudam com os filtros.
+ * Dashboard do mês do casal: a visão ("Quem gastou" ou "Tipo de gasto") troca barra, resumo,
+ * gráfico e lista; a categoria vale nas duas. Em "Quem gastou" a barra filtra por pessoa; em "Tipo
+ * de gasto", por parte. Os limites (do planejamento do casal) nunca mudam com os filtros.
  */
 export function CoupleControlDashboard({
   today,
@@ -65,14 +62,14 @@ export function CoupleControlDashboard({
   const listHeadingId = useId();
   const [selected, setSelected] = useState<CategorySelection>(ALL_CATEGORIES);
   const [activePart, setActivePart] = useState<PresentPart | null>(null);
-  const [payer, setPayer] = useState<string | null>(null);
+  const [person, setPerson] = useState<string | null>(null);
   const [view, setView] = useState<CoupleChartView>(initialView);
   // Na troca de idioma, os filtros continuam, sem ir para o endereço (feature 008)
   useLocaleSwitchCarry("control.part", activePart, (carried) => {
     setActivePart(parsePresentPart(carried));
   });
-  useLocaleSwitchCarry("coupleControl.payer", payer, (carried) => {
-    setPayer(parsePayer(carried, people));
+  useLocaleSwitchCarry("coupleControl.person", person, (carried) => {
+    setPerson(parsePayer(carried, people));
   });
 
   // Se a categoria selecionada deixar de existir, volta para "Todos"
@@ -81,17 +78,36 @@ export function CoupleControlDashboard({
       ? selected
       : ALL_CATEGORIES;
 
-  const byPayer = useMemo(() => filterByPayer(expenses, payer), [expenses, payer]);
+  // Uma pessoa só vale em "Quem gastou" e uma parte só em "Tipo de gasto"
+  const activePerson = view === "people" ? person : null;
+  const part = view === "type" ? activePart : null;
+
   const byCategory = useMemo(
-    () => filterActualExpenses(byPayer, { category: selection, part: null }),
-    [byPayer, selection],
+    () => filterActualExpenses(expenses, { category: selection, part: null }),
+    [expenses, selection],
   );
   const items = useMemo(
-    () => filterActualExpenses(byCategory, { category: ALL_CATEGORIES, part: activePart }),
-    [byCategory, activePart],
+    () =>
+      view === "people"
+        ? filterByPayer(byCategory, activePerson)
+        : filterActualExpenses(byCategory, { category: ALL_CATEGORIES, part }),
+    [byCategory, view, activePerson, part],
+  );
+  const peopleExpenses = useMemo(
+    () =>
+      byCategory.map((item) => ({
+        userId: item.paidByUserId,
+        amountCents: item.amountCents,
+        spentOn: item.spentOn,
+        part: item.part,
+      })),
+    [byCategory],
   );
 
   function changeView(next: CoupleChartView) {
+    // Trocar de visão desfaz a pessoa e a parte; a categoria continua
+    setPerson(null);
+    setActivePart(null);
     setView(next);
     // replaceState: guarda a visão no endereço sem recarregar e sem nova entrada no histórico
     window.history.replaceState(null, "", localizedPath(buildCoupleChartViewUrl(next)));
@@ -108,7 +124,7 @@ export function CoupleControlDashboard({
           <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
             {formatMonth(today)}
           </h2>
-          <PayerFilter people={people} value={payer} onChange={setPayer} />
+          <CoupleChartViewToggle value={view} onChange={changeView} />
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
             <Label htmlFor={selectId}>{t("control.categoryLabel")}</Label>
             <CategorySelect
@@ -120,44 +136,28 @@ export function CoupleControlDashboard({
             />
           </div>
         </div>
-        <MonthOverview
-          actualExpenses={byCategory}
-          endDate={today}
-          monthLabel={formatMonth(today)}
-          partPercentages={partPercentages}
-          percentBase="limit"
-          presentLimitCents={presentLimitCents}
-          partLimitCents={partLimitCents}
-          activePart={activePart}
-          onTogglePart={toggle}
-          chart={
-            <div className="flex flex-col gap-4">
-              <CoupleChartViewToggle value={view} onChange={changeView} />
-              {view === "people" ? (
-                <CouplePeopleChart
-                  people={people}
-                  togetherLimitCents={presentLimitCents}
-                  expenses={items.map((item) => ({
-                    userId: item.paidByUserId,
-                    amountCents: item.amountCents,
-                    spentOn: item.spentOn,
-                  }))}
-                  endDate={today}
-                  monthLabel={formatMonth(today)}
-                  activeUserId={payer}
-                />
-              ) : (
-                <SpendingChart
-                  series={buildPartSeries(byCategory, today)}
-                  parts={activePart ? [activePart] : PRESENT_PARTS}
-                  limits={partLimitCents}
-                  monthLabel={formatMonth(today)}
-                  showTotal
-                />
-              )}
-            </div>
-          }
-        />
+        {view === "people" ? (
+          <CoupleMonthOverview
+            data={{ people, togetherLimitCents: presentLimitCents, expenses: peopleExpenses }}
+            endDate={today}
+            monthLabel={formatMonth(today)}
+            activeUserId={activePerson}
+            onSelect={setPerson}
+          />
+        ) : (
+          <MonthOverview
+            actualExpenses={byCategory}
+            endDate={today}
+            monthLabel={formatMonth(today)}
+            partPercentages={partPercentages}
+            percentBase="limit"
+            presentLimitCents={presentLimitCents}
+            partLimitCents={partLimitCents}
+            activePart={part}
+            onTogglePart={toggle}
+            showTotal
+          />
+        )}
       </section>
       <section aria-labelledby={listHeadingId} className="flex flex-col gap-2 border-t pt-7">
         <h2 id={listHeadingId} className="text-lg font-semibold">

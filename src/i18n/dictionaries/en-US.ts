@@ -325,13 +325,11 @@ export const enUS: Dictionary = {
   // Couple Control page (feature 016)
   coupleControl: {
     title: "Couple control",
-    payerLabel: "Paid by",
     chartView: {
       label: "Chart view",
       people: "Who spent",
       type: "Spending type",
     },
-    allPayers: "Everyone",
     paidBy: "Paid by {name}",
   },
   home: {

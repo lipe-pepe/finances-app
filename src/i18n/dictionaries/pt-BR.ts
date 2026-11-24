@@ -326,13 +326,11 @@ export const ptBR = {
   // Página Controle do casal (feature 016)
   coupleControl: {
     title: "Controle do casal",
-    payerLabel: "Quem pagou",
     chartView: {
       label: "Ver gráfico por",
       people: "Quem gastou",
       type: "Tipo de gasto",
     },
-    allPayers: "Todos",
     paidBy: "Pago por {name}",
   },
   home: {

@@ -46,7 +46,7 @@ const CATEGORIES = [
   { id: FOOD, name: "Alimentação" },
   { id: HOUSING, name: "Moradia" },
 ];
-const PEOPLE: CoupleControlPerson[] = [
+const PEOPLE: [CoupleControlPerson, CoupleControlPerson] = [
   { userId: ANA, firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: 600000 },
   { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400000 },
 ];
@@ -79,121 +79,125 @@ function renderDashboard(expenses = EXPENSES, initialView: "people" | "type" = "
   );
 }
 
-function payer(name: string) {
-  return within(screen.getByRole("group", { name: "Quem pagou" })).getByRole("button", { name });
-}
+const legends = () => screen.getAllByTestId(/^chart-legend-/).map((item) => item.dataset.testid);
+const peopleBar = () => screen.getByRole("group", { name: "Pessoas do casal" });
+const partsBar = () => screen.getByRole("group", { name: "Partes do Momento Presente" });
+const listRegion = () => screen.getByRole("region", { name: "Gastos do mês" });
 
-describe("CoupleControlDashboard", () => {
-  it("começa em Todos, com os gastos dos dois e o limite do casal", () => {
+describe("CoupleControlDashboard (features 016, 017 e 018)", () => {
+  it("não tem o filtro de quem pagou; o seletor de visão vem antes da categoria", () => {
     renderDashboard();
-    expect(payer("Todos")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("group", { name: "Quem pagou" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Todos" })).not.toBeInTheDocument();
+    const toggle = screen.getByRole("group", { name: "Ver gráfico por" });
+    const category = screen.getByRole("combobox", { name: "Categoria" });
+    expect(toggle.compareDocumentPosition(category) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("region", { name: /novembro/i }).contains(toggle)).toBe(true);
+  });
+
+  it("Quem gastou (padrão): barra com Ana, Bruno e Juntos, e o gráfico das pessoas", () => {
+    renderDashboard();
+    expect(screen.getByRole("button", { name: "Quem gastou" })).toHaveAttribute("aria-pressed", "true");
+    const bar = within(peopleBar());
+    expect(bar.getByRole("button", { name: /^Ana,/ })).toBeInTheDocument();
+    expect(bar.getByRole("button", { name: /^Bruno,/ })).toBeInTheDocument();
+    expect(bar.getByRole("button", { name: /^Juntos,/ })).toBeInTheDocument();
+    expect(legends()).toEqual([`chart-legend-${ANA}`, `chart-legend-${BRUNO}`, "chart-legend-together"]);
     expect(summaryValue("Limite")).toBe("R$ 10.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 4.250,00");
-    const list = screen.getByRole("region", { name: "Gastos do mês" });
-    expect(within(list).getByText("Mercado")).toBeInTheDocument();
-    expect(within(list).getByText("Aluguel")).toBeInTheDocument();
-    expect(within(list).getByText("Pago por Ana")).toBeInTheDocument();
-    expect(within(list).getAllByText("Pago por Bruno")).toHaveLength(2);
+    const list = within(listRegion());
+    expect(list.getByText("Mercado")).toBeInTheDocument();
+    expect(list.getByText("Pago por Ana")).toBeInTheDocument();
+    expect(list.getAllByText("Pago por Bruno")).toHaveLength(2);
   });
 
-  it("a barra de partes mostra a porcentagem do limite, não da Receita", () => {
+  it("tocar em Bruno filtra resumo, gráfico e lista; tocar de novo volta ao casal", async () => {
     renderDashboard();
-    expect(screen.getByRole("button", { name: /^Livre, 40% do limite,/ })).toBeInTheDocument();
-  });
-
-  it("escolher uma pessoa filtra lista, resumo e gráfico, mas não os limites", async () => {
-    renderDashboard();
-    await userEvent.click(payer("Bruno"));
-    expect(payer("Bruno")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(peopleBar()).getByRole("button", { name: /^Bruno,/ }));
+    expect(summaryValue("Limite")).toBe("R$ 4.000,00");
+    expect(summaryValue("Gasto")).toBe("R$ 3.050,00");
+    expect(legends()).toEqual([`chart-legend-${BRUNO}`]);
     expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
     expect(screen.getByText("Aluguel")).toBeInTheDocument();
-    expect(summaryValue("Gasto")).toBe("R$ 3.050,00");
+
+    await userEvent.click(within(peopleBar()).getByRole("button", { name: /^Bruno,/ }));
     expect(summaryValue("Limite")).toBe("R$ 10.000,00");
-    expect(summaryValue("Disponível")).toBe("R$ 6.950,00");
+    expect(screen.getByText("Mercado")).toBeInTheDocument();
   });
 
-  it("o filtro de quem pagou se soma à categoria e à parte ativa", async () => {
+  it("Tipo de gasto: barra por parte com % do limite e gráfico com Essenciais, Livre e Tudo", async () => {
     renderDashboard();
-    await userEvent.click(payer("Bruno"));
+    await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
+    expect(screen.queryByRole("group", { name: "Pessoas do casal" })).not.toBeInTheDocument();
+    expect(within(partsBar()).getByRole("button", { name: /^Livre, 40% do limite,/ })).toBeInTheDocument();
+    expect(legends()).toEqual(["chart-legend-essentials", "chart-legend-free", "chart-legend-total"]);
+    expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Limite R$ 10.000,00");
+  });
+
+  it("tocar em Livre filtra resumo, gráfico (sem Tudo) e lista", async () => {
+    renderDashboard(EXPENSES, "type");
+    await userEvent.click(within(partsBar()).getByRole("button", { name: /^Livre,/ }));
+    expect(legends()).toEqual(["chart-legend-free"]);
+    expect(summaryValue("Limite")).toBe("R$ 4.000,00");
+    expect(summaryValue("Gasto")).toBe("R$ 50,00");
+    expect(screen.getByText("Cinema")).toBeInTheDocument();
+    expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
+  });
+
+  it("trocar de visão desfaz a pessoa e a parte; a categoria continua", async () => {
+    renderDashboard();
+    await userEvent.click(within(peopleBar()).getByRole("button", { name: /^Bruno,/ }));
     await userEvent.click(screen.getByRole("combobox", { name: "Categoria" }));
     await userEvent.click(await screen.findByRole("option", { name: "Alimentação" }));
     expect(screen.getByText("Cinema")).toBeInTheDocument();
-    expect(screen.queryByText("Aluguel")).not.toBeInTheDocument();
-    expect(summaryValue("Gasto")).toBe("R$ 50,00");
 
-    await userEvent.click(screen.getByRole("button", { name: /^Gastos Essenciais,/ }));
-    expect(screen.queryByText("Cinema")).not.toBeInTheDocument();
-    expect(summaryValue("Limite")).toBe("R$ 6.000,00");
+    await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
+    // Bruno foi desfeito (Mercado, da Ana, volta) e a categoria Moradia continua de fora
+    expect(screen.getByText("Mercado")).toBeInTheDocument();
+    expect(screen.queryByText("Aluguel")).not.toBeInTheDocument();
+    await userEvent.click(within(partsBar()).getByRole("button", { name: /^Livre,/ }));
+    expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Quem gastou" }));
+    expect(screen.getByText("Mercado")).toBeInTheDocument();
+    expect(screen.getByText("Cinema")).toBeInTheDocument();
+    expect(screen.queryByText("Aluguel")).not.toBeInTheDocument();
+    expect(within(peopleBar()).getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("a troca de visão guarda ?chart=type no endereço e some com ele em Quem gastou", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    renderDashboard();
+    await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple?chart=type");
+    await userEvent.click(screen.getByRole("button", { name: "Quem gastou" }));
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple");
+    replaceState.mockRestore();
+  });
+
+  it("initialView=type abre em Tipo de gasto", () => {
+    renderDashboard(EXPENSES, "type");
+    expect(screen.getByRole("button", { name: "Tipo de gasto" })).toHaveAttribute("aria-pressed", "true");
+    expect(legends()).toContain("chart-legend-total");
+  });
+
+  it("pessoa sem gastos: uso zerado e estado vazio", async () => {
+    renderDashboard(EXPENSES.filter((item) => item.paidByUserId === ANA));
+    await userEvent.click(within(peopleBar()).getByRole("button", { name: /^Bruno,/ }));
+    expect(screen.getByText("Nenhum gasto registrado")).toBeInTheDocument();
     expect(summaryValue("Gasto")).toBe("R$ 0,00");
   });
 
-  it("pessoa sem gastos: uso zerado e estado vazio", () => {
-    renderDashboard(EXPENSES.filter((item) => item.paidByUserId === ANA));
-    return userEvent.click(payer("Bruno")).then(() => {
-      expect(screen.getByText("Nenhum gasto registrado")).toBeInTheDocument();
-      expect(summaryValue("Gasto")).toBe("R$ 0,00");
-      expect(summaryValue("Disponível")).toBe("R$ 10.000,00");
-    });
-  });
+  it("na troca de idioma, a pessoa continua escolhida; id inválido volta ao casal", async () => {
+    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.person": BRUNO }));
+    const first = renderDashboard();
+    await waitFor(() => expect(legends()).toEqual([`chart-legend-${BRUNO}`]));
+    first.unmount();
 
-  it("na troca de idioma, quem pagou continua escolhido; id inválido volta a Todos", async () => {
-    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.payer": BRUNO }));
+    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.person": "invalido" }));
     renderDashboard();
-    await waitFor(() => expect(payer("Bruno")).toHaveAttribute("aria-pressed", "true"));
-
-    sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.payer": "invalido" }));
-    renderDashboard();
-    await waitFor(() => expect(screen.getAllByRole("button", { name: "Todos", pressed: true }).length).toBeGreaterThan(0));
-  });
-
-  describe("visão do gráfico (feature 017, FR-006 a FR-010)", () => {
-    const legends = () => screen.getAllByTestId(/^chart-legend-/).map((item) => item.dataset.testid);
-
-    it("abre em Quem gastou: as duas pessoas e Juntos", () => {
-      renderDashboard();
-      expect(legends()).toEqual([`chart-legend-${ANA}`, `chart-legend-${BRUNO}`, "chart-legend-together"]);
-      expect(screen.getByRole("button", { name: "Quem gastou" })).toHaveAttribute("aria-pressed", "true");
-    });
-
-    it("trocar para Tipo de gasto mostra Essenciais, Livre e Tudo e guarda ?chart=type", async () => {
-      const replaceState = vi.spyOn(window.history, "replaceState");
-      renderDashboard();
-      await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
-      expect(legends()).toEqual(["chart-legend-essentials", "chart-legend-free", "chart-legend-total"]);
-      expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Limite R$ 10.000,00");
-      expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple?chart=type");
-      await userEvent.click(screen.getByRole("button", { name: "Quem gastou" }));
-      expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple");
-      replaceState.mockRestore();
-    });
-
-    it("initialView=type abre em Tipo de gasto", () => {
-      renderDashboard(EXPENSES, "type");
-      expect(legends()).toContain("chart-legend-total");
-      expect(screen.getByRole("button", { name: "Tipo de gasto" })).toHaveAttribute("aria-pressed", "true");
-    });
-
-    it("uma parte ativa em Tipo de gasto tira o Tudo", async () => {
-      renderDashboard(EXPENSES, "type");
-      await userEvent.click(screen.getByRole("button", { name: /^Livre,/ }));
-      expect(legends()).toEqual(["chart-legend-free"]);
-    });
-
-    it("quem pagou numa pessoa, em Quem gastou, deixa só a linha dela", async () => {
-      renderDashboard();
-      await userEvent.click(payer("Bruno"));
-      expect(legends()).toEqual([`chart-legend-${BRUNO}`]);
-    });
-
-    it("categoria e parte filtram os gastos das duas visões", async () => {
-      renderDashboard();
-      await userEvent.click(screen.getByRole("combobox", { name: "Categoria" }));
-      await userEvent.click(await screen.findByRole("option", { name: "Moradia" }));
-      expect(screen.getByText("Aluguel")).toBeInTheDocument();
-      expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
-      expect(legends()).toHaveLength(3);
-      await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
-      expect(legends()).toEqual(["chart-legend-essentials", "chart-legend-free", "chart-legend-total"]);
-    });
+    await waitFor(() =>
+      expect(within(peopleBar()).getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true"),
+    );
   });
 });

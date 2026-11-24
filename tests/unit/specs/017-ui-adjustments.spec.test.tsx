@@ -34,7 +34,7 @@ const ANA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const BRUNO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const FOOD = "1c7f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59";
 const CATEGORIES = [{ id: FOOD, name: "Alimentação" }];
-const PEOPLE: CoupleControlPerson[] = [
+const PEOPLE: [CoupleControlPerson, CoupleControlPerson] = [
   { userId: ANA, firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: 600000 },
   { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400000 },
 ];
