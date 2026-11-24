@@ -14,9 +14,10 @@ import { Label } from "@/components/ui/label";
 import { createActualExpense, updateActualExpense } from "@/features/control/actions";
 import { useActualExpenseSheet } from "@/features/control/components/actual-expense-sheet-context";
 import type { ActualExpenseItem } from "@/features/control/queries";
+import { createCoupleActualExpense, updateCoupleActualExpense } from "@/features/couple-home/actions";
 import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
 import { CategorySelect } from "@/features/planning/components/category-select";
-import { PartPicker } from "@/features/planning/components/part-picker";
+import { PartSelect } from "@/features/planning/components/part-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { getMonthRange, getToday } from "@/lib/calendar";
@@ -31,6 +32,11 @@ type ActualExpenseFormProps = {
   onSuccess?: () => void;
   /** Chamado ao cancelar a edição (ex.: fechar o painel do celular) */
   onCancel?: () => void;
+  /**
+   * Onde o gasto é gravado (criação e edição): no Controle individual (padrão) ou nos gastos do
+   * casal (features 014 e 016)
+   */
+  target?: "individual" | "couple";
 } & (
   | { mode: "create" }
   | {
@@ -119,11 +125,19 @@ function ActualExpenseFormFields(
     const outcome = await runAction(
       () =>
         isEdit
-          ? updateActualExpense(props.actualExpense.id, { ...values, locale })
-          : createActualExpense({ ...values, locale }),
+          ? props.target === "couple"
+            ? updateCoupleActualExpense(props.actualExpense.id, { ...values, locale })
+            : updateActualExpense(props.actualExpense.id, { ...values, locale })
+          : props.target === "couple"
+            ? createCoupleActualExpense({ ...values, locale })
+            : createActualExpense({ ...values, locale }),
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
+        // Gasto do casal alterado ou apagado pelo outro membro: atualiza a lista (research R10)
+        onErrorCode: (code) => {
+          if (props.target === "couple" && code === "NOT_FOUND") router.refresh();
+        },
         onSuccess: () => {
           if (isEdit) {
             props.onDone();
@@ -188,7 +202,7 @@ function ActualExpenseFormFields(
           />
           <FormFieldError id={`${categoryId}-error`} message={errors.categoryId?.message} />
         </div>
-        <PartPicker registration={register("part")} error={errors.part?.message} />
+        <PartSelect control={control} name="part" error={errors.part?.message} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={dateId}>{t("control.dateLabel")}</Label>
           <Input

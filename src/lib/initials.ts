@@ -30,3 +30,9 @@ export function getDisplayName({ firstName, lastName, email }: NameParts): strin
   const name = [firstName?.trim(), lastName?.trim()].filter(Boolean).join(" ");
   return firstName?.trim() ? name : email;
 }
+
+/** Só o primeiro nome, ou o email quando o nome ainda não foi informado (feature 013, FR-012). */
+export function getFirstNameOrEmail({ firstName, email }: NameParts): string {
+  const trimmed = firstName?.trim();
+  return trimmed ? trimmed : email;
+}

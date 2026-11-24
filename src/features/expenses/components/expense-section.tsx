@@ -7,6 +7,7 @@ import { PresentPartPanel } from "@/features/expenses/components/present-part-pa
 import { OverBudgetAlert } from "@/features/planning/components/over-budget-alert";
 import { SectionTotal } from "@/features/planning/components/section-total";
 import type { CategoryOption, ExpenseItem } from "@/features/planning/queries";
+import type { CoupleShareCents } from "@/lib/couple-share";
 import { partEmptyMessage, partTotalLabel } from "@/lib/part-labels";
 import { sectionName } from "@/lib/planning-labels";
 import { PRESENT_PARTS, type PartCents, type PresentPart } from "@/lib/present-parts";
@@ -17,6 +18,8 @@ type ExpenseSectionProps = {
   expensesTotalCents: number;
   expensesTotalCentsByPart: PartCents;
   revenueCents: number;
+  /** Parte do usuário nos gastos do casal (feature 015); null sem casal */
+  coupleShare?: CoupleShareCents | null;
 };
 
 /**
@@ -30,6 +33,7 @@ export async function ExpenseSection({
   expensesTotalCents,
   expensesTotalCentsByPart,
   revenueCents,
+  coupleShare = null,
 }: ExpenseSectionProps) {
   const i18n = await getI18n();
   const panels = Object.fromEntries(
@@ -40,6 +44,9 @@ export async function ExpenseSection({
           expenses={expenses.filter((expense) => expense.part === part)}
           categories={categories}
           emptyMessage={partEmptyMessage(i18n, part)}
+          coupleShareCents={
+            part === "essentials" ? (coupleShare?.essentialsCents ?? 0) : (coupleShare?.freeCents ?? 0)
+          }
         />
         <SectionTotal
           label={partTotalLabel(i18n, part)}

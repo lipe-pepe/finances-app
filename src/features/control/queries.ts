@@ -1,16 +1,10 @@
 import "server-only";
-import type { CategoryOption } from "@/features/planning/queries";
+import { getMonthLimits, type CategoryOption } from "@/features/planning/queries";
 import { fromDbDate, getMonthRange, toDbDate } from "@/lib/calendar";
 import { decimalToCents } from "@/lib/money";
-import { DEFAULT_ESSENTIAL_PERCENTAGE, calculatePlannedCents, sumCents } from "@/lib/planning";
+import { toPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
-import {
-  getPartCents,
-  toPartPercentages,
-  type PartCents,
-  type PartPercentages,
-  type PresentPart,
-} from "@/lib/present-parts";
+import type { PartCents, PartPercentages, PresentPart } from "@/lib/present-parts";
 
 // Dados da página Controle já convertidos para tipos serializáveis (centavos em number e datas
 // "YYYY-MM-DD"), prontos para Server e Client Components.
@@ -25,6 +19,11 @@ export type ActualExpenseItem = {
   spentOn: string;
   /** Parte do Momento Presente (feature 006) */
   part: PresentPart;
+  /**
+   * De onde vem o gasto (feature 015): `personal` é um gasto individual, editável; `couple` é um
+   * gasto do casal registrado pelo usuário, que aparece com o coração e não se edita.
+   */
+  source: "personal" | "couple";
 };
 
 export type ControlData = {
@@ -43,27 +42,59 @@ export type ControlData = {
   partLimitCents: PartCents;
 };
 
-/** Lê os dados do Controle de um usuário para o mês de `today`. Toda consulta filtra por userId. */
-export async function getControlData(userId: string, today: string): Promise<ControlData> {
-  const { first, last } = getMonthRange(today);
-  const [actualRows, incomeRows, allocation, categoryRows] = await Promise.all([
+/**
+ * Gastos realizados de um usuário num mês ("YYYY-MM-01"), mais recentes primeiro. Usado pelo
+ * Controle e pela Home (feature 009). Desde a feature 015, inclui os gastos do casal que o próprio
+ * usuário registrou (`source = "couple"`), pelo valor integral; os do parceiro não entram.
+ */
+export async function getActualExpensesOfMonth(
+  userId: string,
+  month: string,
+): Promise<ActualExpenseItem[]> {
+  const { first, last } = getMonthRange(month);
+  const spentOn = { gte: toDbDate(first), lte: toDbDate(last) };
+  const [personalRows, coupleRows] = await Promise.all([
     prisma.actualExpense.findMany({
-      where: { userId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
+      where: { userId, spentOn },
       include: { category: true },
-      orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
     }),
-    prisma.income.findMany({ where: { userId }, select: { amount: true } }),
-    prisma.allocation.findUnique({ where: { userId } }),
-    prisma.category.findMany(),
+    // Só os gastos do casal registrados por este usuário (o autor é sempre membro do casal)
+    prisma.coupleActualExpense.findMany({
+      where: { userId, spentOn },
+      include: { category: true },
+    }),
   ]);
 
-  const revenueCents = sumCents(incomeRows.map((row) => decimalToCents(row.amount)));
-  const presentPercentage = allocation?.essentialPercentage ?? DEFAULT_ESSENTIAL_PERCENTAGE;
-  const partPercentages = toPartPercentages(
-    presentPercentage,
-    allocation?.educationPercentage ?? 0,
-    allocation?.freePercentage ?? 0,
+  const rows = [
+    ...personalRows.map((row) => ({ row, source: "personal" as const })),
+    ...coupleRows.map((row) => ({ row, source: "couple" as const })),
+  ].sort(
+    (a, b) =>
+      b.row.spentOn.getTime() - a.row.spentOn.getTime() ||
+      b.row.createdAt.getTime() - a.row.createdAt.getTime(),
   );
+
+  return rows.map(({ row, source }) => ({
+    id: row.id,
+    name: row.name,
+    amountCents: decimalToCents(row.amount),
+    categoryId: row.categoryId,
+    categoryName: row.category.name,
+    spentOn: fromDbDate(row.spentOn),
+    part: row.part,
+    source,
+  }));
+}
+
+/** Lê os dados do Controle de um usuário para o mês de `today`. Toda consulta filtra por userId. */
+export async function getControlData(userId: string, today: string): Promise<ControlData> {
+  const month = toPlanningMonth(today);
+  const [actualExpenses, limits, categoryRows] = await Promise.all([
+    getActualExpensesOfMonth(userId, month),
+    // Limites do planejamento do mês de `today` (feature 010)
+    getMonthLimits(userId, month),
+    prisma.category.findMany(),
+  ]);
 
   return {
     today,
@@ -71,18 +102,10 @@ export async function getControlData(userId: string, today: string): Promise<Con
     categories: categoryRows
       .map((row) => ({ id: row.id, name: row.name }))
       .sort((a, b) => a.name.localeCompare(b.name, "pt-BR")),
-    actualExpenses: actualRows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      amountCents: decimalToCents(row.amount),
-      categoryId: row.categoryId,
-      categoryName: row.category.name,
-      spentOn: fromDbDate(row.spentOn),
-      part: row.part,
-    })),
-    presentPercentage,
-    partPercentages,
-    presentLimitCents: calculatePlannedCents(revenueCents, presentPercentage),
-    partLimitCents: getPartCents(revenueCents, partPercentages),
+    actualExpenses,
+    presentPercentage: limits.presentPercentage,
+    partPercentages: limits.partPercentages,
+    presentLimitCents: limits.presentLimitCents,
+    partLimitCents: limits.partLimitCents,
   };
 }

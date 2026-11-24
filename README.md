@@ -1,31 +1,75 @@
 # finances
 
-Plataforma de finanças pessoais com duas partes, acessadas pelos botões no topo:
+Plataforma de finanças pessoais. Ao entrar, o usuário cai na **Home** (`/pt-BR`, feature 009): o
+resumo do mês escolhido num select (do primeiro mês planejado até o atual; meses passados aparecem
+como FECHADO), o mesmo painel do Controle (barra por parte, Disponível, Gasto, Limite, Usado e
+gráfico), o formulário de registrar gasto ao lado e atalhos para as duas partes abaixo. Num mês sem
+planejamento, a Home convida a planejar. O cabeçalho tem só o nome **finances** (que leva à Home),
+o seletor de idioma e o avatar. As duas partes:
 
 - **Planejamento** (`/planning`): o usuário cadastra seus ganhos (receita total), divide a receita
   entre **Momento Presente** (gastos planejados) e **Momento Futuro** (metas) com um slider em
   duas cores (laranja e azul), com o valor de cada lado abaixo do rótulo, e acompanha alertas
   quando o planejamento é excedido. Três abas: Receita, Momento Presente e
   Momento Futuro (`?tab=present|future`).
+- **Planejamento por mês** (feature 010): ganhos, divisão da receita, partes, gastos planejados e
+  metas pertencem a um mês. O Planejamento edita sempre o **mês atual** (fuso `America/Sao_Paulo`)
+  e mostra o nome dele abaixo do título. Um mês novo começa vazio, com a divisão padrão (50%), e
+  mostra "Faça o planejamento de <mês>" até o primeiro ganho; nada é copiado do mês anterior. Meses
+  fechados (anteriores ao atual) não podem ser alterados, nem pela API do Supabase (RLS). Os dados
+  que existiam antes da feature foram atribuídos a novembro de 2026.
 - **Partes do Momento Presente**: na aba Momento Presente, um slider com duas divisões reparte o
-  Momento Presente em **Gastos Essenciais**, **Educação** e **Livre** (porcentagens inteiras da
-  Receita que somam o Momento Presente), nas cores laranja, ciano e roxo. Um seletor mostra uma
+  Momento Presente em **Gastos Essenciais** e **Livre** (Educação saiu na feature 014; porcentagens inteiras da
+  Receita que somam o Momento Presente), nas cores laranja e roxo. Um seletor mostra uma
   parte por vez (padrão Gastos Essenciais): o planejado contra o valor da parte, o alerta, a lista e
   o total; as partes excedidas aparecem como "— excedida" no seletor. O gasto planejado é criado
   na parte selecionada e não muda de parte depois. Cada gasto realizado (Controle) também tem uma
   parte. Mudar o Momento Presente na aba Receita reajusta as partes na mesma proporção.
-- **Controle** (`/control`, página inicial): o usuário registra os gastos que de fato fez (nome,
+- **Controle** (`/control`): o usuário registra os gastos que de fato fez (nome,
   valor, categoria, parte e data dentro do mês atual) e acompanha um dashboard do mês. A barra de
   uso tem um trecho por parte; ativar uma parte (na barra ou na legenda) filtra todo o dashboard.
   O resumo mostra o **Limite** (valor da parte ativa ou de todo o Momento Presente), o gasto, o
   disponível e o uso; o gráfico mostra o gasto acumulado de cada parte com a sua linha de limite.
   A seleção de categoria filtra os gastos, nunca os limites.
 - **Perfil** (`/profile`): no canto direito do cabeçalho, o avatar do usuário (foto ou
-  iniciais, com borda cinza) abre um menu com **Perfil** e **Sair**. Na página de perfil o
-  usuário vê e edita nome, sobrenome e foto (JPG, PNG ou WebP de até 2 MB); o email é exibido
+  iniciais, com o contorno na cor da pessoa) abre um menu com **Perfil** e **Sair**. Na página de perfil o
+  usuário vê e edita nome, sobrenome, **cor** (11 opções, padrão Azul; nunca igual à do parceiro,
+  e quem aceita um convite com a mesma cor de quem convidou escolhe outra antes de aceitar) e foto (JPG, PNG ou WebP de até 2 MB); o email é exibido
   só para leitura. A **moeda** (Real brasileiro, Dólar americano, Dólar canadense, Libra esterlina
   ou Euro; padrão Real) fica num seletor próprio, sempre editável: escolher outra moeda abre um
   aviso de que nada será convertido e, ao confirmar, a troca é salva na hora.
+- **Casal** (feature 011): a Home tem as abas **Casal** (coração) e **Individual** (pessoa), e
+  `?view=couple` abre direto na aba Casal. Sem parceiro, a aba Casal mostra "Você ainda não tem um
+  parceiro" e **Convidar parceiro**, que copia um link de convite (`/<idioma>/invite/<token>`)
+  e mostra um aviso rápido. O convite vale por **7 dias** e é de **uso único**; gerar outro
+  invalida o anterior. Abrir o link mostra uma tela de confirmação com as iniciais e o nome de
+  quem convidou (a foto só aparece depois do casal formado): **Aceitar** forma o casal e leva à aba
+  Casal; **Agora não** volta para a Home e o convite continua valendo. Abrir o link sozinho nunca
+  forma casal. Deslogado, a pessoa vê o login com um aviso de convite e, depois de entrar, a tela
+  de confirmação. Não dá para criar conta pelo convite (as contas são criadas pelo administrador).
+  Convites inválidos, expirados ou usados, o próprio convite e quem já está em casal mostram, na
+  tela do convite, só um aviso com o motivo. Com casal, a aba mostra
+  os dois avatares sobrepostos e "Fulano e Ciclano" e o bloco do planejamento do casal (ver abaixo).
+- **Planejamento do casal** (feature 012): na aba Casal, **Planejar** abre um fluxo de 3 etapas para
+  o mês atual: **Receita** (a renda de cada pessoa, com a proporção ao vivo), **Gastos planejados**
+  (essenciais e livres do Momento Presente e metas do Momento Futuro, sem Educação) e **Revisão**
+  (totais, divisão proporcional à renda, alerta de "Planejado acima da renda" e **Confirmar**, que
+  volta à aba Casal com **Acessar planejamento**). Nada vai ao servidor até o botão **Salvar** da
+  etapa (uma ida por salvamento): adicionar, editar, apagar e **Copiar dados anteriores** (que
+  substitui a lista pelo mês anterior, sem somar) só mudam a tela, e um alerta avisa sobre dados
+  não salvos ao sair por um link ou fechar a aba (o botão Voltar do navegador não é interceptado).
+  A renda é a mesma do Planejamento individual das duas pessoas: qualquer um dos dois edita a renda
+  do outro, e vale o último que salvar. Os gastos e metas do casal não aparecem no Planejamento
+  individual nem no Controle. Cada pessoa aparece na cor que escolheu no perfil (feature 013).
+- **Home do casal** (feature 014): a aba Casal mostra o painel **Gastos do casal no mês**, igual ao da
+  Individual, mas com as duas pessoas e **Juntos**: barra de uso, legenda que filtra (cada pessoa
+  sempre com o primeiro nome), Disponível, Gasto, Limite, Usado e o gráfico acumulado com o limite
+  tracejado de cada um. O limite de cada pessoa é a fatia proporcional à renda dela sobre os gastos
+  essenciais e livres do planejamento confirmado do casal (as metas não entram); rendas somando zero
+  dividem 50/50. Quem passa do próprio limite aparece num aviso acima do painel. O formulário
+  **Registrar gasto do casal** grava o gasto para quem registrou, separado do Controle individual.
+  O select de mês e o selo FECHADO ficam na linha das abas e valem para as duas. Na aba Casal só
+  há o atalho "Acessar planejamento".
 - **Idiomas** (feature 008): toda a interface existe em **Português (Brasil)** e **English (US)**,
   escolhidos no seletor do cabeçalho. O idioma faz parte do endereço (`/pt-BR/planning`,
   `/en-US/control`); endereços sem idioma (ex.: `/planning`) são redirecionados para o último
@@ -118,6 +162,21 @@ Regras do projeto: [`.specify/memory/constitution.md`](.specify/memory/constitut
 - As fotos de perfil ficam no bucket **privado** `avatars` do Supabase Storage, criado com as
   políticas de acesso (cada usuário só lê e grava a própria pasta) na migração `profiles`. A
   aplicação acessa o Storage com a sessão do usuário e exibe as fotos por URL assinada de 1 hora.
+- O casal (feature 011) usa as tabelas `couples`, `couple_members` (um casal por usuário) e
+  `partner_invites` (só o hash SHA-256 do token é guardado). Elas só são lidas pela API do
+  Supabase (RLS), e o parceiro pode ler o perfil e a foto do outro (políticas
+  `profiles_select_partner` e `avatars_select_partner`). Toda escrita passa pela aplicação.
+- O planejamento do casal (feature 012) usa `couple_plannings` (um por casal e mês, com os carimbos
+  das etapas), `couple_expenses` e `couple_goals`, lidos só pelos membros (RLS) e gravados só pelo
+  servidor. A migração também dá ao parceiro acesso à tabela `incomes` do outro (4 políticas
+  `incomes_*_partner`, escrita só no mês atual); `allocations`, `expenses`, `goals` e
+  `actual_expenses` continuam privadas. Salvar a Receita apaga e recria as `incomes` do mês das
+  duas pessoas, então os ids mudam (um Planejamento individual aberto em outra aba pode devolver
+  "não encontrado" ao editar; basta recarregar).
+- Os gastos realizados do casal (feature 014) ficam em `couple_actual_expenses` (com o membro que
+  registrou), lidos só pelos membros (RLS) e gravados só pelo servidor. A migração também tirou a
+  parte Educação: os gastos dela e a porcentagem na divisão passaram para Gastos Essenciais, e o
+  enum `present_part` ficou só com `essentials` e `free`.
 - O limite do corpo das Server Actions é de 3 MB (`next.config.ts`), para caber a foto de 2 MB.
 
 ## Testes

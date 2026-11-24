@@ -15,6 +15,16 @@ vi.mock("@testing-library/react", async (importOriginal) => {
   };
 });
 
+// A Server Action do gasto do casal (feature 014) acessa o banco; os formulários a importam, então
+// os testes unitários usam um substituto. Testes que conferem a chamada declaram o próprio mock.
+vi.mock("@/features/couple-home/actions", () => ({ createCoupleActualExpense: vi.fn() }));
+// O mesmo vale para as actions do Controle, que o formulário do gasto também importa
+vi.mock("@/features/control/actions", () => ({
+  createActualExpense: vi.fn(),
+  updateActualExpense: vi.fn(),
+  deleteActualExpense: vi.fn(),
+}));
+
 afterEach(() => {
   cleanup();
 });

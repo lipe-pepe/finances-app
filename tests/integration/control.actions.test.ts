@@ -1,7 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TEST_MONTH_DATE,
   createActualExpenseRow,
+  createCoupleActualExpenseRow,
+  createCoupleWithInvite,
   createTestUsers,
   getAnyCategory,
   prisma,
@@ -73,6 +76,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(rows[0].amount.toString()).toBe("230.5");
     expect(fromDbDate(rows[0].spentOn)).toBe("2026-11-09");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("recusa data fora do mês atual sem gravar nada", async () => {
@@ -140,6 +145,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     expect(row.amount.toString()).toBe("45.1");
     expect(fromDbDate(row.spentOn)).toBe("2026-11-08");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("recusa edição com data fora do mês atual", async () => {
@@ -168,6 +175,8 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     await expect(deleteActualExpense(id)).resolves.toEqual({ ok: true, data: undefined });
     expect(await prisma.actualExpense.count()).toBe(0);
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/control", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("retorna NOT_FOUND para gasto de outro usuário ou id malformado, sem alterar nada", async () => {
@@ -190,7 +199,7 @@ describe("Server Actions do Controle (gastos realizados)", () => {
 
   it("não cria, altera nem apaga gastos planejados (FR-010)", async () => {
     await prisma.expense.create({
-      data: { userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Aluguel", amount: "1500.00", categoryId },
     });
     const created = await createActualExpense({
       name: "Aluguel pago",
@@ -221,12 +230,24 @@ describe("Server Actions do Controle (gastos realizados)", () => {
       amount: "80",
       categoryId,
       spentOn: "2026-11-09",
-      part: "education",
+      part: "essentials",
     });
     const id = created.ok ? created.data.id : "";
-    await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "education" });
+    await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "essentials" });
     await updateActualExpense(id, { name: "Livro", amount: "80", categoryId, spentOn: "2026-11-09", part: "free" });
     await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({ part: "free" });
+  });
+
+  it("recusa a parte education, que saiu na feature 014 (FR-026)", async () => {
+    const result = await createActualExpense({
+      name: "Livro",
+      amount: "80",
+      categoryId,
+      spentOn: "2026-11-09",
+      part: "education" as "free",
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+    expect(await prisma.actualExpense.count()).toBe(0);
   });
 
   it("recusa parte inválida (FR-022)", async () => {
@@ -239,5 +260,22 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     });
     expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION", fieldErrors: { part: ["validation.partRequired"] } } });
     expect(await prisma.actualExpense.count()).toBe(0);
+  });
+
+  it("um id de gasto do casal devolve NOT_FOUND em editar e apagar, e o gasto continua lá (feature 015, FR-024)", async () => {
+    const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+    const { id } = await createCoupleActualExpenseRow(coupleId, users.userA, {
+      name: "Do casal",
+      amountCents: 5_000,
+      categoryId,
+      spentOn: "2026-11-09",
+    });
+    const notFound = { ok: false, error: { code: "NOT_FOUND" } };
+    await expect(
+      updateActualExpense(id, { name: "Invadido", amount: "1", categoryId, spentOn: "2026-11-09", part: "essentials" as const }),
+    ).resolves.toEqual(notFound);
+    await expect(deleteActualExpense(id)).resolves.toEqual(notFound);
+    const row = await prisma.coupleActualExpense.findUniqueOrThrow({ where: { id } });
+    expect(row.name).toBe("Do casal");
   });
 });

@@ -35,17 +35,17 @@ describe("spending", () => {
   it("filtra por parte e por categoria juntas (feature 006, FR-028)", () => {
     const items = [
       { ...item("a", "moradia", 1, "2026-11-09"), part: "essentials" as const },
-      { ...item("b", "alimentacao", 2, "2026-11-08"), part: "education" as const },
-      { ...item("c", "moradia", 3, "2026-11-01"), part: "education" as const },
+      { ...item("b", "alimentacao", 2, "2026-11-08"), part: "free" as const },
+      { ...item("c", "moradia", 3, "2026-11-01"), part: "free" as const },
     ];
-    expect(filterActualExpenses(items, { category: "all", part: "education" }).map((i) => i.id)).toEqual([
+    expect(filterActualExpenses(items, { category: "all", part: "free" }).map((i) => i.id)).toEqual([
       "b",
       "c",
     ]);
-    expect(filterActualExpenses(items, { category: "moradia", part: "education" }).map((i) => i.id)).toEqual([
+    expect(filterActualExpenses(items, { category: "moradia", part: "free" }).map((i) => i.id)).toEqual([
       "c",
     ]);
-    expect(filterActualExpenses(items, { category: "moradia", part: "free" })).toEqual([]);
+    expect(filterActualExpenses(items, { category: "alimentacao", part: "essentials" })).toEqual([]);
   });
 
   it("soma os gastos e calcula o disponível", () => {

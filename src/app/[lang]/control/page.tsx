@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
 import {
   ActualExpenseSheetProvider,
@@ -6,6 +7,7 @@ import {
 import { ControlDashboard } from "@/features/control/components/control-dashboard";
 import { getControlData } from "@/features/control/queries";
 import { AppHeader } from "@/features/planning/components/app-header";
+import { HOME_INDIVIDUAL_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { getToday } from "@/lib/calendar";
 import { getI18n } from "@/i18n/dictionaries";
@@ -16,14 +18,15 @@ import { getI18n } from "@/i18n/dictionaries";
 export default async function ControlPage() {
   const userId = await requireUserId();
   const today = getToday(new Date());
-  const [data, { t }] = await Promise.all([getControlData(userId, today), getI18n()]);
+  const [data, { t, localizePath }] = await Promise.all([getControlData(userId, today), getI18n()]);
 
   return (
     <>
-      <AppHeader current="control" />
+      <AppHeader />
       <ActualExpenseSheetProvider categories={data.categories}>
         <main className="mx-auto flex w-full max-w-6xl flex-wrap items-start gap-10 px-4 pt-8 pb-28 tablet:px-6 tablet:py-10">
-          <div className="min-w-0 flex-[999_1_560px]">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+            <BackLink href={`${localizePath(HOME_PATH)}${HOME_INDIVIDUAL_SEARCH}`} />
             <ControlDashboard
               today={data.today}
               categories={data.categories}

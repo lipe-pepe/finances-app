@@ -7,8 +7,6 @@ const en = getTestTranslator({ locale: "en-US", currency: "CAD" });
 
 describe("control-labels", () => {
   it("define os rótulos da navegação e do dashboard", () => {
-    expect(pt.t("nav.planning")).toBe("Planejamento");
-    expect(pt.t("nav.control")).toBe("Controle");
     expect(pt.t("control.allCategories")).toBe("Todos");
     expect(pt.t("control.empty")).toBe("Nenhum gasto registrado");
     expect(pt.t("control.summary.available")).toBe("Disponível");

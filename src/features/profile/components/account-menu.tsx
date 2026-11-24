@@ -18,7 +18,7 @@ import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import { PROFILE_PATH } from "@/lib/app-routes";
 
 type AccountMenuProps = {
-  profile: Pick<ProfileView, "avatarUrl" | "initials" | "displayName" | "email">;
+  profile: Pick<ProfileView, "avatarUrl" | "initials" | "displayName" | "email" | "color">;
 };
 
 /** Avatar do cabeçalho que abre o menu "Perfil" / "Sair" (FR-003 a FR-008). */
@@ -36,6 +36,7 @@ export function AccountMenu({ profile }: AccountMenuProps) {
           initials={profile.initials}
           alt={t("profile.avatarAlt", { name: profile.displayName })}
           size="sm"
+          color={profile.color}
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" collisionPadding={16} className="w-64 max-w-xs">

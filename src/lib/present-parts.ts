@@ -1,10 +1,10 @@
 import { calculatePlannedCents, sumCents } from "@/lib/planning";
-import { buildCumulativeSeries } from "@/lib/spending";
+import { buildCumulativeSeriesByKey } from "@/lib/spending-series";
 
 // Partes do Momento Presente (feature 006): regras puras, porcentagens inteiras da Receita e
 // valores em centavos. Ver specs/006-present-moment-parts/data-model.md.
 
-export const PRESENT_PARTS = ["essentials", "education", "free"] as const;
+export const PRESENT_PARTS = ["essentials", "free"] as const;
 export type PresentPart = (typeof PRESENT_PARTS)[number];
 
 /** Porcentagens da Receita por parte; a soma é a porcentagem do Momento Presente. */
@@ -17,31 +17,23 @@ export type PartCents = Record<PresentPart, number>;
 export type PartSeriesPoint = { day: number } & Record<PresentPart, number | null>;
 
 function emptyParts(): PartCents {
-  return { essentials: 0, education: 0, free: 0 };
+  return { essentials: 0, free: 0 };
 }
 
-/** Gastos Essenciais é derivado: Momento Presente − Educação − Livre. */
-export function toPartPercentages(
-  presentPercentage: number,
-  educationPercentage: number,
-  freePercentage: number,
-): PartPercentages {
-  return {
-    essentials: presentPercentage - educationPercentage - freePercentage,
-    education: educationPercentage,
-    free: freePercentage,
-  };
+/** Gastos Essenciais é derivado: Momento Presente − Livre (Educação saiu na feature 014). */
+export function toPartPercentages(presentPercentage: number, freePercentage: number): PartPercentages {
+  return { essentials: presentPercentage - freePercentage, free: freePercentage };
 }
 
 /**
  * Reajusta as partes para um novo total do Momento Presente mantendo a proporção (FR-008):
- * parte inteira de cada proporção + pontos restantes para as maiores frações (empate na ordem
- * das partes). Total antigo zero → tudo em Gastos Essenciais.
+ * parte inteira de cada proporção + pontos restantes para a maior fração (empate na ordem das
+ * partes). Total antigo zero → tudo em Gastos Essenciais.
  */
 export function rescaleParts(parts: PartPercentages, newTotal: number): PartPercentages {
   const oldTotal = sumCents(PRESENT_PARTS.map((part) => parts[part]));
   if (oldTotal <= 0) {
-    return { essentials: newTotal, education: 0, free: 0 };
+    return { essentials: newTotal, free: 0 };
   }
 
   const exact = PRESENT_PARTS.map((part) => (parts[part] * newTotal) / oldTotal);
@@ -56,35 +48,27 @@ export function rescaleParts(parts: PartPercentages, newTotal: number): PartPerc
     remaining -= 1;
   }
 
-  return { essentials: result[0], education: result[1], free: result[2] };
+  return { essentials: result[0], free: result[1] };
 }
 
-/** Thumbs do slider [fim de Essenciais, fim de Educação] → partes. */
-export function splitFromThumbs([first, second]: number[], presentPercentage: number): PartPercentages {
-  return {
-    essentials: first,
-    education: second - first,
-    free: presentPercentage - second,
-  };
+/** Thumb do slider [fim de Essenciais] → partes. */
+export function splitFromThumbs([first]: number[], presentPercentage: number): PartPercentages {
+  return { essentials: first, free: presentPercentage - first };
 }
 
-/** Partes → posições dos dois thumbs do slider. */
-export function thumbsFromSplit(parts: PartPercentages): [number, number] {
-  return [parts.essentials, parts.essentials + parts.education];
+/** Partes → posição do único thumb do slider. */
+export function thumbsFromSplit(parts: PartPercentages): [number] {
+  return [parts.essentials];
 }
 
 /**
- * Valor de cada parte em centavos. Essenciais e Educação são arredondados ao centavo; Livre fica
- * com a diferença, para que a soma feche com o valor do Momento Presente (research R7).
+ * Valor de cada parte em centavos. Essenciais é arredondado ao centavo; Livre fica com a
+ * diferença, para que a soma feche com o valor do Momento Presente (research R7).
  */
 export function getPartCents(revenueCents: number, parts: PartPercentages): PartCents {
-  const presentCents = calculatePlannedCents(
-    revenueCents,
-    parts.essentials + parts.education + parts.free,
-  );
+  const presentCents = calculatePlannedCents(revenueCents, parts.essentials + parts.free);
   const essentials = calculatePlannedCents(revenueCents, parts.essentials);
-  const education = calculatePlannedCents(revenueCents, parts.education);
-  return { essentials, education, free: presentCents - essentials - education };
+  return { essentials, free: presentCents - essentials };
 }
 
 /** Soma `amountCents` por parte. */
@@ -100,25 +84,26 @@ type PartEntry = { part: PresentPart; amountCents: number; spentOn: string };
 
 /** Gasto acumulado por dia de cada parte, com a mesma regra de dias da série única. */
 export function buildPartSeries(items: PartEntry[], today: string): PartSeriesPoint[] {
-  // O último dia exibido é o mesmo para as três partes (o maior entre hoje e o último gasto)
-  const lastSpentOn = items.reduce((last, item) => (item.spentOn > last ? item.spentOn : last), today);
-  const byPart = Object.fromEntries(
-    PRESENT_PARTS.map((part) => [
-      part,
-      buildCumulativeSeries(
-        items
-          .filter((item) => item.part === part)
-          .map((item) => ({ amountCents: item.amountCents, categoryId: "", spentOn: item.spentOn })),
-        lastSpentOn,
-      ),
-    ]),
-  ) as Record<PresentPart, ReturnType<typeof buildCumulativeSeries>>;
-
+  const byPart = buildCumulativeSeriesByKey(
+    items.map((item) => ({ key: item.part, amountCents: item.amountCents, spentOn: item.spentOn })),
+    PRESENT_PARTS,
+    today,
+  );
   return byPart.essentials.map((point, index) => ({
     day: point.day,
     essentials: point.spentCents,
-    education: byPart.education[index].spentCents,
     free: byPart.free[index].spentCents,
+  }));
+}
+
+/** Ponto da série com a linha "Tudo" (feature 017): essenciais + livre. */
+export type TotalSeriesPoint = PartSeriesPoint & { total: number | null };
+
+/** Acrescenta `total` a cada ponto; null quando as duas partes são null, parte null conta 0. */
+export function withTotalSeries(points: PartSeriesPoint[]): TotalSeriesPoint[] {
+  return points.map((point) => ({
+    ...point,
+    total: point.essentials === null && point.free === null ? null : (point.essentials ?? 0) + (point.free ?? 0),
   }));
 }
 

@@ -15,7 +15,7 @@ import {
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
 import { ExpenseForm } from "@/features/expenses/components/expense-form";
 import { PartBudget } from "@/features/expenses/components/part-budget";
-import { PART_DOT_CLASSES } from "@/features/planning/components/part-picker";
+import { PART_DOT_CLASSES } from "@/features/planning/components/part-colors";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useLocaleSwitchCarry } from "@/i18n/locale-switch-carry";

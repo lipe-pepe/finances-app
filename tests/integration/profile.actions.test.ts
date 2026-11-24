@@ -2,9 +2,11 @@ import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TEST_MONTH_DATE,
   TEST_PASSWORD,
   TEST_USERS,
   createExpenseRow,
+  createCoupleRows,
   createProfileRow,
   createTestUsers,
   getAnyCategory,
@@ -18,6 +20,7 @@ import {
 } from "../setup/db";
 import { resetCookies } from "../setup/mocks";
 import { updateCurrency, updateProfile } from "@/features/profile/actions";
+import { lockProfilePair } from "@/lib/profile-color-lock";
 import { AVATAR_FILE_ERROR, AVATAR_MAX_BYTES } from "@/lib/avatar-file";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -252,7 +255,7 @@ describe("updateCurrency (feature 008, US2)", () => {
   it("não converte nem altera nenhum valor registrado (FR-018)", async () => {
     const category = await getAnyCategory();
     await prisma.income.create({
-      data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
     });
     await createExpenseRow(users.userA, {
       name: "Aluguel",
@@ -278,5 +281,96 @@ describe("updateCurrency (feature 008, US2)", () => {
     await createProfileRow(users.userA, { firstName: "Ana", currency: "BRL" });
     await updateProfile(form({ firstName: "Ana", lastName: "", currency: "USD" }));
     expect((await profileOf(users.userA))?.currency).toBe("BRL");
+  });
+});
+
+describe("updateProfile — cor (feature 013)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    await signInAs(TEST_USERS.a);
+  });
+
+  it("grava a cor junto com o nome", async () => {
+    await expect(updateProfile(form({ firstName: "Ana", lastName: "", color: "green" }))).resolves.toMatchObject({
+      ok: true,
+    });
+    await expect(profileOf(users.userA)).resolves.toMatchObject({ firstName: "Ana", color: "green" });
+  });
+
+  it("recusa cor inválida sem gravar nada", async () => {
+    await expect(updateProfile(form({ firstName: "Ana", lastName: "", color: "grey" }))).resolves.toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["validation.colorInvalid"] } },
+    });
+    await expect(profileOf(users.userA)).resolves.toBeNull();
+  });
+
+  it("sem color mantém a cor atual", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", color: "pink" });
+    await updateProfile(form({ firstName: "Ana", lastName: "Souza" }));
+    await expect(profileOf(users.userA)).resolves.toMatchObject({ lastName: "Souza", color: "pink" });
+  });
+
+  it("sem sessão devolve UNAUTHENTICATED", async () => {
+    resetCookies();
+    await expect(updateProfile(form({ firstName: "Ana", lastName: "", color: "green" }))).resolves.toEqual({
+      ok: false,
+      error: { code: "UNAUTHENTICATED" },
+    });
+  });
+
+  it("sem casal aceita qualquer cor", async () => {
+    await createProfileRow(users.userB, { firstName: "Bia", color: "green" });
+    await expect(updateProfile(form({ firstName: "Ana", lastName: "", color: "green" }))).resolves.toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("recusa a cor do parceiro e não grava nome nem foto", async () => {
+    await createCoupleRows(users.userA, users.userB);
+    await createProfileRow(users.userA, { firstName: "Antes", color: "blue" });
+    await createProfileRow(users.userB, { firstName: "Bia", color: "green" });
+    await expect(
+      updateProfile(form({ firstName: "Depois", lastName: "", color: "green", photo: png() })),
+    ).resolves.toMatchObject({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { color: ["profile.color.takenByPartner"] } },
+    });
+    await expect(profileOf(users.userA)).resolves.toMatchObject({ firstName: "Antes", color: "blue", avatarPath: null });
+    await expect(listAvatarObjects(users.userA)).resolves.toEqual([]);
+  });
+
+  it("aceita uma cor diferente da do parceiro", async () => {
+    await createCoupleRows(users.userA, users.userB);
+    await createProfileRow(users.userB, { firstName: "Bia", color: "green" });
+    await expect(updateProfile(form({ firstName: "Ana", lastName: "", color: "purple" }))).resolves.toMatchObject({
+      ok: true,
+    });
+    await expect(profileOf(users.userA)).resolves.toMatchObject({ color: "purple" });
+  });
+
+  it("corrida: dois salvamentos concorrentes da mesma cor no casal gravam só um (trava R2)", async () => {
+    await createCoupleRows(users.userA, users.userB);
+    // Mesma sequência da action (trava, confere a cor do parceiro, grava), uma por usuário
+    async function claim(me: string, partner: string) {
+      return prisma.$transaction(async (tx) => {
+        await lockProfilePair(tx, me, partner);
+        const other = await tx.profile.findUnique({ where: { userId: partner }, select: { color: true } });
+        if (other?.color === "purple") return false;
+        await tx.profile.update({ where: { userId: me }, data: { color: "purple" } });
+        return true;
+      });
+    }
+    const results = await Promise.all([claim(users.userA, users.userB), claim(users.userB, users.userA)]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    const [a, b] = await Promise.all([profileOf(users.userA), profileOf(users.userB)]);
+    expect(a?.color === "purple" && b?.color === "purple").toBe(false);
   });
 });

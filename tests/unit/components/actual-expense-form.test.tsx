@@ -4,12 +4,19 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const createActualExpense = vi.fn();
 const updateActualExpense = vi.fn();
+const createCoupleActualExpense = vi.fn();
+const updateCoupleActualExpense = vi.fn();
 const push = vi.fn();
+const refresh = vi.fn();
+vi.mock("@/features/couple-home/actions", () => ({
+  createCoupleActualExpense: (...args: unknown[]) => createCoupleActualExpense(...args),
+  updateCoupleActualExpense: (...args: unknown[]) => updateCoupleActualExpense(...args),
+}));
 vi.mock("@/features/control/actions", () => ({
   createActualExpense: (...args: unknown[]) => createActualExpense(...args),
   updateActualExpense: (...args: unknown[]) => updateActualExpense(...args),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
 import { renderWithI18n } from "../../setup/i18n";
@@ -38,7 +45,34 @@ describe("ActualExpenseForm", () => {
   beforeEach(() => {
     createActualExpense.mockReset();
     updateActualExpense.mockReset();
+    createCoupleActualExpense.mockReset();
+    updateCoupleActualExpense.mockReset();
     push.mockReset();
+    refresh.mockReset();
+  });
+
+  it("com target couple, envia para a action do casal e não para a do Controle (feature 014)", async () => {
+    createCoupleActualExpense.mockResolvedValue({ ok: true, data: { id: "c1" } });
+    render(<ActualExpenseForm mode="create" categories={CATEGORIES} target="couple" />);
+    await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
+    await userEvent.type(screen.getByLabelText("Valor (R$)"), "50");
+    await chooseCategory("Moradia");
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
+    expect(createCoupleActualExpense).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Mercado", amount: "50", part: "essentials", locale: "pt-BR" }),
+    );
+    expect(createActualExpense).not.toHaveBeenCalled();
+  });
+
+  it("sem target, continua gravando no Controle individual", async () => {
+    createActualExpense.mockResolvedValue({ ok: true, data: { id: "a1" } });
+    render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
+    await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
+    await userEvent.type(screen.getByLabelText("Valor (R$)"), "50");
+    await chooseCategory("Moradia");
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
+    expect(createActualExpense).toHaveBeenCalledTimes(1);
+    expect(createCoupleActualExpense).not.toHaveBeenCalled();
   });
 
   it("começa com a data de hoje e limita a data ao mês atual", () => {
@@ -128,6 +162,7 @@ describe("ActualExpenseForm", () => {
           categoryName: "Alimentação",
           spentOn: "2026-11-05",
           part: "essentials",
+          source: "personal",
         }}
       />,
     );
@@ -143,6 +178,58 @@ describe("ActualExpenseForm", () => {
       categoryId: CATEGORIES[1].id,
       spentOn: "2026-11-05",
       part: "essentials",
+    });
+  });
+
+  describe("edição no alvo casal (feature 016, FR-012)", () => {
+    const COUPLE_EXPENSE = {
+      id: "c1",
+      name: "Cinema",
+      amountCents: 3000,
+      categoryId: CATEGORIES[0].id,
+      categoryName: "Alimentação",
+      spentOn: "2026-11-05",
+      part: "free" as const,
+      source: "couple" as const,
+    };
+
+    async function openEdit() {
+      render(<ActualExpenseForm mode="edit" target="couple" categories={CATEGORIES} actualExpense={COUPLE_EXPENSE} />);
+      await userEvent.click(screen.getByRole("button", { name: "Editar Cinema" }));
+    }
+
+    it("salvar chama updateCoupleActualExpense e não updateActualExpense", async () => {
+      updateCoupleActualExpense.mockResolvedValue({ ok: true, data: { id: "c1" } });
+      await openEdit();
+      await chooseCategory("Moradia");
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(updateCoupleActualExpense).toHaveBeenCalledWith("c1", {
+        locale: "pt-BR",
+        name: "Cinema",
+        amount: "30,00",
+        categoryId: CATEGORIES[1].id,
+        spentOn: "2026-11-05",
+        part: "free",
+      });
+      expect(updateActualExpense).not.toHaveBeenCalled();
+    });
+
+    it("valida como o individual: valor zerado, sem categoria e data fora do mês", async () => {
+      await openEdit();
+      await userEvent.clear(screen.getByLabelText("Valor (R$)"));
+      await userEvent.type(screen.getByLabelText("Valor (R$)"), "0");
+      fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-10-31" } });
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(await screen.findByText("A data deve estar dentro do mês atual.")).toBeInTheDocument();
+      expect(updateCoupleActualExpense).not.toHaveBeenCalled();
+    });
+
+    it("NOT_FOUND mostra a mensagem genérica e atualiza a lista", async () => {
+      updateCoupleActualExpense.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
+      await openEdit();
+      await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível concluir a operação.");
+      expect(refresh).toHaveBeenCalled();
     });
   });
 
@@ -171,6 +258,7 @@ describe("ActualExpenseForm", () => {
           categoryName: "Alimentação",
           spentOn: "2026-11-05",
           part: "essentials",
+          source: "personal",
         }}
       />,
     );
@@ -178,18 +266,23 @@ describe("ActualExpenseForm", () => {
     expect(screen.getByLabelText("Nome do gasto")).toHaveValue("Mercado");
   });
 
-  it("tem o campo Parte com Gastos Essenciais marcado e envia a parte escolhida (FR-015)", async () => {
+  it("escolhe a Parte num select, com Gastos Essenciais padrão, e envia a escolhida (FR-015 da 009)", async () => {
     createActualExpense.mockResolvedValue({ ok: true, data: { id: "a2" } });
     render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
-    expect(screen.getByRole("radio", { name: "Gastos Essenciais" })).toBeChecked();
+    const partSelect = screen.getByRole("combobox", { name: "Parte" });
+    expect(partSelect).toHaveTextContent("Gastos Essenciais");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText("Nome do gasto"), "Livro");
     await userEvent.type(screen.getByLabelText("Valor (R$)"), "80");
     await chooseCategory("Alimentação");
     fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-11-05" } });
-    await userEvent.click(screen.getByRole("radio", { name: "Educação" }));
+    await userEvent.click(partSelect);
+    await userEvent.click(await screen.findByRole("option", { name: "Livre" }));
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
-    expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "education" }));
-    await waitFor(() => expect(screen.getByRole("radio", { name: "Gastos Essenciais" })).toBeChecked());
+    expect(createActualExpense).toHaveBeenCalledWith(expect.objectContaining({ part: "free" }));
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Parte" })).toHaveTextContent("Gastos Essenciais"),
+    );
   });
 });
 

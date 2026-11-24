@@ -1,3 +1,12 @@
+<!--
+Sync Impact Report
+- Versão: 1.3.0 → 1.4.0 (MINOR: nova permissão no Princípio VI)
+- Princípio alterado: VI. Cores de pessoa podem usar qualquer matiz, inclusive os reservados,
+  desde que o nome da pessoa vá junto; tokens `--user-*` separados dos tokens de parte.
+- Motivo: spec 013-user-colors (FR-015).
+- Templates: `.specify/templates/plan-template.md` conferido, continua coerente (só referencia
+  os princípios de forma genérica).
+-->
 # Finanças Pessoais Constitution
 
 ## Core Principles
@@ -99,6 +108,11 @@ filtragem explícita por usuário garante o isolamento dos dados financeiros de 
   - **Vermelho**: alertas e erros (planejamento excedido, acima do limite, validação).
   Trocar o significado dessas cores ou atribuí-las a outras partes MUST passar por emenda a
   esta constituição. Ícones de categoria MAY reutilizar esses matizes.
+- **Cores de pessoa** (feature 013): cada usuário escolhe uma cor entre 11 opções. Essas cores MAY
+  usar qualquer matiz, inclusive os reservados acima, desde que todo elemento colorido por pessoa
+  tenha o nome dela junto (a cor nunca aparece sozinha). Os tokens de pessoa (`--user-*`) são
+  separados dos tokens de parte (marca, Receita, Presente, Futuro, alerta) e não carregam o
+  significado deles.
 - Toda tela MUST funcionar em larguras a partir de 360 px (celular) sem rolagem horizontal da
   página, com alvos de toque de no mínimo 44 × 44 px.
 - A referência visual aprovada fica em `docs/design/`; divergências intencionais em relação a
@@ -207,4 +221,4 @@ mão do controle humano sobre o que é publicado ou reescrito.
 - A conformidade MUST ser reavaliada a cada nova feature durante o `/speckit-plan` e o
   `/speckit-analyze`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-09
+**Version**: 1.4.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-11-15

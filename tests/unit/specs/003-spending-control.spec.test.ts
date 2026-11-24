@@ -24,10 +24,11 @@ function cents(value: string): number {
 const CATEGORY_ID = "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59";
 
 describe("Spec 003 — US1: Planejamento e Controle", () => {
-  it("cenários 1 e 5 / FR-003: página inicial e login levam ao Controle", () => {
-    expect(HOME_PATH).toBe("/control");
-    expect(resolveAuthRedirect("/", true)).toBe("/control");
-    expect(resolveAuthRedirect("/login", true)).toBe("/control");
+  it("cenários 1 e 5 / FR-003: o login leva à página inicial (desde a feature 009, a Home)", () => {
+    // A feature 009 trocou o destino inicial do Controle para a Home (endereço inicial)
+    expect(HOME_PATH).toBe("/");
+    expect(resolveAuthRedirect("/", true)).toBeNull();
+    expect(resolveAuthRedirect("/login", true)).toBe("/");
   });
 
   it("cenário 6 / FR-005: Planejamento e Controle exigem login", () => {

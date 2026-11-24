@@ -1,7 +1,20 @@
 import { revalidatePath } from "next/cache";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTestUsers, getAnyCategory, prisma, resetDatabase, type TestUsers } from "../setup/db";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  TEST_MONTH_DATE,
+  freezeTestClock,
+  createTestUsers,
+  getAnyCategory,
+  prisma,
+  resetDatabase,
+  type TestUsers,
+  createGoalRow,
+} from "../setup/db";
 import { mockAuthenticatedUser } from "../setup/mocks";
+
+// O mês atual das actions é calculado com o relógio: 13/11/2026 (feature 010)
+beforeEach(() => freezeTestClock());
+afterEach(() => vi.useRealTimers());
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
@@ -32,6 +45,8 @@ describe("Server Actions de metas futuras", () => {
       expect.objectContaining({ userId: users.userA, name: "Viagem", categoryId: null }),
     ]);
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+    // A Home também é revalidada (feature 009, FR-017)
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
   });
 
   it("interpreta o valor no idioma informado (feature 008)", async () => {
@@ -60,7 +75,7 @@ describe("Server Actions de metas futuras", () => {
 
   it("edita uma meta removendo a categoria", async () => {
     const goal = await prisma.goal.create({
-      data: { userId: users.userA, name: "Viagem", amount: "500.00", categoryId },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Viagem", amount: "500.00", categoryId },
     });
     const result = await updateGoal(goal.id, { name: "Viagem longa", amount: "800", categoryId: null });
     expect(result).toEqual({ ok: true, data: { id: goal.id } });
@@ -71,7 +86,7 @@ describe("Server Actions de metas futuras", () => {
 
   it("apaga uma meta", async () => {
     const goal = await prisma.goal.create({
-      data: { userId: users.userA, name: "Viagem", amount: "500.00" },
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Viagem", amount: "500.00" },
     });
     await expect(deleteGoal(goal.id)).resolves.toEqual({ ok: true, data: undefined });
     expect(await prisma.goal.count()).toBe(0);
@@ -90,7 +105,7 @@ describe("Server Actions de metas futuras", () => {
 
   it("retorna NOT_FOUND ao alterar ou apagar meta de outro usuário", async () => {
     const goalOfB = await prisma.goal.create({
-      data: { userId: users.userB, name: "Meta de B", amount: "1.00" },
+      data: { month: TEST_MONTH_DATE, userId: users.userB, name: "Meta de B", amount: "1.00" },
     });
     await expect(updateGoal(goalOfB.id, { name: "Invadida", amount: "1" })).resolves.toEqual({
       ok: false,
@@ -103,5 +118,34 @@ describe("Server Actions de metas futuras", () => {
     expect((await prisma.goal.findUniqueOrThrow({ where: { id: goalOfB.id } })).name).toBe(
       "Meta de B",
     );
+  });
+});
+
+describe("metas por mês (feature 010)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("grava a meta no mês atual (caso 1)", async () => {
+    await createGoal({ name: "Viagem", amount: "500" });
+    expect((await prisma.goal.findFirstOrThrow()).month).toEqual(TEST_MONTH_DATE);
+  });
+
+  it("não altera nem apaga meta de mês fechado (caso 3, FR-009)", async () => {
+    const { id } = await createGoalRow(users.userA, { name: "Viagem", amountCents: 50000 });
+    freezeTestClock("2026-12-02T15:00:00Z");
+    await expect(updateGoal(id, { name: "Outra", amount: "1" })).resolves.toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    await expect(deleteGoal(id)).resolves.toEqual({ ok: false, error: { code: "NOT_FOUND" } });
+    expect(await prisma.goal.findUniqueOrThrow({ where: { id } })).toMatchObject({ name: "Viagem" });
   });
 });

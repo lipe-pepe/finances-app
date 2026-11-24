@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: {{t.bg}}; color: {{t.text}}; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+
+  <header style="border-bottom: 1px solid {{t.border}}">
+    <div style="max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: {{t.text}}; text-decoration: none; min-height: 44px">
+        <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 8px; background: {{t.accent}}; color: {{t.onAccent}}; display: flex; align-items: center; justify-content: center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        </span>
+        finances
+      </a>
+      <div style="display: flex; align-items: center; gap: 4px">
+        <button type="button" aria-label="Idioma: Português (Brasil)" style="font: inherit; min-height: 44px; min-width: 44px; padding: 0 10px; border: none; border-radius: 8px; background: transparent; color: {{t.text}}; display: flex; align-items: center; gap: 6px; cursor: pointer">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+          <span aria-hidden="true" style="font-size: 14px; font-weight: 600">PT</span>
+        </button>
+        <button type="button" aria-label="Menu da conta de Ana Souza" style="font: inherit; width: 44px; height: 44px; border: none; padding: 0; border-radius: 22px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 18px; border: 2px solid {{t.ring}}; background: {{t.iconBg}}; color: {{t.text}}; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box">AS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1120px; margin: 0 auto; padding: 24px 24px {{mainBottom}}; display: flex; flex-direction: column; gap: 32px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <label for="home-month" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Mês</label>
+        <select id="home-month" value="{{monthIndex}}" onChange="{{onMonth}}" style="font: inherit; min-height: 44px; min-width: 220px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font-size: 18px; font-weight: 600; cursor: pointer">
+          <sc-for list="{{months}}" as="m" hint-placeholder-count="6">
+            <option value="{{m.value}}">{{m.label}}</option>
+          </sc-for>
+        </select>
+        <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: {{t.iconBg}}; color: {{t.text}}; font-size: 12px; font-weight: 700; letter-spacing: 0.08em">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            FECHADO
+          </span>
+        </sc-if>
+      </div>
+      <div role="tablist" aria-label="Visão" style="display: inline-flex; padding: 4px; gap: 4px; border-radius: 10px; background: {{t.iconBg}}">
+        <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+          <button type="button" role="tab" aria-selected="{{v.selected}}" onClick="{{v.pick}}" style="font: inherit; min-height: 40px; min-width: 112px; padding: 0 16px; border: none; border-radius: 8px; background: {{v.bg}}; color: {{v.fg}}; font-size: 14px; font-weight: {{v.weight}}; box-shadow: {{v.shadow}}; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">
+            <sc-if value="{{v.heart}}" hint-placeholder-val="{{ false }}">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            </sc-if>
+            <sc-if value="{{v.person}}" hint-placeholder-val="{{ true }}">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </sc-if>
+            {{v.label}}
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{couple}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <div role="img" aria-label="{{coupleNames}}" style="display: flex; align-items: center">
+          <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid {{t.ring}}; background: {{t.iconBg}}; color: {{t.text}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box">AS</span>
+          <span aria-hidden="true" style="width: 44px; height: 44px; margin-left: -12px; border-radius: 22px; border: 2px solid {{t.ring}}; box-shadow: 0 0 0 3px {{t.bg}}; background: {{t.accentSoft}}; color: {{t.accentInk}}; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box">BL</span>
+        </div>
+        <p style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">{{coupleNames}}</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{noPlan}}" hint-placeholder-val="{{ false }}">
+      <section aria-labelledby="home-noplan-title" style="border: 1px dashed {{t.ring}}; border-radius: 16px; background: {{t.surface}}; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+        <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 16px; background: {{t.accentSoft}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M12 14v4M10 16h4"></path></svg>
+        </span>
+        <h2 id="home-noplan-title" style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em">Faça o planejamento de {{monthName}}</h2>
+        <p style="margin: 0; max-width: 460px; color: {{t.muted}}">Defina a receita do mês e divida entre o Momento Presente e o Momento Futuro para acompanhar seus gastos aqui.</p>
+        <a href="Planning.dc.html" style="min-height: 44px; min-width: 160px; box-sizing: border-box; padding: 0 24px; border-radius: 8px; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center">Planejar</a>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{hasPlan}}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+
+      <section aria-label="{{sectionLabel}}" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <sc-if value="{{hasWarnings}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{warnings}}" as="w" hint-placeholder-count="1">
+              <p style="margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid {{t.dangerLine}}; background: {{t.dangerSoft}}; color: {{t.danger}}; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+                {{w.text}}
+              </p>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div aria-hidden="true" style="display: flex; height: 12px; width: 100%; overflow: hidden; border-radius: 999px; background: {{t.track}}">
+            <sc-for list="{{segments}}" as="g" hint-placeholder-count="3">
+              <span style="height: 100%; flex: none; width: {{g.width}}; background: {{g.color}}; opacity: {{g.opacity}}; border-right: 2px solid {{t.bg}}; box-sizing: border-box"></span>
+            </sc-for>
+          </div>
+          <div role="group" aria-label="{{groupLabel}}" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{toggles}}" as="p" hint-placeholder-count="3">
+              <button type="button" aria-pressed="{{p.active}}" onClick="{{p.toggle}}" style="font: inherit; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{t.muted}}; font-size: 14px; font-weight: {{p.weight}}; box-shadow: {{p.ring}}; display: flex; align-items: center; gap: 8px; cursor: pointer">
+                <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: {{p.color}}"></span>
+                <span style="color: {{t.text}}">{{p.name}}</span>
+                <span style="font-variant-numeric: tabular-nums">{{p.pct}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <dl style="margin: 0; display: flex; flex-direction: column; gap: 4px">
+            <dt style="font-size: 14px; color: {{availMuted}}">Disponível</dt>
+            <dd style="margin: 0; font-size: clamp(40px, 11vw, 64px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: {{availColor}}">{{availLabel}}</dd>
+            <sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
+              <dd style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: {{t.danger}}">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+                {{overLabel}}
+              </dd>
+            </sc-if>
+          </dl>
+          <dl style="margin: 0; display: flex; flex-wrap: wrap; gap: 4px 32px; font-size: 14px">
+            <div style="display: flex; gap: 8px"><dt style="color: {{t.muted}}">Gasto</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{spentLabel}}</dd></div>
+            <div style="display: flex; gap: 8px"><dt style="color: {{t.muted}}">Limite</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{limitLabel}}</dd></div>
+            <div style="display: flex; gap: 8px"><dt style="color: {{t.muted}}">Usado</dt><dd style="margin: 0; font-weight: 600; font-variant-numeric: tabular-nums">{{usedLabel}}</dd></div>
+          </dl>
+        </div>
+
+        <figure style="margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <svg role="img" aria-label="{{chartLabel}}" viewBox="0 0 600 220" preserveAspectRatio="none" style="width: 100%; height: 256px; display: block">
+            <line x1="0" y1="55" x2="600" y2="55" stroke="{{t.grid}}" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="110" x2="600" y2="110" stroke="{{t.grid}}" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="165" x2="600" y2="165" stroke="{{t.grid}}" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+            <line x1="0" y1="220" x2="600" y2="220" stroke="{{t.border}}" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+            <sc-for list="{{series}}" as="s" hint-placeholder-count="3">
+              <path d="{{s.area}}" fill="{{s.color}}" fill-opacity="{{s.fill}}" stroke="none"></path>
+              <line x1="0" y1="{{s.limitY}}" x2="600" y2="{{s.limitY}}" stroke="{{s.color}}" stroke-width="1.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></line>
+              <path d="{{s.path}}" fill="none" stroke="{{s.color}}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+            </sc-for>
+          </svg>
+          <div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 13px; color: {{t.muted}}">
+            <span>1</span>
+            <span>{{midDay}}</span>
+            <span>{{lastDay}}</span>
+          </div>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: {{t.muted}}">
+            <sc-for list="{{series}}" as="s" hint-placeholder-count="3">
+              <li style="display: flex; align-items: center; gap: 8px">
+                <span aria-hidden="true" style="width: 16px; border-top: 4px solid {{s.color}}"></span>
+                <span style="font-weight: 500; color: {{t.text}}">{{s.name}}</span>
+                <span aria-hidden="true" style="width: 16px; border-top: 2px dashed {{s.color}}"></span>
+                <span>Limite {{s.limitLabel}}</span>
+              </li>
+            </sc-for>
+          </ul>
+          <figcaption style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{chartLabel}}</figcaption>
+        </figure>
+      </section>
+
+      <sc-if value="{{wide}}" hint-placeholder-val="{{ true }}">
+      <aside aria-labelledby="home-form-title" style="flex: 1 1 300px; min-width: 0; border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.surface}}; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 id="home-form-title" style="margin: 0; font-size: 16px; font-weight: 600">{{formTitle}}</h2>
+        <sc-if value="{{closed}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{t.iconBg}}; font-size: 14px; color: {{t.text}}">Este mês está fechado. Os gastos são registrados só no mês atual.</p>
+          <button type="button" onClick="{{goCurrent}}" style="font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font-weight: 600; cursor: pointer">Ir para {{currentLabel}}</button>
+        </sc-if>
+        <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+        <form style="display: flex; flex-direction: column; gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Nome do gasto
+            <input type="text" placeholder="Ex.: Mercado" style="font: inherit; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Valor (R$)
+            <input type="text" inputmode="decimal" placeholder="0,00" style="font: inherit; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Categoria
+            <select style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}; cursor: pointer">
+              <option>Selecione</option>
+              <option>Alimentação</option>
+              <option>Educação</option>
+              <option>Lazer</option>
+              <option>Moradia</option>
+              <option>Saúde</option>
+              <option>Transporte</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Parte
+            <select style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}; cursor: pointer">
+              <option>Gastos Essenciais</option>
+              <option>Educação</option>
+              <option>Livre</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Data
+            <input type="date" value="2026-11-13" min="2026-11-01" max="2026-11-30" style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+            <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">Somente dias de novembro de 2026.</span>
+          </label>
+          <button type="button" style="font: inherit; min-height: 44px; border-radius: 8px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 600; cursor: pointer">Adicionar gasto</button>
+        </form>
+        </sc-if>
+      </aside>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <nav aria-label="Atalhos" style="display: grid; grid-template-columns: repeat({{linkColumns}}, minmax(0, 1fr)); gap: 16px">
+      <a href="Planning.dc.html" style="min-height: 72px; box-sizing: border-box; padding: 16px 20px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; text-decoration: none; display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{t.accentSoft}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"></path><path d="M12 3v9h9"></path></svg>
+        </span>
+        <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">Acessar planejamento</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+      </a>
+      <a href="ControlPink.dc.html" style="min-height: 72px; box-sizing: border-box; padding: 16px 20px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; text-decoration: none; display: flex; align-items: center; gap: 14px">
+        <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{t.accentSoft}}; color: {{t.accentInk}}; display: flex; align-items: center; justify-content: center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg>
+        </span>
+        <span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 600">Ver controle completo</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+      </a>
+    </nav>
+  </main>
+
+  <sc-if value="{{showFab}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: {{t.bg}}; border-top: 1px solid {{t.border}}">
+      <button type="button" onClick="{{openSheet}}" aria-haspopup="dialog" style="font: inherit; width: 100%; min-height: 52px; border-radius: 12px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+        {{formTitle}}
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetVisible}}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end">
+      <button type="button" aria-label="Fechar formulário" onClick="{{closeSheet}}" style="font: inherit; position: absolute; inset: 0; border: none; padding: 0; background: rgba(12,10,12,0.45); cursor: pointer"></button>
+      <section role="dialog" aria-modal="true" aria-labelledby="home-sheet-title" style="position: relative; max-height: 90vh; overflow-y: auto; border-radius: 20px 20px 0 0; background: {{t.surface}}; padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px">
+        <span aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: {{t.border}}; margin-bottom: 4px"></span>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 id="home-sheet-title" style="margin: 0; font-size: 18px; font-weight: 600">{{formTitle}}</h2>
+          <button type="button" aria-label="Fechar" onClick="{{closeSheet}}" style="font: inherit; width: 44px; height: 44px; border: none; border-radius: 10px; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <form style="display: flex; flex-direction: column; gap: 14px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Nome do gasto
+            <input type="text" placeholder="Ex.: Mercado" style="font: inherit; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Valor (R$)
+            <input type="text" inputmode="decimal" placeholder="0,00" style="font: inherit; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Categoria
+            <select style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+              <option>Selecione</option>
+              <option>Alimentação</option>
+              <option>Educação</option>
+              <option>Lazer</option>
+              <option>Moradia</option>
+              <option>Saúde</option>
+              <option>Transporte</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Parte
+            <select style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+              <option>Gastos Essenciais</option>
+              <option>Educação</option>
+              <option>Livre</option>
+            </select>
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Data
+            <input type="date" value="2026-11-13" min="2026-11-01" max="2026-11-30" style="font: inherit; min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.field}}; color: {{t.text}}">
+            <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">Somente dias de novembro de 2026.</span>
+          </label>
+          <button type="button" style="font: inherit; min-height: 44px; border-radius: 8px; border: none; background: {{t.accent}}; color: {{t.onAccent}}; font-weight: 600; cursor: pointer">Adicionar gasto</button>
+        </form>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"view":{"editor":"enum","options":["individual","casal"],"default":"individual"},"scenario":{"editor":"enum","options":["mês atual","mês fechado","sem planejamento"],"default":"mês atual"},"sheetOpen":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { month: null, open: null, narrow: false, view: null, part: null };
+  }
+  componentDidMount() {
+    // Abaixo de 720 px o formulário sai da coluna e abre num painel pelo botão fixo no rodapé
+    this.handleResize = () => this.setState({ narrow: window.innerWidth < 720 });
+    this.handleResize();
+    window.addEventListener('resize', this.handleResize);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this.handleResize);
+  }
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const scenario = this.props.scenario ?? 'mês atual';
+    const t = dark
+      ? { bg: '#131315', surface: '#1B1B1F', field: '#131315', border: '#2E2E34', grid: '#24242A', track: '#2E2E34', text: '#ECEBE7', muted: '#A7A49C', accent: '#F472B6', onAccent: '#2A0B19', accentSoft: '#3B1A2C', accentInk: '#F9A8D4', iconBg: '#26262B', ring: '#6B6862', danger: '#F97066', dangerSoft: '#2D1715', dangerLine: '#5C2620', tabOn: '#3A3A41' }
+      : { bg: '#FAFAF8', surface: '#FFFFFF', field: '#FFFFFF', border: '#E4E2DC', grid: '#F0EEE9', track: '#EEECE6', text: '#1C1B19', muted: '#5F5C55', accent: '#DB2777', onAccent: '#FFFFFF', accentSoft: '#FCE7F3', accentInk: '#9D174D', iconBg: '#F0EEE9', ring: '#A8A49B', danger: '#B42318', dangerSoft: '#FEF3F2', dangerLine: '#FECDCA', tabOn: '#FFFFFF' };
+    const PART_COLORS = dark
+      ? { essentials: '#FB923C', education: '#22D3EE', free: '#C084FC' }
+      : { essentials: '#EA580C', education: '#0891B2', free: '#9333EA' };
+    const PARTS = ['essentials', 'education', 'free'];
+    const PART_NAMES = { essentials: 'Gastos Essenciais', education: 'Educação', free: 'Livre' };
+    const PART_PCT = { essentials: 60, education: 5, free: 5 };
+    const LIMITS = { essentials: 600000, education: 50000, free: 50000 };
+    const PRESENT_LIMIT = 700000;
+
+    // Cenário "sem planejamento": virou o mês e dezembro ainda não foi planejado
+    const ALL_MONTHS = [
+      { label: 'Dezembro de 2026', name: 'dezembro', days: 31, factor: 0, today: 1, planned: false },
+      { label: 'Novembro de 2026', name: 'novembro', days: 30, factor: 1, today: 13, planned: true },
+      { label: 'Outubro de 2026', name: 'outubro', days: 31, factor: 1.12, today: null, planned: true },
+      { label: 'Setembro de 2026', name: 'setembro', days: 30, factor: 0.9, today: null, planned: true },
+      { label: 'Agosto de 2026', name: 'agosto', days: 31, factor: 1.05, today: null, planned: true },
+      { label: 'Julho de 2026', name: 'julho', days: 31, factor: 0.95, today: null, planned: true },
+      { label: 'Junho de 2026', name: 'junho', days: 30, factor: 0.85, today: null, planned: true }
+    ];
+    const noPlanScenario = scenario === 'sem planejamento';
+    // Mês atual primeiro; os anteriores estão fechados
+    const MONTHS = noPlanScenario
+      ? ALL_MONTHS.slice(0, 6).map((m, i) => (i === 0 ? m : { ...m, today: null }))
+      : ALL_MONTHS.slice(1);
+    const BASE = [
+      [1, 'essentials', 120000], [2, 'essentials', 40000], [3, 'education', 9900], [5, 'essentials', 1890],
+      [6, 'free', 8000], [8, 'essentials', 23050], [10, 'education', 15000], [12, 'essentials', 18000],
+      [13, 'free', 12000], [15, 'essentials', 25000], [19, 'essentials', 31000], [20, 'free', 18000],
+      [22, 'essentials', 15000], [24, 'education', 20000], [26, 'essentials', 28000], [27, 'free', 15000],
+      [29, 'essentials', 12000]
+    ];
+    const fmt = (c) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(c / 100).replace(/ /g, ' ');
+
+    const start = scenario === 'mês fechado' ? 1 : 0;
+    const index = this.state.month ?? start;
+    const month = MONTHS[index];
+    const closed = index > 0;
+    const hasPlan = month.planned;
+    const lastDay = month.today ?? month.days;
+    const items = BASE.filter((b) => b[0] <= lastDay).map((b) => ({ day: b[0], part: b[1], cents: Math.round(b[2] * month.factor) }));
+
+    const view = this.state.view ?? this.props.view ?? 'individual';
+    const isCouple = view === 'casal';
+
+    // Casal: gastos de cada pessoa. Limite de cada uma = renda dela / renda dos dois × gastos planejados do casal
+    const COUPLE_BASE = [
+      [1, 'p1', 250000], [1, 'p2', 200000], [2, 'p2', 80000], [3, 'p1', 40000], [4, 'p2', 35000],
+      [5, 'p1', 30000], [6, 'p2', 60000], [8, 'p1', 55000], [9, 'p2', 45000], [11, 'p1', 25000],
+      [12, 'p2', 35000], [13, 'p1', 20000], [16, 'p1', 40000], [18, 'p2', 30000], [20, 'p1', 35000],
+      [23, 'p2', 25000], [25, 'p1', 30000], [28, 'p2', 20000]
+    ];
+    const INCOME = { p1: 900000, p2: 600000 };
+    const COUPLE_PLANNED = 1000000;
+    const COUPLE_LIMITS = {
+      p1: Math.round((INCOME.p1 / (INCOME.p1 + INCOME.p2)) * COUPLE_PLANNED),
+      p2: Math.round((INCOME.p2 / (INCOME.p1 + INCOME.p2)) * COUPLE_PLANNED),
+      both: COUPLE_PLANNED
+    };
+    const COUPLE_COLORS = dark
+      ? { p1: '#22D3EE', p2: '#FB923C', both: '#C084FC' }
+      : { p1: '#0891B2', p2: '#EA580C', both: '#9333EA' };
+    const COUPLE_NAMES = { p1: 'Ana', p2: 'Bruno', both: 'Juntos' };
+    const COUPLE_PCT = {
+      p1: Math.round((COUPLE_LIMITS.p1 / COUPLE_PLANNED) * 100),
+      p2: Math.round((COUPLE_LIMITS.p2 / COUPLE_PLANNED) * 100),
+      both: 100
+    };
+
+    const KEYS = isCouple ? ['p1', 'p2', 'both'] : PARTS;
+    const SEG_KEYS = isCouple ? ['p1', 'p2'] : PARTS;
+    const NAMES = isCouple ? COUPLE_NAMES : PART_NAMES;
+    const COLORS = isCouple ? COUPLE_COLORS : PART_COLORS;
+    const PCTS = isCouple ? COUPLE_PCT : PART_PCT;
+    const LIM = isCouple ? COUPLE_LIMITS : LIMITS;
+    const TOTAL_LIMIT = isCouple ? COUPLE_PLANNED : PRESENT_LIMIT;
+    const rows = (isCouple ? COUPLE_BASE : BASE)
+      .filter((b) => b[0] <= lastDay)
+      .map((b) => ({ day: b[0], part: b[1], cents: Math.round(b[2] * month.factor) }));
+    const inKey = (i, k) => k === 'both' || i.part === k;
+
+    const spentBy = {};
+    KEYS.forEach((k) => { spentBy[k] = rows.filter((i) => inKey(i, k)).reduce((s, i) => s + i.cents, 0); });
+    const totalSpent = SEG_KEYS.reduce((s, k) => s + spentBy[k], 0);
+    const active = this.state.part;
+
+    // Quem passou do próprio limite gera um aviso acima do gráfico
+    const warnings = isCouple
+      ? ['p1', 'p2'].filter((k) => spentBy[k] > LIM[k]).map((k) => ({ text: NAMES[k] + ' gastou ' + fmt(spentBy[k] - LIM[k]) + ' além do planejado.' }))
+      : [];
+
+    // Barra de uso: um trecho por parte (ou pessoa), proporcional ao limite total
+    const base = totalSpent <= TOTAL_LIMIT ? TOTAL_LIMIT : totalSpent;
+    const segments = SEG_KEYS.filter((p) => spentBy[p] > 0).map((p) => ({
+      width: ((spentBy[p] / base) * 100).toFixed(2) + '%',
+      color: COLORS[p],
+      opacity: active && active !== p && !(active === 'both') ? 0.4 : 1
+    }));
+    const toggles = KEYS.map((p) => {
+      const on = active === p;
+      return {
+        name: NAMES[p],
+        pct: PCTS[p] + '%',
+        color: COLORS[p],
+        active: on ? 'true' : 'false',
+        border: on ? t.text : t.border,
+        bg: on ? t.iconBg : 'transparent',
+        weight: on ? 600 : 400,
+        ring: on ? '0 0 0 2px ' + t.ring : 'none',
+        toggle: () => this.setState({ part: on ? null : p })
+      };
+    });
+
+    const limit = active ? LIM[active] : TOTAL_LIMIT;
+    const spent = active ? spentBy[active] : totalSpent;
+    const avail = limit - spent;
+    const over = avail < 0;
+    const used = limit > 0 ? Math.round((spent / limit) * 100) : null;
+
+    const shown = active ? [active] : KEYS;
+    const max = Math.max(...shown.map((p) => LIM[p]), ...shown.map((p) => spentBy[p]), 1) * 1.1;
+    const W = 600, H = 220;
+    const y = (v) => (H - (v / max) * (H - 8)).toFixed(1);
+    const x = (d) => (((d - 1) / (month.days - 1)) * W).toFixed(1);
+    const series = shown.map((p) => {
+      let acc = 0;
+      let path = '';
+      for (let day = 1; day <= lastDay; day++) {
+        rows.forEach((i) => { if (inKey(i, p) && i.day === day) acc += i.cents; });
+        path += day === 1 ? 'M0 ' + y(acc) : ' H' + x(day) + ' V' + y(acc);
+      }
+      return {
+        name: NAMES[p],
+        color: COLORS[p],
+        path,
+        // Com uma parte só, a curva vira uma área preenchida (como no Controle)
+        area: path + ' V' + H + ' H0 Z',
+        fill: active ? 0.15 : 0,
+        limitY: y(LIM[p]),
+        limitLabel: fmt(LIM[p]),
+        summary: NAMES[p] + ': gasto acumulado de ' + fmt(acc) + ' de um limite de ' + fmt(LIM[p]) + '.' + (acc > LIM[p] ? ' Acima do limite.' : '')
+      };
+    });
+
+    const narrow = this.state.narrow;
+    const sheet = this.state.open ?? this.props.sheetOpen ?? false;
+    const canRegister = !closed && hasPlan;
+    return {
+      t,
+      couple: isCouple,
+      coupleNames: 'Ana e Bruno',
+      sectionLabel: isCouple ? 'Gastos do casal no mês' : 'Gastos do mês',
+      groupLabel: isCouple ? 'Pessoas do casal' : 'Partes do Momento Presente',
+      formTitle: isCouple ? 'Registrar gasto do casal' : 'Registrar gasto',
+      warnings,
+      hasWarnings: warnings.length > 0,
+      views: [
+        { id: 'casal', label: 'Casal' },
+        { id: 'individual', label: 'Individual' }
+      ].map((v) => ({
+        label: v.label,
+        heart: v.id === 'casal',
+        person: v.id === 'individual',
+        selected: view === v.id ? 'true' : 'false',
+        bg: view === v.id ? t.tabOn : 'transparent',
+        fg: view === v.id ? t.text : t.muted,
+        weight: view === v.id ? 600 : 500,
+        shadow: view === v.id ? '0 1px 2px rgba(0,0,0,0.12)' : 'none',
+        pick: () => this.setState({ view: v.id, part: null })
+      })),
+      months: MONTHS.map((m, i) => ({ value: String(i), label: m.label })),
+      monthIndex: String(index),
+      onMonth: (e) => this.setState({ month: Number(e.target.value), part: null }),
+      goCurrent: () => this.setState({ month: 0, part: null }),
+      currentLabel: MONTHS[0].label,
+      monthName: month.name,
+      closed,
+      open: !closed,
+      noPlan: !hasPlan,
+      hasPlan,
+      segments,
+      toggles,
+      availLabel: fmt(avail),
+      availColor: over ? t.danger : t.text,
+      availMuted: over ? t.danger : t.muted,
+      over,
+      overLabel: 'Acima do limite em ' + fmt(-avail),
+      spentLabel: fmt(spent),
+      limitLabel: fmt(limit),
+      usedLabel: used === null ? '—' : used + '%',
+      series,
+      midDay: String(Math.round(month.days / 2)),
+      lastDay: String(month.days),
+      chartLabel: month.label + '. ' + series.map((s) => s.summary).join(' '),
+      narrow,
+      wide: !narrow,
+      linkColumns: narrow ? 1 : 2,
+      mainBottom: narrow && canRegister ? '120px' : '64px',
+      showFab: narrow && canRegister,
+      sheetVisible: narrow && canRegister && sheet,
+      openSheet: () => this.setState({ open: true }),
+      closeSheet: () => this.setState({ open: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

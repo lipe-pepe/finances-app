@@ -8,7 +8,7 @@ import { currencySymbol, formatMoney } from "@/lib/money";
 // Funções de texto e formatação ligadas a um idioma e a uma moeda, compartilhadas pelo
 // servidor (getI18n) e pelo cliente (useI18n). Não contém nada exclusivo de um dos lados.
 
-/** Caminhos pontilhados de todas as folhas do dicionário (ex.: "nav.planning"). */
+/** Caminhos pontilhados de todas as folhas do dicionário (ex.: "planning.title"). */
 type Leaves<T, Prefix extends string = ""> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : Leaves<T[K], `${Prefix}${K}.`>;
 }[keyof T & string];

@@ -1,7 +1,19 @@
 import { revalidatePath } from "next/cache";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTestUsers, prisma, resetDatabase, type TestUsers } from "../setup/db";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  TEST_MONTH,
+  TEST_MONTH_DATE,
+  freezeTestClock,
+  createTestUsers,
+  prisma,
+  resetDatabase,
+  type TestUsers,
+} from "../setup/db";
 import { mockAuthenticatedUser } from "../setup/mocks";
+
+// O mês atual das actions é calculado com o relógio: 13/11/2026 (feature 010)
+beforeEach(() => freezeTestClock());
+afterEach(() => vi.useRealTimers());
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
@@ -47,6 +59,8 @@ describe("Server Actions de ganhos", () => {
       expect(rows[0].userId).toBe(users.userA);
       expect(rows[0].amount.toString()).toBe("1250.5");
       expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+      // A Home também é revalidada (feature 009, FR-017)
+      expect(revalidatePath).toHaveBeenCalledWith("/[lang]", "page");
     });
 
     it("retorna VALIDATION e não persiste com entrada inválida", async () => {
@@ -69,7 +83,7 @@ describe("Server Actions de ganhos", () => {
   describe("updateIncome", () => {
     it("altera nome e valor", async () => {
       const income = await prisma.income.create({
-        data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+        data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
       });
       const result = await updateIncome(income.id, { name: "Salário novo", amount: "5500" });
       expect(result).toEqual({ ok: true, data: { id: income.id } });
@@ -80,7 +94,7 @@ describe("Server Actions de ganhos", () => {
 
     it("retorna NOT_FOUND ao tentar alterar o ganho de outro usuário", async () => {
       const incomeOfB = await prisma.income.create({
-        data: { userId: users.userB, name: "Salário de B", amount: "100.00" },
+        data: { month: TEST_MONTH_DATE, userId: users.userB, name: "Salário de B", amount: "100.00" },
       });
       const result = await updateIncome(incomeOfB.id, { name: "Invadido", amount: "1" });
       expect(result).toEqual({ ok: false, error: { code: "NOT_FOUND" } });
@@ -95,7 +109,7 @@ describe("Server Actions de ganhos", () => {
 
     it("retorna VALIDATION com entrada inválida", async () => {
       const income = await prisma.income.create({
-        data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+        data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
       });
       const result = await updateIncome(income.id, { name: "Salário", amount: "abc" });
       expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
@@ -114,7 +128,7 @@ describe("Server Actions de ganhos", () => {
   describe("deleteIncome", () => {
     it("apaga o ganho do usuário", async () => {
       const income = await prisma.income.create({
-        data: { userId: users.userA, name: "Salário", amount: "5000.00" },
+        data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
       });
       await expect(deleteIncome(income.id)).resolves.toEqual({ ok: true, data: undefined });
       expect(await prisma.income.count()).toBe(0);
@@ -122,7 +136,7 @@ describe("Server Actions de ganhos", () => {
 
     it("retorna NOT_FOUND ao tentar apagar o ganho de outro usuário", async () => {
       const incomeOfB = await prisma.income.create({
-        data: { userId: users.userB, name: "Salário de B", amount: "100.00" },
+        data: { month: TEST_MONTH_DATE, userId: users.userB, name: "Salário de B", amount: "100.00" },
       });
       await expect(deleteIncome(incomeOfB.id)).resolves.toEqual({
         ok: false,
@@ -138,5 +152,49 @@ describe("Server Actions de ganhos", () => {
         error: { code: "UNAUTHENTICATED" },
       });
     });
+  });
+});
+
+describe("ganhos por mês (feature 010)", () => {
+  let users: TestUsers;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("grava o ganho no mês atual (caso 1)", async () => {
+    await createIncome({ name: "Salário", amount: "5000" });
+    const row = await prisma.income.findFirstOrThrow();
+    expect(row.month).toEqual(TEST_MONTH_DATE);
+    expect(TEST_MONTH).toBe("2026-11-01");
+  });
+
+  it("não altera nem apaga ganho de mês fechado (caso 3, FR-009)", async () => {
+    const income = await prisma.income.create({
+      data: { month: TEST_MONTH_DATE, userId: users.userA, name: "Salário", amount: "5000.00" },
+    });
+    freezeTestClock("2026-12-02T15:00:00Z");
+    await expect(updateIncome(income.id, { name: "Novo", amount: "1" })).resolves.toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    await expect(deleteIncome(income.id)).resolves.toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    const row = await prisma.income.findUniqueOrThrow({ where: { id: income.id } });
+    expect(row).toMatchObject({ name: "Salário", month: TEST_MONTH_DATE });
+  });
+
+  it("na virada do mês, o ganho novo vai para dezembro (FR-003)", async () => {
+    freezeTestClock("2026-12-02T15:00:00Z");
+    await createIncome({ name: "Salário de dezembro", amount: "100" });
+    const row = await prisma.income.findFirstOrThrow();
+    expect(row.month).toEqual(new Date("2026-12-01T00:00:00.000Z"));
   });
 });

@@ -50,10 +50,25 @@
   --color-brand-ink: var(--brand-ink);
   --color-danger-soft: var(--danger-soft);
   --color-chart-limit: var(--chart-limit);
-  --color-avatar-ring: var(--avatar-ring);
   --color-part-essentials: var(--part-essentials);
-  --color-part-education: var(--part-education);
   --color-part-free: var(--part-free);
+
+  /* Cores de pessoa (feature 013) */
+  --color-user-red: var(--user-red);
+  --color-user-orange: var(--user-orange);
+  --color-user-yellow: var(--user-yellow);
+  --color-user-lime: var(--user-lime);
+  --color-user-green: var(--user-green);
+  --color-user-cyan: var(--user-cyan);
+  --color-user-light-blue: var(--user-light-blue);
+  --color-user-blue: var(--user-blue);
+  --color-user-violet: var(--user-violet);
+  --color-user-purple: var(--user-purple);
+  --color-user-pink: var(--user-pink);
+  /* Juntos, na Home do casal (feature 014): cinza neutro, fora das cores que uma pessoa escolhe */
+  --color-couple-together: var(--couple-together);
+  /* Cinza da linha "Tudo" dos gráficos do Controle (feature 017); separado de --couple-together */
+  --color-spending-total: var(--spending-total);
 
   /* Partes do planejamento */
   --color-income: var(--income);
@@ -142,8 +157,20 @@
   --border: #e4e2dc;
   --input: #e4e2dc;
   --ring: #db2777;
-  /* Borda do avatar do usuário: cinza neutro, ≥ 3:1 contra fundo e card (feature 005) */
-  --avatar-ring: #858279;
+  /* Cores de pessoa (feature 013): contorno do avatar e cor nas telas do casal; ≥ 3:1 contra fundo e card */
+  --user-red: #dc2626;
+  --user-orange: #ea580c;
+  --user-yellow: #a16207;
+  --user-lime: #4d7c0f;
+  --user-green: #15803d;
+  --user-cyan: #0e7490;
+  --user-light-blue: #0284c7;
+  --user-blue: #1d4ed8;
+  --user-violet: #6d28d9;
+  --user-purple: #9333ea;
+  --user-pink: #db2777;
+  --couple-together: #64748b;
+  --spending-total: #64748b;
   --radius: 0.75rem;
 
   --brand-soft: #fde8f1;
@@ -162,9 +189,8 @@
   --present-ink: #c2410c;
   /* Partes do Momento Presente (feature 007): Gastos Essenciais no laranja do Momento Presente
      (#ea580c, tom vizinho do --present, que fica 0,003 abaixo de 3:1 contra o fundo),
-     Educação em ciano e Livre em roxo */
+     e Livre em roxo (Educação saiu na feature 014) */
   --part-essentials: #ea580c;
-  --part-education: #0891b2;
   --part-free: #9333ea;
   --future: #1d4ed8;
   --future-foreground: #ffffff;
@@ -234,7 +260,19 @@
     --border: #2e2e34;
     --input: #2e2e34;
     --ring: #f472b6;
-    --avatar-ring: #7c7972;
+    --user-red: #f87171;
+    --user-orange: #fb923c;
+    --user-yellow: #facc15;
+    --user-lime: #a3e635;
+    --user-green: #4ade80;
+    --user-cyan: #22d3ee;
+    --user-light-blue: #7dd3fc;
+    --user-blue: #60a5fa;
+    --user-violet: #a78bfa;
+    --user-purple: #c084fc;
+    --user-pink: #f472b6;
+    --couple-together: #94a3b8;
+    --spending-total: #94a3b8;
 
     --brand-soft: #3b1a2c;
     --brand-ink: #f9a8d4;
@@ -251,7 +289,6 @@
     --present-ink: #fdba74;
     /* Mesmo valor do --present no tema escuro (os testes de contraste leem valores hex) */
     --part-essentials: #fb923c;
-    --part-education: #22d3ee;
     --part-free: #c084fc;
     --future: #60a5fa;
     --future-foreground: #0b1b33;

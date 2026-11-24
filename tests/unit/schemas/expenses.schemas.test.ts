@@ -10,7 +10,7 @@ describe("expenseSchema", () => {
     ).toEqual({ name: "Aluguel", amount: 150000, categoryId: CATEGORY_ID, part: "essentials" });
   });
 
-  it.each(["essentials", "education", "free"])("aceita a parte %s (feature 006)", (part) => {
+  it.each(["essentials", "free"])("aceita a parte %s (feature 006)", (part) => {
     expect(
       expenseSchema.safeParse({ name: "Curso", amount: "10", categoryId: CATEGORY_ID, part }).success,
     ).toBe(true);

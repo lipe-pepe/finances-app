@@ -1,8 +1,13 @@
+import { redirect } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ALREADY_CONFIRMED_MESSAGE,
   CONNECTION_ERROR_MESSAGE,
+  HAS_COUPLE_MESSAGE,
+  INCOME_REQUIRED_MESSAGE,
   GENERIC_ERROR_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
+  MONTH_CHANGED_MESSAGE,
   runAction,
 } from "@/lib/handle-action-result";
 
@@ -26,6 +31,33 @@ describe("runAction", () => {
     const result = await runAction(
       async () => {
         throw new TypeError("Failed to fetch");
+      },
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: false, messageKey: CONNECTION_ERROR_MESSAGE });
+  });
+
+  it("redirect() da action (erro de navegação do Next) não vira mensagem (feature 018)", async () => {
+    // Cria o erro de redirecionamento real, como o Next faz ao rejeitar a promise da action
+    let redirectError: unknown;
+    try {
+      redirect("/pt-BR");
+    } catch (error) {
+      redirectError = error;
+    }
+    const result = await runAction(
+      async () => {
+        throw redirectError;
+      },
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: true, messageKey: null, navigating: true });
+  });
+
+  it("uma rejeição comum continua virando o aviso de conexão, sem navigating", async () => {
+    const result = await runAction(
+      async () => {
+        throw new Error("rede");
       },
       { router: createRouter() },
     );
@@ -81,5 +113,30 @@ describe("mensagens como chaves (feature 008, research R7)", () => {
     expect(CONNECTION_ERROR_MESSAGE).toBe("errors.connection");
     expect(GENERIC_ERROR_MESSAGE).toBe("errors.generic");
     expect(INVALID_CREDENTIALS_MESSAGE).toBe("errors.invalidCredentials");
+  });
+
+  it("usa a mensagem do mês que mudou para MONTH_CHANGED", async () => {
+    const result = await runAction(
+      async () => ({ ok: false as const, error: { code: "MONTH_CHANGED" as const } }),
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: false, messageKey: MONTH_CHANGED_MESSAGE });
+  });
+
+  it("traduz os códigos do planejamento individual em mensagens próprias e avisa onErrorCode", async () => {
+    const cases = [
+      ["ALREADY_CONFIRMED", ALREADY_CONFIRMED_MESSAGE],
+      ["HAS_COUPLE", HAS_COUPLE_MESSAGE],
+      ["INCOME_REQUIRED", INCOME_REQUIRED_MESSAGE],
+    ] as const;
+    for (const [code, messageKey] of cases) {
+      const onErrorCode = vi.fn();
+      const result = await runAction(async () => ({ ok: false as const, error: { code } }), {
+        router: createRouter(),
+        onErrorCode,
+      });
+      expect(result).toEqual({ ok: false, messageKey });
+      expect(onErrorCode).toHaveBeenCalledWith(code);
+    }
   });
 });

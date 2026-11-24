@@ -34,12 +34,18 @@ describe("getProfile", () => {
       initials: "U",
       displayName: TEST_USERS.a,
       currency: "BRL",
+      color: "blue",
     });
   });
 
   it("devolve a moeda salva no perfil (feature 008)", async () => {
     await createProfileRow(users.userA, { firstName: "Ana", currency: "USD" });
     await expect(getProfile(users.userA)).resolves.toMatchObject({ currency: "USD" });
+  });
+
+  it("devolve a cor salva no perfil e azul quando não há linha (feature 013, FR-007)", async () => {
+    await createProfileRow(users.userA, { firstName: "Ana", color: "green" });
+    await expect(getProfile(users.userA)).resolves.toMatchObject({ color: "green" });
   });
 
   it("monta iniciais e nome exibido a partir do perfil salvo", async () => {

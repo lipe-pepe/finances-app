@@ -8,7 +8,6 @@ export type UsageBarTone =
   | "future"
   | "danger"
   | "part-essentials"
-  | "part-education"
   | "part-free";
 
 const TONE_CLASSES: Record<UsageBarTone, string> = {
@@ -19,7 +18,6 @@ const TONE_CLASSES: Record<UsageBarTone, string> = {
   future: "bg-future",
   danger: "bg-destructive",
   "part-essentials": "bg-part-essentials",
-  "part-education": "bg-part-education",
   "part-free": "bg-part-free",
 };
 

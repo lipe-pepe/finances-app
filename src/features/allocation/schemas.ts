@@ -11,8 +11,8 @@ export const allocationSchema = z.object({
 
 export type AllocationInput = z.input<typeof allocationSchema>;
 
-// Divisão do Momento Presente (feature 006): Educação e Livre em porcentagens inteiras da Receita.
-// Gastos Essenciais é derivado; a soma Educação + Livre ≤ Momento Presente é validada na action.
+// Divisão do Momento Presente (feature 006): Livre em porcentagem inteira da Receita. Gastos
+// Essenciais é derivado; Livre ≤ Momento Presente é validado na action (Educação saiu na 014).
 const partPercentageSchema = z
   .number({ error: "validation.percentageInvalid" })
   .int("validation.percentageInvalid")
@@ -21,7 +21,6 @@ const partPercentageSchema = z
 export const PRESENT_SPLIT_EXCEEDED_MESSAGE = "validation.presentSplitExceeded";
 
 export const presentSplitSchema = z.object({
-  educationPercentage: partPercentageSchema,
   freePercentage: partPercentageSchema,
 });
 

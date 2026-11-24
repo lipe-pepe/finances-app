@@ -14,44 +14,51 @@ datasource db {
 model Income {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId    String   @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month     DateTime @db.Date
   name      String   @db.VarChar(100)
   amount    Decimal  @db.Decimal(12, 2)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("incomes")
 }
 
-// Parte do Momento Presente à qual um gasto pertence (feature 006)
+// Parte do Momento Presente à qual um gasto pertence (feature 006).
+// Educação saiu na feature 014: os gastos dela viraram Gastos Essenciais.
 enum PresentPart {
   essentials
-  education
   free
 
   @@map("present_part")
 }
 
-// Divisão da receita: uma linha por usuário; metas futuras = 100 - essentialPercentage.
+// Divisão da receita: uma linha por usuário e mês (feature 010); metas futuras = 100 - essentialPercentage.
 // essentialPercentage é a porcentagem do Momento Presente inteiro (nome legado). A parte Gastos
-// Essenciais não é gravada: vale essentialPercentage - educationPercentage - freePercentage.
+// Essenciais não é gravada: vale essentialPercentage - freePercentage.
 model Allocation {
-  userId              String   @id @map("user_id") @db.Uuid
+  userId              String   @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): uma divisão por usuário e mês
+  month               DateTime @db.Date
   essentialPercentage Int      @map("essential_percentage") @db.SmallInt
-  educationPercentage Int      @default(0) @map("education_percentage") @db.SmallInt
   freePercentage      Int      @default(0) @map("free_percentage") @db.SmallInt
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  @@id([userId, month])
   @@map("allocations")
 }
 
 // Categoria global, compartilhada por todos os usuários e mantida pelo administrador
 model Category {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name           String          @unique @db.VarChar(60)
-  expenses       Expense[]
-  goals          Goal[]
-  actualExpenses ActualExpense[]
+  id                   String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String                @unique @db.VarChar(60)
+  expenses             Expense[]
+  goals                Goal[]
+  actualExpenses       ActualExpense[]
+  coupleExpenses       CoupleExpense[]
+  coupleGoals          CoupleGoal[]
+  coupleActualExpenses CoupleActualExpense[]
 
   @@map("categories")
 }
@@ -60,6 +67,8 @@ model Category {
 model Expense {
   id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String      @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month      DateTime    @db.Date
   name       String      @db.VarChar(100)
   amount     Decimal     @db.Decimal(12, 2)
   categoryId String      @map("category_id") @db.Uuid
@@ -68,7 +77,7 @@ model Expense {
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("expenses")
 }
 
@@ -76,6 +85,8 @@ model Expense {
 model Goal {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String    @map("user_id") @db.Uuid
+  // Mês do planejamento (feature 010): sempre o dia 1 do mês
+  month      DateTime  @db.Date
   name       String    @db.VarChar(100)
   amount     Decimal   @db.Decimal(12, 2)
   categoryId String?   @map("category_id") @db.Uuid
@@ -83,7 +94,7 @@ model Goal {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@index([userId, createdAt])
+  @@index([userId, month])
   @@map("goals")
 }
 
@@ -108,13 +119,15 @@ model ActualExpense {
 // Dados de apresentação da conta (1:1 com auth.users); criado no primeiro salvamento.
 // A foto fica no bucket privado "avatars" do Supabase Storage; aqui só o caminho do objeto.
 model Profile {
-  userId     String   @id @map("user_id") @db.Uuid
-  firstName  String?  @map("first_name") @db.VarChar(50)
-  lastName   String?  @map("last_name") @db.VarChar(50)
-  avatarPath String?  @map("avatar_path")
+  userId     String    @id @map("user_id") @db.Uuid
+  firstName  String?   @map("first_name") @db.VarChar(50)
+  lastName   String?   @map("last_name") @db.VarChar(50)
+  avatarPath String?   @map("avatar_path")
   // Moeda de exibição dos valores (feature 008); trocar a moeda não converte nenhum valor
-  currency   Currency @default(BRL)
-  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  currency   Currency  @default(BRL)
+  // Cor da pessoa (feature 013): contorno do avatar e cor nas telas do casal; NOT NULL, padrão blue
+  color      UserColor @default(blue)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("profiles")
 }
@@ -128,4 +141,167 @@ enum Currency {
   EUR
 
   @@map("currency")
+}
+
+// Cores de pessoa (feature 013, FR-002); a ordem é a do espectro, que é a ordem de exibição
+enum UserColor {
+  red
+  orange
+  yellow
+  lime
+  green
+  cyan
+  light_blue
+  blue
+  violet
+  purple
+  pink
+
+  @@map("user_color")
+}
+
+// Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito
+model Couple {
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  members        CoupleMember[]
+  plannings      CouplePlanning[]
+  actualExpenses CoupleActualExpense[]
+
+  @@map("couples")
+}
+
+// Membro do casal: a chave é o usuário, então cada um pertence a no máximo um casal (FR-011)
+model CoupleMember {
+  userId   String   @id @map("user_id") @db.Uuid
+  coupleId String   @map("couple_id") @db.Uuid
+  couple   Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  joinedAt DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+
+  @@index([coupleId])
+  @@map("couple_members")
+}
+
+// Estado do convite de parceiro; "expirado" é um pending com expires_at no passado
+enum PartnerInviteStatus {
+  pending
+  accepted
+  replaced
+
+  @@map("partner_invite_status")
+}
+
+// Convite de parceiro (feature 011): só o hash do token fica no banco, nunca o token do link
+model PartnerInvite {
+  id         String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  inviterId  String              @map("inviter_id") @db.Uuid
+  tokenHash  String              @unique @map("token_hash") @db.Char(64)
+  status     PartnerInviteStatus @default(pending)
+  expiresAt  DateTime            @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  acceptedBy String?             @map("accepted_by") @db.Uuid
+  acceptedAt DateTime?           @map("accepted_at") @db.Timestamptz(6)
+
+  @@index([inviterId])
+  @@map("partner_invites")
+}
+
+// Grupo de um gasto planejado do casal (feature 012): Educação não existe no casal (FR-018)
+enum CoupleExpenseGroup {
+  essentials
+  free
+
+  @@map("couple_expense_group")
+}
+
+// Planejamento individual de um mês (feature 015): carimbos do fluxo e a confirmação.
+// confirmedAt é o que faz o mês contar como planejado no individual; nunca volta a nulo.
+model PersonalPlanning {
+  userId          String    @map("user_id") @db.Uuid
+  // Sempre o dia 1 do mês
+  month           DateTime  @db.Date
+  incomeSavedAt   DateTime? @map("income_saved_at") @db.Timestamptz(6)
+  expensesSavedAt DateTime? @map("expenses_saved_at") @db.Timestamptz(6)
+  confirmedAt     DateTime? @map("confirmed_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([userId, month])
+  @@map("personal_plannings")
+}
+
+// Planejamento do casal em um mês (feature 012); criado no primeiro salvamento da Receita.
+// Os carimbos dizem quais etapas foram salvas; confirmedAt nunca volta a nulo.
+model CouplePlanning {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupleId        String          @map("couple_id") @db.Uuid
+  couple          Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  // Dia 1 do mês planejado (sempre o mês atual ao gravar)
+  month           DateTime        @db.Date
+  incomeSavedAt   DateTime?       @map("income_saved_at") @db.Timestamptz(6)
+  expensesSavedAt DateTime?       @map("expenses_saved_at") @db.Timestamptz(6)
+  confirmedAt     DateTime?       @map("confirmed_at") @db.Timestamptz(6)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  expenses        CoupleExpense[]
+  goals           CoupleGoal[]
+
+  @@unique([coupleId, month])
+  @@map("couple_plannings")
+}
+
+// Gasto planejado do casal (Momento Presente); a categoria é obrigatória e não pode ser apagada
+// enquanto estiver em uso. Não aparece como item do Planejamento individual: a parte do usuário
+// aparece como "Gastos do Casal", calculada na leitura (feature 015).
+model CoupleExpense {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  couplePlanningId String             @map("couple_planning_id") @db.Uuid
+  couplePlanning   CouplePlanning     @relation(fields: [couplePlanningId], references: [id], onDelete: Cascade)
+  group            CoupleExpenseGroup
+  name             String             @db.VarChar(100)
+  amount           Decimal            @db.Decimal(12, 2)
+  categoryId       String             @map("category_id") @db.Uuid
+  category         Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // Ordem na tela: salvar a etapa recria tudo na ordem
+  position         Int                @db.SmallInt
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([couplePlanningId, group, position])
+  @@map("couple_expenses")
+}
+
+// Meta do casal no mês (Momento Futuro); a categoria é opcional e vira nula se for apagada
+model CoupleGoal {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  couplePlanningId String         @map("couple_planning_id") @db.Uuid
+  couplePlanning   CouplePlanning @relation(fields: [couplePlanningId], references: [id], onDelete: Cascade)
+  name             String         @db.VarChar(100)
+  amount           Decimal        @db.Decimal(12, 2)
+  categoryId       String?        @map("category_id") @db.Uuid
+  category         Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  position         Int            @db.SmallInt
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([couplePlanningId, position])
+  @@map("couple_goals")
+}
+
+// Gasto realizado do casal (feature 014): separado dos gastos individuais (ActualExpense).
+// userId é quem registrou; é ele que define de quem é o gasto no painel do casal.
+// A escrita passa só pelo servidor; o RLS libera apenas a leitura aos membros do casal.
+model CoupleActualExpense {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupleId   String      @map("couple_id") @db.Uuid
+  couple     Couple      @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  userId     String      @map("user_id") @db.Uuid
+  name       String      @db.VarChar(100)
+  amount     Decimal     @db.Decimal(12, 2)
+  categoryId String      @map("category_id") @db.Uuid
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  spentOn    DateTime    @map("spent_on") @db.Date
+  part       PresentPart @default(essentials)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([coupleId, spentOn])
+  @@map("couple_actual_expenses")
 }

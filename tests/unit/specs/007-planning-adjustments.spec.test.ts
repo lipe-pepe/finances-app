@@ -23,12 +23,10 @@ function token(block: string, name: string): string {
 }
 
 describe("Spec 007 — US2: cores das partes", () => {
-  it("FR-005: Gastos Essenciais laranja, Educação ciano e Livre roxo", () => {
+  it("FR-005: Gastos Essenciais laranja e Livre roxo", () => {
     expect(token(lightBlock, "part-essentials")).toBe("#ea580c");
-    expect(token(lightBlock, "part-education")).toBe("#0891b2");
     expect(token(lightBlock, "part-free")).toBe("#9333ea");
     expect(token(darkBlock, "part-essentials")).toBe(token(darkBlock, "present"));
-    expect(token(darkBlock, "part-education")).toBe("#22d3ee");
     expect(token(darkBlock, "part-free")).toBe("#c084fc");
   });
 
@@ -50,7 +48,7 @@ describe("Spec 007 — US3: uma parte por vez", () => {
   });
 
   it("FR-015: a lista vazia cita a parte", () => {
-    expect(partEmptyMessage(pt, "education")).toBe("Nenhum gasto em Educação.");
+    expect(partEmptyMessage(pt, "free")).toBe("Nenhum gasto em Livre.");
   });
 
   it("FR-012: a edição descarta a parte", () => {

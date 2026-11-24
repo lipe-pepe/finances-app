@@ -31,10 +31,10 @@ describe("Spec 005 — US1: avatar no cabeçalho", () => {
     expect(getInitials({ firstName: null, lastName: null, email: "maria@x.com" })).toBe("M");
   });
 
-  it("FR-026: a borda neutra do avatar tem contraste ≥ 3:1 nos dois temas", () => {
+  it("FR-026: a borda do avatar (cor padrão, feature 013) tem contraste ≥ 3:1 nos dois temas", () => {
     for (const block of [lightBlock, darkBlock]) {
-      expect(contrastRatio(token(block, "avatar-ring"), token(block, "background"))).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(token(block, "avatar-ring"), token(block, "card"))).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(token(block, "user-blue"), token(block, "background"))).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(token(block, "user-blue"), token(block, "card"))).toBeGreaterThanOrEqual(3);
     }
   });
 });

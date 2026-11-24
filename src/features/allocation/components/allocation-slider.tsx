@@ -25,7 +25,7 @@ export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
   const router = useRouter();
   const i18n = useI18n();
   const { t, formatMoney } = i18n;
-  const { essentialPercentage, setEssentialPercentage, saveStatus, setSaveStatus, setParts } =
+  const { essentialPercentage, setEssentialPercentage, saveStatus, setSaveStatus, setParts, autoSave } =
     useAllocation();
   // Identifica o salvamento mais recente: respostas de salvamentos antigos são ignoradas
   const latestRequestId = useRef(0);
@@ -81,8 +81,10 @@ export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
         })}
         className="[&_[data-slot=slider-range]]:bg-present [&_[data-slot=slider-track]]:bg-future"
         onValueChange={([value]) => setEssentialPercentage(value)}
-        onValueCommit={([value]) => void save(value)}
+        // No fluxo individual (autoSave falso) só o botão da etapa salva (feature 015)
+        onValueCommit={([value]) => autoSave && void save(value)}
       />
+      {autoSave && (
       <div className="flex min-h-7 items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
         {saveStatus === "saving" && <span>{t("common.saving")}</span>}
         {saveStatus === "saved" && <span>{t("common.saved")}</span>}
@@ -95,6 +97,7 @@ export function AllocationSlider({ revenueCents }: AllocationSliderProps) {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

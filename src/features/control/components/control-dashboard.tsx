@@ -5,29 +5,19 @@
 import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
-import { PartUsageBar } from "@/features/control/components/part-usage-bar";
-import { SpendingChart } from "@/features/control/components/spending-chart";
-import { SpendingSummary } from "@/features/control/components/spending-summary";
+import { MonthOverview } from "@/features/control/components/month-overview";
 import type { ActualExpenseItem } from "@/features/control/queries";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { useLocaleSwitchCarry } from "@/i18n/locale-switch-carry";
 import {
-  PRESENT_PARTS,
-  buildPartSeries,
   parsePresentPart,
-  sumByPart,
   type PartCents,
   type PartPercentages,
   type PresentPart,
 } from "@/lib/present-parts";
-import {
-  ALL_CATEGORIES,
-  filterActualExpenses,
-  sumActualCents,
-  type CategorySelection,
-} from "@/lib/spending";
+import { ALL_CATEGORIES, filterActualExpenses, type CategorySelection } from "@/lib/spending";
 
 type ControlDashboardProps = {
   today: string;
@@ -68,18 +58,15 @@ export function ControlDashboard({
       ? selected
       : ALL_CATEGORIES;
 
-  const view = useMemo(() => {
-    // A categoria filtra só os gastos, nunca os limites (Clarifications da feature 006)
-    const byCategory = filterActualExpenses(actualExpenses, { category: selection, part: null });
-    const items = filterActualExpenses(byCategory, { category: ALL_CATEGORIES, part: activePart });
-    return {
-      items,
-      spentByPart: sumByPart(byCategory),
-      spentCents: sumActualCents(items),
-      limitCents: activePart ? partLimitCents[activePart] : presentLimitCents,
-      series: buildPartSeries(byCategory, today),
-    };
-  }, [actualExpenses, selection, activePart, partLimitCents, presentLimitCents, today]);
+  // A categoria filtra só os gastos, nunca os limites (Clarifications da feature 006)
+  const byCategory = useMemo(
+    () => filterActualExpenses(actualExpenses, { category: selection, part: null }),
+    [actualExpenses, selection],
+  );
+  const items = useMemo(
+    () => filterActualExpenses(byCategory, { category: ALL_CATEGORIES, part: activePart }),
+    [byCategory, activePart],
+  );
 
   function toggle(part: PresentPart) {
     setActivePart((current) => (current === part ? null : part));
@@ -103,19 +90,16 @@ export function ControlDashboard({
             />
           </div>
         </div>
-        <PartUsageBar
-          spentByPart={view.spentByPart}
-          limitCents={presentLimitCents}
-          percentages={partPercentages}
-          activePart={activePart}
-          onToggle={toggle}
-        />
-        <SpendingSummary limitCents={view.limitCents} spentCents={view.spentCents} />
-        <SpendingChart
-          series={view.series}
-          parts={activePart ? [activePart] : PRESENT_PARTS}
-          limits={partLimitCents}
+        <MonthOverview
+          actualExpenses={byCategory}
+          endDate={today}
           monthLabel={formatMonth(today)}
+          partPercentages={partPercentages}
+          presentLimitCents={presentLimitCents}
+          partLimitCents={partLimitCents}
+          activePart={activePart}
+          onTogglePart={toggle}
+          showTotal
         />
       </section>
       <section aria-labelledby={listHeadingId} className="flex flex-col gap-2 border-t pt-7">
@@ -123,9 +107,8 @@ export function ControlDashboard({
           {t("control.monthExpensesTitle")}
         </h2>
         <ActualExpenseList
-          actualExpenses={view.items}
+          actualExpenses={items}
           categories={categories}
-          showCategory={selection === ALL_CATEGORIES}
         />
       </section>
     </div>

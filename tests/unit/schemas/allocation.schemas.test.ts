@@ -13,13 +13,13 @@ describe("allocationSchema", () => {
 
 describe("presentSplitSchema", () => {
   it("aceita porcentagens inteiras não negativas", () => {
-    expect(presentSplitSchema.safeParse({ educationPercentage: 5, freePercentage: 5 }).success).toBe(true);
+    expect(presentSplitSchema.safeParse({ freePercentage: 5 }).success).toBe(true);
   });
 
   it.each([
-    { educationPercentage: -1, freePercentage: 0 },
-    { educationPercentage: 2.5, freePercentage: 0 },
-    { educationPercentage: "5", freePercentage: 0 },
+    { freePercentage: -1 },
+    { freePercentage: 2.5 },
+    { freePercentage: "5" },
   ])("recusa %o com 'Porcentagem inválida.'", (input) => {
     const result = presentSplitSchema.safeParse(input);
     expect(result.success).toBe(false);

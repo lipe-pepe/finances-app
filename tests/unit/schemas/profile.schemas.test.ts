@@ -40,4 +40,11 @@ describe("profileSchema", () => {
     const data = profileSchema.parse({ firstName: "Ana", lastName: "", email: "outro@x.com" });
     expect(data).not.toHaveProperty("email");
   });
+
+  it("aceita uma cor válida, recusa uma inválida e trata a ausente como undefined (feature 013)", () => {
+    expect(profileSchema.parse({ firstName: "Ana", lastName: "", color: "green" }).color).toBe("green");
+    expect(profileSchema.parse({ firstName: "Ana", lastName: "" }).color).toBeUndefined();
+    const result = profileSchema.safeParse({ firstName: "Ana", lastName: "", color: "grey" });
+    expect(!result.success && result.error.issues[0].message).toBe("validation.colorInvalid");
+  });
 });
