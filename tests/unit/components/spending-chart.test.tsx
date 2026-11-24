@@ -92,4 +92,28 @@ describe("SpendingChart (feature 006)", () => {
     );
     expect(screen.getByRole("img")).toBeInTheDocument();
   });
+
+  describe("linha Tudo (feature 017)", () => {
+    it("com showTotal e as duas partes, a legenda e o resumo têm Tudo com o limite essenciais + livre", () => {
+      render(
+        <SpendingChart series={SERIES} parts={PRESENT_PARTS} limits={LIMITS} monthLabel="Novembro de 2026" showTotal />,
+      );
+      expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Tudo");
+      expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Limite R$ 6.500,00");
+      expect(screen.getAllByTestId("line").map((line) => line.dataset.key)).toEqual(["essentials", "free", "total"]);
+      expect(screen.getByRole("img")).toHaveAccessibleName(/Tudo: gasto acumulado de R\$ 1\.800,00 de um limite de R\$ 6\.500,00/);
+    });
+
+    it("com uma parte só, não tem Tudo", () => {
+      render(
+        <SpendingChart series={SERIES} parts={["free"]} limits={LIMITS} monthLabel="Novembro de 2026" showTotal />,
+      );
+      expect(screen.queryByTestId("chart-legend-total")).not.toBeInTheDocument();
+    });
+
+    it("sem showTotal, fica como antes", () => {
+      render(<SpendingChart series={SERIES} parts={PRESENT_PARTS} limits={LIMITS} monthLabel="Novembro de 2026" />);
+      expect(screen.queryByTestId("chart-legend-total")).not.toBeInTheDocument();
+    });
+  });
 });

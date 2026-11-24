@@ -79,6 +79,8 @@ const GRAPHIC_PAIRS: [string, string][] = [
   ["part-essentials", "card"],
   ["part-free", "background"],
   ["part-free", "card"],
+  ["spending-total", "background"],
+  ["spending-total", "card"],
   ["destructive", "background"],
   ...CATEGORY_KEYS.map((key): [string, string] => [`category-${key}`, `category-${key}-soft`]),
 ];

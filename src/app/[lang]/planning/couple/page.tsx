@@ -7,7 +7,7 @@ import { getI18n } from "@/i18n/dictionaries";
 import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { parseCouplePlanTab } from "@/lib/couple-plan-tab";
-import { getCurrentPlanningMonth, monthInSentence } from "@/lib/planning-month";
+import { formatPlanningMonth, getCurrentPlanningMonth } from "@/lib/planning-month";
 import { PLANNING_TAB_PARAM } from "@/lib/planning-tab";
 
 type CouplePlanPageProps = {
@@ -32,9 +32,10 @@ export default async function CouplePlanPage({ searchParams }: CouplePlanPagePro
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
-        <h2 className="text-3xl font-bold tracking-tight tablet:text-4xl">
-          {t("couplePlanPage.title", { month: monthInSentence(month, locale) })}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <h2 className="text-3xl font-bold tracking-tight tablet:text-4xl">{t("couplePlanPage.title")}</h2>
+          <p className="text-muted-foreground">{formatPlanningMonth(month, locale)}</p>
+        </div>
         <CouplePlanTabs initialTab={parseCouplePlanTab(params[PLANNING_TAB_PARAM])} data={data} />
       </main>
     </>

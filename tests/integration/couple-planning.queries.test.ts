@@ -16,6 +16,7 @@ import {
 import {
   getCoupleExpensesStep,
   getCoupleReview,
+  getCouplePlanPageData,
   getCoupleIncomeStep,
   getCouplePlanningPeople,
   getCouplePlanningState,
@@ -274,6 +275,48 @@ describe("consultas do planejamento do casal", () => {
       const review = await getCoupleReview(users.userA, TEST_MONTH);
       expect(review?.excessCents).toBe(50_000);
       expect(review?.people[0].remainingCents).toBeLessThan(0);
+    });
+  });
+
+  describe("getCouplePlanPageData (feature 017)", () => {
+    async function seedCouple(incomes: [number, number]) {
+      const { coupleId } = await createCoupleWithInvite(users.userA, users.userB);
+      await createProfileRow(users.userA, { firstName: "Ana" });
+      await createProfileRow(users.userB, { firstName: "Bruno" });
+      if (incomes[0] > 0) await createIncomeRow(users.userA, { name: "Salário", amountCents: incomes[0] });
+      if (incomes[1] > 0) await createIncomeRow(users.userB, { name: "Freela", amountCents: incomes[1] });
+      const housing = await getAnyCategory("Moradia");
+      const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true, expensesSaved: true });
+      await createCoupleExpenseRow(planning.id, { name: "Aluguel", amountCents: 70_000, categoryId: housing.id });
+      await createCoupleExpenseRow(planning.id, { name: "Cinema", amountCents: 30_000, categoryId: housing.id, group: "free" });
+      await createCoupleGoalRow(planning.id, { name: "Viagem", amountCents: 50_000 });
+    }
+
+    it("casal 60/40: percent, presente e futuro de cada pessoa, somando os totais", async () => {
+      await seedCouple([900_000, 600_000]);
+      const data = await getCouplePlanPageData(users.userA, TEST_MONTH);
+      const people = data!.split.people;
+      expect(people.map((p) => [p.firstName, p.isMe, p.percent, p.presentCents, p.futureCents])).toEqual([
+        ["Ana", true, 60, 60_000, 30_000],
+        ["Bruno", false, 40, 40_000, 20_000],
+      ]);
+      expect(people[0].presentCents + people[1].presentCents).toBe(data!.essentialsCents + data!.freeCents);
+      expect(people[0].futureCents + people[1].futureCents).toBe(data!.goalsCents);
+    });
+
+    it("o outro membro vê os mesmos valores, na ordem dele", async () => {
+      await seedCouple([900_000, 600_000]);
+      const data = await getCouplePlanPageData(users.userB, TEST_MONTH);
+      expect(data!.split.people.map((p) => [p.firstName, p.percent])).toEqual([
+        ["Bruno", 40],
+        ["Ana", 60],
+      ]);
+    });
+
+    it("renda zero nos dois: 50/50", async () => {
+      await seedCouple([0, 0]);
+      const data = await getCouplePlanPageData(users.userA, TEST_MONTH);
+      expect(data!.split.people.map((p) => p.percent)).toEqual([50, 50]);
     });
   });
 });

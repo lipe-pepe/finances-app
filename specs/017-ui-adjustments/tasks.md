@@ -54,7 +54,7 @@ description: "Task list for feature 017-ui-adjustments"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirmar a branch `017-ui-adjustments` e que `public/logoBright.png` e `public/logoDark.png` (2172 × 724) estão versionados; rodar `npx vitest run tests/unit` para ter a linha de base verde antes de mudar qualquer coisa
+- [X] T001 Confirmar a branch `017-ui-adjustments` e que `public/logoBright.png` e `public/logoDark.png` (2172 × 724) estão versionados; rodar `npx vitest run tests/unit` para ter a linha de base verde antes de mudar qualquer coisa
 
 ---
 
@@ -62,13 +62,13 @@ description: "Task list for feature 017-ui-adjustments"
 
 **Purpose**: a série "Tudo" e o token cinza, usados pelo Controle individual (US3) e pela visão "Tipo de gasto" do Controle do casal (US2) (research R5).
 
-- [ ] T002 [P] Teste do contraste de `spending-total` (≥ 3:1 contra `background` e `card`, nos dois temas) no par de elementos gráficos de `tests/unit/design/contrast.test.ts`
-- [ ] T003 [P] Teste de `withTotalSeries` em `tests/unit/lib/present-parts.test.ts`: `total = essentials + free` em cada ponto; `null` quando as duas partes são `null`; parte `null` com a outra numérica conta como 0
-- [ ] T004 [P] Teste do `SpendingChart` em `tests/unit/components/spending-chart.test.tsx`: com `showTotal` e as duas partes, a legenda e o resumo em texto têm "Tudo" com o limite `essentials + free`; com uma parte só (parte ativa), sem "Tudo"; sem `showTotal`, como hoje
-- [ ] T005 Adicionar o token `--spending-total` em `src/app/globals.css`: `#64748b` no `:root` e `#94a3b8` no bloco `@media (prefers-color-scheme: dark)`, mais `--color-spending-total` no `@theme inline`, com um comentário dizendo que é o cinza da linha "Tudo" (feature 017) e é separado de `--couple-together`
-- [ ] T006 Implementar `withTotalSeries(points: PartSeriesPoint[])` em `src/lib/present-parts.ts`, que devolve pontos com a chave extra `total`
-- [ ] T007 Adicionar `showTotal?: boolean` ao `SpendingChart` em `src/features/control/components/spending-chart.tsx`: quando `showTotal` e `parts.length === PRESENT_PARTS.length`, acrescentar a série `{ key: "total", label: t("control.chart.total"), stroke: "var(--spending-total)", borderClass: "border-spending-total", limitCents: limits.essentials + limits.free, summary: seriesChartSummary(...) }` sobre `withTotalSeries(series)`; adicionar `control.chart.total` ("Tudo" / "All") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
-- [ ] T008 Em `src/features/control/components/month-overview.tsx`, adicionar `showTotal?: boolean` (repassada ao `SpendingChart`) e `chart?: ReactNode` (quando vier, substitui o `SpendingChart`); a Home (`src/features/home/components/home-view.tsx`) não passa nenhuma das duas e fica igual (atualizar `tests/unit/components/month-overview.test.tsx` com um caso de `chart`)
+- [X] T002 [P] Teste do contraste de `spending-total` (≥ 3:1 contra `background` e `card`, nos dois temas) no par de elementos gráficos de `tests/unit/design/contrast.test.ts`
+- [X] T003 [P] Teste de `withTotalSeries` em `tests/unit/lib/present-parts.test.ts`: `total = essentials + free` em cada ponto; `null` quando as duas partes são `null`; parte `null` com a outra numérica conta como 0
+- [X] T004 [P] Teste do `SpendingChart` em `tests/unit/components/spending-chart.test.tsx`: com `showTotal` e as duas partes, a legenda e o resumo em texto têm "Tudo" com o limite `essentials + free`; com uma parte só (parte ativa), sem "Tudo"; sem `showTotal`, como hoje
+- [X] T005 Adicionar o token `--spending-total` em `src/app/globals.css`: `#64748b` no `:root` e `#94a3b8` no bloco `@media (prefers-color-scheme: dark)`, mais `--color-spending-total` no `@theme inline`, com um comentário dizendo que é o cinza da linha "Tudo" (feature 017) e é separado de `--couple-together`
+- [X] T006 Implementar `withTotalSeries(points: PartSeriesPoint[])` em `src/lib/present-parts.ts`, que devolve pontos com a chave extra `total`
+- [X] T007 Adicionar `showTotal?: boolean` ao `SpendingChart` em `src/features/control/components/spending-chart.tsx`: quando `showTotal` e `parts.length === PRESENT_PARTS.length`, acrescentar a série `{ key: "total", label: t("control.chart.total"), stroke: "var(--spending-total)", borderClass: "border-spending-total", limitCents: limits.essentials + limits.free, summary: seriesChartSummary(...) }` sobre `withTotalSeries(series)`; adicionar `control.chart.total` ("Tudo" / "All") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
+- [X] T008 Em `src/features/control/components/month-overview.tsx`, adicionar `showTotal?: boolean` (repassada ao `SpendingChart`) e `chart?: ReactNode` (quando vier, substitui o `SpendingChart`); a Home (`src/features/home/components/home-view.tsx`) não passa nenhuma das duas e fica igual (atualizar `tests/unit/components/month-overview.test.tsx` com um caso de `chart`)
 
 **Checkpoint**: "Tudo" disponível, sem aparecer em nenhuma tela ainda.
 
@@ -82,17 +82,17 @@ description: "Task list for feature 017-ui-adjustments"
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T009 [P] [US1] Teste de `CoupleSplitSummary` em `tests/unit/components/couple-split-summary.test.tsx`: uma linha por pessoa com o nome junto da bolinha de cor, o valor formatado e "NN%"; `moment="present"` usa `presentCents` e `moment="future"` usa `futureCents`; o usuário logado primeiro; total zero mostra R$ 0,00 e as %
-- [ ] T010 [P] [US1] Atualizar `tests/unit/components/couple-plan-page.test.tsx`: o título é "Planejamento do casal", o subtítulo é "Novembro de 2026" (pt-BR) / "November 2026" (en-US), "Planejamento do casal de" não aparece mais, e o bloco de divisão está no fim das duas abas
-- [ ] T011 [P] [US1] Asserções em `tests/integration/couple-planning.queries.test.ts` para `getCouplePlanPageData(...).split`: casal 60/40 → `percent` 60/40, `presentCents` = parte de essenciais + parte de livres de `getCoupleShare`, `futureCents` = parte das metas; as somas iguais aos totais; renda zero → 50/50 (não roda aqui)
+- [X] T009 [P] [US1] Teste de `CoupleSplitSummary` em `tests/unit/components/couple-split-summary.test.tsx`: uma linha por pessoa com o nome junto da bolinha de cor, o valor formatado e "NN%"; `moment="present"` usa `presentCents` e `moment="future"` usa `futureCents`; o usuário logado primeiro; total zero mostra R$ 0,00 e as %
+- [X] T010 [P] [US1] Atualizar `tests/unit/components/couple-plan-page.test.tsx`: o título é "Planejamento do casal", o subtítulo é "Novembro de 2026" (pt-BR) / "November 2026" (en-US), "Planejamento do casal de" não aparece mais, e o bloco de divisão está no fim das duas abas
+- [X] T011 [P] [US1] Asserções em `tests/integration/couple-planning.queries.test.ts` para `getCouplePlanPageData(...).split`: casal 60/40 → `percent` 60/40, `presentCents` = parte de essenciais + parte de livres de `getCoupleShare`, `futureCents` = parte das metas; as somas iguais aos totais; renda zero → 50/50 (não roda aqui)
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Em `src/features/couple-planning/queries.ts`, `getCouplePlanPageData` passa a ler as rendas dos dois membros no mês (`prisma.income.findMany({ where: { userId: { in: context.memberIds }, month } })`) e as pessoas (`getCouplePlanningPeople(userId)`) e devolve `split: { people: [CouplePlanSplitPerson, CouplePlanSplitPerson] }`, com `CouplePlanSplitPerson = { userId, firstName, color, isMe, percent, presentCents, futureCents }` conforme `data-model.md`: "Inteiro 0–100; as duas somam 100; renda zero → 50/50" (`percent` de `getCoupleLimits`), `presentCents` = `essentialsCents + freeCents` da parte em `getCoupleShare`, `futureCents` = `goalsCents`; ordem convidou/aceitou (`context.memberIds`) no cálculo e o usuário logado primeiro na saída
-- [ ] T013 [P] [US1] Criar `src/features/couple-planning/components/couple-plan-page/couple-split-summary.tsx` (sem diretiva), conforme `contracts/ui.md`: título `t("couplePlanPage.splitTitle")`, lista com `aria-label={t("couplePlanPage.splitLabel")}`, bolinha `USER_COLOR_BG_CLASSES[color]` + primeiro nome, valor e %
-- [ ] T014 [US1] Em `src/features/couple-planning/components/couple-plan-page/couple-plan-tabs.tsx`, renderizar `CoupleSplitSummary` como último elemento de cada `TabsPrimitive.Content` (presente e futuro)
-- [ ] T015 [US1] Em `src/app/[lang]/planning/couple/page.tsx`, o `<h2>` usa `t("couplePlanPage.title")` sem parâmetro e, logo abaixo, um `<p className="text-muted-foreground">` com `formatPlanningMonth(month, locale)`; remover o uso de `monthInSentence` dali
-- [ ] T016 [P] [US1] Dicionários `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`: `couplePlanPage.title` = "Planejamento do casal" / "Couple plan", `couplePlanPage.splitTitle` = "Quanto cabe a cada um" / "Each person's share", `couplePlanPage.splitLabel` = "Divisão entre o casal" / "Split between the couple"
+- [X] T012 [US1] Em `src/features/couple-planning/queries.ts`, `getCouplePlanPageData` passa a ler as rendas dos dois membros no mês (`prisma.income.findMany({ where: { userId: { in: context.memberIds }, month } })`) e as pessoas (`getCouplePlanningPeople(userId)`) e devolve `split: { people: [CouplePlanSplitPerson, CouplePlanSplitPerson] }`, com `CouplePlanSplitPerson = { userId, firstName, color, isMe, percent, presentCents, futureCents }` conforme `data-model.md`: "Inteiro 0–100; as duas somam 100; renda zero → 50/50" (`percent` de `getCoupleLimits`), `presentCents` = `essentialsCents + freeCents` da parte em `getCoupleShare`, `futureCents` = `goalsCents`; ordem convidou/aceitou (`context.memberIds`) no cálculo e o usuário logado primeiro na saída
+- [X] T013 [P] [US1] Criar `src/features/couple-planning/components/couple-plan-page/couple-split-summary.tsx` (sem diretiva), conforme `contracts/ui.md`: título `t("couplePlanPage.splitTitle")`, lista com `aria-label={t("couplePlanPage.splitLabel")}`, bolinha `USER_COLOR_BG_CLASSES[color]` + primeiro nome, valor e %
+- [X] T014 [US1] Em `src/features/couple-planning/components/couple-plan-page/couple-plan-tabs.tsx`, renderizar `CoupleSplitSummary` como último elemento de cada `TabsPrimitive.Content` (presente e futuro)
+- [X] T015 [US1] Em `src/app/[lang]/planning/couple/page.tsx`, o `<h2>` usa `t("couplePlanPage.title")` sem parâmetro e, logo abaixo, um `<p className="text-muted-foreground">` com `formatPlanningMonth(month, locale)`; remover o uso de `monthInSentence` dali
+- [X] T016 [P] [US1] Dicionários `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`: `couplePlanPage.title` = "Planejamento do casal" / "Couple plan", `couplePlanPage.splitTitle` = "Quanto cabe a cada um" / "Each person's share", `couplePlanPage.splitLabel` = "Divisão entre o casal" / "Split between the couple"
 
 **Checkpoint**: US1 testável sozinha (quickstart, passo 1).
 

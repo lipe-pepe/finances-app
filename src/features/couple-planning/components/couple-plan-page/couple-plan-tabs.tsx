@@ -5,6 +5,7 @@
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { useState } from "react";
 import { CouplePlanGroup } from "@/features/couple-planning/components/couple-plan-page/couple-plan-group";
+import { CoupleSplitSummary } from "@/features/couple-planning/components/couple-plan-page/couple-split-summary";
 import { MomentCard } from "@/features/couple-planning/components/moment-card";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
 import { SummaryTabCard } from "@/features/planning/components/summary-tab-card";
@@ -100,6 +101,7 @@ export function CouplePlanTabs({ initialTab, data }: CouplePlanTabsProps) {
             totalLabel={t("couplePlanning.expenses.freeTotal")}
           />
         </MomentCard>
+        <CoupleSplitSummary people={data.split.people} moment="present" />
       </TabsPrimitive.Content>
       <TabsPrimitive.Content value="future" className="mx-auto flex w-full max-w-3xl flex-col gap-9 outline-none">
         <MomentCard
@@ -120,6 +122,7 @@ export function CouplePlanTabs({ initialTab, data }: CouplePlanTabsProps) {
             totalLabel={t("couplePlanning.expenses.goalsTotal")}
           />
         </MomentCard>
+        <CoupleSplitSummary people={data.split.people} moment="future" />
       </TabsPrimitive.Content>
     </TabsPrimitive.Root>
   );

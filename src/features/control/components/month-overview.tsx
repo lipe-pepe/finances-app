@@ -2,7 +2,7 @@
 // Client Component: a parte ativa (controlada pelo pai) filtra o painel no navegador e o gráfico
 // (Recharts) é desenhado no navegador.
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { PartUsageBar } from "@/features/control/components/part-usage-bar";
 import { SpendingChart } from "@/features/control/components/spending-chart";
 import { SpendingSummary } from "@/features/control/components/spending-summary";
@@ -31,6 +31,10 @@ type MonthOverviewProps = {
   partLimitCents: PartCents;
   activePart: PresentPart | null;
   onTogglePart: (part: PresentPart) => void;
+  /** Mostra a linha "Tudo" no gráfico (Controle; a Home não passa) */
+  showTotal?: boolean;
+  /** Gráfico próprio no lugar do `SpendingChart` (Controle do casal) */
+  chart?: ReactNode;
 };
 
 /**
@@ -48,6 +52,8 @@ export function MonthOverview({
   partLimitCents,
   activePart,
   onTogglePart,
+  showTotal,
+  chart,
 }: MonthOverviewProps) {
   const view = useMemo(() => {
     const items = filterActualExpenses(actualExpenses, { category: ALL_CATEGORIES, part: activePart });
@@ -70,12 +76,15 @@ export function MonthOverview({
         onToggle={onTogglePart}
       />
       <SpendingSummary limitCents={view.limitCents} spentCents={view.spentCents} />
-      <SpendingChart
-        series={view.series}
-        parts={activePart ? [activePart] : PRESENT_PARTS}
-        limits={partLimitCents}
-        monthLabel={monthLabel}
-      />
+      {chart ?? (
+        <SpendingChart
+          series={view.series}
+          parts={activePart ? [activePart] : PRESENT_PARTS}
+          limits={partLimitCents}
+          monthLabel={monthLabel}
+          showTotal={showTotal}
+        />
+      )}
     </>
   );
 }

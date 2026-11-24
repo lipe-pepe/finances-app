@@ -96,6 +96,17 @@ export function buildPartSeries(items: PartEntry[], today: string): PartSeriesPo
   }));
 }
 
+/** Ponto da série com a linha "Tudo" (feature 017): essenciais + livre. */
+export type TotalSeriesPoint = PartSeriesPoint & { total: number | null };
+
+/** Acrescenta `total` a cada ponto; null quando as duas partes são null, parte null conta 0. */
+export function withTotalSeries(points: PartSeriesPoint[]): TotalSeriesPoint[] {
+  return points.map((point) => ({
+    ...point,
+    total: point.essentials === null && point.free === null ? null : (point.essentials ?? 0) + (point.free ?? 0),
+  }));
+}
+
 /**
  * Largura (%) de cada trecho da barra de uso: gasto da parte sobre o limite do Momento Presente.
  * Acima do limite (ou com limite zero), as larguras somam 100% mantendo a proporção (FR-024).

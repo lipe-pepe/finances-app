@@ -143,6 +143,7 @@ export const ptBR = {
     empty: "Nenhum gasto registrado",
     chartLimit: "Limite",
     chartDay: "Dia {day}",
+    chart: { total: "Tudo" },
     summary: {
       limit: "Limite",
       spent: "Gasto",
@@ -312,7 +313,9 @@ export const ptBR = {
     },
   },
   couplePlanPage: {
-    title: "Planejamento do casal de {month}",
+    title: "Planejamento do casal",
+    splitTitle: "Quanto cabe a cada um",
+    splitLabel: "Divisão entre o casal",
     tabsLabel: "Partes do planejamento do casal",
     present: "Momento Presente",
     future: "Momento Futuro",

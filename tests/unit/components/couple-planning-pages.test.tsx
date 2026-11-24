@@ -1,3 +1,4 @@
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 class RedirectSignal extends Error {
@@ -46,6 +47,12 @@ vi.mock("@/features/couple-planning/queries", () => ({
     freeCents: 0,
     goalsCents: 0,
     categories: [],
+    split: {
+      people: [
+        { userId: "user-1", firstName: "Ana", color: "red", isMe: true, percent: 50, presentCents: 0, futureCents: 0 },
+        { userId: "user-2", firstName: "Bruno", color: "blue", isMe: false, percent: 50, presentCents: 0, futureCents: 0 },
+      ],
+    },
   })),
 }));
 
@@ -155,6 +162,14 @@ describe("navegação do fluxo do casal", () => {
     it("com o planejamento do casal confirmado, abre", async () => {
       state.mockResolvedValue(CONFIRMED);
       expect(await destinationOf(open)).toBeNull();
+    });
+
+    it("o título é só Planejamento do casal e o mês e o ano vão no subtítulo (feature 017, FR-001)", async () => {
+      state.mockResolvedValue(CONFIRMED);
+      render(await open());
+      expect(screen.getByRole("heading", { level: 2, name: "Planejamento do casal" })).toBeInTheDocument();
+      expect(screen.queryByText(/Planejamento do casal de/)).not.toBeInTheDocument();
+      expect(screen.getByText(/^[A-ZÀ-Ú][a-zç]+ de \d{4}$/)).toBeInTheDocument();
     });
   });
 });

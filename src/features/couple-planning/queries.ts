@@ -3,6 +3,7 @@ import { cache } from "react";
 import { getAuthEmail } from "@/features/couple/auth-email";
 import { getAvatarSignedUrl } from "@/features/profile/avatar-storage";
 import { toDbDate } from "@/lib/calendar";
+import { getCoupleLimits } from "@/lib/couple-limits";
 import { getCoupleShare, type CoupleShareCents } from "@/lib/couple-share";
 import { splitCouplePlanning } from "@/lib/couple-split";
 import { decimalToCents } from "@/lib/money";
@@ -366,6 +367,22 @@ export type CouplePlanPageItem = {
   categoryName: string | null;
 };
 
+/** Parte de uma pessoa nos totais da página do casal (feature 017, FR-002 a FR-005). */
+export type CouplePlanSplitPerson = {
+  userId: string;
+  /** Primeiro nome, ou o email quando o perfil não tem nome */
+  firstName: string;
+  /** Cor da pessoa; nunca aparece sem o nome */
+  color: UserColor;
+  isMe: boolean;
+  /** Inteiro 0–100; as duas somam 100; renda zero → 50/50 */
+  percent: number;
+  /** Parte em gastos essenciais + livres */
+  presentCents: number;
+  /** Parte nas metas */
+  futureCents: number;
+};
+
 /** Dados da página livre do casal (feature 015): listas do mês com o `id` de cada item. */
 export type CouplePlanPageData = {
   month: string;
@@ -377,6 +394,8 @@ export type CouplePlanPageData = {
   freeCents: number;
   goalsCents: number;
   categories: CategoryOption[];
+  /** Divisão dos totais entre as duas pessoas, usuário logado primeiro (feature 017) */
+  split: { people: [CouplePlanSplitPerson, CouplePlanSplitPerson] };
 };
 
 /**
@@ -389,7 +408,7 @@ export async function getCouplePlanPageData(
 ): Promise<CouplePlanPageData | null> {
   const context = await getCoupleContext(userId);
   if (!context) return null;
-  const [planning, categories] = await Promise.all([
+  const [planning, categories, incomeRows, people] = await Promise.all([
     prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
       select: {
@@ -417,8 +436,13 @@ export async function getCouplePlanPageData(
       },
     }),
     getCategoryOptions(),
+    prisma.income.findMany({
+      where: { userId: { in: context.memberIds }, month: toDbDate(month) },
+      select: { userId: true, amount: true },
+    }),
+    getCouplePlanningPeople(userId),
   ]);
-  if (!planning) return null;
+  if (!planning || !people) return null;
 
   const expenses = planning.expenses.map((row) => ({
     group: row.group,
@@ -439,15 +463,42 @@ export async function getCouplePlanPageData(
     categoryId: row.categoryId,
     categoryName: row.category?.name ?? null,
   }));
+  const essentialsCents = sumCents(essentials.map((item) => item.amountCents));
+  const freeCents = sumCents(free.map((item) => item.amountCents));
+  const goalsCents = sumCents(goals.map((item) => item.amountCents));
+
+  // Mesma conta do item "Gastos do Casal" do planejamento individual (spec 015, getCoupleShare)
+  const incomeOf = (memberId: string) =>
+    sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
+  const [firstId, secondId] = context.memberIds;
+  const first = { incomeCents: incomeOf(firstId) };
+  const second = { incomeCents: incomeOf(secondId) };
+  const limits = getCoupleLimits({ first, second, plannedCents: essentialsCents + freeCents + goalsCents });
+  const share = getCoupleShare({ first, second, essentialsCents, freeCents, goalsCents });
+  const toSplitPerson = (person: CouplePlanningPerson): CouplePlanSplitPerson => {
+    const isFirst = person.splitOrder === 1;
+    const personShare = isFirst ? share.first : share.second;
+    return {
+      userId: person.userId,
+      firstName: person.firstName,
+      color: person.color,
+      isMe: person.isMe,
+      percent: (isFirst ? limits.first : limits.second).percent,
+      presentCents: personShare.essentialsCents + personShare.freeCents,
+      futureCents: personShare.goalsCents,
+    };
+  };
+
   return {
     month,
     essentials,
     free,
     goals,
-    essentialsCents: sumCents(essentials.map((item) => item.amountCents)),
-    freeCents: sumCents(free.map((item) => item.amountCents)),
-    goalsCents: sumCents(goals.map((item) => item.amountCents)),
+    essentialsCents,
+    freeCents,
+    goalsCents,
     categories,
+    split: { people: [toSplitPerson(people[0]), toSplitPerson(people[1])] },
   };
 }
 

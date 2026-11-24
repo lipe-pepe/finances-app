@@ -67,6 +67,8 @@
   --color-user-pink: var(--user-pink);
   /* Juntos, na Home do casal (feature 014): cinza neutro, fora das cores que uma pessoa escolhe */
   --color-couple-together: var(--couple-together);
+  /* Cinza da linha "Tudo" dos gráficos do Controle (feature 017); separado de --couple-together */
+  --color-spending-total: var(--spending-total);
 
   /* Partes do planejamento */
   --color-income: var(--income);
@@ -168,6 +170,7 @@
   --user-purple: #9333ea;
   --user-pink: #db2777;
   --couple-together: #64748b;
+  --spending-total: #64748b;
   --radius: 0.75rem;
 
   --brand-soft: #fde8f1;
@@ -269,6 +272,7 @@
     --user-purple: #c084fc;
     --user-pink: #f472b6;
     --couple-together: #94a3b8;
+    --spending-total: #94a3b8;
 
     --brand-soft: #3b1a2c;
     --brand-ink: #f9a8d4;

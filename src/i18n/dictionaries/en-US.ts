@@ -142,6 +142,7 @@ export const enUS: Dictionary = {
     empty: "No expenses recorded",
     chartLimit: "Limit",
     chartDay: "Day {day}",
+    chart: { total: "All" },
     summary: {
       limit: "Limit",
       spent: "Spent",
@@ -311,7 +312,9 @@ export const enUS: Dictionary = {
     },
   },
   couplePlanPage: {
-    title: "Couple plan for {month}",
+    title: "Couple plan",
+    splitTitle: "Each person's share",
+    splitLabel: "Split between the couple",
     tabsLabel: "Couple plan sections",
     present: "Present Moment",
     future: "Future Moment",

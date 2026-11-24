@@ -11,6 +11,7 @@ import {
   sumByPart,
   thumbsFromSplit,
   toPartPercentages,
+  withTotalSeries,
   type PartPercentages,
 } from "@/lib/present-parts";
 
@@ -131,5 +132,25 @@ describe("parsePresentPart (feature 008)", () => {
     expect(parsePresentPart("education")).toBeNull();
     expect(parsePresentPart("Free")).toBeNull();
     expect(parsePresentPart(null)).toBeNull();
+  });
+});
+
+describe("withTotalSeries (feature 017)", () => {
+  it("soma essenciais e livre em cada ponto", () => {
+    const result = withTotalSeries([
+      { day: 1, essentials: 40000, free: 0 },
+      { day: 2, essentials: 120000, free: 60000 },
+    ]);
+    expect(result.map((point) => point.total)).toEqual([40000, 180000]);
+    expect(result[1]).toMatchObject({ day: 2, essentials: 120000, free: 60000 });
+  });
+
+  it("devolve null quando as duas partes são null", () => {
+    expect(withTotalSeries([{ day: 3, essentials: null, free: null }])[0].total).toBeNull();
+  });
+
+  it("conta a parte null como 0 quando a outra é numérica", () => {
+    expect(withTotalSeries([{ day: 3, essentials: null, free: 500 }])[0].total).toBe(500);
+    expect(withTotalSeries([{ day: 3, essentials: 700, free: null }])[0].total).toBe(700);
   });
 });

@@ -32,6 +32,12 @@ const DATA: CouplePlanPageData = {
   freeCents: 20_000,
   goalsCents: 100_000,
   categories: [{ id: HOUSING, name: "Moradia" }],
+  split: {
+    people: [
+      { userId: "u1", firstName: "Ana", color: "red", isMe: true, percent: 60, presentCents: 162_000, futureCents: 60_000 },
+      { userId: "u2", firstName: "Bruno", color: "blue", isMe: false, percent: 40, presentCents: 108_000, futureCents: 40_000 },
+    ],
+  },
 };
 
 function renderTabs(initialTab: "present" | "future" = "present") {
@@ -68,6 +74,24 @@ describe("CouplePlanTabs", () => {
     expect(screen.getByText("Aluguel")).toBeInTheDocument();
     expect(screen.getByText("Total dos gastos essenciais").nextElementSibling).toHaveTextContent("R$ 2.500,00");
     expect(screen.getByText("Total dos gastos livres").nextElementSibling).toHaveTextContent("R$ 200,00");
+  });
+
+  it("no fim de cada aba mostra a parte de cada pessoa (feature 017, FR-002 a FR-005)", async () => {
+    renderTabs();
+    const present = screen.getByRole("list", { name: "Divisão entre o casal" });
+    const rows = within(present).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Ana");
+    expect(rows[0]).toHaveTextContent("R$ 1.620,00");
+    expect(rows[0]).toHaveTextContent("60%");
+    expect(rows[1]).toHaveTextContent("Bruno");
+    expect(rows[1]).toHaveTextContent("R$ 1.080,00");
+    expect(rows[1]).toHaveTextContent("40%");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Momento Futuro" }));
+    const future = await screen.findByRole("list", { name: "Divisão entre o casal" });
+    const futureRows = within(future).getAllByRole("listitem");
+    expect(futureRows[0]).toHaveTextContent("R$ 600,00");
+    expect(futureRows[1]).toHaveTextContent("R$ 400,00");
   });
 
   it("trocar de aba mostra as Metas", async () => {
