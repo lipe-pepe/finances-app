@@ -2,6 +2,7 @@ import "server-only";
 import { getCoupleContext, getCouplePlanningPeople } from "@/features/couple-planning/queries";
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/categories";
 import { fromDbDate, getMonthRange, toDbDate } from "@/lib/calendar";
+import { getCoupleLimits } from "@/lib/couple-limits";
 import {
   getCouplePartPercentages,
   type CoupleControlExpense,
@@ -54,9 +55,13 @@ export async function getCoupleControlData(
   if (!planning || planning.confirmedAt == null) return { status: "unplanned" };
 
   const { first, last } = getMonthRange(month);
-  const [people, categories, rows] = await Promise.all([
+  const [people, categories, incomeRows, rows] = await Promise.all([
     getCouplePlanningPeople(userId),
     getCategoryOptions(),
+    prisma.income.findMany({
+      where: { userId: { in: context.memberIds }, month: toDbDate(month) },
+      select: { userId: true, amount: true },
+    }),
     prisma.coupleActualExpense.findMany({
       where: { coupleId: context.coupleId, spentOn: { gte: toDbDate(first), lte: toDbDate(last) } },
       include: { category: true },
@@ -70,14 +75,26 @@ export async function getCoupleControlData(
       planning.expenses.filter((row) => row.group === group).map((row) => decimalToCents(row.amount)),
     );
   const partLimitCents: PartCents = { essentials: plannedOf("essentials"), free: plannedOf("free") };
+  const presentLimitCents = partLimitCents.essentials + partLimitCents.free;
+
+  // Mesma conta da aba Casal da Home (getCoupleHomeMonth), na ordem convidou/aceitou (feature 017)
+  const incomeOf = (memberId: string) =>
+    sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
+  const [firstId, secondId] = context.memberIds;
+  const limits = getCoupleLimits({
+    first: { incomeCents: incomeOf(firstId) },
+    second: { incomeCents: incomeOf(secondId) },
+    plannedCents: presentLimitCents,
+  });
 
   return {
     status: "open",
     today,
     categories,
-    people: people.map(
-      ({ userId: id, firstName, color, isMe }): CoupleControlPerson => ({ userId: id, firstName, color, isMe }),
-    ) as [CoupleControlPerson, CoupleControlPerson],
+    people: people.map(({ userId: id, firstName, color, isMe }): CoupleControlPerson => {
+      const share = id === firstId ? limits.first : limits.second;
+      return { userId: id, firstName, color, isMe, percent: share.percent, limitCents: share.limitCents };
+    }) as [CoupleControlPerson, CoupleControlPerson],
     expenses: rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -89,7 +106,7 @@ export async function getCoupleControlData(
       source: "couple" as const,
       paidByUserId: row.userId,
     })),
-    presentLimitCents: partLimitCents.essentials + partLimitCents.free,
+    presentLimitCents,
     partLimitCents,
     partPercentages: getCouplePartPercentages(partLimitCents),
   };

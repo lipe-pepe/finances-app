@@ -40,8 +40,8 @@ const read = (path: string) => readFileSync(resolve(ROOT, path), "utf8");
 const ANA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const BRUNO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const PEOPLE: CoupleControlPerson[] = [
-  { userId: ANA, firstName: "Ana", color: "pink", isMe: true },
-  { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false },
+  { userId: ANA, firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: 600000 },
+  { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400000 },
 ];
 const CATEGORIES = [{ id: "c1", name: "Alimentação" }];
 const BY_BRUNO: CoupleControlExpense = {

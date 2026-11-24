@@ -326,6 +326,11 @@ export const ptBR = {
   coupleControl: {
     title: "Controle do casal",
     payerLabel: "Quem pagou",
+    chartView: {
+      label: "Ver gráfico por",
+      people: "Quem gastou",
+      type: "Tipo de gasto",
+    },
     allPayers: "Todos",
     paidBy: "Pago por {name}",
   },

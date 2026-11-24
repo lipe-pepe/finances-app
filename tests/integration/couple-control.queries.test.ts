@@ -7,6 +7,7 @@ import {
   createCoupleGoalRow,
   createCouplePlanningRow,
   createCoupleWithInvite,
+  createIncomeRow,
   createProfileRow,
   createTestUsers,
   freezeTestClock,
@@ -15,6 +16,7 @@ import {
   type TestUsers,
 } from "../setup/db";
 import { getCoupleControlData } from "@/features/couple-control/queries";
+import { getCoupleHomeMonthData } from "@/features/couple-home/queries";
 
 // Consultas do Controle do casal (feature 016). A usuária A convidou e o B aceitou.
 // Estes testes precisam de banco de teste e não rodam sem Supabase local.
@@ -104,6 +106,25 @@ describe("getCoupleControlData", () => {
       await createActualExpenseRow(users.userA, { name: "Individual", amountCents: 7777, categoryId, spentOn: "2026-11-05" });
       const data = await getCoupleControlData(users.userA, TODAY);
       expect(data && data.status === "open" ? data.expenses.map((item) => item.name) : null).toEqual(["Do casal"]);
+    });
+
+    it("cada pessoa tem percent e limitCents iguais aos da Home do casal, e os limites somam o do casal (feature 017)", async () => {
+      await createIncomeRow(users.userA, { name: "Salário", amountCents: 900_000 });
+      await createIncomeRow(users.userB, { name: "Freela", amountCents: 600_000 });
+      const control = await getCoupleControlData(users.userA, TODAY);
+      const home = await getCoupleHomeMonthData(users.userA, TEST_MONTH, TODAY);
+      if (control?.status !== "open" || !home) throw new Error("dados esperados");
+      expect(control.people.map((person) => [person.userId, person.percent, person.limitCents])).toEqual(
+        home.people.map((person) => [person.userId, person.percent, person.limitCents]),
+      );
+      expect(control.people.map((person) => person.percent)).toEqual([60, 40]);
+      expect(control.people[0].limitCents + control.people[1].limitCents).toBe(control.presentLimitCents);
+    });
+
+    it("sem renda nos dois, a divisão é 50/50", async () => {
+      const control = await getCoupleControlData(users.userA, TODAY);
+      if (control?.status !== "open") throw new Error("dados esperados");
+      expect(control.people.map((person) => person.percent)).toEqual([50, 50]);
     });
   });
 });

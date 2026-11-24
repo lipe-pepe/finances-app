@@ -1,4 +1,5 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,6 +15,24 @@ vi.mock("@/features/couple-home/actions", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
+// O jsdom não mede layout, então o Recharts não desenha os traços; os componentes de série
+// viram marcadores simples para conferir o que é desenhado
+vi.mock("recharts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("recharts")>();
+  return {
+    ...actual,
+    ComposedChart: ({ children }: { children: ReactNode }) => <div data-testid="chart">{children}</div>,
+    Area: (props: { dataKey?: string }) => <div data-testid="area" data-key={props.dataKey} />,
+    Line: (props: { dataKey?: string }) => <div data-testid="line" data-key={props.dataKey} />,
+    ReferenceLine: (props: { y?: number }) => <div data-testid="limit" data-y={props.y} />,
+    ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+    CartesianGrid: () => null,
+    XAxis: () => null,
+    YAxis: () => null,
+    Tooltip: () => null,
+  };
+});
+
 import { CoupleControlDashboard } from "@/features/couple-control/components/couple-control-dashboard";
 import type { CoupleControlExpense, CoupleControlPerson } from "@/lib/couple-control";
 
@@ -28,8 +47,8 @@ const CATEGORIES = [
   { id: HOUSING, name: "Moradia" },
 ];
 const PEOPLE: CoupleControlPerson[] = [
-  { userId: ANA, firstName: "Ana", color: "pink", isMe: true },
-  { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false },
+  { userId: ANA, firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: 600000 },
+  { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400000 },
 ];
 // Limites do casal: essenciais 6.000 e livres 4.000 (soma 10.000)
 const PART_LIMITS = { essentials: 600000, free: 400000 };
@@ -45,7 +64,7 @@ function summaryValue(label: string) {
   return screen.getByText(label, { selector: "dt" }).nextSibling?.textContent;
 }
 
-function renderDashboard(expenses = EXPENSES) {
+function renderDashboard(expenses = EXPENSES, initialView: "people" | "type" = "people") {
   return render(
     <CoupleControlDashboard
       today="2026-11-09"
@@ -55,6 +74,7 @@ function renderDashboard(expenses = EXPENSES) {
       partPercentages={PERCENTAGES}
       presentLimitCents={1000000}
       partLimitCents={PART_LIMITS}
+      initialView={initialView}
     />,
   );
 }
@@ -124,5 +144,56 @@ describe("CoupleControlDashboard", () => {
     sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.payer": "invalido" }));
     renderDashboard();
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Todos", pressed: true }).length).toBeGreaterThan(0));
+  });
+
+  describe("visão do gráfico (feature 017, FR-006 a FR-010)", () => {
+    const legends = () => screen.getAllByTestId(/^chart-legend-/).map((item) => item.dataset.testid);
+
+    it("abre em Quem gastou: as duas pessoas e Juntos", () => {
+      renderDashboard();
+      expect(legends()).toEqual([`chart-legend-${ANA}`, `chart-legend-${BRUNO}`, "chart-legend-together"]);
+      expect(screen.getByRole("button", { name: "Quem gastou" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("trocar para Tipo de gasto mostra Essenciais, Livre e Tudo e guarda ?chart=type", async () => {
+      const replaceState = vi.spyOn(window.history, "replaceState");
+      renderDashboard();
+      await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
+      expect(legends()).toEqual(["chart-legend-essentials", "chart-legend-free", "chart-legend-total"]);
+      expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Limite R$ 10.000,00");
+      expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple?chart=type");
+      await userEvent.click(screen.getByRole("button", { name: "Quem gastou" }));
+      expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple");
+      replaceState.mockRestore();
+    });
+
+    it("initialView=type abre em Tipo de gasto", () => {
+      renderDashboard(EXPENSES, "type");
+      expect(legends()).toContain("chart-legend-total");
+      expect(screen.getByRole("button", { name: "Tipo de gasto" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("uma parte ativa em Tipo de gasto tira o Tudo", async () => {
+      renderDashboard(EXPENSES, "type");
+      await userEvent.click(screen.getByRole("button", { name: /^Livre,/ }));
+      expect(legends()).toEqual(["chart-legend-free"]);
+    });
+
+    it("quem pagou numa pessoa, em Quem gastou, deixa só a linha dela", async () => {
+      renderDashboard();
+      await userEvent.click(payer("Bruno"));
+      expect(legends()).toEqual([`chart-legend-${BRUNO}`]);
+    });
+
+    it("categoria e parte filtram os gastos das duas visões", async () => {
+      renderDashboard();
+      await userEvent.click(screen.getByRole("combobox", { name: "Categoria" }));
+      await userEvent.click(await screen.findByRole("option", { name: "Moradia" }));
+      expect(screen.getByText("Aluguel")).toBeInTheDocument();
+      expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
+      expect(legends()).toHaveLength(3);
+      await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
+      expect(legends()).toEqual(["chart-legend-essentials", "chart-legend-free", "chart-legend-total"]);
+    });
   });
 });

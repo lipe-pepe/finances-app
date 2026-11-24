@@ -12,15 +12,24 @@ import { getI18n } from "@/i18n/dictionaries";
 import { COUPLE_PLANNING_PATH, HOME_INDIVIDUAL_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { getToday } from "@/lib/calendar";
+import { COUPLE_CHART_VIEW_PARAM, parseCoupleChartView } from "@/lib/couple-chart-view";
 import { toPlanningMonth } from "@/lib/planning-month";
 
 // Controle do casal (feature 016, FR-005 e FR-006): gastos do casal no mês, com quem pagou cada um.
 // Sem casal volta à Home (aba Individual); com o planejamento do casal ainda não confirmado, mostra
 // o convite a planejar em vez de redirecionar.
-export default async function CoupleControlPage() {
+type CoupleControlPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function CoupleControlPage({ searchParams }: CoupleControlPageProps) {
   const userId = await requireUserId();
   const today = getToday(new Date());
-  const [data, { t, localizePath }] = await Promise.all([getCoupleControlData(userId, today), getI18n()]);
+  const [data, params, { t, localizePath }] = await Promise.all([
+    getCoupleControlData(userId, today),
+    searchParams,
+    getI18n(),
+  ]);
   if (!data) redirect(`${localizePath(HOME_PATH)}${HOME_INDIVIDUAL_SEARCH}`);
 
   const title = (
@@ -56,6 +65,7 @@ export default async function CoupleControlPage() {
               partPercentages={data.partPercentages}
               presentLimitCents={data.presentLimitCents}
               partLimitCents={data.partLimitCents}
+              initialView={parseCoupleChartView(params[COUPLE_CHART_VIEW_PARAM])}
             />
           </div>
           <aside

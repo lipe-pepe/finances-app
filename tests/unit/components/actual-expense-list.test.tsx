@@ -125,8 +125,8 @@ describe("ActualExpenseList", () => {
     const ANA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
     const BRUNO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     const PEOPLE: CoupleControlPerson[] = [
-      { userId: ANA, firstName: "Ana", color: "pink", isMe: true },
-      { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false },
+      { userId: ANA, firstName: "Ana", color: "pink", isMe: true, percent: 60, limitCents: 600000 },
+      { userId: BRUNO, firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400000 },
     ];
     const BY_ANA: CoupleControlExpense = { ...ITEMS[0], id: "c1", name: "Mercado da Ana", source: "couple", paidByUserId: ANA };
     const BY_BRUNO: CoupleControlExpense = { ...ITEMS[0], id: "c2", name: "Cinema do Bruno", source: "couple", paidByUserId: BRUNO };

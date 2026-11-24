@@ -11,6 +11,10 @@ export type CoupleControlPerson = {
   firstName: string;
   color: UserColor;
   isMe: boolean;
+  /** Mesma porcentagem da aba Casal da Home (feature 017); as duas somam 100 */
+  percent: number;
+  /** Limite da pessoa sobre o Momento Presente; os dois somam `presentLimitCents` (feature 017) */
+  limitCents: number;
 };
 
 /** Gasto do casal com quem pagou (= quem registrou, nunca muda, FR-013). */
