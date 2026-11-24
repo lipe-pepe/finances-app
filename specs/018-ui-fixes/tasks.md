@@ -157,10 +157,10 @@ escolher outra e salvar; no convite, o select com placeholder (quickstart, passo
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T021 Teste rastreável à spec em `tests/unit/specs/018-ui-fixes.spec.test.tsx`, com um cenário de cada história: Controle do casal sem quem pagou e com as duas visões mudando barra e lista (US1), `runAction` sem mensagem no redirecionamento (US2), olho mostrando e escondendo a senha (US3), `ColorSelect` com a cor do parceiro desabilitada (US4)
-- [ ] T022 [P] Procurar o que sobrou: `grep -rn "PayerFilter\|ColorPicker\|payerLabel\|allPayers\|coupleControl.payer\"" src tests` (remover só o que ficou sem uso) e conferir que pt-BR e en-US têm as mesmas chaves
+- [X] T021 Teste rastreável à spec em `tests/unit/specs/018-ui-fixes.spec.test.tsx`, com um cenário de cada história: Controle do casal sem quem pagou e com as duas visões mudando barra e lista (US1), `runAction` sem mensagem no redirecionamento (US2), olho mostrando e escondendo a senha (US3), `ColorSelect` com a cor do parceiro desabilitada (US4)
+- [X] T022 [P] Procurar o que sobrou: `grep -rn "PayerFilter\|ColorPicker\|payerLabel\|allPayers\|coupleControl.payer\"" src tests` (remover só o que ficou sem uso) e conferir que pt-BR e en-US têm as mesmas chaves
 - [ ] T023 Rodar `npx vitest run tests/unit`, `npx tsc --noEmit` e `npm run lint`; seguir o roteiro manual de `specs/018-ui-fixes/quickstart.md` em 360 px e desktop, nos dois temas
-- [ ] T024 [P] Marcar as tarefas concluídas neste arquivo
+- [X] T024 [P] Marcar as tarefas concluídas neste arquivo
 
 ---
 
