@@ -19,6 +19,15 @@ ficam dentro de um select, e não espalhadas como um grupo de rádios."
 gráfico por pessoa da aba Casal da Home), `specs/013-user-colors` (cores das pessoas e cor do parceiro
 indisponível), `specs/001-financial-planning` (login).
 
+## Clarifications
+
+### Session 2026-11-23
+
+- Q: Na visão "Quem gastou", tocar numa pessoa na barra também filtra a lista de gastos? → A: Sim:
+  a pessoa escolhida filtra o resumo, o gráfico e a lista (só os gastos que ela pagou).
+- Q: O select de cor substitui a grade também na confirmação do convite de parceiro? → A: Sim, nas
+  duas telas (perfil e confirmação do convite).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver o Controle do casal por pessoa ou por tipo de gasto (Priority: P1)
@@ -129,7 +138,8 @@ conferir que o formulário não foi enviado e que a senha digitada continua igua
 Na página de perfil, ao editar, a cor da pessoa é escolhida num select (lista suspensa), e não numa
 grade de 11 opções. O campo fechado mostra a amostra e o nome da cor escolhida; aberto, lista as 11
 cores na ordem do espectro, cada uma com amostra e nome. A cor do parceiro aparece na lista
-desabilitada, com o texto "Cor de {nome}".
+desabilitada, com o texto "Cor de {nome}". A confirmação do convite de parceiro, que tem a mesma
+escolha de cor, passa a usar o mesmo select.
 
 **Why this priority**: deixa o formulário de perfil mais curto e organizado, sem mudar o que a pessoa
 consegue fazer.
@@ -221,8 +231,9 @@ conferir que a cor do parceiro não pode ser escolhida.
   MUST NOT poder ser escolhida.
 - **FR-018**: O select MUST ter rótulo visível, funcionar só com o teclado e mostrar o erro de
   validação da cor junto dele; salvar a cor MUST continuar como hoje.
-- **FR-019**: O mesmo select MUST ser usado onde a escolha de cor aparece hoje com a mesma grade (a
-  confirmação do convite de parceiro), para a escolha de cor ser igual nas duas telas.
+- **FR-019**: O mesmo select MUST substituir a grade também na confirmação do convite de parceiro,
+  onde a cor de quem convidou aparece desabilitada com o texto "Cor de {nome}", para a escolha de cor
+  ser igual nas duas telas.
 
 **Geral**
 
@@ -254,13 +265,9 @@ preferência do perfil (spec 013).
 
 - O seletor de visão continua com os nomes "Quem gastou" e "Tipo de gasto" (spec 017) e a mesma
   aparência de botões alternáveis do antigo filtro de quem pagou.
-- Em "Quem gastou", escolher uma pessoa na barra também filtra a lista, porque é o que o filtro de
-  quem pagou fazia e o usuário disse que a troca muda "outros dados da página".
 - A visão escolhida vai no endereço; a pessoa ou a parte escolhida não vai (continua como hoje: só
   passa para a troca de idioma).
 - A mensagem de erro falsa vem do redirecionamento depois do login certo ser tratado como falha de
   conexão; a correção não muda o fluxo de login nem a regra de não revelar se o email existe.
 - O botão do olho existe só no login; não há outros campos de senha no produto.
-- A troca da grade de cores pelo select vale também na confirmação do convite (FR-019), que usa o
-  mesmo seletor de cor; se o usuário preferir só no perfil, isso muda na clarificação.
 - Nenhuma mudança de dados, de permissões ou de banco.

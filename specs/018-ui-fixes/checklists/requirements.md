@@ -33,5 +33,5 @@
 
 - A causa provável do bug do login (redirecionamento tratado como falha de conexão) está só nas
   Assumptions, como contexto; os requisitos descrevem o comportamento, não a correção.
-- Decisões tomadas por padrão, boas candidatas a `/speckit-clarify`: escolher uma pessoa na barra
-  também filtra a lista (FR-005); o select de cor vale também na confirmação do convite (FR-019).
+- As duas decisões tomadas por padrão (FR-005 e FR-019) foram confirmadas no `/speckit-clarify` de
+  2026-11-23.
