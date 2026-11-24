@@ -36,45 +36,29 @@ const ITEMS = [
 
 describe("ActualExpenseList", () => {
   it("mostra o estado vazio", () => {
-    render(<ActualExpenseList actualExpenses={[]} categories={CATEGORIES} showCategory />);
+    render(<ActualExpenseList actualExpenses={[]} categories={CATEGORIES} />);
     expect(screen.getByText("Nenhum gasto registrado")).toBeInTheDocument();
   });
 
   it("mostra nome, valor, data e as ações de cada gasto", () => {
-    render(<ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} showCategory />);
+    render(<ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} />);
     expect(screen.getByText("Mercado")).toBeInTheDocument();
     expect(screen.getByText("R$ 230,50")).toBeInTheDocument();
     expect(screen.getByText("05/11/2026")).toBeInTheDocument();
-    expect(screen.getByText("Alimentação")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Editar Mercado" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Apagar Mercado" })).toBeInTheDocument();
   });
 
-  it("omite a categoria quando uma categoria já está selecionada", () => {
-    render(
-      <ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} showCategory={false} />,
-    );
+  it("o nome da categoria não aparece como texto na linha; o ícone tem o nome acessível (feature 017, FR-015)", () => {
+    const { container } = render(<ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} />);
     expect(screen.queryByText("Alimentação")).not.toBeInTheDocument();
-  });
-
-  it("mostra o ícone da categoria em cada gasto, com ou sem o nome da categoria", () => {
-    const { container, rerender } = render(
-      <ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} showCategory />,
-    );
-    expect(container.querySelector(".bg-category-food-soft")).not.toBeNull();
-    rerender(
-      <ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} showCategory={false} />,
-    );
+    expect(screen.getByRole("button", { name: "Alimentação" })).toBeInTheDocument();
     expect(container.querySelector(".bg-category-food-soft")).not.toBeNull();
   });
 
-  it("mostra a parte de cada gasto, mesmo sem a categoria (feature 006, FR-016)", () => {
+  it("mostra a parte de cada gasto (feature 006, FR-016)", () => {
     const items = [{ ...ITEMS[0], part: "free" as const }];
-    const { rerender } = render(
-      <ActualExpenseList actualExpenses={items} categories={CATEGORIES} showCategory />,
-    );
-    expect(screen.getByText("Livre")).toBeInTheDocument();
-    rerender(<ActualExpenseList actualExpenses={items} categories={CATEGORIES} showCategory={false} />);
+    render(<ActualExpenseList actualExpenses={items} categories={CATEGORIES} />);
     expect(screen.getByText("Livre")).toBeInTheDocument();
   });
 
@@ -86,27 +70,21 @@ describe("ActualExpenseList", () => {
       source: "couple" as const,
     };
 
-    it("mostra o coração e o rótulo junto da categoria, sem editar nem apagar", () => {
+    it("mostra o coração e o rótulo, sem editar nem apagar", () => {
       const { container } = render(
-        <ActualExpenseList actualExpenses={[COUPLE_ITEM]} categories={CATEGORIES} showCategory />,
+        <ActualExpenseList actualExpenses={[COUPLE_ITEM]} categories={CATEGORIES} />,
       );
       expect(screen.getByText("Jantar do casal")).toBeInTheDocument();
       const label = screen.getByText("Gasto do casal");
       expect(label).toHaveClass("text-brand-ink");
       expect(label.querySelector("svg.lucide-heart")).toHaveAttribute("aria-hidden", "true");
-      expect(screen.getByText("Alimentação")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Apagar/ })).not.toBeInTheDocument();
       expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}|text-pink|bg-pink/i);
     });
 
-    it("o rótulo aparece também sem o nome da categoria", () => {
-      render(<ActualExpenseList actualExpenses={[COUPLE_ITEM]} categories={CATEGORIES} showCategory={false} />);
-      expect(screen.getByText("Gasto do casal")).toBeInTheDocument();
-    });
-
     it("um gasto individual continua igual, sem coração", () => {
-      render(<ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} showCategory />);
+      render(<ActualExpenseList actualExpenses={ITEMS} categories={CATEGORIES} />);
       expect(screen.queryByText("Gasto do casal")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Editar Mercado" })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Apagar Mercado" })).toBeInTheDocument();
@@ -114,7 +92,7 @@ describe("ActualExpenseList", () => {
 
     it("misturados, só os individuais têm ações", () => {
       render(
-        <ActualExpenseList actualExpenses={[COUPLE_ITEM, ...ITEMS]} categories={CATEGORIES} showCategory />,
+        <ActualExpenseList actualExpenses={[COUPLE_ITEM, ...ITEMS]} categories={CATEGORIES} />,
       );
       expect(screen.getAllByRole("button", { name: /Editar/ })).toHaveLength(1);
       expect(screen.getAllByRole("button", { name: /Apagar/ })).toHaveLength(1);
@@ -136,7 +114,7 @@ describe("ActualExpenseList", () => {
         <ActualExpenseList
           actualExpenses={[BY_ANA, BY_BRUNO]}
           categories={CATEGORIES}
-          showCategory
+         
           couple={{ people: PEOPLE }}
         />,
       );
@@ -160,7 +138,7 @@ describe("ActualExpenseList", () => {
           <ActualExpenseList
             actualExpenses={[BY_ANA, BY_BRUNO]}
             categories={CATEGORIES}
-            showCategory
+           
             couple={{ people: PEOPLE }}
           />,
         );
@@ -193,7 +171,7 @@ describe("ActualExpenseList", () => {
     });
 
     it("sem o prop couple, o comportamento do Controle individual não muda (FR-015)", () => {
-      render(<ActualExpenseList actualExpenses={[{ ...BY_ANA }]} categories={CATEGORIES} showCategory />);
+      render(<ActualExpenseList actualExpenses={[{ ...BY_ANA }]} categories={CATEGORIES} />);
       expect(screen.getByText("Gasto do casal")).toBeInTheDocument();
       expect(screen.queryByText(/Pago por/)).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();

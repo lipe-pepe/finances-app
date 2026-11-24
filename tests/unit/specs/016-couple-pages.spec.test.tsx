@@ -96,7 +96,7 @@ describe("Spec 016 — Controle do casal: limites, quem pagou e filtro (US2)", (
 
   it("FR-010: cada gasto mostra quem pagou com o primeiro nome e a cor, nunca só a cor", () => {
     render(
-      <ActualExpenseList actualExpenses={[BY_BRUNO]} categories={CATEGORIES} showCategory couple={{ people: PEOPLE }} />,
+      <ActualExpenseList actualExpenses={[BY_BRUNO]} categories={CATEGORIES} couple={{ people: PEOPLE }} />,
     );
     const label = screen.getByText("Pago por Bruno");
     expect(label.parentElement?.querySelector("[aria-hidden='true']")).toHaveClass(USER_COLOR_BG_CLASSES.green);
@@ -140,7 +140,7 @@ describe("Spec 016 — editar e apagar gastos do casal (US3)", () => {
   });
 
   it("FR-015: no Controle individual, o gasto do casal segue com o coração e sem edição", () => {
-    render(<ActualExpenseList actualExpenses={[BY_BRUNO]} categories={CATEGORIES} showCategory />);
+    render(<ActualExpenseList actualExpenses={[BY_BRUNO]} categories={CATEGORIES} />);
     expect(screen.getByText("Gasto do casal")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Editar|Apagar/ })).not.toBeInTheDocument();
   });

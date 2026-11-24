@@ -166,7 +166,6 @@ export function CoupleControlDashboard({
         <ActualExpenseList
           actualExpenses={items}
           categories={categories}
-          showCategory={selection === ALL_CATEGORIES}
           couple={{ people }}
         />
       </section>

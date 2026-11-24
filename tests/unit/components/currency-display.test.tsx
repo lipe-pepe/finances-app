@@ -62,7 +62,7 @@ describe("valores na moeda configurada (US3)", () => {
   it("lista de gastos realizados com data e valor no idioma e na moeda", () => {
     renderWithI18n(
       <ActualExpenseList
-        showCategory
+       
         categories={[{ id: "c1", name: "Alimentação" }]}
         actualExpenses={[
           {
@@ -81,7 +81,7 @@ describe("valores na moeda configurada (US3)", () => {
     );
     expect(screen.getByText("R$1,234.56")).toBeInTheDocument();
     expect(screen.getByText("11/09/2026")).toBeInTheDocument();
-    expect(screen.getByText("Food")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Food" })).toBeInTheDocument();
   });
 
   it("legenda do gráfico com o limite na moeda", () => {

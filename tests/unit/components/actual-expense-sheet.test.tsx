@@ -44,7 +44,7 @@ const ITEM = {
 function renderSheet() {
   return render(
     <ActualExpenseSheetProvider categories={CATEGORIES}>
-      <ActualExpenseList actualExpenses={[ITEM]} categories={CATEGORIES} showCategory />
+      <ActualExpenseList actualExpenses={[ITEM]} categories={CATEGORIES} />
       <RegisterExpenseButton />
     </ActualExpenseSheetProvider>,
   );
@@ -202,7 +202,7 @@ describe("ActualExpenseSheet (celular)", () => {
     act(() => {
       view.rerender(
         <ActualExpenseSheetProvider categories={CATEGORIES}>
-          <ActualExpenseList actualExpenses={[ITEM]} categories={CATEGORIES} showCategory />
+          <ActualExpenseList actualExpenses={[ITEM]} categories={CATEGORIES} />
           <RegisterExpenseButton />
         </ActualExpenseSheetProvider>,
       );

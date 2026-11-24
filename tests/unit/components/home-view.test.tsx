@@ -90,6 +90,12 @@ describe("HomeView — mês atual (US1, US2)", () => {
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
   });
 
+  it("o gráfico da Home não tem a linha Tudo (feature 017, US3)", () => {
+    renderHome();
+    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(2);
+    expect(screen.queryByTestId("chart-legend-total")).not.toBeInTheDocument();
+  });
+
   it("ativar uma parte filtra o painel", async () => {
     renderHome();
     const group = screen.getByRole("group", { name: "Partes do Momento Presente" });

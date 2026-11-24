@@ -99,6 +99,7 @@ export function ControlDashboard({
           partLimitCents={partLimitCents}
           activePart={activePart}
           onTogglePart={toggle}
+          showTotal
         />
       </section>
       <section aria-labelledby={listHeadingId} className="flex flex-col gap-2 border-t pt-7">
@@ -108,7 +109,6 @@ export function ControlDashboard({
         <ActualExpenseList
           actualExpenses={items}
           categories={categories}
-          showCategory={selection === ALL_CATEGORIES}
         />
       </section>
     </div>

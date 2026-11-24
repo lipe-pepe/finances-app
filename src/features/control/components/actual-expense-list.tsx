@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { CategoryIcon } from "@/components/category-icon";
+import { CategoryIconTooltip } from "@/components/category-icon-tooltip";
 import { deleteActualExpense } from "@/features/control/actions";
 import { deleteCoupleActualExpense } from "@/features/couple-home/actions";
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
@@ -9,15 +9,12 @@ import { DeleteConfirmDialog } from "@/features/planning/components/delete-confi
 import { PartBadge } from "@/features/planning/components/part-badge";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
-import { categoryDisplayName } from "@/lib/category-style";
 import type { CoupleControlPerson } from "@/lib/couple-control";
 import { USER_COLOR_BG_CLASSES } from "@/lib/user-color";
 
 type ActualExpenseListProps = {
   actualExpenses: ActualExpenseItem[];
   categories: CategoryOption[];
-  /** Mostra a categoria de cada gasto (seleção "Todos" do dashboard) */
-  showCategory: boolean;
   /**
    * Modo casal (feature 016): cada gasto vem com `paidByUserId` e mostra "Pago por {nome}" com a
    * cor da pessoa, no lugar do coração. Sem este prop, a lista é a do Controle individual.
@@ -35,7 +32,6 @@ type ActualExpenseListProps = {
 export function ActualExpenseList({
   actualExpenses,
   categories,
-  showCategory,
   couple,
 }: ActualExpenseListProps) {
   const { t, formatMoney, formatDate } = useI18n();
@@ -60,18 +56,12 @@ export function ActualExpenseList({
             key={item.id}
             className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3"
           >
-            <CategoryIcon categoryName={item.categoryName} />
+            <CategoryIconTooltip categoryName={item.categoryName} />
             <div className="flex min-w-0 flex-1 basis-40 flex-col">
               <span className="truncate font-semibold">{item.name}</span>
               <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
                 <time dateTime={item.spentOn}>{formatDate(item.spentOn)}</time>
-                {showCategory && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{categoryDisplayName(t, item.categoryName)}</span>
-                  </>
-                )}
-                {/* A parte aparece sempre, mesmo com uma categoria selecionada (FR-016) */}
+                {/* O nome da categoria fica só no tooltip do ícone (feature 017, FR-015) */}
                 <span aria-hidden="true">·</span>
                 <PartBadge part={item.part} />
                 {payer && (

@@ -134,8 +134,8 @@ description: "Task list for feature 017-ui-adjustments"
 
 **Independent Test**: `/control` sem parte ativa mostra "Tudo"; ao ativar uma parte, "Tudo" some; a Home individual continua sem "Tudo".
 
-- [ ] T031 [P] [US3] Atualizar `tests/unit/components/control-dashboard.test.tsx` (o gráfico tem "Tudo" sem parte ativa e não tem com parte ativa) e `tests/unit/components/home-view.test.tsx` (sem "Tudo")
-- [ ] T032 [US3] Em `src/features/control/components/control-dashboard.tsx`, passar `showTotal` ao `MonthOverview`
+- [X] T031 [P] [US3] Atualizar `tests/unit/components/control-dashboard.test.tsx` (o gráfico tem "Tudo" sem parte ativa e não tem com parte ativa) e `tests/unit/components/home-view.test.tsx` (sem "Tudo")
+- [X] T032 [US3] Em `src/features/control/components/control-dashboard.tsx`, passar `showTotal` ao `MonthOverview`
 
 **Checkpoint**: US3 testável (quickstart, passo 3).
 
@@ -161,10 +161,10 @@ description: "Task list for feature 017-ui-adjustments"
 
 **Independent Test**: nenhuma linha da lista mostra a categoria em texto; hover, Tab ou toque no ícone mostram o nome.
 
-- [ ] T036 [P] [US5] Teste de `CategoryIconTooltip` em `tests/unit/components/category-icon-tooltip.test.tsx`: botão com `aria-label` = nome exibido (inclui o texto de categoria ausente de `categoryDisplayName`); o tooltip abre com foco, com hover e com clique, e fecha com um segundo clique
-- [ ] T037 [P] [US5] Atualizar `tests/unit/components/actual-expense-list.test.tsx`: o nome da categoria não aparece como texto na linha, e o ícone tem o nome acessível; data, parte, quem pagou e "Gasto do casal" continuam
-- [ ] T038 [US5] Criar `src/components/category-icon-tooltip.tsx` (`"use client"` justificado: Tooltip controlado com estado para abrir ao toque): `button type="button"` `size-11` com `CategoryIcon` dentro, `TooltipProvider`/`Tooltip open={open} onOpenChange={setOpen}`, `onClick` alternando `open`
-- [ ] T039 [US5] Em `src/features/control/components/actual-expense-list.tsx`, trocar `CategoryIcon` por `CategoryIconTooltip`, remover o bloco `showCategory` (texto da categoria) e a prop `showCategory`; remover a prop de `src/features/control/components/control-dashboard.tsx` e de `src/features/couple-control/components/couple-control-dashboard.tsx`
+- [X] T036 [P] [US5] Teste de `CategoryIconTooltip` em `tests/unit/components/category-icon-tooltip.test.tsx`: botão com `aria-label` = nome exibido (inclui o texto de categoria ausente de `categoryDisplayName`); o tooltip abre com foco, com hover e com clique, e fecha com um segundo clique
+- [X] T037 [P] [US5] Atualizar `tests/unit/components/actual-expense-list.test.tsx`: o nome da categoria não aparece como texto na linha, e o ícone tem o nome acessível; data, parte, quem pagou e "Gasto do casal" continuam
+- [X] T038 [US5] Criar `src/components/category-icon-tooltip.tsx` (`"use client"` justificado: Tooltip controlado com estado para abrir ao toque): `button type="button"` `size-11` com `CategoryIcon` dentro, `TooltipProvider`/`Tooltip open={open} onOpenChange={setOpen}`, `onClick` alternando `open`
+- [X] T039 [US5] Em `src/features/control/components/actual-expense-list.tsx`, trocar `CategoryIcon` por `CategoryIconTooltip`, remover o bloco `showCategory` (texto da categoria) e a prop `showCategory`; remover a prop de `src/features/control/components/control-dashboard.tsx` e de `src/features/couple-control/components/couple-control-dashboard.tsx`
 
 **Checkpoint**: US5 testável (quickstart, passo 4).
 

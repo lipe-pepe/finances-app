@@ -64,7 +64,8 @@ describe("ControlDashboard", () => {
     expect(summaryValue("Limite")).toBe("R$ 7.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 1.350,00");
     expect(summaryValue("Disponível")).toBe("R$ 5.650,00");
-    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(2);
+    expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(3);
+    expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Tudo");
     const list = screen.getByRole("region", { name: "Gastos do mês" });
     expect(within(list).getByText("Mercado")).toBeInTheDocument();
     expect(within(list).getByText("Livro")).toBeInTheDocument();
@@ -79,6 +80,7 @@ describe("ControlDashboard", () => {
     expect(summaryValue("Disponível")).toBe("R$ 450,00");
     expect(screen.getAllByTestId(/^chart-legend-/)).toHaveLength(1);
     expect(screen.getByTestId("chart-legend-free")).toBeInTheDocument();
+    expect(screen.queryByTestId("chart-legend-total")).not.toBeInTheDocument();
     expect(screen.getByText("Cinema")).toBeInTheDocument();
     expect(screen.queryByText("Mercado")).not.toBeInTheDocument();
 
