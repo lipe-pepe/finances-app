@@ -31,6 +31,4 @@
 
 ## Notes
 
-- Tradução en-US da descrição assumida ("Couple financial planning"); ajustar no `/speckit-clarify`
-  se preferir outra.
 - Validação passou na primeira iteração.

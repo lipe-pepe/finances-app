@@ -9,6 +9,15 @@
 **Input**: User description: "O metadados do app deve ter título \"Duplan\" (app name). Se tiver mais
 metadados tipo descrição, pode ser \"Planejamento financeiro em casal\""
 
+## Clarifications
+
+### Session 2026-11-23
+
+- Q: Qual deve ser a descrição do app em inglês (en-US)? → A: "Couple financial planning"
+- Q: Além do título e da descrição, o app deve declarar o nome e a descrição da prévia de link e o
+  nome do app para quem o salva na tela inicial? → A: Sim, só os textos ("Duplan" + descrição do
+  idioma), sem imagem de prévia
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver o nome Duplan na aba do navegador (Priority: P1)
@@ -51,6 +60,9 @@ importa menos que o título, mas hoje descreve o produto de forma errada (só pe
    "Planejamento financeiro em casal".
 2. **Given** qualquer página em en-US, **When** a descrição da página é lida, **Then** ela é
    "Couple financial planning".
+3. **Given** o endereço do app compartilhado num aplicativo de mensagens ou rede social, **When** a
+   prévia do link é montada, **Then** ela traz o título "Duplan" e a descrição do idioma da página,
+   sem imagem.
 
 ---
 
@@ -72,7 +84,10 @@ importa menos que o título, mas hoje descreve o produto de forma errada (só pe
   (ex.: "Perfil · Duplan" / "Profile · Duplan").
 - **FR-004**: A descrição do app MUST ser "Planejamento financeiro em casal" em pt-BR e "Couple
   financial planning" em en-US.
-- **FR-005**: O texto "finances" MUST NOT aparecer mais como nome do app em nenhuma tela, título ou
+- **FR-005**: O app MUST declarar, com os mesmos textos de FR-002 e FR-004, o nome do app (usado ao
+  salvar na tela inicial), o nome do site e o título e a descrição da prévia de link; a descrição da
+  prévia segue o idioma da página. Nenhuma imagem de prévia é declarada.
+- **FR-006**: O texto "finances" MUST NOT aparecer mais como nome do app em nenhuma tela, título ou
   nome acessível.
 
 ## Success Criteria *(mandatory)*
@@ -82,13 +97,13 @@ importa menos que o título, mas hoje descreve o produto de forma errada (só pe
 - **SC-001**: 100% das páginas mostram "Duplan" no título da aba, nos dois idiomas.
 - **SC-002**: 0 ocorrências de "finances" como nome do app em telas, títulos e nomes acessíveis.
 - **SC-003**: A descrição da página é a do idioma ativo em 100% das páginas.
-- **SC-004**: O nome anunciado pelo leitor de tela para o logo é igual ao nome visível no logo.
+- **SC-004**: A prévia de um link do app mostra "Duplan" e a descrição do idioma em 100% das
+  páginas.
+- **SC-005**: O nome anunciado pelo leitor de tela para o logo é igual ao nome visível no logo.
 
 ## Assumptions
 
-- A tradução em inglês da descrição é "Couple financial planning" (o pedido trouxe só o texto em
-  português).
-- Ícone do app (favicon), imagens de prévia de link e manifesto de app instalável ficam fora desta
-  feature: só nome e descrição mudam. O logo (imagem) já mostra "duplan" e não muda.
+- Ícone do app (favicon), imagem de prévia de link e manifesto de app instalável ficam fora desta
+  feature: só textos (nome e descrição) mudam ou são declarados. O logo (imagem) já mostra "duplan" e não muda.
 - Títulos próprios para as demais páginas (além do Perfil, que já tem) ficam fora do escopo.
 - Sem mudança de dados nem de comportamento: só textos.
