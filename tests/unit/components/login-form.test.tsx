@@ -1,10 +1,15 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const signIn = vi.fn();
 vi.mock("@/features/auth/actions", () => ({ signIn: (...args: unknown[]) => signIn(...args) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+// Mantém o redirect() e o unstable_rethrow reais para criar e reconhecer o erro de navegação
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 
 import { LoginForm } from "@/features/auth/components/login-form";
 import { renderWithI18n } from "../../setup/i18n";
@@ -56,6 +61,35 @@ describe("LoginForm", () => {
     await waitFor(() =>
       expect(signIn).toHaveBeenCalledWith({ email: "ana@exemplo.com", password: "segredo", next }),
     );
+  });
+
+  it("login certo: o redirect() rejeita a action, sem mensagem de erro e com o botão em Entrando… (feature 018)", async () => {
+    let redirectError: unknown;
+    try {
+      redirect("/pt-BR");
+    } catch (error) {
+      redirectError = error;
+    }
+    signIn.mockRejectedValue(redirectError);
+    render(<LoginForm />);
+    await userEvent.type(screen.getByLabelText("Email"), "ana@exemplo.com");
+    await userEvent.type(screen.getByLabelText("Senha"), "certa123");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(signIn).toHaveBeenCalled());
+    // Dá tempo de a promise terminar: o botão segue desabilitado e nada de erro aparece
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Entrando…" })).toBeDisabled();
+  });
+
+  it("falha de conexão mostra a mensagem de conexão e libera o botão", async () => {
+    signIn.mockRejectedValue(new Error("rede"));
+    render(<LoginForm />);
+    await userEvent.type(screen.getByLabelText("Email"), "ana@exemplo.com");
+    await userEvent.type(screen.getByLabelText("Senha"), "123");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/conex/i);
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
   });
 
   it("usa botão de largura total com alvo de toque de 44 px", () => {

@@ -1,11 +1,15 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { redirect } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const acceptInvite = vi.fn();
 vi.mock("@/features/couple/actions", () => ({ acceptInvite: (...args: unknown[]) => acceptInvite(...args) }));
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push, refresh: vi.fn() }),
+}));
 
 import { InviteConfirmation } from "@/features/couple/components/invite-confirmation";
 import { renderWithI18n } from "../../setup/i18n";
@@ -68,6 +72,22 @@ describe("InviteConfirmation", () => {
     await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aceitar" })).toBeEnabled();
+  });
+
+  it("aceite que redireciona (erro de navegação do Next) não mostra mensagem de erro (feature 018)", async () => {
+    let redirectError: unknown;
+    try {
+      redirect("/pt-BR/couple");
+    } catch (error) {
+      redirectError = error;
+    }
+    acceptInvite.mockRejectedValue(redirectError);
+    renderConfirmation();
+    await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
+    await waitFor(() => expect(acceptInvite).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aceitando…" })).toBeDisabled();
   });
 
   it("em inglês", () => {

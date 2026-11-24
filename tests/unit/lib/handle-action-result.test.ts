@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 import {
   ALREADY_CONFIRMED_MESSAGE,
@@ -30,6 +31,33 @@ describe("runAction", () => {
     const result = await runAction(
       async () => {
         throw new TypeError("Failed to fetch");
+      },
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: false, messageKey: CONNECTION_ERROR_MESSAGE });
+  });
+
+  it("redirect() da action (erro de navegação do Next) não vira mensagem (feature 018)", async () => {
+    // Cria o erro de redirecionamento real, como o Next faz ao rejeitar a promise da action
+    let redirectError: unknown;
+    try {
+      redirect("/pt-BR");
+    } catch (error) {
+      redirectError = error;
+    }
+    const result = await runAction(
+      async () => {
+        throw redirectError;
+      },
+      { router: createRouter() },
+    );
+    expect(result).toEqual({ ok: true, messageKey: null, navigating: true });
+  });
+
+  it("uma rejeição comum continua virando o aviso de conexão, sem navigating", async () => {
+    const result = await runAction(
+      async () => {
+        throw new Error("rede");
       },
       { router: createRouter() },
     );

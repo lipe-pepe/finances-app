@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { ActionError, ActionResult } from "@/lib/action-result";
 import { LOGIN_PATH } from "@/lib/auth-redirect";
 
@@ -29,11 +30,31 @@ export type RunActionOptions<T> = {
  * Resultado para a UI: `messageKey` é a chave do texto a exibir (errors.*), ou null quando não há
  * o que exibir.
  */
-export type RunActionOutcome = { ok: boolean; messageKey: string | null };
+export type RunActionOutcome = {
+  ok: boolean;
+  messageKey: string | null;
+  /** `true` quando a action redirecionou e o Next já está navegando; nunca tem mensagem */
+  navigating?: boolean;
+};
+
+/**
+ * Reconhece o erro interno que o Next usa para redirect() e notFound(). No cliente, uma Server
+ * Action que redireciona rejeita a promise com esse erro depois de iniciar a navegação.
+ * `unstable_rethrow` relança só esses erros, então o relançamento indica navegação.
+ */
+function isNavigationError(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Executa uma Server Action e traduz o resultado:
- * - exceção (ex.: falha de rede) → aviso de conexão
+ * - redirect() da action (erro de navegação do Next) → `navigating`, sem mensagem
+ * - outra exceção (ex.: falha de rede) → aviso de conexão
  * - UNAUTHENTICATED (sessão expirada) → redireciona para /login
  * - VALIDATION → repassa os erros por campo
  * - MONTH_CHANGED → aviso de que o mês mudou (planejamento do casal)
@@ -47,11 +68,15 @@ export async function runAction<T>(
   let result: ActionResult<T> | undefined;
   try {
     result = await action();
-  } catch {
+  } catch (error) {
+    // Uma action que chamou redirect() rejeita com o erro de navegação: o Next já está navegando
+    if (isNavigationError(error)) {
+      return { ok: true, messageKey: null, navigating: true };
+    }
     return { ok: false, messageKey: CONNECTION_ERROR_MESSAGE };
   }
 
-  // Uma action que chamou redirect() não devolve valor: a navegação já está em andamento
+  // Sem valor de retorno não há o que mostrar (a action não devolveu resultado)
   if (!result) {
     return { ok: true, messageKey: null };
   }

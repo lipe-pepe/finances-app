@@ -24,6 +24,8 @@ export function LoginForm({ next }: LoginFormProps = {}) {
   const router = useRouter();
   const { t } = useI18n();
   const [formMessage, setFormMessage] = useState<string | null>(null);
+  // Login certo: o redirect() está em andamento e o botão fica em "Entrando…" até a Home abrir
+  const [navigating, setNavigating] = useState(false);
   const {
     register,
     handleSubmit,
@@ -40,8 +42,13 @@ export function LoginForm({ next }: LoginFormProps = {}) {
       router,
       onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
     });
+    if (outcome.navigating) {
+      setNavigating(true);
+      return;
+    }
     setFormMessage(outcome.messageKey);
   });
+  const busy = isSubmitting || navigating;
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
@@ -74,8 +81,8 @@ export function LoginForm({ next }: LoginFormProps = {}) {
           {t(formMessage)}
         </p>
       )}
-      <Button type="submit" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? t("auth.submitting") : t("auth.submit")}
+      <Button type="submit" disabled={busy} className="w-full">
+        {busy ? t("auth.submitting") : t("auth.submit")}
       </Button>
     </form>
   );
