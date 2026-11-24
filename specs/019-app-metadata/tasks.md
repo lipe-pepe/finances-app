@@ -103,10 +103,10 @@ prévia de link e de nome do app, sem imagem.
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T009 Teste rastreável à spec em `tests/unit/specs/019-app-metadata.spec.test.ts`, um cenário por história: `APP_NAME` é "Duplan" e o título do Perfil (`profile.pageTitle` com `{app}`) vira "Perfil · Duplan" / "Profile · Duplan" (US1); `buildAppMetadata` em pt-BR e en-US com a descrição do idioma e `openGraph` sem imagem (US2)
-- [ ] T010 [P] `grep -rn '"finances"\|finances' src tests` (só deve sobrar o que não for o nome do app) e conferir que pt-BR e en-US têm as mesmas chaves
+- [X] T009 Teste rastreável à spec em `tests/unit/specs/019-app-metadata.spec.test.ts`, um cenário por história: `APP_NAME` é "Duplan" e o título do Perfil (`profile.pageTitle` com `{app}`) vira "Perfil · Duplan" / "Profile · Duplan" (US1); `buildAppMetadata` em pt-BR e en-US com a descrição do idioma e `openGraph` sem imagem (US2)
+- [X] T010 [P] `grep -rn '"finances"\|finances' src tests` (só deve sobrar o que não for o nome do app) e conferir que pt-BR e en-US têm as mesmas chaves
 - [ ] T011 Rodar `npx vitest run tests/unit`, `npx tsc --noEmit` e `npm run lint`; seguir o roteiro manual de `specs/019-app-metadata/quickstart.md`
-- [ ] T012 [P] Marcar as tarefas concluídas neste arquivo
+- [X] T012 [P] Marcar as tarefas concluídas neste arquivo
 
 ---
 
