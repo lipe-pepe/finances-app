@@ -13,6 +13,8 @@ export const enUS: Dictionary = {
     password: "Password",
     submit: "Sign in",
     submitting: "Signing in…",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
     inviteNotice:
       "You were invited to form a couple. Sign in with your account to accept. If you don't have an account yet, ask the administrator.",
   },
@@ -69,6 +71,7 @@ export const enUS: Dictionary = {
     discard: "Discard",
     color: {
       label: "Color",
+      placeholder: "Choose a color",
       partnerLabel: "{name}'s color",
       takenByPartner: "Your partner already has this color. Choose another one.",
       names: {

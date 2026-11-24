@@ -92,6 +92,17 @@ describe("LoginForm", () => {
     expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
   });
 
+  it("o login continua funcionando com a senha visível (feature 018)", async () => {
+    signIn.mockResolvedValue({ ok: false, error: { code: "INVALID_CREDENTIALS" } });
+    render(<LoginForm />);
+    await userEvent.type(screen.getByLabelText("Email"), "ana@exemplo.com");
+    await userEvent.type(screen.getByLabelText("Senha"), "segredo");
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(screen.getByLabelText("Senha")).toHaveAttribute("type", "text");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(signIn).toHaveBeenCalledWith({ email: "ana@exemplo.com", password: "segredo" }));
+  });
+
   it("usa botão de largura total com alvo de toque de 44 px", () => {
     render(<LoginForm />);
     expect(screen.getByRole("button", { name: "Entrar" })).toHaveClass("w-full", "h-11");

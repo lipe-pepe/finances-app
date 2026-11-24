@@ -13,6 +13,8 @@ export const ptBR = {
     password: "Senha",
     submit: "Entrar",
     submitting: "Entrando…",
+    showPassword: "Mostrar senha",
+    hidePassword: "Ocultar senha",
     inviteNotice:
       "Você foi convidado para formar um casal. Entre com a sua conta para aceitar. Se ainda não tem conta, peça ao administrador.",
   },
@@ -70,6 +72,7 @@ export const ptBR = {
     discard: "Descartar",
     color: {
       label: "Cor",
+      placeholder: "Escolha uma cor",
       partnerLabel: "Cor de {name}",
       takenByPartner: "Essa cor já é do seu parceiro. Escolha outra.",
       names: {

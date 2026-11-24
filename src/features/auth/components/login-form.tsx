@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormFieldError } from "@/components/form-field-error";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/password-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "@/features/auth/actions";
@@ -66,9 +67,8 @@ export function LoginForm({ next }: LoginFormProps = {}) {
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="password">{t("auth.password")}</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           autoComplete="current-password"
           aria-invalid={Boolean(errors.password)}
           aria-describedby={errors.password ? "password-error" : undefined}
