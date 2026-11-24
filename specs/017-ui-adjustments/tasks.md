@@ -187,10 +187,10 @@ description: "Task list for feature 017-ui-adjustments"
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T044 Teste rastreável à spec em `tests/unit/specs/ui-adjustments.test.tsx`, cobrindo um cenário de cada história: subtítulo do mês e divisão 60/40 (US1), visão inicial "Quem gastou" e `?chart=type` (US2), "Tudo" no Controle individual (US3), `BackLink` com a aba certa (US4), categoria só no tooltip (US5) e `AppLogo` com o `alt` (US6)
-- [ ] T045 [P] Procurar textos e chaves que sobraram: `grep -rn "showCategory\|Wallet\|monthInSentence" src` (remover só o que ficou sem uso) e conferir que pt-BR e en-US têm as mesmas chaves novas
-- [ ] T046 Rodar `npx vitest run tests/unit`, `npx tsc --noEmit` e `npm run lint`; seguir o roteiro manual de `specs/017-ui-adjustments/quickstart.md` em 360 px e desktop, nos dois temas
-- [ ] T047 [P] Marcar as tarefas concluídas neste arquivo e registrar no commit final que os testes de integração (T011, T022) estão escritos e não foram executados (sem banco local)
+- [X] T044 Teste rastreável à spec em `tests/unit/specs/ui-adjustments.test.tsx`, cobrindo um cenário de cada história: subtítulo do mês e divisão 60/40 (US1), visão inicial "Quem gastou" e `?chart=type` (US2), "Tudo" no Controle individual (US3), `BackLink` com a aba certa (US4), categoria só no tooltip (US5) e `AppLogo` com o `alt` (US6)
+- [X] T045 [P] Procurar textos e chaves que sobraram: `grep -rn "showCategory\|Wallet\|monthInSentence" src` (remover só o que ficou sem uso) e conferir que pt-BR e en-US têm as mesmas chaves novas
+- [ ] T046 Rodar `npx vitest run tests/unit`, `npx tsc --noEmit` e `npm run lint`; seguir o roteiro manual de `specs/017-ui-adjustments/quickstart.md` em 360 px e desktop, nos dois temas — testes, tsc e lint passam; falta o roteiro manual (360 px e desktop, claro e escuro)
+- [X] T047 [P] Marcar as tarefas concluídas neste arquivo e registrar no commit final que os testes de integração (T011, T022) estão escritos e não foram executados (sem banco local)
 
 ---
 
