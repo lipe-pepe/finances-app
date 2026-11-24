@@ -147,9 +147,9 @@ description: "Task list for feature 017-ui-adjustments"
 
 **Independent Test**: tocar em "Voltar" em cada uma das 5 telas; conferir que ele não aparece na Home, no login, no convite nem nos fluxos.
 
-- [ ] T033 [P] [US4] Teste de `BackLink` em `tests/unit/components/back-link.test.tsx`: link com o texto "Voltar" / "Back", o `href` recebido, a seta `aria-hidden` e a classe de alvo `min-h-11`
-- [ ] T034 [P] [US4] Criar `src/components/back-link.tsx` (Server Component, sem diretiva) com `next/link`, `ArrowLeft` do lucide e `t("common.back")` via `getI18n()`; adicionar `common.back` ("Voltar" / "Back") nos dicionários `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
-- [ ] T035 [US4] Inserir `<BackLink href={localizePath(HOME_PATH) + HOME_INDIVIDUAL_SEARCH} />` como primeiro filho do `<main>` em `src/app/[lang]/planning/page.tsx`, `src/app/[lang]/control/page.tsx` e `src/app/[lang]/profile/page.tsx`, e `<BackLink href={localizePath(HOME_PATH) + HOME_COUPLE_SEARCH} />` em `src/app/[lang]/planning/couple/page.tsx` e `src/app/[lang]/control/couple/page.tsx` (nos dois retornos, inclusive o `unplanned`); não tocar em `src/app/[lang]/personal-planning/` nem em `src/app/[lang]/couple-planning/`
+- [X] T033 [P] [US4] Teste de `BackLink` em `tests/unit/components/back-link.test.tsx`: link com o texto "Voltar" / "Back", o `href` recebido, a seta `aria-hidden` e a classe de alvo `min-h-11`
+- [X] T034 [P] [US4] Criar `src/components/back-link.tsx` (Server Component, sem diretiva) com `next/link`, `ArrowLeft` do lucide e `t("common.back")` via `getI18n()`; adicionar `common.back` ("Voltar" / "Back") nos dicionários `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
+- [X] T035 [US4] Inserir `<BackLink href={localizePath(HOME_PATH) + HOME_INDIVIDUAL_SEARCH} />` como primeiro filho do `<main>` em `src/app/[lang]/planning/page.tsx`, `src/app/[lang]/control/page.tsx` e `src/app/[lang]/profile/page.tsx`, e `<BackLink href={localizePath(HOME_PATH) + HOME_COUPLE_SEARCH} />` em `src/app/[lang]/planning/couple/page.tsx` e `src/app/[lang]/control/couple/page.tsx` (nos dois retornos, inclusive o `unplanned`); não tocar em `src/app/[lang]/personal-planning/` nem em `src/app/[lang]/couple-planning/`
 
 **Checkpoint**: US4 testável (quickstart, passo 5).
 
@@ -176,10 +176,10 @@ description: "Task list for feature 017-ui-adjustments"
 
 **Independent Test**: as três telas nos dois temas; só uma logo visível; o `alt` é o nome do produto.
 
-- [ ] T040 [P] [US6] Teste de `AppLogo` em `tests/unit/components/app-logo.test.tsx`: duas imagens (`logoBright` com `dark:hidden`, `logoDark` com `hidden dark:block`), só uma com `alt` = `APP_NAME`, a outra com `alt=""`; sem `preload`. Atualizar `tests/unit/components/app-header.test.tsx` (logo no link da Home, sem o ícone de carteira), `login-page.test.tsx` e `invite-page.test.tsx`
-- [ ] T041 [P] [US6] Criar `src/components/app-logo.tsx` (Server Component) com `next/image`, `width={2172} height={724}`, altura por `className` (`h-8 w-auto` por padrão), seguindo o exemplo "Theme detection" da doc do Next 16 e as variantes `dark:` do Tailwind (que no projeto são `prefers-color-scheme`)
-- [ ] T042 [US6] Em `src/features/planning/components/app-header.tsx`, trocar o `span` com `Wallet` e o texto por `<h1><AppLogo /></h1>` dentro do `Link` (alvo `min-h-11`); remover o import de `Wallet`
-- [ ] T043 [US6] Em `src/app/[lang]/login/page.tsx` e `src/app/[lang]/invite/[token]/page.tsx`, trocar `<h1 …>{APP_NAME}</h1>` por `<h1><AppLogo className="h-12 w-auto" /></h1>`; manter `APP_NAME` no `metadata` de `src/app/[lang]/layout.tsx` (FR-021)
+- [X] T040 [P] [US6] Teste de `AppLogo` em `tests/unit/components/app-logo.test.tsx`: duas imagens (`logoBright` com `dark:hidden`, `logoDark` com `hidden dark:block`), só uma com `alt` = `APP_NAME`, a outra com `alt=""`; sem `preload`. Atualizar `tests/unit/components/app-header.test.tsx` (logo no link da Home, sem o ícone de carteira), `login-page.test.tsx` e `invite-page.test.tsx`
+- [X] T041 [P] [US6] Criar `src/components/app-logo.tsx` (Server Component) com `next/image`, `width={2172} height={724}`, altura por `className` (`h-8 w-auto` por padrão), seguindo o exemplo "Theme detection" da doc do Next 16 e as variantes `dark:` do Tailwind (que no projeto são `prefers-color-scheme`)
+- [X] T042 [US6] Em `src/features/planning/components/app-header.tsx`, trocar o `span` com `Wallet` e o texto por `<h1><AppLogo /></h1>` dentro do `Link` (alvo `min-h-11`); remover o import de `Wallet`
+- [X] T043 [US6] Em `src/app/[lang]/login/page.tsx` e `src/app/[lang]/invite/[token]/page.tsx`, trocar `<h1 …>{APP_NAME}</h1>` por `<h1><AppLogo className="h-12 w-auto" /></h1>`; manter `APP_NAME` no `metadata` de `src/app/[lang]/layout.tsx` (FR-021)
 
 **Checkpoint**: US6 testável (quickstart, passo 6).
 

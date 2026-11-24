@@ -29,6 +29,7 @@ export const ptBR = {
     },
   },
   common: {
+    back: "Voltar",
     save: "Salvar",
     saving: "Salvando…",
     cancel: "Cancelar",

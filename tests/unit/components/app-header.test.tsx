@@ -41,11 +41,11 @@ describe("AppHeader", () => {
     expect(home).toHaveClass("min-h-11");
   });
 
-  it("mostra o logo da marca com a carteira", async () => {
+  it("mostra a logo da marca no link da Home, sem o ícone de carteira (feature 017, FR-018)", async () => {
     const { container } = render(await AppHeader());
-    const logo = container.querySelector('[aria-hidden="true"].bg-primary');
-    expect(logo).not.toBeNull();
-    expect(logo?.querySelector("svg.lucide-wallet")).not.toBeNull();
+    const home = screen.getByRole("link", { name: "finances" });
+    expect(home.querySelectorAll("img")).toHaveLength(2);
+    expect(container.querySelector("svg.lucide-wallet")).toBeNull();
   });
 
   it("mostra o seletor de idioma antes do avatar (feature 008, FR-002)", async () => {

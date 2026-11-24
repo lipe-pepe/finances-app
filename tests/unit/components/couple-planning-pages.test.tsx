@@ -15,6 +15,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/planning/components/app-header", () => ({ AppHeader: () => null }));
+// Server Component assíncrono: o render do cliente do teste não o resolve
+vi.mock("@/components/back-link", () => ({
+  BackLink: ({ href }: { href: string }) => <a href={href}>Voltar</a>,
+}));
 vi.mock("@/features/couple-planning/actions", () => ({
   saveCoupleIncomes: vi.fn(),
   saveCouplePlannedExpenses: vi.fn(),
@@ -169,6 +173,7 @@ describe("navegação do fluxo do casal", () => {
       render(await open());
       expect(screen.getByRole("heading", { level: 2, name: "Planejamento do casal" })).toBeInTheDocument();
       expect(screen.queryByText(/Planejamento do casal de/)).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/pt-BR?view=couple");
       expect(screen.getByText(/^[A-ZÀ-Ú][a-zç]+ de \d{4}$/)).toBeInTheDocument();
     });
   });

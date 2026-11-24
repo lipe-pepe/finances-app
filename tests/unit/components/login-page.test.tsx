@@ -20,13 +20,13 @@ const INVITE_NEXT = `/invite/${"a".repeat(43)}`;
 const INVITE_NOTICE =
   "Você foi convidado para formar um casal. Entre com a sua conta para aceitar. Se ainda não tem conta, peça ao administrador.";
 
-// Tela de login com o novo nome e ícone da plataforma (feature 008, FR-023/FR-024)
+// Tela de login com o nome da plataforma (feature 008, FR-023/FR-024) e a logo (feature 017)
 describe("LoginPage", () => {
-  it("mostra 'finances' com o ícone de carteira rosa", async () => {
+  it("mostra a logo 'finances', sem o ícone de carteira (feature 017, FR-019)", async () => {
     const { container } = render(await LoginPage(pageProps()));
     expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
-    const logo = container.querySelector('[aria-hidden="true"].bg-primary');
-    expect(logo?.querySelector("svg.lucide-wallet")).not.toBeNull();
+    expect(container.querySelectorAll("h1 img")).toHaveLength(2);
+    expect(container.querySelector("svg.lucide-wallet")).toBeNull();
   });
 
   it("mostra os textos no idioma do endereço, com o mesmo nome da plataforma", async () => {

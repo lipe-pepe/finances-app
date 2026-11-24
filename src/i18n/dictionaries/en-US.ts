@@ -28,6 +28,7 @@ export const enUS: Dictionary = {
     },
   },
   common: {
+    back: "Back",
     save: "Save",
     saving: "Saving…",
     cancel: "Cancel",

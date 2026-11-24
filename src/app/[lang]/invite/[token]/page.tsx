@@ -1,10 +1,9 @@
-import { Wallet } from "lucide-react";
+import { AppLogo } from "@/components/app-logo";
 import { InviteConfirmation } from "@/features/couple/components/invite-confirmation";
 import { InviteRefusal } from "@/features/couple/components/invite-refusal";
 import { previewPartnerInvite } from "@/features/couple/invites";
 import { getI18n } from "@/i18n/dictionaries";
 import { localizePath } from "@/i18n/locale-routing";
-import { APP_NAME } from "@/lib/app-name";
 import { HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { inviteErrorMessageKey } from "@/lib/invite-path";
@@ -26,13 +25,9 @@ export default async function InvitePage({ params }: InvitePageProps) {
     <main className="flex min-h-svh flex-1 items-center justify-center px-4 py-12">
       <div className="flex w-full max-w-sm flex-col gap-7">
         <div className="flex flex-col items-center gap-3.5 text-center">
-          <span
-            aria-hidden="true"
-            className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground"
-          >
-            <Wallet className="size-6" strokeWidth={2.2} />
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight">{APP_NAME}</h1>
+          <h1>
+            <AppLogo className="h-12 w-auto" />
+          </h1>
         </div>
         <div className="rounded-xl border bg-card p-6">
           {preview.ok ? (

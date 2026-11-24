@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/back-link";
 import { redirect } from "next/navigation";
 import { guardCouplePlanPage } from "@/features/couple-planning/guards";
 import { getCouplePlanPageData } from "@/features/couple-planning/queries";
@@ -32,6 +33,7 @@ export default async function CouplePlanPage({ searchParams }: CouplePlanPagePro
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
+        <BackLink href={`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`} />
         <div className="flex flex-col gap-1">
           <h2 className="text-3xl font-bold tracking-tight tablet:text-4xl">{t("couplePlanPage.title")}</h2>
           <p className="text-muted-foreground">{formatPlanningMonth(month, locale)}</p>

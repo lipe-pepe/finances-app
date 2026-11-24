@@ -28,9 +28,12 @@ describe("InvitePage", () => {
     previewPartnerInvite.mockResolvedValue({ ok: true, inviter: { displayName: "Ana", initials: "A", color: "blue" },
       viewerColor: "green",
     });
-    render(await InvitePage(props()));
+    const { container } = render(await InvitePage(props()));
     expect(previewPartnerInvite).toHaveBeenCalledWith("user-b", TOKEN);
     expect(screen.getByRole("heading", { name: "finances" })).toBeInTheDocument();
+    // Logo no lugar do ícone de carteira (feature 017, FR-019)
+    expect(container.querySelectorAll("h1 img")).toHaveLength(2);
+    expect(container.querySelector("svg.lucide-wallet")).toBeNull();
     expect(screen.getByRole("heading", { name: "Ana te convidou para formar um casal" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Aceitar" })).toBeInTheDocument();
   });
