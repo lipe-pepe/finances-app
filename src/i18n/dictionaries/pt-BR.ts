@@ -4,7 +4,7 @@
 
 export const ptBR = {
   metadata: {
-    description: "Planejamento financeiro pessoal: planeje a receita e controle seus gastos do mês.",
+    description: "Planejamento financeiro em casal",
   },
   auth: {
     subtitle: "Entre com seu email e senha para acessar seu planejamento.",

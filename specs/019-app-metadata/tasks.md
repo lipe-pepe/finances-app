@@ -86,16 +86,16 @@ prévia de link e de nome do app, sem imagem.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T005 [P] [US2] Criar `tests/unit/lib/app-metadata.test.ts` para `buildAppMetadata(t, locale)` com o tradutor de teste (`getTestTranslator` de `tests/setup/i18n`), conforme a tabela de `contracts/metadata.md`:
+- [X] T005 [P] [US2] Criar `tests/unit/lib/app-metadata.test.ts` para `buildAppMetadata(t, locale)` com o tradutor de teste (`getTestTranslator` de `tests/setup/i18n`), conforme a tabela de `contracts/metadata.md`:
   - pt-BR: `title` "Duplan", `description` "Planejamento financeiro em casal", `applicationName` "Duplan", `openGraph` igual a `{ type: "website", siteName: "Duplan", title: "Duplan", description: "Planejamento financeiro em casal", locale: "pt_BR" }`;
   - en-US: `description` "Couple financial planning" (também no `openGraph`) e `openGraph.locale` "en_US";
   - `openGraph` sem a chave `images` e sem `url` nos dois idiomas.
 
 ### Implementation for User Story 2
 
-- [ ] T006 [US2] Em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`, `metadata.description` = "Planejamento financeiro em casal" / "Couple financial planning"
-- [ ] T007 [US2] Criar `src/lib/app-metadata.ts` (sem diretiva; roda no servidor): `buildAppMetadata(t, locale): Metadata` (tipos `Metadata` de `next`, `Locale` de `@/i18n/locales` e `Translator["t"]` de `@/i18n/translator`), devolvendo `title: APP_NAME`, `description: t("metadata.description")`, `applicationName: APP_NAME` e `openGraph: { type: "website", siteName: APP_NAME, title: APP_NAME, description, locale }` com `locale` `pt_BR` / `en_US` (troca `-` por `_`); comentário explicando que não há imagem de prévia (spec 019, clarificação) e por isso não há `metadataBase`
-- [ ] T008 [US2] Em `src/app/[lang]/layout.tsx`, `generateMetadata` passa a ser `const { t, locale } = await getI18n(); return buildAppMetadata(t, locale);`; remover o import de `APP_NAME` se ficar sem uso
+- [X] T006 [US2] Em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`, `metadata.description` = "Planejamento financeiro em casal" / "Couple financial planning"
+- [X] T007 [US2] Criar `src/lib/app-metadata.ts` (sem diretiva; roda no servidor): `buildAppMetadata(t, locale): Metadata` (tipos `Metadata` de `next`, `Locale` de `@/i18n/locales` e `Translator["t"]` de `@/i18n/translator`), devolvendo `title: APP_NAME`, `description: t("metadata.description")`, `applicationName: APP_NAME` e `openGraph: { type: "website", siteName: APP_NAME, title: APP_NAME, description, locale }` com `locale` `pt_BR` / `en_US` (troca `-` por `_`); comentário explicando que não há imagem de prévia (spec 019, clarificação) e por isso não há `metadataBase`
+- [X] T008 [US2] Em `src/app/[lang]/layout.tsx`, `generateMetadata` passa a ser `const { t, locale } = await getI18n(); return buildAppMetadata(t, locale);`; remover o import de `APP_NAME` se ficar sem uso
 
 **Checkpoint**: US2 testável (quickstart, passo 2).
 

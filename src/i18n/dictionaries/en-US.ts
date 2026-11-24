@@ -4,7 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries/pt-BR";
 
 export const enUS: Dictionary = {
   metadata: {
-    description: "Personal financial planning: plan your income and track your monthly spending.",
+    description: "Couple financial planning",
   },
   auth: {
     subtitle: "Sign in with your email and password to access your planning.",
