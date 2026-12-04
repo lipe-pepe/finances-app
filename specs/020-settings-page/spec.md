@@ -23,6 +23,11 @@ pessoa devem seguir a divisão escolhida; hoje é sempre proporcional."
   voltam a aparecer se as mesmas duas pessoas formarem o casal de novo.
 - Q: Em quais meses a divisão salva vale? → A: Do mês atual em diante; meses passados mantêm a
   divisão que valia neles.
+- Q: Depois de desfeita a parceria, o planejamento individual ainda mostra "Gastos do Casal" nos
+  meses em que o casal existia? → A: Some do mês atual em diante; nos meses passados a pessoa
+  continua vendo a própria parte, congelada.
+- Q: Ao refazer o casal com os papéis trocados (quem aceitou agora convida), a porcentagem
+  personalizada continua com a mesma pessoa? → A: Sim, a porcentagem segue a pessoa, não o papel.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,7 +150,10 @@ o estado "sem parceiro".
    planejamentos, gastos, metas e a divisão do casal antigo voltam a aparecer para as duas.
 8. **Given** um casal desfeito, **When** uma das pessoas forma casal com outra pessoa, **Then** o
    novo casal começa sem dados e ninguém vê os dados do casal antigo.
-9. **Given** falha ao desfazer, **When** a gravação não acontece, **Then** aparece um aviso de erro
+9. **Given** um casal desfeito em dezembro, **When** uma das pessoas abre o planejamento individual
+   de novembro, **Then** vê a própria parte em "Gastos do Casal" como estava; em dezembro e depois,
+   a linha não aparece.
+10. **Given** falha ao desfazer, **When** a gravação não acontece, **Then** aparece um aviso de erro
    e a parceria continua.
 
 ---
@@ -165,7 +173,8 @@ o estado "sem parceiro".
 - **As duas pessoas editam ao mesmo tempo**: vale a última divisão salva.
 - **Várias trocas no mesmo mês**: vale a última divisão salva para o mês inteiro.
 - **Casal refeito depois de meses separados**: os meses em que o casal esteve desfeito não têm
-  dados; a divisão volta a ser a última salva pelo casal.
+  dados; a divisão volta a ser a última salva pelo casal, com cada pessoa mantendo a sua
+  porcentagem mesmo que os papéis de quem convidou e quem aceitou tenham se invertido.
 - **Mesma cor nas duas pessoas**: o slider continua legível, porque o nome e a porcentagem de cada
   pessoa ficam acima de cada lado (a cor nunca aparece sozinha).
 - **Nomes sem sobrenome ou vazios**: mostra o nome inteiro; sem nome, usa o mesmo texto que o app já
@@ -221,6 +230,10 @@ o estado "sem parceiro".
   enquanto a parceria estiver desfeita. Se as mesmas duas pessoas voltarem a formar um casal, esses
   dados MUST voltar a aparecer para as duas; se uma delas formar casal com outra pessoa, o novo
   casal MUST começar sem dados e sem acesso aos dados do casal antigo.
+- **FR-015a**: Depois de desfeita a parceria, o planejamento individual de cada pessoa MUST deixar de
+  mostrar "Gastos do Casal" do mês em que a parceria foi desfeita em diante; nos meses anteriores,
+  MUST continuar mostrando a parte da pessoa como estava ao fim de cada mês (valor congelado, sem
+  acesso aos itens do casal).
 - **FR-016**: Só um membro do casal MUST poder desfazer a parceria daquele casal.
 
 **Divisão do casal**
@@ -244,6 +257,9 @@ o estado "sem parceiro".
   quando Personalizado) antes de ser gravada.
 - **FR-023**: A porcentagem personalizada salva MUST ser lembrada mesmo se o casal trocar para outra
   opção.
+- **FR-023a**: A porcentagem personalizada MUST ficar ligada a cada pessoa: se as mesmas duas
+  pessoas refizerem o casal com os papéis trocados, cada uma MUST continuar com a mesma porcentagem
+  de antes.
 
 **Uso da divisão nos cálculos**
 
@@ -262,8 +278,9 @@ o estado "sem parceiro".
 ### Key Entities
 
 - **Divisão do casal**: configuração do casal, válida a partir de um mês, com o modo (Meio a meio, Proporcional ou
-  Personalizado) e, para Personalizado, a porcentagem de quem convidou (a de quem aceitou é o
-  complemento até 100%). Pertence ao casal, não a uma pessoa.
+  Personalizado) e, para Personalizado, a porcentagem de uma pessoa identificada (a da outra é o
+  complemento até 100%). Pertence ao casal, não a uma pessoa; a porcentagem fica ligada à pessoa,
+  não ao papel de quem convidou ou aceitou.
 - **Casal / Parceria**: vínculo existente entre duas pessoas; passa a poder ser desfeito e refeito
   pelas mesmas duas pessoas, recuperando os dados.
 - **Histórico da divisão**: a divisão que valia em cada mês, para que meses passados mantenham seus
