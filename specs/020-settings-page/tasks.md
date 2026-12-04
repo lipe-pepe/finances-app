@@ -278,18 +278,18 @@ com a porcentagem de A mantida.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T046 [P] Rodar `npx vitest run tests/unit/design tests/unit/i18n` (tokens sem valores à mão e textos sem hardcode) e corrigir o que os componentes novos quebrarem
-- [ ] T047 [P] Conferir que todo `"use client"` novo (`radio-group.tsx`, `couple-split-form.tsx`, `dissolve-couple-button.tsx`) tem o comentário de justificativa, e que `settings-shell.tsx`, `couple-settings.tsx` e `partner-card.tsx` não usam `"use client"`
-- [ ] T048 Escrever o teste rastreável `tests/unit/specs/020-settings-page.spec.test.ts`, no padrão de `tests/unit/specs/019-app-metadata.spec.test.ts`, cobrindo:
+- [X] T046 [P] Rodar `npx vitest run tests/unit/design tests/unit/i18n` (tokens sem valores à mão e textos sem hardcode) e corrigir o que os componentes novos quebrarem
+- [X] T047 [P] Conferir que todo `"use client"` novo (`radio-group.tsx`, `couple-split-form.tsx`, `dissolve-couple-button.tsx`) tem o comentário de justificativa, e que `settings-shell.tsx`, `couple-settings.tsx` e `partner-card.tsx` não usam `"use client"`
+- [X] T048 Escrever o teste rastreável `tests/unit/specs/020-settings-page.spec.test.tsx`, no padrão de `tests/unit/specs/019-app-metadata.spec.test.ts`, cobrindo:
   - FR-001: o menu mostra "Configurações".
   - FR-003: o redirect de `/profile`.
   - FR-017: as três opções com as descrições.
   - FR-019: o padrão `proportional` com resultado igual ao atual.
   - FR-025 e FR-026: pesos e soma exata das partes.
   - FR-020: o slider com nomes e porcentagens.
-- [ ] T049 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`; todos devem passar. Registrar que os testes de integração foram escritos, mas não rodados (sem Supabase local), e que a migração não foi aplicada
-- [ ] T050 Seguir o roteiro manual de [quickstart.md](quickstart.md) (passos 1–10) com `npm run dev`, nos dois idiomas, nos temas claro e escuro e em 360 px, só se houver banco migrado disponível; senão, registrar no relatório que a validação manual depende da migração
-- [ ] T051 Marcar as tarefas concluídas neste arquivo e commitar no formato `tipo(escopo): descrição [T###]`
+- [X] T049 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`; todos devem passar. Registrar que os testes de integração foram escritos, mas não rodados (sem Supabase local), e que a migração não foi aplicada
+- [ ] T050 ⏸ (pendente: exige o banco migrado; a migração não foi aplicada) Seguir o roteiro manual de [quickstart.md](quickstart.md) (passos 1–10) com `npm run dev`, nos dois idiomas, nos temas claro e escuro e em 360 px, só se houver banco migrado disponível; senão, registrar no relatório que a validação manual depende da migração
+- [X] T051 Marcar as tarefas concluídas neste arquivo e commitar no formato `tipo(escopo): descrição [T###]`
 
 ---
 

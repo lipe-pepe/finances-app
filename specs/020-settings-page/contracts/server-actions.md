@@ -13,7 +13,7 @@ no servidor.
 | Situação | Resultado |
 |---|---|
 | Sem sessão | `UNAUTHENTICATED` |
-| Input inválido (modo desconhecido; `leftPercent` fora de 0–100, não inteiro, ou ausente em `custom`) | `fieldError("split", "validation.…")`, nada gravado |
+| Input inválido (modo desconhecido; `leftPercent` fora de 0–100, não inteiro, ou ausente em `custom`) | `VALIDATION` com o erro nos campos `mode` ou `leftPercent` (`validation.splitModeInvalid` / `validation.splitPercentInvalid`), nada gravado |
 | Usuário sem casal ativo | `fieldError("split", "couple.errors.notPaired")` |
 | Válido | upsert em `couple_split_settings (couple_id, mês atual)`; em `custom`, grava `custom_user_id` = quem convidou e `custom_percent` = `leftPercent`; nos outros modos, copia a porcentagem lembrada da regra vigente; `updated_by` = usuário; revalida o layout raiz; `ok()` |
 
@@ -48,7 +48,7 @@ As corridas continuam tratadas como hoje: a violação de unicidade vira `alread
 
 | Função | Arquivo | Contrato |
 |---|---|---|
-| `getCoupleSplitRule(coupleId, month)` | `features/couple-settings/queries.ts` | regra vigente no mês (maior `month <= M`); sem linha → `{ mode: "proportional", customUserId: null, customPercent: null }` |
+| `getCoupleSplitRule(coupleId, month)` | `features/couple-settings/split-rule.ts` (módulo próprio, sem dependência circular) | regra vigente no mês (maior `month <= M`); sem linha → `{ mode: "proportional", customUserId: null, customPercent: null }` |
 | `getCoupleSettings(userId)` | idem | `null` sem casal; senão `{ partner, people (ordem do slider), rule (mês atual), initialLeftPercent }` |
 | `getCoupleShareOfMonth(userId, month)` | `features/couple-planning/queries.ts` | casal ativo com Gastos salva no mês → cálculo ao vivo com a regra do mês; senão snapshot `(userId, month)`; senão `null` |
 | `getCoupleReview`, `getCouplePlanPageData`, `getCoupleHomeMonthData`, `getCoupleControlData` | atuais | passam a dividir com `getSplitWeights(regra do mês, …)` |
