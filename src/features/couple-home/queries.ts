@@ -3,6 +3,8 @@ import { getCoupleContext, getCouplePlanningPeople } from "@/features/couple-pla
 import type { HomeMonthStatus } from "@/features/home/queries";
 import { fromDbDate, getMonthRange, toDbDate } from "@/lib/calendar";
 import { getCoupleLimits } from "@/lib/couple-limits";
+import { toSplitPeople } from "@/lib/couple-split-rule";
+import { getCoupleSplitRule } from "@/features/couple-settings/split-rule";
 import { decimalToCents } from "@/lib/money";
 import { isClosedMonth, toPlanningMonth } from "@/lib/planning-month";
 import { sumCents } from "@/lib/planning";
@@ -71,7 +73,7 @@ export async function getCoupleHomeMonthData(
   ]);
   if (!context || !people) return null;
 
-  const [planning, incomeRows, personalPlanning] = await Promise.all([
+  const [planning, incomeRows, personalPlanning, rule] = await Promise.all([
     prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
       select: {
@@ -87,6 +89,7 @@ export async function getCoupleHomeMonthData(
       where: { userId_month: { userId, month: toDbDate(month) } },
       select: { confirmedAt: true },
     }),
+    getCoupleSplitRule(context.coupleId, month),
   ]);
 
   const confirmed = planning?.confirmedAt != null;
@@ -106,12 +109,9 @@ export async function getCoupleHomeMonthData(
   const plannedCents = confirmed
     ? sumCents((planning?.expenses ?? []).map((row) => decimalToCents(row.amount)))
     : 0;
-  const [firstId, secondId] = context.memberIds;
-  const limits = getCoupleLimits({
-    first: { incomeCents: incomeOf(firstId) },
-    second: { incomeCents: incomeOf(secondId) },
-    plannedCents,
-  });
+  // Divisão do casal no mês (feature 020); por padrão, proporcional à renda
+  const [firstId] = context.memberIds;
+  const limits = getCoupleLimits({ ...toSplitPeople(rule, context.memberIds, incomeOf), plannedCents });
 
   const expenses: CoupleHomeExpense[] = confirmed
     ? (

@@ -3,6 +3,8 @@ import { getCoupleContext, getCouplePlanningPeople } from "@/features/couple-pla
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/categories";
 import { fromDbDate, getMonthRange, toDbDate } from "@/lib/calendar";
 import { getCoupleLimits } from "@/lib/couple-limits";
+import { toSplitPeople } from "@/lib/couple-split-rule";
+import { getCoupleSplitRule } from "@/features/couple-settings/split-rule";
 import {
   getCouplePartPercentages,
   type CoupleControlExpense,
@@ -55,7 +57,7 @@ export async function getCoupleControlData(
   if (!planning || planning.confirmedAt == null) return { status: "unplanned" };
 
   const { first, last } = getMonthRange(month);
-  const [people, categories, incomeRows, rows] = await Promise.all([
+  const [people, categories, incomeRows, rows, rule] = await Promise.all([
     getCouplePlanningPeople(userId),
     getCategoryOptions(),
     prisma.income.findMany({
@@ -67,6 +69,7 @@ export async function getCoupleControlData(
       include: { category: true },
       orderBy: [{ spentOn: "desc" }, { createdAt: "desc" }],
     }),
+    getCoupleSplitRule(context.coupleId, month),
   ]);
   if (!people) return null;
 
@@ -77,13 +80,13 @@ export async function getCoupleControlData(
   const partLimitCents: PartCents = { essentials: plannedOf("essentials"), free: plannedOf("free") };
   const presentLimitCents = partLimitCents.essentials + partLimitCents.free;
 
-  // Mesma conta da aba Casal da Home (getCoupleHomeMonth), na ordem convidou/aceitou (feature 017)
+  // Mesma conta da aba Casal da Home (getCoupleHomeMonth), na ordem convidou/aceitou (feature 017),
+  // com a divisão do casal no mês (feature 020)
   const incomeOf = (memberId: string) =>
     sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
-  const [firstId, secondId] = context.memberIds;
+  const [firstId] = context.memberIds;
   const limits = getCoupleLimits({
-    first: { incomeCents: incomeOf(firstId) },
-    second: { incomeCents: incomeOf(secondId) },
+    ...toSplitPeople(rule, context.memberIds, incomeOf),
     plannedCents: presentLimitCents,
   });
 

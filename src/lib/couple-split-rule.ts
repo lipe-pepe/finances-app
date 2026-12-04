@@ -39,3 +39,23 @@ export function getSplitWeights(
   if (rule.customUserId === people.secondId) return { first: 100 - percent, second: percent };
   return proportional;
 }
+
+/**
+ * As duas pessoas do cálculo (`first` = quem convidou, `second` = quem aceitou), com a renda do mês
+ * e o peso da divisão do casal. É o que as telas passam para `splitCouplePlanning`,
+ * `getCoupleLimits` e `getCoupleShare`.
+ */
+export function toSplitPeople(
+  rule: CoupleSplitRule,
+  memberIds: readonly [string, string],
+  incomeOf: (userId: string) => number,
+): { first: { incomeCents: number; weight: number }; second: { incomeCents: number; weight: number } } {
+  const [firstId, secondId] = memberIds;
+  const firstIncomeCents = incomeOf(firstId);
+  const secondIncomeCents = incomeOf(secondId);
+  const weights = getSplitWeights(rule, { firstId, secondId, firstIncomeCents, secondIncomeCents });
+  return {
+    first: { incomeCents: firstIncomeCents, weight: weights.first },
+    second: { incomeCents: secondIncomeCents, weight: weights.second },
+  };
+}

@@ -77,3 +77,34 @@ describe("getOverLimitAlerts", () => {
     expect(getOverLimitAlerts(people, {})).toEqual([]);
   });
 });
+
+// Divisão do casal (feature 020): os limites seguem os pesos
+describe("getCoupleLimits com pesos", () => {
+  it("meio a meio ignora a renda; personalizado usa a porcentagem; soma sempre o total", () => {
+    const equal = getCoupleLimits({
+      first: { incomeCents: 900_000, weight: 1 },
+      second: { incomeCents: 100_000, weight: 1 },
+      plannedCents: 10_001,
+    });
+    expect([equal.first.percent, equal.second.percent]).toEqual([50, 50]);
+    expect(equal.first.limitCents + equal.second.limitCents).toBe(10_001);
+
+    const custom = getCoupleLimits({
+      first: { incomeCents: 900_000, weight: 30 },
+      second: { incomeCents: 100_000, weight: 70 },
+      plannedCents: 10_000,
+    });
+    expect(custom.first).toEqual({ percent: 30, limitCents: 3_000 });
+    expect(custom.second).toEqual({ percent: 70, limitCents: 7_000 });
+  });
+
+  it("peso total zero divide 50/50 com a sobra em second", () => {
+    const limits = getCoupleLimits({
+      first: { incomeCents: 0 },
+      second: { incomeCents: 0 },
+      plannedCents: 1_001,
+    });
+    expect(limits.first).toEqual({ percent: 50, limitCents: 500 });
+    expect(limits.second).toEqual({ percent: 50, limitCents: 501 });
+  });
+});

@@ -6,6 +6,8 @@ import { toDbDate } from "@/lib/calendar";
 import { getCoupleLimits } from "@/lib/couple-limits";
 import { getCoupleShare, type CoupleShareCents } from "@/lib/couple-share";
 import { splitCouplePlanning } from "@/lib/couple-split";
+import { toSplitPeople } from "@/lib/couple-split-rule";
+import { getCoupleSplitRule } from "@/features/couple-settings/split-rule";
 import { decimalToCents } from "@/lib/money";
 import { sumCents } from "@/lib/planning";
 import { getCategoryOptions, type CategoryOption } from "@/features/planning/categories";
@@ -311,19 +313,21 @@ export type CoupleReview = {
 };
 
 /**
- * Revisão: rendas, totais dos grupos e a divisão proporcional (`splitCouplePlanning`, com `first` =
- * quem convidou e `second` = quem aceitou, então os dois veem os mesmos valores).
+ * Revisão: rendas, totais dos grupos e a divisão do casal no mês (feature 020; por padrão,
+ * proporcional à renda), com `first` = quem convidou e `second` = quem aceitou, então os dois veem
+ * os mesmos valores (`splitCouplePlanning`).
  */
 export async function getCoupleReview(userId: string, month: string): Promise<CoupleReview | null> {
   const context = await getCoupleContext(userId);
   if (!context) return null;
-  const [people, incomeRows, lists] = await Promise.all([
+  const [people, incomeRows, lists, rule] = await Promise.all([
     getCouplePlanningPeople(userId),
     prisma.income.findMany({
       where: { userId: { in: context.memberIds }, month: toDbDate(month) },
       select: { userId: true, amount: true },
     }),
     readExpensesLists(context.coupleId, month),
+    getCoupleSplitRule(context.coupleId, month),
   ]);
   if (!people) return null;
 
@@ -334,11 +338,8 @@ export async function getCoupleReview(userId: string, month: string): Promise<Co
   const goalsCents = sumCents(lists.goals.map((item) => item.amountCents));
   const plannedCents = essentialsCents + freeCents + goalsCents;
 
-  const first = people.find((person) => person.splitOrder === 1)!;
-  const second = people.find((person) => person.splitOrder === 2)!;
   const split = splitCouplePlanning({
-    first: { incomeCents: incomeOf(first.userId) },
-    second: { incomeCents: incomeOf(second.userId) },
+    ...toSplitPeople(rule, context.memberIds, incomeOf),
     plannedCents,
   });
   const withSplit = (person: CouplePlanningPerson): CoupleReviewPerson => {
@@ -408,7 +409,7 @@ export async function getCouplePlanPageData(
 ): Promise<CouplePlanPageData | null> {
   const context = await getCoupleContext(userId);
   if (!context) return null;
-  const [planning, categories, incomeRows, people] = await Promise.all([
+  const [planning, categories, incomeRows, people, rule] = await Promise.all([
     prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
       select: {
@@ -441,6 +442,7 @@ export async function getCouplePlanPageData(
       select: { userId: true, amount: true },
     }),
     getCouplePlanningPeople(userId),
+    getCoupleSplitRule(context.coupleId, month),
   ]);
   if (!planning || !people) return null;
 
@@ -467,12 +469,11 @@ export async function getCouplePlanPageData(
   const freeCents = sumCents(free.map((item) => item.amountCents));
   const goalsCents = sumCents(goals.map((item) => item.amountCents));
 
-  // Mesma conta do item "Gastos do Casal" do planejamento individual (spec 015, getCoupleShare)
+  // Mesma conta do item "Gastos do Casal" do planejamento individual (spec 015, getCoupleShare),
+  // com a divisão do casal no mês (feature 020)
   const incomeOf = (memberId: string) =>
     sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
-  const [firstId, secondId] = context.memberIds;
-  const first = { incomeCents: incomeOf(firstId) };
-  const second = { incomeCents: incomeOf(secondId) };
+  const { first, second } = toSplitPeople(rule, context.memberIds, incomeOf);
   const limits = getCoupleLimits({ first, second, plannedCents: essentialsCents + freeCents + goalsCents });
   const share = getCoupleShare({ first, second, essentialsCents, freeCents, goalsCents });
   const toSplitPerson = (person: CouplePlanningPerson): CouplePlanSplitPerson => {
@@ -504,7 +505,8 @@ export async function getCouplePlanPageData(
 
 /**
  * Parte do usuário logado nos gastos do casal do mês (feature 015, FR-018 a FR-021): cada balde
- * (gastos essenciais, livres e metas) dividido pela renda dos dois no mês, na ordem convidou/aceitou.
+ * (gastos essenciais, livres e metas) dividido pela divisão do casal no mês (feature 020; por
+ * padrão, pela renda dos dois), na ordem convidou/aceitou.
  * Calculada na leitura, nunca guardada. Null sem casal ou sem a etapa Gastos salva no mês.
  */
 export async function getCoupleShareOfMonth(
@@ -520,19 +522,19 @@ export async function getCoupleShareOfMonth(
   });
   if (!planning?.expensesSavedAt) return null;
 
-  const [incomeRows, lists] = await Promise.all([
+  const [incomeRows, lists, rule] = await Promise.all([
     prisma.income.findMany({
       where: { userId: { in: context.memberIds }, month: monthDate },
       select: { userId: true, amount: true },
     }),
     readExpensesLists(context.coupleId, month),
+    getCoupleSplitRule(context.coupleId, month),
   ]);
   const incomeOf = (memberId: string) =>
     sumCents(incomeRows.filter((row) => row.userId === memberId).map((row) => decimalToCents(row.amount)));
-  const [firstId, secondId] = context.memberIds;
+  const [firstId] = context.memberIds;
   const share = getCoupleShare({
-    first: { incomeCents: incomeOf(firstId) },
-    second: { incomeCents: incomeOf(secondId) },
+    ...toSplitPeople(rule, context.memberIds, incomeOf),
     essentialsCents: sumCents(lists.essentials.map((item) => item.amountCents)),
     freeCents: sumCents(lists.free.map((item) => item.amountCents)),
     goalsCents: sumCents(lists.goals.map((item) => item.amountCents)),

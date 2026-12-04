@@ -66,6 +66,9 @@ export async function resetDatabase(): Promise<void> {
     prisma.coupleGoal.deleteMany(),
     prisma.coupleExpense.deleteMany(),
     prisma.couplePlanning.deleteMany(),
+    // Divisão e partes congeladas do casal (feature 020)
+    prisma.coupleShareSnapshot.deleteMany(),
+    prisma.coupleSplitSetting.deleteMany(),
     // Casal e convites (feature 011)
     prisma.partnerInvite.deleteMany(),
     prisma.coupleMember.deleteMany(),
@@ -328,13 +331,37 @@ export { prisma };
 // Casal (feature 011)
 // ---------------------------------------------------------------------------------------------
 
-/** Cria um casal com os dois usuários direto no banco. */
+/** Cria um casal com os dois usuários direto no banco, com o par de membros (feature 020). */
 export async function createCoupleRows(userA: string, userB: string): Promise<{ coupleId: string }> {
+  const [memberLowId, memberHighId] = [userA, userB].sort();
   const couple = await prisma.couple.create({
-    data: { members: { create: [{ userId: userA }, { userId: userB }] } },
+    data: { memberLowId, memberHighId, members: { create: [{ userId: userA }, { userId: userB }] } },
     select: { id: true },
   });
   return { coupleId: couple.id };
+}
+
+/** Grava a divisão do casal valendo a partir de um mês (feature 020). */
+export async function createCoupleSplitRow(
+  coupleId: string,
+  row: {
+    month?: string;
+    mode: "equal" | "proportional" | "custom";
+    customUserId?: string | null;
+    customPercent?: number | null;
+    updatedBy: string;
+  },
+): Promise<void> {
+  await prisma.coupleSplitSetting.create({
+    data: {
+      coupleId,
+      month: toDbDate(row.month ?? TEST_MONTH),
+      mode: row.mode,
+      customUserId: row.customUserId ?? null,
+      customPercent: row.customPercent ?? null,
+      updatedBy: row.updatedBy,
+    },
+  });
 }
 
 /** Convite de parceiro com o hash do token informado (feature 011). */

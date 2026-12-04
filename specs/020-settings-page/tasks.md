@@ -141,25 +141,25 @@ Casal"; o mês anterior não muda.
 
 ### Tests for User Story 1
 
-- [ ] T018 [P] [US1] Ampliar `tests/unit/lib/couple-split.test.ts`, `tests/unit/lib/couple-share.test.ts` e criar ou ampliar o teste de `getCoupleLimits` (`tests/unit/lib/couple-limits.test.ts`) com `weight`:
+- [X] T018 [P] [US1] Ampliar `tests/unit/lib/couple-split.test.ts`, `tests/unit/lib/couple-share.test.ts` e criar ou ampliar o teste de `getCoupleLimits` (`tests/unit/lib/couple-limits.test.ts`) com `weight`:
   - Sem `weight`, o resultado é idêntico ao atual (SC-004).
   - Com pesos 1/1, 70/30 e 0/100, as porcentagens são as configuradas.
   - As partes somam o total ao centavo em valores ímpares, com a sobra em `second`.
   - Soma de pesos zero dá 50/50.
   - `remainingCents` e `excessCents` continuam pela renda.
-- [ ] T019 [P] [US1] Escrever `tests/unit/schemas/couple-split.schemas.test.ts` para `coupleSplitSchema`:
+- [X] T019 [P] [US1] Escrever `tests/unit/schemas/couple-split.schemas.test.ts` para `coupleSplitSchema`:
   - Aceita os três modos.
   - `leftPercent` obrigatório em `custom`, inteiro de 0 a 100.
   - Rejeita 101, -1, 50.5 e modo desconhecido.
   - Ignora `leftPercent` nos outros modos.
-- [ ] T020 [P] [US1] Escrever `tests/unit/components/couple-split-form.test.tsx`:
+- [X] T020 [P] [US1] Escrever `tests/unit/components/couple-split-form.test.tsx`:
   - Três opções com título e descrição exatos, com a inicial marcada conforme a prop.
   - O slider só aparece em Personalizado, com primeiro nome e porcentagem de cada pessoa (as duas somam 100) e `aria-valuetext` "<nome> <p>%, <nome> <100-p>%".
   - As setas mudam 1%.
   - "Salvar" fica desativado sem alteração.
   - Ao salvar, chama `saveCoupleSplit` com `{ mode, leftPercent }` e mostra o toast "Divisão salva".
   - Em erro, mostra o toast de erro e mantém os valores.
-- [ ] T021 [P] [US1] Escrever `tests/integration/couple-settings.actions.test.ts` para `saveCoupleSplit`:
+- [X] T021 [P] [US1] Escrever `tests/integration/couple-settings.actions.test.ts` para `saveCoupleSplit`:
   - Sem sessão → `UNAUTHENTICATED`.
   - Input inválido → erro e nada gravado.
   - Sem casal → `couple.errors.notPaired`.
@@ -169,38 +169,38 @@ Casal"; o mês anterior não muda.
   - Um modo não `custom` mantém a porcentagem lembrada (FR-023).
   - O parceiro vê a mesma regra.
   - Seguir o padrão de `tests/integration/couple-home.actions.test.ts`.
-- [ ] T022 [P] [US1] Escrever `tests/integration/couple-settings.queries.test.ts`:
+- [X] T022 [P] [US1] Escrever `tests/integration/couple-settings.queries.test.ts`:
   - `getCoupleSplitRule` sem linha → `proportional`.
   - Com linhas em outubro e dezembro, novembro usa a de outubro.
   - Meses anteriores à primeira linha → `proportional`.
   - `getCoupleSettings` sem casal → `null`; com casal, `initialLeftPercent` lembrado ou efetivo.
   - `getCoupleReview`, `getCouplePlanPageData`, `getCoupleHomeMonthData`, `getCoupleControlData` e `getCoupleShareOfMonth` com `equal` no mês atual dão 50/50, e o mês anterior continua proporcional.
-- [ ] T023 [P] [US1] Escrever `tests/integration/couple-settings.rls.test.ts` para `couple_split_settings`: um membro lê as linhas do próprio casal, um não membro não lê, e `authenticated` não insere, atualiza nem apaga. Seguir `tests/integration/couple-home.rls.test.ts`
-- [ ] T024 [P] [US1] Escrever `tests/integration/couple-settings.migration.test.ts`: depois da migração, todo casal com 2 membros tem `member_low_id < member_high_id` iguais aos dois membros; os CHECKs rejeitam `custom_percent` 101 e `mode = 'custom'` sem porcentagem. Seguir `tests/integration/couple-home.migration.test.ts`
+- [X] T023 [P] [US1] Escrever `tests/integration/couple-settings.rls.test.ts` para `couple_split_settings`: um membro lê as linhas do próprio casal, um não membro não lê, e `authenticated` não insere, atualiza nem apaga. Seguir `tests/integration/couple-home.rls.test.ts`
+- [X] T024 [P] [US1] Escrever `tests/integration/couple-settings.migration.test.ts`: depois da migração, todo casal com 2 membros tem `member_low_id < member_high_id` iguais aos dois membros; os CHECKs rejeitam `custom_percent` 101 e `mode = 'custom'` sem porcentagem. Seguir `tests/integration/couple-home.migration.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T025 [US1] Em `src/lib/couple-split.ts`, `src/lib/couple-limits.ts` e `src/lib/couple-share.ts`, acrescentar `weight?: number` a `SplitPerson` (comentário: "peso que divide o planejado; sem ele, vale a renda") e dividir o planejado pelos pesos, mantendo o arredondamento, a sobra em `second`, os 50/50 com soma zero e `remainingCents`/`excessCents` pela renda. A T018 deve passar
-- [ ] T026 [US1] Criar `src/features/couple-settings/schemas.ts` com `coupleSplitSchema` (Zod: `mode` enum `equal | proportional | custom`, `leftPercent` inteiro de 0 a 100, obrigatório quando `mode = "custom"`) e as mensagens dos dicionários. A T019 deve passar
-- [ ] T027 [US1] Criar `src/features/couple-settings/queries.ts` (`import "server-only"`):
+- [X] T025 [US1] Em `src/lib/couple-split.ts`, `src/lib/couple-limits.ts` e `src/lib/couple-share.ts`, acrescentar `weight?: number` a `SplitPerson` (comentário: "peso que divide o planejado; sem ele, vale a renda") e dividir o planejado pelos pesos, mantendo o arredondamento, a sobra em `second`, os 50/50 com soma zero e `remainingCents`/`excessCents` pela renda. A T018 deve passar
+- [X] T026 [US1] Criar `src/features/couple-settings/schemas.ts` com `coupleSplitSchema` (Zod: `mode` enum `equal | proportional | custom`, `leftPercent` inteiro de 0 a 100, obrigatório quando `mode = "custom"`) e as mensagens dos dicionários. A T019 deve passar
+- [X] T027 [US1] Criar `src/features/couple-settings/queries.ts` (`import "server-only"`):
   - `getCoupleSplitRule(coupleId, month)`: `findFirst` com `month <= M`, ordenado por `month desc`; sem linha, `DEFAULT_SPLIT_RULE`.
   - `getCoupleSettings(userId)`: `null` sem casal; senão `{ partner, people` na ordem `splitOrder` 1 e 2, com `firstName` e `color`, `rule` do mês atual (`currentPlanningMonthDate`) e `initialLeftPercent }`.
   - `initialLeftPercent` é a porcentagem lembrada convertida para a pessoa da esquerda; sem ela, a proporcional arredondada do mês atual, ou 50 com renda zero (research R8).
-- [ ] T028 [US1] Aplicar a regra do mês em `src/features/couple-planning/queries.ts` (`getCoupleReview`, `getCouplePlanPageData`, `getCoupleShareOfMonth`), `src/features/couple-home/queries.ts` (`getCoupleHomeMonthData`) e `src/features/couple-control/queries.ts` (`getCoupleControlData`): ler `getCoupleSplitRule(context.coupleId, month)` em paralelo com as outras leituras, calcular `getSplitWeights` e passar `weight` em `first` e `second`. Atualizar os comentários que dizem "proporcional à renda". Não mudar `src/features/couple-planning/components/income-step.tsx` (research R7: a barra da Renda mostra a composição da renda)
-- [ ] T029 [US1] Criar `src/features/couple-settings/actions.ts` (`"use server"`) com `saveCoupleSplit(input)` conforme [contracts/server-actions.md](contracts/server-actions.md):
+- [X] T028 [US1] Aplicar a regra do mês em `src/features/couple-planning/queries.ts` (`getCoupleReview`, `getCouplePlanPageData`, `getCoupleShareOfMonth`), `src/features/couple-home/queries.ts` (`getCoupleHomeMonthData`) e `src/features/couple-control/queries.ts` (`getCoupleControlData`): ler `getCoupleSplitRule(context.coupleId, month)` em paralelo com as outras leituras, calcular `getSplitWeights` e passar `weight` em `first` e `second`. Atualizar os comentários que dizem "proporcional à renda". Não mudar `src/features/couple-planning/components/income-step.tsx` (research R7: a barra da Renda mostra a composição da renda)
+- [X] T029 [US1] Criar `src/features/couple-settings/actions.ts` (`"use server"`) com `saveCoupleSplit(input)` conforme [contracts/server-actions.md](contracts/server-actions.md):
   - `authenticatedAction` e `coupleSplitSchema.safeParse`.
   - `getCoupleContext`; sem casal, `fieldError("split", "couple.errors.notPaired")`.
   - Upsert em `couple_split_settings` no `(couple_id, mês atual)`.
   - Em `custom`, `customUserId` = `memberIds[0]` e `customPercent` = `leftPercent`; nos outros modos, copiar `customUserId`/`customPercent` da regra vigente.
   - `updatedBy` = `userId`; `revalidatePath(ROOT_LAYOUT_ROUTE, "layout")`; `ok()`.
-- [ ] T030 [US1] Criar o Client Component `src/features/couple-settings/components/couple-split-form.tsx` conforme [contracts/ui.md](contracts/ui.md) § CoupleSplitForm:
+- [X] T030 [US1] Criar o Client Component `src/features/couple-settings/components/couple-split-form.tsx` conforme [contracts/ui.md](contracts/ui.md) § CoupleSplitForm:
   - RHF + `zodResolver(coupleSplitSchema)`; `RadioGroup` de T002 em cards com título e descrição.
   - Em Personalizado, a linha de nomes e porcentagens com a bolinha da cor (classes de `src/lib/user-color.ts`) e o `Slider` de um thumb, passo 1, com o trilho nas duas cores, `aria-label` e `aria-valuetext`.
   - "Salvar" desativado sem `isDirty` ou durante o envio.
   - Toast de sucesso e de erro (`useToast`); depois de salvar, `reset` com os valores salvos.
   - Pode precisar de uma variante do `Slider` com classes do trilho por prop; não colocar cor fixa no primitivo.
   - A T020 deve passar.
-- [ ] T031 [US1] Criar o Server Component `src/features/couple-settings/components/couple-settings.tsx` com o estado com parceiro: card "Divisão do casal" com `CoupleSplitForm` alimentado por `getCoupleSettings`. Ligar em `src/app/[lang]/settings/couple/page.tsx` (sem parceiro, por enquanto, nada além do shell; a US3 completa)
+- [X] T031 [US1] Criar o Server Component `src/features/couple-settings/components/couple-settings.tsx` com o estado com parceiro: card "Divisão do casal" com `CoupleSplitForm` alimentado por `getCoupleSettings`. Ligar em `src/app/[lang]/settings/couple/page.tsx` (sem parceiro, por enquanto, nada além do shell; a US3 completa)
 
 **Checkpoint**: US1 completa. A divisão muda todas as telas do mês atual em diante.
 

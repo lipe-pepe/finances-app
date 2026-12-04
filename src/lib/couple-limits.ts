@@ -1,8 +1,8 @@
-import { splitCouplePlanning, type SplitPerson } from "@/lib/couple-split";
+import { splitCouplePlanning, splitWeightOf, type SplitPerson } from "@/lib/couple-split";
 
 // Limite de gasto de cada pessoa do casal na Home (feature 014, research R2). Funções puras, em
-// centavos inteiros. O limite é a fatia proporcional à renda sobre os gastos essenciais e livres
-// planejados pelo casal; as metas não entram.
+// centavos inteiros. O limite é a fatia de cada pessoa (pela divisão do casal, feature 020; por
+// padrão, proporcional à renda) sobre os gastos essenciais e livres planejados; as metas não entram.
 
 export type CoupleLimit = {
   /** Porcentagem inteira do limite do casal (as duas somam 100). */
@@ -19,8 +19,8 @@ export type CoupleLimits = {
 };
 
 /**
- * Invariante: `first.limitCents + second.limitCents = togetherLimitCents`. Com a renda total zero
- * a divisão é 50/50, com a sobra do centavo em `second`, como no cálculo por renda.
+ * Invariante: `first.limitCents + second.limitCents = togetherLimitCents`. Com a soma dos pesos zero
+ * (ex.: renda total zero no proporcional) a divisão é 50/50, com a sobra do centavo em `second`, como no cálculo por renda.
  */
 export function getCoupleLimits(input: {
   first: SplitPerson;
@@ -29,7 +29,7 @@ export function getCoupleLimits(input: {
 }): CoupleLimits {
   const { first, second, plannedCents } = input;
 
-  if (first.incomeCents + second.incomeCents === 0) {
+  if (splitWeightOf(first) + splitWeightOf(second) === 0) {
     const firstCents = Math.floor(plannedCents / 2);
     return {
       togetherLimitCents: plannedCents,

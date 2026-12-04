@@ -1,7 +1,8 @@
 // Parte de cada pessoa nos gastos do casal (feature 015, FR-018 a FR-021, research R5). Função pura,
 // em centavos inteiros. Cada balde (gastos essenciais, livres e metas) é dividido sozinho com
 // `getCoupleLimits`, a mesma regra da Home (feature 014) e do planejamento do casal (feature 012):
-// as partes das duas pessoas somam exatamente o balde, e com renda zero a divisão é 50/50.
+// as partes das duas pessoas somam exatamente o balde, e com peso total zero a divisão é 50/50. Os
+// pesos de `first` e `second` vêm da divisão do casal (feature 020).
 
 import { getCoupleLimits } from "@/lib/couple-limits";
 import type { SplitPerson } from "@/lib/couple-split";
