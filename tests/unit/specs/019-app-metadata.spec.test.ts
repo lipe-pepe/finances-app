@@ -7,10 +7,10 @@ import { getTestTranslator } from "../../setup/i18n";
 // cada história de usuário.
 
 describe("Spec 019 — Nome e descrição do app (Duplan)", () => {
-  it("US1: o nome é Duplan e o título do Perfil o usa nos dois idiomas", () => {
+  it("US1: o nome é Duplan e o título das Configurações (antigo Perfil, feature 020) o usa nos dois idiomas", () => {
     expect(APP_NAME).toBe("Duplan");
-    expect(getTestTranslator({ locale: "pt-BR" }).t("profile.pageTitle", { app: APP_NAME })).toBe("Perfil · Duplan");
-    expect(getTestTranslator({ locale: "en-US" }).t("profile.pageTitle", { app: APP_NAME })).toBe("Profile · Duplan");
+    expect(getTestTranslator({ locale: "pt-BR" }).t("settings.pageTitle", { app: APP_NAME })).toBe("Configurações · Duplan");
+    expect(getTestTranslator({ locale: "en-US" }).t("settings.pageTitle", { app: APP_NAME })).toBe("Settings · Duplan");
   });
 
   it("US2: a descrição e a prévia de link seguem o idioma, sem imagem", () => {

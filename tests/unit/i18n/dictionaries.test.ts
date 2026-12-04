@@ -56,6 +56,9 @@ describe("dicionários pt-BR e en-US", () => {
       "home.tabs.individual",
       // Só placeholders ("{name} {percent}% · {amount}")
       "couplePlanning.income.legend",
+      // Só placeholders do slider da divisão do casal (feature 020)
+      "coupleSettings.split.sliderValue",
+      "coupleSettings.split.personPercent",
       // Nomes e siglas dos idiomas ficam sempre no próprio idioma
       "languageSwitcher.options.pt-BR",
       "languageSwitcher.options.en-US",

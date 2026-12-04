@@ -104,27 +104,27 @@ os mesmos campos; `/pt-BR/profile` cai lá; `/pt-BR/settings/couple` abre com Ca
 
 ### Tests for User Story 2
 
-- [ ] T009 [P] [US2] Atualizar `tests/unit/components/account-menu.test.tsx`: o item é "Configurações" (en-US "Settings"), tem o ícone de engrenagem e aponta para `/pt-BR/settings/profile`; "Perfil" não aparece mais
-- [ ] T010 [P] [US2] Escrever `tests/unit/components/settings-shell.test.tsx`:
+- [X] T009 [P] [US2] Atualizar `tests/unit/components/account-menu.test.tsx`: o item é "Configurações" (en-US "Settings"), tem o ícone de engrenagem e aponta para `/pt-BR/settings/profile`; "Perfil" não aparece mais
+- [X] T010 [P] [US2] Escrever `tests/unit/components/settings-shell.test.tsx`:
   - Título "Configurações".
   - `nav` com `aria-label` e os links "Perfil" (`/settings/profile`) e "Casal" (`/settings/couple`).
   - Só o link ativo tem `aria-current="page"`, nos dois valores de `active`.
   - Link de voltar para a Home.
-- [ ] T011 [P] [US2] Escrever `tests/unit/lib/settings-redirects.test.ts`: a função `redirects()` de `next.config.ts` devolve `{ source: "/:lang/profile", destination: "/:lang/settings/profile", permanent: true }`
+- [X] T011 [P] [US2] Escrever `tests/unit/lib/settings-redirects.test.ts`: a função `redirects()` de `next.config.ts` devolve `{ source: "/:lang/profile", destination: "/:lang/settings/profile", permanent: true }`
 
 ### Implementation for User Story 2
 
-- [ ] T012 [US2] Em `src/features/profile/components/account-menu.tsx`, trocar o item "Perfil" por "Configurações" (`t("settings.menuSettings")`) com o ícone `Settings` de `lucide-react`, link `localizedPath(SETTINGS_SECTION_PATHS.profile)`. A T009 deve passar
-- [ ] T013 [US2] Criar o Server Component `src/features/settings/components/settings-shell.tsx` (props `{ active: "profile" | "couple"; children }`) conforme [contracts/ui.md](contracts/ui.md) § SettingsShell:
+- [X] T012 [US2] Em `src/features/profile/components/account-menu.tsx`, trocar o item "Perfil" por "Configurações" (`t("settings.menuSettings")`) com o ícone `Settings` de `lucide-react`, link `localizedPath(SETTINGS_SECTION_PATHS.profile)`. A T009 deve passar
+- [X] T013 [US2] Criar o Server Component `src/features/settings/components/settings-shell.tsx` (props `{ active: "profile" | "couple"; children }`) conforme [contracts/ui.md](contracts/ui.md) § SettingsShell:
   - Conteúdo: `AppHeader`, `BackLink` para a Home, `h1` e a `nav`.
   - A partir de tablet, duas colunas; no celular, os links em linha acima do conteúdo, sem rolagem horizontal.
   - Item ativo com `aria-current="page"`, fundo de superfície, indicador lateral (inferior no celular) e negrito.
   - Ícones `User` e `Users`; alvos ≥ 44 px.
   - A T010 deve passar.
-- [ ] T014 [US2] Criar `src/app/[lang]/settings/profile/page.tsx` movendo o conteúdo de `src/app/[lang]/profile/page.tsx` (`ProfileEditor`, card de `CurrencySelect`, `getProfile`, `getPartnerColor`) para dentro de `<SettingsShell active="profile">`. O `generateMetadata` usa `t("settings.pageTitle", { app: APP_NAME })`. Apagar `src/app/[lang]/profile/`
-- [ ] T015 [US2] Criar `src/app/[lang]/settings/page.tsx`, que redireciona (`redirect`) para `SETTINGS_SECTION_PATHS.profile` no idioma atual, e `src/app/[lang]/settings/couple/page.tsx` provisório: `SettingsShell active="couple"` com o mesmo `generateMetadata`. O conteúdo vem na US3/US1
-- [ ] T016 [US2] Adicionar `async redirects()` em `next.config.ts` com `{ source: "/:lang/profile", destination: "/:lang/settings/profile", permanent: true }` e um comentário em português (research R2). Remover `profile.menuProfile` e `profile.pageTitle` dos dois dicionários. A T011 deve passar
-- [ ] T017 [US2] Atualizar os testes que citam a página antiga: `tests/unit/specs/005-user-profile.spec.test.ts`, `tests/unit/specs/019-app-metadata.spec.test.ts` ("Perfil · Duplan" → "Configurações · Duplan"), `tests/unit/specs/018-ui-fixes.spec.test.tsx`, `tests/unit/components/app-header.test.tsx`, `tests/unit/lib/auth-redirect.test.ts`, `tests/unit/i18n/*` e outros que `grep -rln "/profile\|PROFILE_PATH\|menuProfile\|profile.pageTitle" tests` encontrar. Ajustar só o que mudou de endereço ou texto e manter a intenção de cada teste. Rodar `npm run test:unit`
+- [X] T014 [US2] Criar `src/app/[lang]/settings/profile/page.tsx` movendo o conteúdo de `src/app/[lang]/profile/page.tsx` (`ProfileEditor`, card de `CurrencySelect`, `getProfile`, `getPartnerColor`) para dentro de `<SettingsShell active="profile">`. O `generateMetadata` usa `t("settings.pageTitle", { app: APP_NAME })`. Apagar `src/app/[lang]/profile/`
+- [X] T015 [US2] Criar `src/app/[lang]/settings/page.tsx`, que redireciona (`redirect`) para `SETTINGS_SECTION_PATHS.profile` no idioma atual, e `src/app/[lang]/settings/couple/page.tsx` provisório: `SettingsShell active="couple"` com o mesmo `generateMetadata`. O conteúdo vem na US3/US1
+- [X] T016 [US2] Adicionar `async redirects()` em `next.config.ts` com `{ source: "/:lang/profile", destination: "/:lang/settings/profile", permanent: true }` e um comentário em português (research R2). Remover `profile.menuProfile` e `profile.pageTitle` dos dois dicionários. A T011 deve passar
+- [X] T017 [US2] Atualizar os testes que citam a página antiga: `tests/unit/specs/005-user-profile.spec.test.ts`, `tests/unit/specs/019-app-metadata.spec.test.ts` ("Perfil · Duplan" → "Configurações · Duplan"), `tests/unit/specs/018-ui-fixes.spec.test.tsx`, `tests/unit/components/app-header.test.tsx`, `tests/unit/lib/auth-redirect.test.ts`, `tests/unit/i18n/*` e outros que `grep -rln "/profile\|PROFILE_PATH\|menuProfile\|profile.pageTitle" tests` encontrar. Ajustar só o que mudou de endereço ou texto e manter a intenção de cada teste. Rodar `npm run test:unit`
 
 **Checkpoint**: US2 completa e testável sozinha.
 

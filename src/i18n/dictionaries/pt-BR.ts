@@ -50,8 +50,6 @@ export const ptBR = {
   },
   profile: {
     title: "Perfil",
-    pageTitle: "Perfil · {app}",
-    menuProfile: "Perfil",
     menuSignOut: "Sair",
     accountMenuLabel: "Menu da conta de {name}",
     avatarAlt: "Foto de {name}",

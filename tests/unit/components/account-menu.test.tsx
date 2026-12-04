@@ -20,7 +20,7 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("button", { name: "Menu da conta de Ana Souza" })).toBeInTheDocument();
   });
 
-  it("abre com nome, email, Perfil e Sair, nessa ordem (FR-003/004/005)", async () => {
+  it("abre com nome, email, Configurações e Sair, nessa ordem (feature 020, FR-001/FR-002)", async () => {
     const user = userEvent.setup();
     render(<AccountMenu profile={profile} />);
     await user.click(screen.getByRole("button", { name: "Menu da conta de Ana Souza" }));
@@ -29,8 +29,11 @@ describe("AccountMenu", () => {
     expect(menu).toHaveTextContent("Ana Souza");
     expect(menu).toHaveTextContent("ana@teste.local");
     const items = screen.getAllByRole("menuitem");
-    expect(items.map((item) => item.textContent)).toEqual(["Perfil", "Sair"]);
-    expect(items[0]).toHaveAttribute("href", "/pt-BR/profile");
+    expect(items.map((item) => item.textContent)).toEqual(["Configurações", "Sair"]);
+    expect(items[0]).toHaveAttribute("href", "/pt-BR/settings/profile");
+    // Ícone de engrenagem (lucide `Settings`) ao lado do texto
+    expect(items[0].querySelector("svg.lucide-settings")).not.toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Perfil" })).not.toBeInTheDocument();
     expect(items[1].closest("form")).not.toBeNull();
     expect(items[1]).toHaveAttribute("type", "submit");
   });

@@ -49,8 +49,6 @@ export const enUS: Dictionary = {
   },
   profile: {
     title: "Profile",
-    pageTitle: "Profile · {app}",
-    menuProfile: "Profile",
     menuSignOut: "Sign out",
     accountMenuLabel: "Account menu for {name}",
     avatarAlt: "Photo of {name}",
