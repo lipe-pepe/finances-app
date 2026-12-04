@@ -49,6 +49,6 @@ As corridas continuam tratadas como hoje: a violação de unicidade vira `alread
 | Função | Arquivo | Contrato |
 |---|---|---|
 | `getCoupleSplitRule(coupleId, month)` | `features/couple-settings/split-rule.ts` (módulo próprio, sem dependência circular) | regra vigente no mês (maior `month <= M`); sem linha → `{ mode: "proportional", customUserId: null, customPercent: null }` |
-| `getCoupleSettings(userId)` | idem | `null` sem casal; senão `{ partner, people (ordem do slider), rule (mês atual), initialLeftPercent }` |
+| `getCoupleSettings(userId)` | `features/couple-settings/queries.ts` | `null` sem casal; senão `{ partner, people (ordem do slider), rule (mês atual), initialLeftPercent }` |
 | `getCoupleShareOfMonth(userId, month)` | `features/couple-planning/queries.ts` | casal ativo com Gastos salva no mês → cálculo ao vivo com a regra do mês; senão snapshot `(userId, month)`; senão `null` |
 | `getCoupleReview`, `getCouplePlanPageData`, `getCoupleHomeMonthData`, `getCoupleControlData` | atuais | passam a dividir com `getSplitWeights(regra do mês, …)` |
