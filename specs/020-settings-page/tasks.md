@@ -58,8 +58,8 @@ da spec:
 
 **Purpose**: conferir o ambiente e registrar a linha de base
 
-- [ ] T001 Conferir `git branch --show-current` = `020-settings-page` e rodar `npm run test:unit` para registrar a linha de base (anotar falhas preexistentes). Ler em `node_modules/next/dist/docs/` os guias de `redirects`, Server Actions, `revalidatePath` e Server/Client Components
-- [ ] T002 [P] Adicionar o primitivo shadcn `RadioGroup` em `src/components/ui/radio-group.tsx`, importando de `radix-ui` (já é dependência; nenhum pacote novo), no mesmo estilo de `src/components/ui/slider.tsx`: `"use client"` com comentário em português, `cn` de `"cn"`, só tokens do tema, item com alvo ≥ 44 px
+- [X] T001 Conferir `git branch --show-current` = `020-settings-page` e rodar `npm run test:unit` para registrar a linha de base (anotar falhas preexistentes). Ler em `node_modules/next/dist/docs/` os guias de `redirects`, Server Actions, `revalidatePath` e Server/Client Components
+- [X] T002 [P] Adicionar o primitivo shadcn `RadioGroup` em `src/components/ui/radio-group.tsx`, importando de `radix-ui` (já é dependência; nenhum pacote novo), no mesmo estilo de `src/components/ui/slider.tsx`: `"use client"` com comentário em português, `cn` de `"cn"`, só tokens do tema, item com alvo ≥ 44 px
 
 ---
 
@@ -67,13 +67,13 @@ da spec:
 
 **Purpose**: schema e migração, rotas, textos e a regra pura da divisão
 
-- [ ] T003 Atualizar `prisma/schema.prisma` conforme [data-model.md](data-model.md):
+- [X] T003 Atualizar `prisma/schema.prisma` conforme [data-model.md](data-model.md):
   - Em `Couple`: `memberLowId String? @map("member_low_id") @db.Uuid`, `memberHighId String? @map("member_high_id") @db.Uuid`, `dissolvedAt DateTime? @map("dissolved_at") @db.Timestamptz(6)`, `@@unique([memberLowId, memberHighId])` e as relações `splitSettings CoupleSplitSetting[]` e `shareSnapshots CoupleShareSnapshot[]`.
   - Enum `CoupleSplitMode { equal proportional custom }` com `@@map("couple_split_mode")`.
   - Model `CoupleSplitSetting` (`couple_split_settings`): `coupleId` (FK cascade), `month @db.Date`, `mode`, `customUserId String? @db.Uuid`, `customPercent Int? @db.SmallInt`, `updatedBy @db.Uuid`, `updatedAt @updatedAt @db.Timestamptz(6)`, `@@id([coupleId, month])`.
   - Model `CoupleShareSnapshot` (`couple_share_snapshots`): `userId @db.Uuid`, `month @db.Date`, `coupleId` (FK cascade), `essentials`/`free`/`goals` `Decimal @db.Decimal(12, 2)`, `createdAt`, `@@id([userId, month])` e `@@index([coupleId])`.
   - Comentários em português em cada model. Rodar `npx prisma generate` (não rodar migrate).
-- [ ] T004 Escrever a migração `prisma/migrations/20261204000000_couple_settings/migration.sql`. Criar com `npx prisma migrate diff` a partir do schema anterior (sem aplicar) e completar à mão:
+- [X] T004 Escrever a migração `prisma/migrations/20261204000000_couple_settings/migration.sql`. Criar com `npx prisma migrate diff` a partir do schema anterior (sem aplicar) e completar à mão:
   - Backfill: `UPDATE couples SET member_low_id = least(...), member_high_id = greatest(...)` para cada casal com exatamente 2 linhas em `couple_members`.
   - `CHECK (member_low_id < member_high_id)`.
   - `CHECK (custom_percent BETWEEN 0 AND 100)`.
@@ -82,13 +82,13 @@ da spec:
   - `CHECK` de valores `>= 0` nos snapshots.
   - `ENABLE ROW LEVEL SECURITY` nas duas tabelas novas.
   - Políticas `couple_split_settings_select_member` (`FOR SELECT TO authenticated USING ("couple_id" = public.my_couple_id())`) e `couple_share_snapshots_select_own` (`USING ("user_id" = auth.uid())`), sem políticas de escrita, no padrão de `prisma/migrations/20261118000000_couple_home/migration.sql`.
-- [ ] T005 [P] Em `src/lib/app-routes.ts`, trocar `PROFILE_PATH` por `SETTINGS_PATH = "/settings"`, `SETTINGS_SECTION_PATHS = { profile: "/settings/profile", couple: "/settings/couple" } as const` e `SETTINGS_ROUTE = "/[lang]/settings"`, com comentários. Depois atualizar quem importava `PROFILE_PATH` (ex.: `src/features/profile/components/account-menu.tsx`; procurar com `grep -rn PROFILE_PATH src tests`)
-- [ ] T006 [P] Acrescentar os textos de [contracts/ui.md](contracts/ui.md) § "Textos novos" em `src/i18n/dictionaries/pt-BR.ts` e `src/i18n/dictionaries/en-US.ts` (mesmas chaves), com os textos exatos da spec para as opções (Meio a meio / Proporcional / Personalizado e as descrições de FR-017) e as traduções em inglês (Split evenly / Proportional / Custom); `couple.errors.notPaired`. Remover `profile.menuProfile` e `profile.pageTitle` só na T016, quando deixarem de ser usados
-- [ ] T007 [P] Escrever `tests/unit/lib/couple-split-rule.test.ts` (deve falhar):
+- [X] T005 [P] Em `src/lib/app-routes.ts`, trocar `PROFILE_PATH` por `SETTINGS_PATH = "/settings"`, `SETTINGS_SECTION_PATHS = { profile: "/settings/profile", couple: "/settings/couple" } as const` e `SETTINGS_ROUTE = "/[lang]/settings"`, com comentários. Depois atualizar quem importava `PROFILE_PATH` (ex.: `src/features/profile/components/account-menu.tsx`; procurar com `grep -rn PROFILE_PATH src tests`)
+- [X] T006 [P] Acrescentar os textos de [contracts/ui.md](contracts/ui.md) § "Textos novos" em `src/i18n/dictionaries/pt-BR.ts` e `src/i18n/dictionaries/en-US.ts` (mesmas chaves), com os textos exatos da spec para as opções (Meio a meio / Proporcional / Personalizado e as descrições de FR-017) e as traduções em inglês (Split evenly / Proportional / Custom); `couple.errors.notPaired`. Remover `profile.menuProfile` e `profile.pageTitle` só na T016, quando deixarem de ser usados
+- [X] T007 [P] Escrever `tests/unit/lib/couple-split-rule.test.ts` (deve falhar):
   - Pesos por modo: `proportional` = rendas; `equal` = 1/1; `custom` = `p`/`100-p` quando `customUserId` = `firstId`, e invertido quando = `secondId`.
   - `custom` com `customUserId` fora do par cai em `proportional`.
   - `DEFAULT_SPLIT_RULE` é `proportional` com campos nulos.
-- [ ] T008 Implementar `src/lib/couple-split-rule.ts` (função pura, comentários em português): tipos `CoupleSplitMode` e `CoupleSplitRule = { mode; customUserId: string | null; customPercent: number | null }`, `DEFAULT_SPLIT_RULE` e `getSplitWeights(rule, { firstId, secondId, firstIncomeCents, secondIncomeCents }) → { first: number; second: number }` (research R7). A T007 deve passar
+- [X] T008 Implementar `src/lib/couple-split-rule.ts` (função pura, comentários em português): tipos `CoupleSplitMode` e `CoupleSplitRule = { mode; customUserId: string | null; customPercent: number | null }`, `DEFAULT_SPLIT_RULE` e `getSplitWeights(rule, { firstId, secondId, firstIncomeCents, secondIncomeCents }) → { first: number; second: number }` (research R7). A T007 deve passar
 
 **Checkpoint**: tipos gerados, migração escrita, rotas e textos prontos.
 

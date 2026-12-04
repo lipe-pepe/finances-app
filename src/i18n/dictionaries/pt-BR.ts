@@ -166,6 +166,56 @@ export const ptBR = {
     overLimit: "Acima do limite em {amount}",
     coupleExpenseLabel: "Gasto do casal",
   },
+  settings: {
+    title: "Configurações",
+    pageTitle: "Configurações · {app}",
+    menuSettings: "Configurações",
+    navLabel: "Seções das configurações",
+    sections: {
+      profile: "Perfil",
+      couple: "Casal",
+    },
+  },
+  coupleSettings: {
+    partnerTitle: "Parceria",
+    partnerDescription: "Você forma um casal com {name}.",
+    dissolve: {
+      button: "Desfazer parceria",
+      title: "Desfazer parceria?",
+      description:
+        "Você e {name} deixarão de ver o planejamento, os gastos e a divisão do casal. Se vocês formarem o casal de novo, tudo volta a aparecer.",
+      confirm: "Desfazer parceria",
+      confirming: "Desfazendo…",
+      cancel: "Cancelar",
+      success: "Parceria desfeita.",
+      failed: "Não foi possível desfazer a parceria. Tente de novo.",
+    },
+    split: {
+      title: "Divisão do casal",
+      description: "Escolha como os gastos do casal são divididos entre vocês dois.",
+      modes: {
+        equal: {
+          label: "Meio a meio",
+          description: "Cada pessoa paga 50% dos gastos do casal.",
+        },
+        proportional: {
+          label: "Proporcional",
+          description: "Cada pessoa paga o proporcional a sua renda dos gastos do casal.",
+        },
+        custom: {
+          label: "Personalizado",
+          description: "Divisão personalizada dos gastos.",
+        },
+      },
+      sliderLabel: "Divisão personalizada",
+      sliderValue: "{first} {firstPercent}%, {second} {secondPercent}%",
+      personPercent: "{name} {percent}%",
+      save: "Salvar",
+      saving: "Salvando…",
+      saved: "Divisão salva.",
+      failed: "Não foi possível salvar a divisão. Tente de novo.",
+    },
+  },
   couple: {
     home: {
       sectionLabel: "Gastos do casal no mês",
@@ -199,6 +249,7 @@ export const ptBR = {
       own: "Este é o seu próprio convite. Envie o link para o seu parceiro.",
       alreadyPaired: "Você já faz parte de um casal.",
       inviterPaired: "Quem te convidou já faz parte de um casal.",
+      notPaired: "Você não faz parte de um casal.",
     },
     planning: {
       prompt: "Faça o planejamento de {month}",
@@ -438,6 +489,8 @@ export const ptBR = {
     placeholder: "Selecione",
   },
   validation: {
+    splitModeInvalid: "Escolha uma forma de divisão.",
+    splitPercentInvalid: "A porcentagem deve ser um número inteiro de 0 a 100.",
     nameRequired: "Informe o nome.",
     nameMaxLength: "O nome deve ter no máximo {max} caracteres.",
     maxLength: "Use no máximo {max} caracteres.",

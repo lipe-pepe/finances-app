@@ -165,6 +165,56 @@ export const enUS: Dictionary = {
     overLimit: "Above the limit by {amount}",
     coupleExpenseLabel: "Couple expense",
   },
+  settings: {
+    title: "Settings",
+    pageTitle: "Settings · {app}",
+    menuSettings: "Settings",
+    navLabel: "Settings sections",
+    sections: {
+      profile: "Profile",
+      couple: "Couple",
+    },
+  },
+  coupleSettings: {
+    partnerTitle: "Partnership",
+    partnerDescription: "You form a couple with {name}.",
+    dissolve: {
+      button: "End partnership",
+      title: "End partnership?",
+      description:
+        "You and {name} will no longer see the couple's planning, expenses and split. If you form the couple again, everything comes back.",
+      confirm: "End partnership",
+      confirming: "Ending…",
+      cancel: "Cancel",
+      success: "Partnership ended.",
+      failed: "Couldn't end the partnership. Try again.",
+    },
+    split: {
+      title: "Couple split",
+      description: "Choose how the couple's expenses are split between the two of you.",
+      modes: {
+        equal: {
+          label: "Split evenly",
+          description: "Each person pays 50% of the couple's expenses.",
+        },
+        proportional: {
+          label: "Proportional",
+          description: "Each person pays a share of the couple's expenses proportional to their income.",
+        },
+        custom: {
+          label: "Custom",
+          description: "Custom split of the expenses.",
+        },
+      },
+      sliderLabel: "Custom split",
+      sliderValue: "{first} {firstPercent}%, {second} {secondPercent}%",
+      personPercent: "{name} {percent}%",
+      save: "Save",
+      saving: "Saving…",
+      saved: "Split saved.",
+      failed: "Couldn't save the split. Try again.",
+    },
+  },
   couple: {
     home: {
       sectionLabel: "Couple's spending this month",
@@ -198,6 +248,7 @@ export const enUS: Dictionary = {
       own: "This is your own invite. Send the link to your partner.",
       alreadyPaired: "You are already part of a couple.",
       inviterPaired: "The person who invited you is already part of a couple.",
+      notPaired: "You are not part of a couple.",
     },
     planning: {
       prompt: "Plan {month}",
@@ -437,6 +488,8 @@ export const enUS: Dictionary = {
     placeholder: "Select",
   },
   validation: {
+    splitModeInvalid: "Choose a way to split.",
+    splitPercentInvalid: "The percentage must be a whole number from 0 to 100.",
     nameRequired: "Enter a name.",
     nameMaxLength: "The name must have at most {max} characters.",
     maxLength: "Use at most {max} characters.",
