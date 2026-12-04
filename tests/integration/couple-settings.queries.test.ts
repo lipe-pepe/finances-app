@@ -8,6 +8,7 @@ import {
   createIncomeRow,
   createProfileRow,
   createTestUsers,
+  createThirdTestUser,
   freezeTestClock,
   getAnyCategory,
   resetDatabase,
@@ -25,6 +26,7 @@ import {
   getCoupleReview,
   getCoupleShareOfMonth,
 } from "@/features/couple-planning/queries";
+import { dissolveCouple } from "@/features/couple-settings/actions";
 import { getCoupleSettings } from "@/features/couple-settings/queries";
 import { getCoupleSplitRule } from "@/features/couple-settings/split-rule";
 
@@ -182,6 +184,36 @@ describe("divisão do casal nas consultas", () => {
         essentialsCents: 40_000,
         freeCents: 8_000,
         goalsCents: 4_000,
+      });
+    });
+  });
+
+  // Feature 020 (T039): "Gastos do Casal" depois de desfeita a parceria
+  describe("getCoupleShareOfMonth depois de desfeita a parceria", () => {
+    beforeEach(async () => {
+      await seedCouple([PREVIOUS, TEST_MONTH]);
+      mockAuthenticatedUser(users.userB);
+      await dissolveCouple();
+    });
+
+    it("o mês anterior devolve a parte congelada; o mês atual, null", async () => {
+      const frozen = { essentialsCents: 40_000, freeCents: 8_000, goalsCents: 4_000 };
+      await expect(getCoupleShareOfMonth(users.userB, PREVIOUS)).resolves.toEqual(frozen);
+      await expect(getCoupleShareOfMonth(users.userB, TEST_MONTH)).resolves.toBeNull();
+
+      // Editar a renda do ex-parceiro depois não muda o valor congelado
+      await createIncomeRow(users.userA, { name: "Bônus", amountCents: 900_000, month: PREVIOUS });
+      await expect(getCoupleShareOfMonth(users.userB, PREVIOUS)).resolves.toEqual(frozen);
+    });
+
+    it("um casal novo com Gastos salva no mês tem precedência sobre a parte congelada", async () => {
+      const userC = await createThirdTestUser();
+      const { coupleId: newCouple } = await createCoupleWithInvite(users.userB, userC);
+      await createCouplePlanningRow(newCouple, PREVIOUS, { expensesSaved: true });
+      await expect(getCoupleShareOfMonth(users.userB, PREVIOUS)).resolves.toEqual({
+        essentialsCents: 0,
+        freeCents: 0,
+        goalsCents: 0,
       });
     });
   });

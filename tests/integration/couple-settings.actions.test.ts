@@ -1,8 +1,13 @@
 import { revalidatePath } from "next/cache";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createCoupleExpenseRow,
+  createCoupleGoalRow,
+  createCouplePlanningRow,
   createCoupleSplitRow,
   createCoupleWithInvite,
+  createIncomeRow,
+  getAnyCategory,
   createTestUsers,
   freezeTestClock,
   prisma,
@@ -14,11 +19,13 @@ import { mockAuthenticatedUser } from "../setup/mocks";
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
-import { saveCoupleSplit } from "@/features/couple-settings/actions";
+import { getCouple } from "@/features/couple/queries";
+import { dissolveCouple, saveCoupleSplit } from "@/features/couple-settings/actions";
+import { fromDbDate } from "@/lib/calendar";
 import { getCoupleSettings } from "@/features/couple-settings/queries";
 import { ROOT_LAYOUT_ROUTE } from "@/lib/app-routes";
 
-// Server Action da divisão do casal (feature 020, T021). Relógio em 13/11/2026: o mês atual é novembro.
+// Server Actions da seção Casal (feature 020, T021 e T037). Relógio em 13/11/2026: o mês atual é novembro.
 
 describe("saveCoupleSplit", () => {
   let users: TestUsers;
@@ -110,5 +117,84 @@ describe("saveCoupleSplit", () => {
     const settings = await getCoupleSettings(users.userA);
     expect(settings?.rule).toEqual({ mode: "custom", customUserId: users.userA, customPercent: 70 });
     expect(settings?.initialLeftPercent).toBe(70);
+  });
+});
+
+describe("dissolveCouple", () => {
+  let users: TestUsers;
+  let coupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    freezeTestClock();
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  /** Casal A (convidou, 6.000) e B (aceitou, 4.000) com Gastos salva em outubro e novembro. */
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    const housing = await getAnyCategory("Moradia");
+    for (const month of ["2026-10-01", "2026-11-01"]) {
+      await createIncomeRow(users.userA, { name: "Salário", amountCents: 600_000, month });
+      await createIncomeRow(users.userB, { name: "Freela", amountCents: 400_000, month });
+      const planning = await createCouplePlanningRow(coupleId, month, { expensesSaved: true });
+      await createCoupleExpenseRow(planning.id, { name: "Aluguel", amountCents: 100_000, categoryId: housing.id });
+      await createCoupleGoalRow(planning.id, { name: "Viagem", amountCents: 10_000 });
+    }
+    // Em outubro a divisão era meio a meio
+    await createCoupleSplitRow(coupleId, { month: "2026-10-01", mode: "equal", updatedBy: users.userA });
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("sem sessão devolve UNAUTHENTICATED", async () => {
+    mockAuthenticatedUser(null);
+    await expect(dissolveCouple()).resolves.toEqual({ ok: false, error: { code: "UNAUTHENTICATED" } });
+    expect(await prisma.coupleMember.count()).toBe(2);
+  });
+
+  it("sem casal devolve notPaired", async () => {
+    await resetDatabase();
+    await expect(dissolveCouple()).resolves.toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { couple: ["couple.errors.notPaired"] } },
+    });
+  });
+
+  it("desfaz para os dois, guarda os dados e congela só os meses anteriores", async () => {
+    await expect(dissolveCouple()).resolves.toEqual({ ok: true, data: undefined });
+    expect(revalidatePath).toHaveBeenCalledWith(ROOT_LAYOUT_ROUTE, "layout");
+
+    expect(await prisma.coupleMember.count()).toBe(0);
+    const couple = await prisma.couple.findUniqueOrThrow({ where: { id: coupleId } });
+    expect(couple.dissolvedAt).not.toBeNull();
+    // Nada do casal é apagado (FR-015)
+    expect(await prisma.couplePlanning.count({ where: { coupleId } })).toBe(2);
+    expect(await prisma.coupleSplitSetting.count({ where: { coupleId } })).toBe(1);
+
+    const snapshots = await prisma.coupleShareSnapshot.findMany({ orderBy: { userId: "asc" } });
+    expect(snapshots.map((row) => [row.userId, fromDbDate(row.month)])).toEqual(
+      [users.userA, users.userB].sort().map((id) => [id, "2026-10-01"]),
+    );
+    // Outubro com a divisão daquele mês (meio a meio)
+    for (const row of snapshots) {
+      expect([row.essentials.toString(), row.goals.toString()]).toEqual(["500", "50"]);
+    }
+
+    await expect(getCouple(users.userA)).resolves.toBeNull();
+    await expect(getCouple(users.userB)).resolves.toBeNull();
+  });
+
+  it("o ex-parceiro que tenta desfazer depois recebe notPaired", async () => {
+    await dissolveCouple();
+    mockAuthenticatedUser(users.userB);
+    await expect(dissolveCouple()).resolves.toMatchObject({
+      ok: false,
+      error: { fieldErrors: { couple: ["couple.errors.notPaired"] } },
+    });
   });
 });

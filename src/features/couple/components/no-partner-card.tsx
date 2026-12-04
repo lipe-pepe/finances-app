@@ -1,0 +1,31 @@
+"use client";
+// Client Component: lê as traduções do contexto e contém o InviteButton (cópia do link e toast).
+
+import { HeartHandshake } from "lucide-react";
+import { InviteButton } from "@/features/couple/components/invite-button";
+import { useI18n } from "@/i18n/i18n-provider";
+
+/**
+ * Sem casal: aviso centralizado e o botão de convite, no estilo dos cartões de estado da Home
+ * (feature 011). Usado na aba Casal da Home e na seção Casal das Configurações (feature 020, FR-008).
+ */
+export function NoPartnerCard() {
+  const { t } = useI18n();
+  return (
+    <section
+      aria-labelledby="couple-no-partner-title"
+      className="flex flex-col items-center gap-4 rounded-2xl border border-dashed bg-card px-6 py-12 text-center"
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink"
+      >
+        <HeartHandshake className="size-7" />
+      </span>
+      <h2 id="couple-no-partner-title" className="text-2xl font-semibold tracking-tight">
+        {t("couple.noPartner")}
+      </h2>
+      <InviteButton />
+    </section>
+  );
+}

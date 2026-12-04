@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCoupleContext } from "@/features/couple-planning/queries";
 import { coupleSplitSchema } from "@/features/couple-settings/schemas";
+import { buildShareSnapshots } from "@/features/couple-settings/share-snapshots";
 import { getCoupleSplitRule } from "@/features/couple-settings/split-rule";
 import { fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { ROOT_LAYOUT_ROUTE } from "@/lib/app-routes";
@@ -48,4 +49,33 @@ export async function saveCoupleSplit(input: unknown): Promise<ActionResult> {
 async function rememberedPercent(coupleId: string, month: string) {
   const rule = await getCoupleSplitRule(coupleId, month);
   return { customUserId: rule.customUserId, customPercent: rule.customPercent };
+}
+
+/**
+ * Desfaz a parceria do usuário logado, para as duas pessoas (feature 020, FR-013 a FR-016;
+ * contracts/server-actions.md). Numa transação: congela a parte de cada um em "Gastos do Casal" nos
+ * meses anteriores, marca o casal como desfeito e apaga os membros. Os dados do casal ficam
+ * guardados; sem membros, o RLS e as consultas deixam de mostrá-los (research R3).
+ */
+export async function dissolveCouple(): Promise<ActionResult> {
+  return authenticatedAction(async (userId) => {
+    const context = await getCoupleContext(userId);
+    if (!context) return fieldError("couple", "couple.errors.notPaired");
+
+    const now = new Date();
+    await prisma.$transaction(async (tx) => {
+      // Outra requisição pode ter desfeito o casal entre a leitura e a transação
+      const members = await tx.coupleMember.deleteMany({ where: { coupleId: context.coupleId } });
+      if (members.count === 0) return;
+      const snapshots = await buildShareSnapshots(tx, context, currentPlanningMonthDate(now));
+      if (snapshots.length > 0) {
+        await tx.coupleShareSnapshot.createMany({ data: snapshots, skipDuplicates: true });
+      }
+      await tx.couple.update({ where: { id: context.coupleId }, data: { dissolvedAt: now } });
+    });
+
+    // O estado do casal muda em todas as telas (Home, planejamentos, Controle, Configurações)
+    revalidatePath(ROOT_LAYOUT_ROUTE, "layout");
+    return ok();
+  });
 }

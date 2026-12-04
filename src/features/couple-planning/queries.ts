@@ -507,20 +507,23 @@ export async function getCouplePlanPageData(
  * Parte do usuário logado nos gastos do casal do mês (feature 015, FR-018 a FR-021): cada balde
  * (gastos essenciais, livres e metas) dividido pela divisão do casal no mês (feature 020; por
  * padrão, pela renda dos dois), na ordem convidou/aceitou.
- * Calculada na leitura, nunca guardada. Null sem casal ou sem a etapa Gastos salva no mês.
+ * Feature 020: sem casal ativo com a etapa Gastos salva no mês, devolve a parte congelada quando a
+ * parceria foi desfeita (só existe nos meses anteriores ao fim dela); senão, null.
  */
 export async function getCoupleShareOfMonth(
   userId: string,
   month: string,
 ): Promise<CoupleShareCents | null> {
   const context = await getCoupleContext(userId);
-  if (!context) return null;
   const monthDate = toDbDate(month);
-  const planning = await prisma.couplePlanning.findUnique({
-    where: { coupleId_month: { coupleId: context.coupleId, month: monthDate } },
-    select: { expensesSavedAt: true },
-  });
-  if (!planning?.expensesSavedAt) return null;
+  const planning = context
+    ? await prisma.couplePlanning.findUnique({
+        where: { coupleId_month: { coupleId: context.coupleId, month: monthDate } },
+        select: { expensesSavedAt: true },
+      })
+    : null;
+  // Sem casal ativo com a etapa Gastos salva no mês: a parte congelada ao desfazer, se houver (R6)
+  if (!context || !planning?.expensesSavedAt) return getShareSnapshot(userId, monthDate);
 
   const [incomeRows, lists, rule] = await Promise.all([
     prisma.income.findMany({
@@ -540,4 +543,18 @@ export async function getCoupleShareOfMonth(
     goalsCents: sumCents(lists.goals.map((item) => item.amountCents)),
   });
   return userId === firstId ? share.first : share.second;
+}
+
+/** Parte congelada do usuário nos gastos do casal no mês (feature 020, FR-015a), ou null. */
+async function getShareSnapshot(userId: string, month: Date): Promise<CoupleShareCents | null> {
+  const snapshot = await prisma.coupleShareSnapshot.findUnique({
+    where: { userId_month: { userId, month } },
+    select: { essentials: true, free: true, goals: true },
+  });
+  if (!snapshot) return null;
+  return {
+    essentialsCents: decimalToCents(snapshot.essentials),
+    freeCents: decimalToCents(snapshot.free),
+    goalsCents: decimalToCents(snapshot.goals),
+  };
 }

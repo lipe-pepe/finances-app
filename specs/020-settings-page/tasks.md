@@ -216,13 +216,13 @@ copiado e toast; nada de divisão nem "Desfazer parceria".
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Escrever `tests/unit/components/no-partner-card.test.tsx`: título "Você ainda não tem um parceiro" e botão de convite. Atualizar `tests/unit/components/couple-panel.test.tsx` se o import mudar
-- [ ] T033 [P] [US3] Escrever `tests/unit/components/couple-settings.test.tsx`: sem casal, mostra o `NoPartnerCard` e não mostra a divisão nem "Desfazer parceria"; com casal, mostra o card do parceiro e a divisão
+- [X] T032 [P] [US3] Escrever `tests/unit/components/no-partner-card.test.tsx`: título "Você ainda não tem um parceiro" e botão de convite. Atualizar `tests/unit/components/couple-panel.test.tsx` se o import mudar
+- [X] T033 [P] [US3] Escrever `tests/unit/components/couple-settings.test.tsx`: sem casal, mostra o `NoPartnerCard` e não mostra a divisão nem "Desfazer parceria"; com casal, mostra o card do parceiro e a divisão
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Extrair `NoPartnerCard` de `src/features/couple/components/couple-panel.tsx` para `src/features/couple/components/no-partner-card.tsx` (exportado, sem mudar o visual nem os textos) e usá-lo em `couple-panel.tsx`. A T032 deve passar
-- [ ] T035 [US3] Em `src/features/couple-settings/components/couple-settings.tsx`, renderizar `NoPartnerCard` quando `getCoupleSettings` devolver `null` (FR-008, FR-009). A T033 deve passar (a parte com parceiro é completada na T043)
+- [X] T034 [US3] Extrair `NoPartnerCard` de `src/features/couple/components/couple-panel.tsx` para `src/features/couple/components/no-partner-card.tsx` (exportado, sem mudar o visual nem os textos) e usá-lo em `couple-panel.tsx`. A T032 deve passar
+- [X] T035 [US3] Em `src/features/couple-settings/components/couple-settings.tsx`, renderizar `NoPartnerCard` quando `getCoupleSettings` devolver `null` (FR-008, FR-009). A T033 deve passar (a parte com parceiro é completada na T043)
 
 **Checkpoint**: US3 completa.
 
@@ -240,37 +240,37 @@ com a porcentagem de A mantida.
 
 ### Tests for User Story 4
 
-- [ ] T036 [P] [US4] Escrever `tests/unit/components/dissolve-couple-button.test.tsx`:
+- [X] T036 [P] [US4] Escrever `tests/unit/components/dissolve-couple-button.test.tsx`:
   - O botão tem o texto "Desfazer parceria", a variante destrutiva e um ícone.
   - Clicar abre o alerta com título, descrição com o primeiro nome do parceiro, "Cancelar" com foco inicial e o botão de confirmar.
   - Cancelar e Esc fecham o alerta sem chamar a action.
   - Confirmar chama `dissolveCouple`, fecha o alerta, mostra o toast "Parceria desfeita" e chama `router.refresh()`.
   - Em erro, mostra o toast de erro.
-- [ ] T037 [P] [US4] Ampliar `tests/integration/couple-settings.actions.test.ts` com `dissolveCouple`:
+- [X] T037 [P] [US4] Ampliar `tests/integration/couple-settings.actions.test.ts` com `dissolveCouple`:
   - Sem sessão → `UNAUTHENTICATED`.
   - Sem casal → `notPaired`.
   - Com casal: os membros são apagados, `dissolved_at` é preenchido, planejamentos, gastos e divisão continuam no banco, e os snapshots são criados para as duas pessoas só nos meses anteriores ao atual com a etapa Gastos salva, com a divisão de cada mês.
   - `getCouple` das duas pessoas passa a ser `null`.
   - O segundo `dissolveCouple` do ex-parceiro devolve `notPaired`.
-- [ ] T038 [P] [US4] Ampliar `tests/integration/couple.accept.test.ts`:
+- [X] T038 [P] [US4] Ampliar `tests/integration/couple.accept.test.ts`:
   - Aceite entre o mesmo par desfeito reativa o mesmo `couple_id`, limpa `dissolved_at`, apaga os snapshots e devolve os dados.
   - Com os papéis trocados, a regra `custom` mantém a porcentagem da mesma pessoa (FR-023a).
   - Aceite com outra pessoa cria um casal novo sem dados e com `proportional`.
   - Um casal novo grava `member_low_id`/`member_high_id`.
-- [ ] T039 [P] [US4] Ampliar `tests/integration/couple-settings.queries.test.ts` com `getCoupleShareOfMonth` depois de desfeito: o mês anterior devolve o snapshot (o valor não muda se a renda do ex-parceiro for editada depois), o mês atual devolve `null`, e um casal novo com Gastos salva no mês tem precedência sobre o snapshot
-- [ ] T040 [P] [US4] Ampliar `tests/integration/couple-settings.rls.test.ts` com `couple_share_snapshots` (só o dono lê; ninguém escreve) e com o casal desfeito: o ex-membro não lê mais `couple_plannings`, `couple_expenses`, `couple_goals`, `couple_actual_expenses` nem `couple_split_settings` do casal antigo
+- [X] T039 [P] [US4] Ampliar `tests/integration/couple-settings.queries.test.ts` com `getCoupleShareOfMonth` depois de desfeito: o mês anterior devolve o snapshot (o valor não muda se a renda do ex-parceiro for editada depois), o mês atual devolve `null`, e um casal novo com Gastos salva no mês tem precedência sobre o snapshot
+- [X] T040 [P] [US4] Ampliar `tests/integration/couple-settings.rls.test.ts` com `couple_share_snapshots` (só o dono lê; ninguém escreve) e com o casal desfeito: o ex-membro não lê mais `couple_plannings`, `couple_expenses`, `couple_goals`, `couple_actual_expenses` nem `couple_split_settings` do casal antigo
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Criar `src/features/couple-settings/share-snapshots.ts` (`import "server-only"`) com `buildShareSnapshots(tx, context, currentMonth)`: para cada mês `< currentMonth` com `couple_plannings.expenses_saved_at` preenchido, calcular a parte de cada pessoa com `getCoupleShare`, as rendas do mês e `getSplitWeights` (regra do mês), e devolver as linhas de `couple_share_snapshots`. Reaproveitar a leitura dos baldes de `src/features/couple-planning/queries.ts` (exportar o helper se preciso)
-- [ ] T042 [US4] Acrescentar `dissolveCouple()` em `src/features/couple-settings/actions.ts`, conforme [contracts/server-actions.md](contracts/server-actions.md):
+- [X] T041 [US4] Criar `src/features/couple-settings/share-snapshots.ts` (`import "server-only"`) com `buildShareSnapshots(tx, context, currentMonth)`: para cada mês `< currentMonth` com `couple_plannings.expenses_saved_at` preenchido, calcular a parte de cada pessoa com `getCoupleShare`, as rendas do mês e `getSplitWeights` (regra do mês), e devolver as linhas de `couple_share_snapshots`. Reaproveitar a leitura dos baldes de `src/features/couple-planning/queries.ts` (exportar o helper se preciso)
+- [X] T042 [US4] Acrescentar `dissolveCouple()` em `src/features/couple-settings/actions.ts`, conforme [contracts/server-actions.md](contracts/server-actions.md):
   - `authenticatedAction`; sem casal, `fieldError("couple", "couple.errors.notPaired")`.
   - `prisma.$transaction`: `createMany` dos snapshots (T041), `couples.update({ dissolvedAt: now })` e `coupleMember.deleteMany({ where: { coupleId } })`.
   - `revalidatePath(ROOT_LAYOUT_ROUTE, "layout")`; `ok()`.
   - A parte de `dissolveCouple` da T037 deve passar.
-- [ ] T043 [US4] Criar o Client Component `src/features/couple-settings/components/dissolve-couple-button.tsx` (AlertDialog de `src/components/ui/alert-dialog.tsx`, `Button variant="destructive"` com ícone `UserX`, foco inicial em Cancelar, estado de carregamento, `useToast`, `router.refresh()`) e o Server Component `src/features/couple-settings/components/partner-card.tsx` (avatar com `UserAvatar`, nome, primeiro nome com a cor, botão no rodapé). Usar o `PartnerCard` acima do card da divisão em `couple-settings.tsx`. As T036 e T033 devem passar
-- [ ] T044 [US4] Em `src/features/couple/invites.ts` (`acceptPartnerInvite`), dentro da transação: calcular o par (`least`/`greatest` de `inviterId` e `acceptorId`); se `couples` com esse par existir e `dissolvedAt` não for nulo, criar as duas linhas de `couple_members` nele, limpar `dissolvedAt` e apagar os `coupleShareSnapshot` do casal; senão criar o casal com `memberLowId`/`memberHighId`. Manter as checagens, a cor e o tratamento de corrida atuais. A T038 deve passar
-- [ ] T045 [US4] Em `src/features/couple-planning/queries.ts` (`getCoupleShareOfMonth`), aplicar a ordem do research R6: casal ativo com Gastos salva no mês → cálculo ao vivo; senão `coupleShareSnapshot` de `(userId, month)` convertido para centavos; senão `null`. Atualizar o JSDoc. A T039 deve passar
+- [X] T043 [US4] Criar o Client Component `src/features/couple-settings/components/dissolve-couple-button.tsx` (AlertDialog de `src/components/ui/alert-dialog.tsx`, `Button variant="destructive"` com ícone `UserX`, foco inicial em Cancelar, estado de carregamento, `useToast`, `router.refresh()`) e o Server Component `src/features/couple-settings/components/partner-card.tsx` (avatar com `UserAvatar`, nome, primeiro nome com a cor, botão no rodapé). Usar o `PartnerCard` acima do card da divisão em `couple-settings.tsx`. As T036 e T033 devem passar
+- [X] T044 [US4] Em `src/features/couple/invites.ts` (`acceptPartnerInvite`), dentro da transação: calcular o par (`least`/`greatest` de `inviterId` e `acceptorId`); se `couples` com esse par existir e `dissolvedAt` não for nulo, criar as duas linhas de `couple_members` nele, limpar `dissolvedAt` e apagar os `coupleShareSnapshot` do casal; senão criar o casal com `memberLowId`/`memberHighId`. Manter as checagens, a cor e o tratamento de corrida atuais. A T038 deve passar
+- [X] T045 [US4] Em `src/features/couple-planning/queries.ts` (`getCoupleShareOfMonth`), aplicar a ordem do research R6: casal ativo com Gastos salva no mês → cálculo ao vivo; senão `coupleShareSnapshot` de `(userId, month)` convertido para centavos; senão `null`. Atualizar o JSDoc. A T039 deve passar
 
 **Checkpoint**: todas as histórias completas.
 
