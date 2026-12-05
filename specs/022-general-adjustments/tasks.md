@@ -46,11 +46,17 @@ falhar.
 
 ---
 
+> **Linha de base (T001, 2026-12-05)**: `npm run test:unit` → 164 arquivos, 1402 testes, todos
+> verdes. Nenhuma falha preexistente.
+>
+> **Nota T002**: `validation.dateInvalid` já existia ("Data inválida." / "Invalid date.") e foi
+> reaproveitada.
+
 ## Phase 1: Setup
 
 **Purpose**: linha de base
 
-- [ ] T001 Conferir `git branch --show-current` = `022-general-adjustments`. Rodar `npm run test:unit` e anotar no topo deste arquivo, como nota, as falhas preexistentes. Ler em `node_modules/next/dist/docs/` o guia `01-app/02-guides/preventing-flash-before-hydration.md` inteiro
+- [X] T001 Conferir `git branch --show-current` = `022-general-adjustments`. Rodar `npm run test:unit` e anotar no topo deste arquivo, como nota, as falhas preexistentes. Ler em `node_modules/next/dist/docs/` o guia `01-app/02-guides/preventing-flash-before-hydration.md` inteiro
 
 ---
 
@@ -58,7 +64,7 @@ falhar.
 
 **Purpose**: textos e categoria "Vestuário", usados por várias histórias
 
-- [ ] T002 [P] Acrescentar em `src/i18n/dictionaries/pt-BR.ts` e `src/i18n/dictionaries/en-US.ts`, com as mesmas chaves, os textos de [contracts/ui.md](contracts/ui.md) § "Textos novos":
+- [X] T002 [P] Acrescentar em `src/i18n/dictionaries/pt-BR.ts` e `src/i18n/dictionaries/en-US.ts`, com as mesmas chaves, os textos de [contracts/ui.md](contracts/ui.md) § "Textos novos":
   - `theme.toggleToDark`: "Ativar tema escuro" / "Switch to dark theme"
   - `theme.toggleToLight`: "Ativar tema claro" / "Switch to light theme"
   - `categories.clothing`: "Vestuário" / "Clothing"
@@ -67,7 +73,7 @@ falhar.
   - `wishlist.form.category`: "Categoria" / "Category"
 
   Se houver teste de paridade de chaves em `tests/unit/i18n/`, ele deve continuar passando.
-- [ ] T003 [P] Adicionar a categoria "Vestuário" no visual (research R9):
+- [X] T003 [P] Adicionar a categoria "Vestuário" no visual (research R9):
   - `src/lib/category-style.ts`: `"clothing"` em `CategoryKey` e `Vestuário: { key: "clothing", Icon: Shirt }` em `STYLES_BY_NAME`.
   - `src/app/globals.css`:
     - `--category-clothing: #4338ca` e `--category-clothing-soft: #e0e7ff` no `:root` claro;
@@ -75,7 +81,7 @@ falhar.
     - `--color-category-clothing` e `--color-category-clothing-soft` no `@theme inline`.
   - Se `src/components/category-icon.tsx` mapeia `key` para classes, incluir `clothing`.
   - `prisma/seed.ts`: acrescentar "Vestuário" a `CATEGORY_NAMES`, antes de "Outros".
-- [ ] T004 [P] Atualizar `tests/unit/design/contrast.test.ts` para incluir o par `category-clothing` / `category-clothing-soft`, se a lista de pares for explícita, nos dois temas. Em `tests/unit/components/category-icon.test.tsx`, cobrir que "Vestuário" usa a chave `clothing` e o nome traduzido
+- [X] T004 [P] Atualizar `tests/unit/design/contrast.test.ts` para incluir o par `category-clothing` / `category-clothing-soft`, se a lista de pares for explícita, nos dois temas. Em `tests/unit/components/category-icon.test.tsx`, cobrir que "Vestuário" usa a chave `clothing` e o nome traduzido
 
 **Checkpoint**: `npm run test:unit` verde (exceto as falhas preexistentes da T001)
 

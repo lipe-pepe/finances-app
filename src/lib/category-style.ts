@@ -6,6 +6,7 @@ import {
   House,
   Plane,
   ShieldCheck,
+  Shirt,
   Star,
   Target,
   TrendingUp,
@@ -28,6 +29,7 @@ export type CategoryKey =
   | "education"
   | "bills"
   | "investments"
+  | "clothing"
   | "other"
   | "neutral"
   | "none";
@@ -48,6 +50,8 @@ const STYLES_BY_NAME: Record<string, CategoryStyle> = {
   Educação: { key: "education", Icon: BookOpen },
   "Contas e Serviços": { key: "bills", Icon: Zap },
   Investimentos: { key: "investments", Icon: TrendingUp },
+  // Categoria nova da feature 022 (FR-029)
+  Vestuário: { key: "clothing", Icon: Shirt },
   [OTHER_CATEGORY_NAME]: { key: "other", Icon: CircleEllipsis },
 };
 

@@ -64,6 +64,7 @@ const CATEGORY_KEYS = [
   "education",
   "bills",
   "investments",
+  "clothing",
   "other",
   "neutral",
   "none",

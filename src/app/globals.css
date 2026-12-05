@@ -111,6 +111,8 @@
   --color-category-bills-soft: var(--category-bills-soft);
   --color-category-investments: var(--category-investments);
   --color-category-investments-soft: var(--category-investments-soft);
+  --color-category-clothing: var(--category-clothing);
+  --color-category-clothing-soft: var(--category-clothing-soft);
   --color-category-other: var(--category-other);
   --color-category-other-soft: var(--category-other-soft);
   --color-category-neutral: var(--category-neutral);
@@ -217,6 +219,8 @@
   --category-bills-soft: #fef9c3;
   --category-investments: #047857;
   --category-investments-soft: #d1fae5;
+  --category-clothing: #4338ca;
+  --category-clothing-soft: #e0e7ff;
   --category-other: #5f5c55;
   --category-other-soft: #f0eee9;
   --category-neutral: #5f5c55;
@@ -315,6 +319,8 @@
     --category-bills-soft: #3a3208;
     --category-investments: #6ee7b7;
     --category-investments-soft: #0b2e22;
+    --category-clothing: #a5b4fc;
+    --category-clothing-soft: #1e1b4b;
     --category-other: #a7a49c;
     --category-other-soft: #26262b;
     --category-neutral: #a7a49c;
