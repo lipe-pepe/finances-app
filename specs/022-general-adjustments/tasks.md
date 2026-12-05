@@ -345,24 +345,24 @@ direita do título, sem fundo nem borda, e clareia no hover. O menu abre como an
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] Atualizar `tests/unit/components/wish-picker.test.tsx`:
+- [X] T042 [P] [US4] Atualizar `tests/unit/components/wish-picker.test.tsx`:
   - o gatilho (`wishlist.picker.trigger`) não tem as classes de `Button variant="outline"` (ex.: não contém `border`);
   - tem `text-muted-foreground`, `hover:text-foreground` e `min-h-11`;
   - abrir o menu continua listando os desejos com nome e valor.
 
 ### Implementation for User Story 4
 
-- [ ] T043 [US4] Em `src/features/wishlist/components/wish-picker.tsx`, trocar o `Button variant="outline"` do `DropdownMenuTrigger asChild` por um `<button type="button">` com:
+- [X] T043 [US4] Em `src/features/wishlist/components/wish-picker.tsx`, trocar o `Button variant="outline"` do `DropdownMenuTrigger asChild` por um `<button type="button">` com:
   - `className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"`;
   - `Gift` em `size-4`, o texto e `ChevronDown` em `size-3.5`, todos com `aria-hidden` nos ícones.
 
   No `DropdownMenuContent`, usar `align="end"`. A T042 deve passar
-- [ ] T044 [US4] Em `src/features/couple-planning/components/planned-group.tsx` (etapas):
+- [X] T044 [US4] Em `src/features/couple-planning/components/planned-group.tsx` (etapas):
   - mover o `WishPicker` do fim para o cabeçalho do grupo: `flex items-center justify-between gap-2`, com o título `min-w-0` à esquerda e o picker à direita, como no `PlanItemsGroup` (T009);
   - em `src/features/wishlist/components/planning-wish-picker.tsx`, remover o `flex flex-col gap-2` que forçava largura total, se ainda houver, mantendo a mensagem de erro abaixo do cabeçalho do grupo.
 
   Ajustar `tests/unit/components/expenses-step.test.tsx` só nos seletores de posição
-- [ ] T045 [US4] Commit `feat(couple-planning): seletor de desejos discreto na linha do título dos gastos livres [T042-T044]`
+- [X] T045 [US4] Commit `feat(couple-planning): seletor de desejos discreto na linha do título dos gastos livres [T042-T044]`
 
 ---
 

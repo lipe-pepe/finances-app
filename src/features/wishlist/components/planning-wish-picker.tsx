@@ -51,10 +51,11 @@ export function PlanningWishPicker({ scope, month, wishes }: PlanningWishPickerP
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    // Fica à direita do título do grupo; o erro aparece logo abaixo do gatilho
+    <div className="flex flex-col items-end gap-1">
       <WishPicker scope={scope} wishes={wishes} onPick={handlePick} pending={pending} />
       {messageKey && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-right text-sm text-destructive">
           {translateMessage(i18n, messageKey)}
         </p>
       )}

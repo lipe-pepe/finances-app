@@ -57,6 +57,14 @@ describe("WishPicker", () => {
     for (const item of items) expect(item).toHaveClass("min-h-11");
   });
 
+  it("o gatilho é discreto: texto pequeno com ícone, sem fundo nem borda, claro no hover (feature 022, FR-017 e FR-018)", () => {
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />);
+    const trigger = screen.getByRole("button", { name: "Adicionar da lista de desejos" });
+    expect(trigger).toHaveClass("text-sm", "text-muted-foreground", "hover:text-foreground", "focus-visible:text-foreground");
+    expect(trigger.className).not.toMatch(/(^|\s)(border|bg-)/);
+    expect(trigger.querySelectorAll("svg")).toHaveLength(2);
+  });
+
   it("escolher chama onPick com o desejo", async () => {
     const onPick = vi.fn();
     renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={onPick} />);

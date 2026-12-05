@@ -40,7 +40,8 @@ function renderStep(initial: CoupleExpensesLists = EMPTY, locale?: "pt-BR" | "en
 /** Bloco de um grupo, achado pelo título (h4). */
 function groupOf(title: string): HTMLElement {
   const heading = screen.getByRole("heading", { name: title, level: 4 });
-  return heading.parentElement as HTMLElement;
+  // O título fica numa linha com o seletor de desejos (feature 022); o grupo é o pai dessa linha
+  return heading.parentElement?.parentElement as HTMLElement;
 }
 
 async function addItem(
@@ -297,6 +298,13 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     expect(within(groupOf("Gastos livres")).getByRole("button", trigger)).toBeInTheDocument();
     expect(within(groupOf("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
     expect(within(groupOf("Metas")).queryByRole("button", trigger)).not.toBeInTheDocument();
+  });
+
+  it("o seletor fica na linha do título Gastos livres (feature 022, FR-017)", () => {
+    renderWithWishes();
+    const header = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).parentElement as HTMLElement;
+    expect(header).toHaveClass("justify-between");
+    expect(within(header).getByRole("button", { name: "Adicionar da lista de desejos" })).toBeInTheDocument();
   });
 
   it("sem a prop wishes, não há seletor", () => {
