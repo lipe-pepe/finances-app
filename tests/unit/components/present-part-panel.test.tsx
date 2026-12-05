@@ -104,3 +104,22 @@ describe("PresentPartPanel na troca de idioma (feature 008, FR-003)", () => {
     expect(sessionStorage.getItem("locale-switch-carry")).toBeNull();
   });
 });
+
+describe("PresentPartPanel com o seletor de desejos (feature 021, T030)", () => {
+  it("o seletor aparece só quando a parte selecionada é Gastos livres", async () => {
+    render(
+      <AllocationProvider initialEssentialPercentage={70} initialFreePercentage={5}>
+        <PresentPartPanel
+          panels={PANELS}
+          categories={CATEGORIES}
+          revenueCents={1_000_000}
+          plannedCentsByPart={{ essentials: 0, free: 0 }}
+          wishPicker={<button type="button">seletor de desejos</button>}
+        />
+      </AllocationProvider>,
+    );
+    expect(screen.queryByRole("button", { name: "seletor de desejos" })).not.toBeInTheDocument();
+    await choosePart("Livre");
+    expect(screen.getByRole("button", { name: "seletor de desejos" })).toBeInTheDocument();
+  });
+});

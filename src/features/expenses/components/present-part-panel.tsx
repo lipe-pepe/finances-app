@@ -35,13 +35,21 @@ type PresentPartPanelProps = {
   categories: CategoryOption[];
   revenueCents: number;
   plannedCentsByPart: PartCents;
+  /** Seletor "Adicionar da lista de desejos", mostrado só na parte Gastos livres (feature 021) */
+  wishPicker?: ReactNode;
 };
 
 /**
  * Momento Presente uma parte por vez (FR-008–FR-015): seletor (padrão Gastos Essenciais, sem
  * guardar a escolha), resumo da parte, formulário que cria o gasto na parte selecionada e a lista.
  */
-export function PresentPartPanel({ panels, categories, revenueCents, plannedCentsByPart }: PresentPartPanelProps) {
+export function PresentPartPanel({
+  panels,
+  categories,
+  revenueCents,
+  plannedCentsByPart,
+  wishPicker,
+}: PresentPartPanelProps) {
   const i18n = useI18n();
   const selectId = useId();
   const [selectedPart, setSelectedPart] = useState<PresentPart>("essentials");
@@ -75,8 +83,9 @@ export function PresentPartPanel({ panels, categories, revenueCents, plannedCent
         </Select>
       </div>
       <PartBudget part={selectedPart} revenueCents={revenueCents} plannedCents={plannedCentsByPart[selectedPart]} />
-      <div className="rounded-2xl border bg-card p-4">
+      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <ExpenseForm mode="create" part={selectedPart} categories={categories} />
+        {selectedPart === "free" && wishPicker}
       </div>
       <div data-testid="part-panel">{panels[selectedPart]}</div>
     </div>

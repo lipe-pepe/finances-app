@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../../setup/i18n";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
 const saveCouplePlannedExpenses = vi.fn();
 vi.mock("@/features/couple-planning/actions", () => ({
   saveCouplePlannedExpenses: (...args: unknown[]) => saveCouplePlannedExpenses(...args),
@@ -12,6 +13,7 @@ vi.mock("@/features/couple-planning/actions", () => ({
 
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
 import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
+import type { WishItem } from "@/features/wishlist/queries";
 
 // Etapa Gastos planejados do planejamento do casal (feature 012, US2)
 
@@ -129,7 +131,7 @@ describe("ExpensesStep", () => {
     const user = userEvent.setup();
     renderStep({
       ...EMPTY,
-      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia" }],
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
     });
     await user.click(screen.getByRole("button", { name: "Editar Aluguel" }));
     const edit = screen.getByRole("group", { name: "Editar Aluguel" });
@@ -249,3 +251,116 @@ describe("ExpensesStep", () => {
     });
   });
 });
+
+describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
+  const OTHER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const CATEGORIES_WITH_OTHER = [...CATEGORIES, { id: OTHER, name: "Outros" }];
+  const SHIRT: WishItem = {
+    id: "11111111-1111-4111-8111-111111111111",
+    name: "Camisa",
+    amountCents: 12_000,
+    url: null,
+    plannedThisMonth: false,
+  };
+
+  beforeEach(() => {
+    push.mockClear();
+    refresh.mockClear();
+    saveCouplePlannedExpenses.mockReset();
+  });
+
+  function renderWithWishes() {
+    return renderWithI18n(
+      <ExpensesStep
+        month="2026-12-01"
+        initial={EMPTY}
+        categories={CATEGORIES_WITH_OTHER}
+        onSave={(input) => saveCouplePlannedExpenses(input)}
+        wishes={{ scope: "couple", items: [SHIRT] }}
+      />,
+    );
+  }
+
+  async function pickShirt(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(
+      within(groupOf("Gastos livres")).getByRole("button", { name: "Adicionar da lista de desejos" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: /Camisa/ }));
+  }
+
+  it("o seletor aparece só no grupo Gastos livres", () => {
+    renderWithWishes();
+    const trigger = { name: "Adicionar da lista de desejos" };
+    expect(within(groupOf("Gastos livres")).getByRole("button", trigger)).toBeInTheDocument();
+    expect(within(groupOf("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
+    expect(within(groupOf("Metas")).queryByRole("button", trigger)).not.toBeInTheDocument();
+  });
+
+  it("sem a prop wishes, não há seletor", () => {
+    renderStep();
+    expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
+  });
+
+  it("escolher um desejo acrescenta o item com nome, valor e a categoria Outros", async () => {
+    const user = userEvent.setup();
+    renderWithWishes();
+    await pickShirt(user);
+    const free = groupOf("Gastos livres");
+    expect(within(free).getByText("Camisa")).toBeInTheDocument();
+    expect(within(free).getAllByText(/R\$\s120,00/).length).toBeGreaterThan(0);
+  });
+
+  it("o desejo fica desabilitado enquanto está no rascunho e volta ao remover o item", async () => {
+    const user = userEvent.setup();
+    renderWithWishes();
+    await pickShirt(user);
+    const free = groupOf("Gastos livres");
+    await user.click(within(free).getByRole("button", { name: "Adicionar da lista de desejos" }));
+    expect(await screen.findByRole("menuitem", { name: /Camisa/ })).toHaveAttribute("aria-disabled", "true");
+    await user.keyboard("{Escape}");
+    await user.click(within(free).getByRole("button", { name: /Apagar Camisa/ }));
+    await user.click(within(free).getByRole("button", { name: "Adicionar da lista de desejos" }));
+    expect(await screen.findByRole("menuitem", { name: /Camisa/ })).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("escolher um desejo deixa o formulário com alterações não salvas", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    const user = userEvent.setup();
+    renderWithWishes();
+    expect(add.mock.calls.filter(([type]) => type === "beforeunload")).toHaveLength(0);
+    await pickShirt(user);
+    await waitFor(() =>
+      expect(add.mock.calls.filter(([type]) => type === "beforeunload").length).toBeGreaterThan(0),
+    );
+    add.mockRestore();
+  });
+
+  it("Salvar envia o wishId só nos itens livres", async () => {
+    const user = userEvent.setup();
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: true, data: { month: "2026-12-01" } });
+    renderWithWishes();
+    await addItem(user, groupOf("Gastos essenciais"), "Nome do gasto", "Aluguel", "2500", "Moradia");
+    await pickShirt(user);
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(saveCouplePlannedExpenses).toHaveBeenCalledTimes(1));
+    expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
+      month: "2026-12-01",
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
+      free: [{ name: "Camisa", amountCents: 12_000, categoryId: OTHER, wishId: SHIRT.id }],
+      goals: [],
+    });
+  });
+
+  it("WISH_NOT_FOUND mostra o erro e atualiza a página", async () => {
+    const user = userEvent.setup();
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "WISH_NOT_FOUND" } });
+    renderWithWishes();
+    await pickShirt(user);
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Um desejo da lista não existe mais. A lista foi atualizada.",
+    );
+    expect(refresh).toHaveBeenCalled();
+  });
+});
+

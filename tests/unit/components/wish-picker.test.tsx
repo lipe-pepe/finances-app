@@ -1,0 +1,112 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+
+import { WishPicker } from "@/features/wishlist/components/wish-picker";
+import type { WishItem } from "@/features/wishlist/queries";
+import { renderWithI18n } from "../../setup/i18n";
+
+// Seletor "Adicionar da lista de desejos" (feature 021, T026: FR-021, FR-033 e FR-034)
+
+const SHIRT: WishItem = {
+  id: "11111111-1111-4111-8111-111111111111",
+  name: "Camisa listrada",
+  amountCents: 12000,
+  url: null,
+  plannedThisMonth: false,
+};
+const SHOES: WishItem = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Tênis de corrida",
+  amountCents: 45000,
+  url: null,
+  plannedThisMonth: true,
+};
+const BAG: WishItem = {
+  id: "33333333-3333-4333-8333-333333333333",
+  name: "Mochila",
+  amountCents: 30000,
+  url: null,
+  plannedThisMonth: false,
+};
+
+async function open() {
+  const user = userEvent.setup();
+  const trigger = screen.getByRole("button", { name: "Adicionar da lista de desejos" });
+  await user.click(trigger);
+  return user;
+}
+
+describe("WishPicker", () => {
+  it("o gatilho tem alvo de 44 px e abre o menu com nome e valor de cada desejo", async () => {
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT, BAG]} onPick={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Adicionar da lista de desejos" })).toHaveClass("min-h-11");
+    await open();
+    const items = await screen.findAllByRole("menuitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Camisa listrada");
+    expect(items[0]).toHaveTextContent(/R\$\s120,00/);
+    for (const item of items) expect(item).toHaveClass("min-h-11");
+  });
+
+  it("escolher chama onPick com o desejo", async () => {
+    const onPick = vi.fn();
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={onPick} />);
+    const user = await open();
+    await user.click(await screen.findByRole("menuitem", { name: /Camisa listrada/ }));
+    expect(onPick).toHaveBeenCalledWith(SHIRT);
+  });
+
+  it("o desejo já planejado ou no rascunho fica desabilitado, com o texto do selo", async () => {
+    const onPick = vi.fn();
+    renderWithI18n(
+      <WishPicker scope="individual" wishes={[SHIRT, SHOES, BAG]} draftWishIds={[BAG.id]} onPick={onPick} />,
+    );
+    const user = await open();
+    const shoes = await screen.findByRole("menuitem", { name: /Tênis de corrida/ });
+    const bag = screen.getByRole("menuitem", { name: /Mochila/ });
+    for (const item of [shoes, bag]) {
+      expect(item).toHaveAttribute("aria-disabled", "true");
+      expect(item).toHaveTextContent("No planejamento deste mês");
+    }
+    await user.click(shoes);
+    expect(onPick).not.toHaveBeenCalled();
+    expect(screen.getByRole("menuitem", { name: /Camisa listrada/ })).not.toHaveAttribute("aria-disabled");
+  });
+
+  it("lista vazia mostra o texto e o link para a lista da aba", async () => {
+    const { unmount } = renderWithI18n(<WishPicker scope="individual" wishes={[]} onPick={vi.fn()} />);
+    await open();
+    expect(await screen.findByText("Nenhum desejo na lista.")).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Ir para a Lista de Desejos" })).toHaveAttribute(
+      "href",
+      "/pt-BR/wishlist?view=individual",
+    );
+    unmount();
+    renderWithI18n(<WishPicker scope="couple" wishes={[]} onPick={vi.fn()} />);
+    await open();
+    expect(await screen.findByRole("menuitem", { name: "Ir para a Lista de Desejos" })).toHaveAttribute(
+      "href",
+      "/pt-BR/wishlist?view=couple",
+    );
+  });
+
+  it("funciona pelo teclado: setas e Enter", async () => {
+    const onPick = vi.fn();
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT, BAG]} onPick={onPick} />);
+    const user = userEvent.setup();
+    screen.getByRole("button", { name: "Adicionar da lista de desejos" }).focus();
+    await user.keyboard("{Enter}");
+    await screen.findAllByRole("menuitem");
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Enter}");
+    expect(onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it("enquanto grava, o gatilho fica desabilitado", () => {
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} pending />);
+    expect(screen.getByRole("button", { name: "Adicionar da lista de desejos" })).toBeDisabled();
+  });
+});

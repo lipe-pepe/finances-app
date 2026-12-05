@@ -21,10 +21,35 @@ export const plannedItemSchema = z.object({
   amountCents: amountCentsSchema,
 });
 
-/** Gasto planejado do casal: categoria obrigatória. */
+/**
+ * Gasto planejado: categoria obrigatória. `wishId` é o desejo de origem (feature 021), só aceito nos
+ * gastos livres; a etapa confere isso em `refineExpenseWishIds`.
+ */
 export const coupleExpenseItemSchema = plannedItemSchema.extend({
   categoryId: categoryIdSchema,
+  wishId: z.uuid("validation.idInvalid").nullable().optional(),
 });
+
+type ExpenseListsWithWish = {
+  essentials: { wishId?: string | null }[];
+  free: { wishId?: string | null }[];
+};
+
+/**
+ * Desejo de origem nas etapas de gastos (feature 021): só nos gastos livres e sem repetir. As metas
+ * usam outro schema de item, que descarta o campo.
+ */
+export function refineExpenseWishIds(value: ExpenseListsWithWish, ctx: z.RefinementCtx): void {
+  value.essentials.forEach((item, index) => {
+    if (item.wishId) {
+      ctx.addIssue({ code: "custom", path: ["essentials", index, "wishId"], message: "validation.idInvalid" });
+    }
+  });
+  const wishIds = value.free.map((item) => item.wishId).filter((id): id is string => Boolean(id));
+  if (new Set(wishIds).size !== wishIds.length) {
+    ctx.addIssue({ code: "custom", path: ["free"], message: "validation.idInvalid" });
+  }
+}
 
 /** Meta do casal: categoria opcional. */
 export const coupleGoalItemSchema = plannedItemSchema.extend({
@@ -57,12 +82,14 @@ export const incomeStepSchema = z
   });
 
 /** Etapa Gastos planejados: listas vazias são aceitas. */
-export const expensesStepSchema = z.object({
-  month: monthSchema,
-  essentials: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
-  free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
-  goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
-});
+export const expensesStepSchema = z
+  .object({
+    month: monthSchema,
+    essentials: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+    free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+    goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
+  })
+  .superRefine(refineExpenseWishIds);
 
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmStepSchema = z.object({ month: monthSchema });

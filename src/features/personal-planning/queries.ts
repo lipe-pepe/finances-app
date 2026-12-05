@@ -93,7 +93,15 @@ async function readExpensesLists(userId: string, month: string): Promise<CoupleE
     prisma.expense.findMany({
       where: { userId, month: monthDate },
       orderBy: { createdAt: "asc" },
-      select: { part: true, name: true, amount: true, categoryId: true, category: { select: { name: true } } },
+      select: {
+        part: true,
+        name: true,
+        amount: true,
+        categoryId: true,
+        category: { select: { name: true } },
+        // Desejo de origem: viaja no rascunho e no "Copiar dados anteriores" (feature 021, R9)
+        wishId: true,
+      },
     }),
     prisma.goal.findMany({
       where: { userId, month: monthDate },
@@ -106,6 +114,7 @@ async function readExpensesLists(userId: string, month: string): Promise<CoupleE
     amountCents: decimalToCents(row.amount),
     categoryId: row.categoryId,
     categoryName: row.category.name,
+    wishId: row.wishId,
   });
   return {
     essentials: expenses.filter((row) => row.part === "essentials").map(toExpense),

@@ -11,6 +11,7 @@ import {
   PlannedGroup,
   type ExpensesStepValues,
   type GroupName,
+  type WishPickerSource,
 } from "@/features/couple-planning/components/planned-group";
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
 import { UnsavedChangesDialog } from "@/features/couple-planning/components/unsaved-changes-dialog";
@@ -43,6 +44,8 @@ type ExpensesStepProps = {
   stepPaths?: PlanningStepPaths;
   /** Para onde levar quando o servidor devolve ALREADY_CONFIRMED ou HAS_COUPLE */
   errorRedirects?: Partial<Record<"ALREADY_CONFIRMED" | "HAS_COUPLE", string>>;
+  /** Desejos do seletor dos gastos livres (feature 021); sem a prop, não há seletor */
+  wishes?: { scope: WishPickerSource["scope"]; items: WishPickerSource["wishes"] };
 };
 
 export function ExpensesStep({
@@ -55,6 +58,7 @@ export function ExpensesStep({
   subtitleKey = "couplePlanning.expenses.subtitle",
   stepPaths = COUPLE_PLANNING_STEP_PATHS,
   errorRedirects = { ALREADY_CONFIRMED: COUPLE_PLAN_PAGE_PATH },
+  wishes,
 }: ExpensesStepProps) {
   const router = useRouter();
   const localizedPath = useLocalizedPath();
@@ -80,7 +84,8 @@ export function ExpensesStep({
     defaultValues: {
       essentials: initial.essentials.map((item) => ({ ...item })),
       free: initial.free.map((item) => ({ ...item })),
-      goals: initial.goals.map((item) => ({ ...item })),
+      // As metas não têm desejo de origem
+      goals: initial.goals.map((item) => ({ ...item, wishId: null })),
     },
   });
 
@@ -99,13 +104,19 @@ export function ExpensesStep({
 
   const onSubmit = handleSubmit(async (values) => {
     setMessageKey(null);
-    // O servidor recebe só nome, valor e categoria (o nome da categoria é só para exibição)
+    // O servidor recebe só nome, valor e categoria (o nome da categoria é só para exibição); o
+    // desejo de origem vai só nos gastos livres (feature 021)
     const strip = (items: ExpensesStepValues[GroupName]) =>
       items.map(({ name, amountCents, categoryId }) => ({ name, amountCents, categoryId }));
     const parsed = expensesStepSchema.safeParse({
       month,
       essentials: strip(values.essentials),
-      free: strip(values.free),
+      free: values.free.map(({ name, amountCents, categoryId, wishId }) => ({
+        name,
+        amountCents,
+        categoryId,
+        wishId,
+      })),
       goals: strip(values.goals),
     });
     if (!parsed.success) {
@@ -117,6 +128,8 @@ export function ExpensesStep({
       router,
       onErrorCode: (code) => {
         if (code === "ALREADY_CONFIRMED" || code === "HAS_COUPLE") redirectTo = errorRedirects[code];
+        // Um desejo do rascunho foi excluído: a mensagem aparece e a lista do seletor é atualizada
+        if (code === "WISH_NOT_FOUND") router.refresh();
       },
       onValidationError: () => setMessageKey("couplePlanning.errors.saveFailed"),
       onSuccess: () => {
@@ -181,6 +194,7 @@ export function ExpensesStep({
           emptyMessage={t("couplePlanning.expenses.freeEmpty")}
           totalLabel={t("couplePlanning.expenses.freeTotal")}
           onEditingChange={onEditingChange("free")}
+          wishPicker={wishes ? { scope: wishes.scope, wishes: wishes.items } : undefined}
         />
       </MomentCard>
       <MomentCard
@@ -194,7 +208,7 @@ export function ExpensesStep({
             onCopy={(goals) =>
               setValue(
                 "goals",
-                goals.map((goal) => ({ ...goal })),
+                goals.map((goal) => ({ ...goal, wishId: null })),
                 { shouldDirty: true },
               )
             }

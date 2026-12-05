@@ -6,6 +6,7 @@ import {
   COUPLE_PLANNING_ROUTE,
   HOME_ROUTE,
   PLANNING_ROUTE,
+  WISHLIST_ROUTE,
 } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
@@ -139,6 +140,15 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
       if (found !== categoryIds.length) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
     }
 
+    // Desejos de origem dos gastos livres: todos precisam ser do casal (feature 021)
+    const wishIds = free.map((item) => item.wishId).filter((id): id is string => Boolean(id));
+    if (wishIds.length > 0) {
+      const owned = await prisma.coupleWish.count({
+        where: { id: { in: wishIds }, coupleId: couple.coupleId },
+      });
+      if (owned !== wishIds.length) return fail({ code: "WISH_NOT_FOUND" });
+    }
+
     await prisma.$transaction(async (tx) => {
       await tx.coupleExpense.deleteMany({ where: { couplePlanningId: planning.id } });
       await tx.coupleGoal.deleteMany({ where: { couplePlanningId: planning.id } });
@@ -155,6 +165,8 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
             amount: centsToDecimalString(item.amountCents),
             categoryId: item.categoryId,
             position,
+            // A origem só vale nos livres (o schema já recusa nos essenciais)
+            coupleWishId: group === "free" ? (item.wishId ?? null) : null,
           })),
         });
       }
@@ -181,6 +193,8 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     // Os limites do Controle do casal vêm do planejado (feature 016)
     revalidatePath(COUPLE_CONTROL_ROUTE, "page");
+    // O selo "No planejamento deste mês" da lista (feature 021)
+    revalidatePath(WISHLIST_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -290,6 +304,8 @@ export async function updateCouplePlannedItem(
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidateCouplePlanPage();
+    // Mudar ou apagar o gasto muda o selo do desejo de origem (feature 021)
+    revalidatePath(WISHLIST_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -311,6 +327,8 @@ export async function deleteCouplePlannedItem(input: CouplePlannedItemDeleteInpu
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidateCouplePlanPage();
+    // Mudar ou apagar o gasto muda o selo do desejo de origem (feature 021)
+    revalidatePath(WISHLIST_ROUTE, "page");
     return ok();
   });
 }

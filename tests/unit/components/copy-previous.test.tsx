@@ -53,8 +53,8 @@ function renderIncome(anaPrevious: { name: string; amountCents: number }[]) {
 
 const EMPTY: CoupleExpensesLists = { essentials: [], free: [], goals: [] };
 const PREVIOUS: CoupleExpensesLists = {
-  essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia" }],
-  free: [{ name: "Cinema", amountCents: 20_000, categoryId: HOUSING, categoryName: "Moradia" }],
+  essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
+  free: [{ name: "Cinema", amountCents: 20_000, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
   goals: [{ name: "Viagem", amountCents: 100_000, categoryId: null, categoryName: null }],
 };
 
@@ -117,8 +117,8 @@ describe("Copiar dados anteriores", () => {
     const user = userEvent.setup();
     renderExpenses(
       {
-        essentials: [{ name: "Antigo essencial", amountCents: 1, categoryId: HOUSING, categoryName: "Moradia" }],
-        free: [{ name: "Antigo livre", amountCents: 1, categoryId: HOUSING, categoryName: "Moradia" }],
+        essentials: [{ name: "Antigo essencial", amountCents: 1, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
+        free: [{ name: "Antigo livre", amountCents: 1, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
         goals: [{ name: "Meta atual", amountCents: 1, categoryId: null, categoryName: null }],
       },
       PREVIOUS,
@@ -151,7 +151,7 @@ describe("Copiar dados anteriores", () => {
   it("sem dados do mês anterior mostra o aviso e não muda as listas", async () => {
     const user = userEvent.setup();
     renderExpenses(
-      { ...EMPTY, essentials: [{ name: "Luz", amountCents: 100, categoryId: HOUSING, categoryName: "Moradia" }] },
+      { ...EMPTY, essentials: [{ name: "Luz", amountCents: 100, categoryId: HOUSING, categoryName: "Moradia", wishId: null }] },
       EMPTY,
     );
     const present = screen.getByRole("heading", { name: "Momento Presente", level: 3 }).closest("section")!;

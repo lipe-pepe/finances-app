@@ -107,3 +107,35 @@ describe("confirmPersonalPlanningSchema", () => {
     expect(confirmPersonalPlanningSchema.safeParse({ month: "2026-13-01" }).success).toBe(false);
   });
 });
+
+describe("wishId na etapa de gastos individual (feature 021, T029)", () => {
+  const WISH = "44444444-4444-4444-8444-444444444444";
+  const item = { name: "Camisa", amountCents: 12000, categoryId: CATEGORY };
+  const base = { month: MONTH, essentials: [], free: [], goals: [] };
+
+  it("aceita wishId em free, null ou sem o campo", () => {
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: WISH }] }).success).toBe(true);
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: null }] }).success).toBe(true);
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [item] }).success).toBe(true);
+  });
+
+  it("recusa wishId inválido", () => {
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: "x" }] }).success).toBe(false);
+  });
+
+  it("recusa wishId em essentials", () => {
+    const result = personalExpensesStepSchema.safeParse({ ...base, essentials: [{ ...item, wishId: WISH }] });
+    expect(messages(result)).toContain("validation.idInvalid");
+  });
+
+  it("recusa o mesmo wishId repetido em free", () => {
+    const result = personalExpensesStepSchema.safeParse({
+      ...base,
+      free: [
+        { ...item, wishId: WISH },
+        { ...item, wishId: WISH },
+      ],
+    });
+    expect(messages(result)).toContain("validation.idInvalid");
+  });
+});

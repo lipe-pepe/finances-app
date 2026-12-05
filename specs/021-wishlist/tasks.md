@@ -181,14 +181,14 @@ lista, o desejo desabilitado no seletor e o selo sumindo ao excluir o gasto.
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Escrever `tests/unit/components/wish-picker.test.tsx`:
+- [X] T026 [P] [US2] Escrever `tests/unit/components/wish-picker.test.tsx`:
   - O gatilho "Adicionar da lista de desejos" abre o menu com nome e valor de cada desejo.
   - Escolher chama `onPick` com o desejo.
   - O desejo com `plannedThisMonth`, ou com o id em `draftWishIds`, aparece desabilitado e com o texto "No planejamento deste mês", e não chama `onPick`.
   - A lista vazia mostra "Nenhum desejo na lista." e o link para `/pt-BR/wishlist?view=individual` (ou `couple`, conforme o `scope`).
   - Os itens têm `min-h-11`.
   - O teclado funciona: setas e Enter.
-- [ ] T027 [P] [US2] Acrescentar a `tests/integration/wishlist.actions.test.ts` os casos de `addWishToPlanning` individual:
+- [X] T027 [P] [US2] Acrescentar a `tests/integration/wishlist.actions.test.ts` os casos de `addWishToPlanning` individual:
   - Sem sessão → `UNAUTHENTICATED`.
   - Cria um `expense` do mês atual com `part = "free"`, a categoria "Outros", o nome e o valor do desejo e `wish_id`.
   - O desejo continua em `wishes`.
@@ -196,15 +196,15 @@ lista, o desejo desabilitado no seletor e o selo sumindo ao excluir o gasto.
   - Desejo de outro usuário → `NOT_FOUND`.
   - Mês diferente do atual → `MONTH_CHANGED`.
   - Sem a categoria "Outros" → erro de campo `categoryId`.
-- [ ] T028 [P] [US2] Atualizar `tests/integration/personal-planning.actions.test.ts` (`savePersonalPlannedExpenses`):
+- [X] T028 [P] [US2] Atualizar `tests/integration/personal-planning.actions.test.ts` (`savePersonalPlannedExpenses`):
   - `free` com `wishId` grava `wish_id`.
   - `wishId` de outro usuário → `WISH_NOT_FOUND`.
   - `wishId` repetido → `VALIDATION`.
   - `wishId` em `essentials` é recusado.
   - Salvar de novo (recria os itens) mantém a origem.
-- [ ] T029 [P] [US2] Atualizar `tests/unit/schemas/personal-planning.schemas.test.ts` e `tests/unit/schemas/couple-planning.test.ts`: o item de gasto aceita `wishId` uuid ou `null`, ou sem o campo; recusa um `wishId` inválido; o schema da etapa recusa `wishId` fora de `free` e repetido em `free`
-- [ ] T030 [P] [US2] Atualizar `tests/unit/components/present-part-panel.test.tsx`: com `wishPicker`, o seletor aparece só quando a parte selecionada é "Gastos livres"
-- [ ] T031 [P] [US2] Atualizar `tests/unit/components/expenses-step.test.tsx`:
+- [X] T029 [P] [US2] Atualizar `tests/unit/schemas/personal-planning.schemas.test.ts` e `tests/unit/schemas/couple-planning.test.ts`: o item de gasto aceita `wishId` uuid ou `null`, ou sem o campo; recusa um `wishId` inválido; o schema da etapa recusa `wishId` fora de `free` e repetido em `free`
+- [X] T030 [P] [US2] Atualizar `tests/unit/components/present-part-panel.test.tsx`: com `wishPicker`, o seletor aparece só quando a parte selecionada é "Gastos livres"
+- [X] T031 [P] [US2] Atualizar `tests/unit/components/expenses-step.test.tsx`:
   - Com `wishes`, o seletor aparece só no grupo Gastos livres.
   - Escolher um desejo acrescenta o item com o nome, o valor e a categoria "Outros".
   - O desejo fica desabilitado enquanto o item está no rascunho e volta a ficar disponível ao remover o item.
@@ -214,41 +214,41 @@ lista, o desejo desabilitado no seletor e o selo sumindo ao excluir o gasto.
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] Em `src/features/couple-planning/schemas.ts`, adicionar ao item de gasto `wishId: z.uuid("validation.idInvalid").nullable().optional()`. Em `expensesStepSchema` (casal) e `personalExpensesStepSchema` (`src/features/personal-planning/schemas.ts`), adicionar um `superRefine` que recusa `wishId` em `essentials` e `goals` e `wishId` repetido em `free` (mensagem `validation.idInvalid`, caminho `free`). A T029 deve passar
-- [ ] T033 [US2] Implementar `addWishToPlanning` em `src/features/wishlist/actions.ts` para `scope = "individual"`, conforme [contracts/server-actions.md](contracts/server-actions.md):
+- [X] T032 [US2] Em `src/features/couple-planning/schemas.ts`, adicionar ao item de gasto `wishId: z.uuid("validation.idInvalid").nullable().optional()`. Em `expensesStepSchema` (casal) e `personalExpensesStepSchema` (`src/features/personal-planning/schemas.ts`), adicionar um `superRefine` que recusa `wishId` em `essentials` e `goals` e `wishId` repetido em `free` (mensagem `validation.idInvalid`, caminho `free`). A T029 deve passar
+- [X] T033 [US2] Implementar `addWishToPlanning` em `src/features/wishlist/actions.ts` para `scope = "individual"`, conforme [contracts/server-actions.md](contracts/server-actions.md):
   - `addWishToPlanningSchema` e `isCurrentMonth(month)` (senão `MONTH_CHANGED`).
   - Lê o desejo com `{ id, userId }` (senão `NOT_FOUND`) e chama `getOtherCategoryId()` (senão `fieldError("categoryId", MISSING_CATEGORY_MESSAGE)`).
   - `expense.create({ userId, month, part: "free", name, amount, categoryId, wishId })`.
   - Captura `Prisma.PrismaClientKnownRequestError` com `code === "P2002"` e devolve `WISH_ALREADY_PLANNED`.
   - Revalida `PLANNING_ROUTE`, `CONTROL_ROUTE`, `HOME_ROUTE` e `WISHLIST_ROUTE`.
   - A T027 deve passar no tipo.
-- [ ] T034 [US2] Em `src/features/expenses/actions.ts`, fazer `updateExpense` e `deleteExpense` revalidarem também `WISHLIST_ROUTE`. Não mudar a origem ao editar
-- [ ] T035 [US2] Em `src/features/personal-planning/actions.ts` (`savePersonalPlannedExpenses`):
+- [X] T034 [US2] Em `src/features/expenses/actions.ts`, fazer `updateExpense` e `deleteExpense` revalidarem também `WISHLIST_ROUTE`. Não mudar a origem ao editar
+- [X] T035 [US2] Em `src/features/personal-planning/actions.ts` (`savePersonalPlannedExpenses`):
   - Conferir a posse dos `wishId` de `free` com `prisma.wish.count({ where: { id: { in }, userId } })`; se a contagem for diferente, devolver `WISH_NOT_FOUND`.
   - Gravar `wishId` no `createMany` dos itens livres (nulo nos essenciais).
   - Revalidar também `WISHLIST_ROUTE`.
   - A T028 deve passar no tipo.
-- [ ] T036 [US2] Em `src/features/personal-planning/queries.ts` (`getPersonalExpensesStep`), selecionar `wishId` e devolvê-lo nos itens de `current` e `previous` (research R9). Ajustar o tipo `CoupleExpensesLists` (ou o tipo do item) em `src/features/couple-planning/queries.ts` para ter `wishId: string | null`
-- [ ] T037 [US2] Criar o Client Component `src/features/wishlist/components/wish-picker.tsx` (`"use client"` justificado: menu interativo e ação no clique), conforme [contracts/ui.md](contracts/ui.md) § WishPicker:
+- [X] T036 [US2] Em `src/features/personal-planning/queries.ts` (`getPersonalExpensesStep`), selecionar `wishId` e devolvê-lo nos itens de `current` e `previous` (research R9). Ajustar o tipo `CoupleExpensesLists` (ou o tipo do item) em `src/features/couple-planning/queries.ts` para ter `wishId: string | null`
+- [X] T037 [US2] Criar o Client Component `src/features/wishlist/components/wish-picker.tsx` (`"use client"` justificado: menu interativo e ação no clique), conforme [contracts/ui.md](contracts/ui.md) § WishPicker:
   - Usa o `DropdownMenu` de `src/components/ui/dropdown-menu.tsx`, com gatilho `Button variant="outline"`, ícone `Gift` e `min-h-11`.
   - Itens com nome e valor (`formatMoney`) e `min-h-11`; o item fica `disabled` com `plannedThisMonth` ou com o id em `draftWishIds`, e mostra o texto do selo.
   - O conteúdo tem `max-h-80 overflow-y-auto`.
   - A lista vazia tem o texto e um link (`useLocalizedPath`) para `WISHLIST_PATH` com `?view=`.
   - Props `{ scope; wishes; draftWishIds?; onPick; pending? }`.
   - A T026 deve passar.
-- [ ] T038 [US2] Em `src/features/couple-planning/components/planned-group.tsx`:
+- [X] T038 [US2] Em `src/features/couple-planning/components/planned-group.tsx`:
   - `ExpensesStepItem` ganha `wishId: string | null`.
   - Prop opcional `wishPicker?: { scope; wishes: WishItem[] }`; quando presente, renderiza `WishPicker` abaixo do `PlannedItemForm`, com `draftWishIds` vindo do `useWatch` do grupo.
   - O `onPick` faz `append({ name, amountCents, categoryId: id de "Outros" achado em categories por OTHER_CATEGORY_NAME, categoryName: OTHER_CATEGORY_NAME, wishId })`.
   - O `append` do `PlannedItemForm` passa `wishId: null`.
-- [ ] T039 [US2] Em `src/features/couple-planning/components/expenses-step.tsx`:
+- [X] T039 [US2] Em `src/features/couple-planning/components/expenses-step.tsx`:
   - Prop opcional `wishes?: { scope; items: WishItem[] }`, repassada só ao grupo `free`.
   - Os `defaultValues` e o "Copiar dados anteriores" levam o `wishId`.
   - O `strip` envia `wishId` só em `free`.
   - `WISH_NOT_FOUND` (via `onErrorCode`) mostra a mensagem e chama `router.refresh()`.
   - A T031 deve passar.
-- [ ] T040 [US2] Em `src/app/[lang]/personal-planning/expenses/page.tsx`, buscar `getWishes(userId, "individual", month)` e passar `wishes={{ scope: "individual", items }}` ao `ExpensesStep`
-- [ ] T041 [US2] Na tela `/planning`:
+- [X] T040 [US2] Em `src/app/[lang]/personal-planning/expenses/page.tsx`, buscar `getWishes(userId, "individual", month)` e passar `wishes={{ scope: "individual", items }}` ao `ExpensesStep`
+- [X] T041 [US2] Na tela `/planning`:
   - Em `src/features/expenses/components/present-part-panel.tsx`, adicionar a prop opcional `wishPicker?: ReactNode`, renderizada abaixo do `ExpenseForm` só quando `selectedPart === "free"`.
   - Criar o Client Component `src/features/wishlist/components/planning-wish-picker.tsx` (`"use client"` justificado: chama a action e mostra o toast). Ele envolve o `WishPicker` com `onPick → runAction(() => addWishToPlanning({ scope, wishId, month }))` e mostra `pending` e os erros (`WISH_ALREADY_PLANNED`).
   - Em `src/features/expenses/components/expense-section.tsx` e `src/app/[lang]/planning/page.tsx`, buscar `getWishes(userId, "individual", month)` e repassar `<PlanningWishPicker scope="individual" month wishes />`.

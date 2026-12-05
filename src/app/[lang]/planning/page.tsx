@@ -7,6 +7,8 @@ import { IncomeSection } from "@/features/incomes/components/income-section";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { PlanningTabs } from "@/features/planning/components/planning-tabs";
 import { getPlanningData } from "@/features/planning/queries";
+import { PlanningWishPicker } from "@/features/wishlist/components/planning-wish-picker";
+import { getWishes } from "@/features/wishlist/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { HOME_INDIVIDUAL_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
@@ -28,10 +30,12 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
   const userId = await requireUserId();
   // O Planejamento sempre planeja o mês atual (feature 010, FR-002)
   const month = getCurrentPlanningMonth(new Date());
-  const [data, params, { localizePath }] = await Promise.all([
+  const [data, params, { localizePath }, wishes] = await Promise.all([
     getPlanningData(userId, month),
     searchParams,
     getI18n(),
+    // Desejos individuais do seletor dos gastos livres (feature 021)
+    getWishes(userId, "individual", month),
   ]);
   const initialTab = parsePlanningTab(params[PLANNING_TAB_PARAM]);
 
@@ -71,6 +75,7 @@ export default async function PlanningPage({ searchParams }: PlanningPageProps) 
                 expensesTotalCentsByPart={data.expensesTotalCentsByPart}
                 revenueCents={data.revenueCents}
                 coupleShare={data.coupleShare}
+                wishPicker={<PlanningWishPicker scope="individual" month={month} wishes={wishes ?? []} />}
               />
             }
             future={
