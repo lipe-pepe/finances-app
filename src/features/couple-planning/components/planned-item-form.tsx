@@ -145,15 +145,17 @@ export function PlannedItemForm({
           <FormFieldError id={`${categoryId}-error`} message={errors.categoryId?.message} />
         </div>
       )}
-      <Button
-        type="button"
-        variant="section"
-        onClick={() => void onSubmit()}
-        className="tablet:mt-6.5"
-      >
-        <Plus aria-hidden="true" />
-        {t("couplePlanning.actions.add")}
-      </Button>
+      {/* Espaçador com a altura do rótulo: na tela larga, o botão fica alinhado em cima e embaixo
+          com os campos, que têm a mesma altura (feature 022, FR-016) */}
+      <div className="flex flex-col gap-1.5">
+        <span aria-hidden="true" className="hidden text-sm leading-none tablet:block">
+          &nbsp;
+        </span>
+        <Button type="button" variant="section" onClick={() => void onSubmit()}>
+          <Plus aria-hidden="true" />
+          {t("couplePlanning.actions.add")}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -34,11 +34,12 @@ export async function WishList({ scope, wishes, categories }: WishListProps) {
           <CategoryIconTooltip categoryName={wish.categoryName} />
           <div className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
             {wish.url ? (
+              // Sem sublinhado: o ícone de link indica o endereço (feature 022, FR-026)
               <a
                 href={wish.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 font-semibold break-words text-foreground underline underline-offset-4 hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex min-h-11 items-center gap-1.5 font-semibold break-words text-foreground hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="min-w-0 break-words">{wish.name}</span>
                 <ExternalLink aria-hidden="true" className="size-4 shrink-0" />

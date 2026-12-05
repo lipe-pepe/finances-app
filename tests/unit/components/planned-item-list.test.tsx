@@ -179,4 +179,20 @@ describe("PlannedItemForm e PlannedItemList", () => {
     expect(await screen.findByText("Viagem")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sem categoria" })).toBeInTheDocument();
   });
+
+  it("o botão Adicionar e os botões da edição ficam alinhados aos campos na tela larga (feature 022, FR-016)", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ key: "a", name: "Salário", amountCents: 500_000, categoryName: null }]} />);
+    const add = screen.getByRole("button", { name: "Adicionar" });
+    expect(add).not.toHaveClass("tablet:mt-6.5");
+    // O espaçador tem a mesma altura do rótulo dos campos e só aparece a partir de tablet
+    const spacer = add.parentElement?.querySelector("span[aria-hidden='true']");
+    expect(spacer).toHaveClass("hidden", "tablet:block", "text-sm", "leading-none");
+
+    await user.click(screen.getByRole("button", { name: "Editar Salário" }));
+    const save = screen.getByRole("button", { name: "Salvar" });
+    const editSpacer = save.parentElement?.parentElement?.querySelector(":scope > span[aria-hidden='true']");
+    expect(editSpacer).toHaveClass("hidden", "tablet:block", "text-sm", "leading-none");
+    expect(save.parentElement).not.toHaveClass("tablet:mt-6.5");
+  });
 });

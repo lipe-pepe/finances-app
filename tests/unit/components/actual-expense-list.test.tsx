@@ -70,14 +70,17 @@ describe("ActualExpenseList", () => {
       source: "couple" as const,
     };
 
-    it("mostra o coração e o rótulo, sem editar nem apagar", () => {
+    it("mostra o coração pequeno no rosa da marca e o rótulo na cor da linha, sem editar nem apagar (feature 022, FR-021)", () => {
       const { container } = render(
         <ActualExpenseList actualExpenses={[COUPLE_ITEM]} categories={CATEGORIES} />,
       );
       expect(screen.getByText("Jantar do casal")).toBeInTheDocument();
       const label = screen.getByText("Gasto do casal");
-      expect(label).toHaveClass("text-brand-ink");
-      expect(label.querySelector("svg.lucide-heart")).toHaveAttribute("aria-hidden", "true");
+      expect(label).not.toHaveClass("text-brand-ink");
+      expect(label).not.toHaveClass("font-medium");
+      const heart = label.querySelector("svg.lucide-heart-handshake");
+      expect(heart).toHaveAttribute("aria-hidden", "true");
+      expect(heart).toHaveClass("size-3", "text-primary");
       expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Apagar/ })).not.toBeInTheDocument();
       expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}|text-pink|bg-pink/i);
@@ -120,11 +123,14 @@ describe("ActualExpenseList", () => {
       );
       const ana = screen.getByText("Pago por Ana");
       const bruno = screen.getByText("Pago por Bruno");
+      // Mesma cor e tamanho dos outros textos da linha (feature 022, FR-020)
+      expect(ana.parentElement).not.toHaveClass("font-medium");
+      expect(ana.parentElement).not.toHaveClass("text-foreground");
       const dot = ana.parentElement?.querySelector("[aria-hidden='true']");
       expect(dot).toHaveClass(USER_COLOR_BG_CLASSES.pink);
       expect(bruno.parentElement?.querySelector("[aria-hidden='true']")).toHaveClass(USER_COLOR_BG_CLASSES.green);
       expect(screen.queryByText("Gasto do casal")).not.toBeInTheDocument();
-      expect(container.querySelector("svg.lucide-heart")).toBeNull();
+      expect(container.querySelector("svg.lucide-heart-handshake")).toBeNull();
     });
 
     describe("editar e apagar por qualquer membro (FR-012)", () => {

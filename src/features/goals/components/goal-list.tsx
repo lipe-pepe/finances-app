@@ -1,4 +1,4 @@
-import { CategoryIcon } from "@/components/category-icon";
+import { CategoryIconTooltip } from "@/components/category-icon-tooltip";
 import { deleteGoal } from "@/features/goals/actions";
 import { GoalForm } from "@/features/goals/components/goal-form";
 import { CoupleShareRow } from "@/features/planning/components/couple-share-row";
@@ -35,7 +35,7 @@ export async function GoalList({ goals, categories, coupleShareCents = 0 }: Goal
       )}
       {goals.map((goal) => (
         <li key={goal.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3">
-          <CategoryIcon categoryName={goal.categoryName} />
+          <CategoryIconTooltip categoryName={goal.categoryName} />
           <div className="flex min-w-0 flex-1 basis-40 flex-col">
             <span className="truncate font-semibold">{goal.name}</span>
             <span className="text-sm text-muted-foreground">

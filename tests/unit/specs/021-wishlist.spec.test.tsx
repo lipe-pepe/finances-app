@@ -75,8 +75,8 @@ describe("Spec 021 — Lista de Desejos", () => {
     const wishlist = within(nav).getByRole("link", { name: "Lista de Desejos" });
     expect(wishlist).toHaveAttribute("href", "/pt-BR/wishlist");
     expect(wishlist).toHaveAttribute("aria-current", "page");
-    // Sinal além da cor: peso e borda inferior
-    expect(wishlist).toHaveClass("font-semibold", "border-b-2");
+    // Sinal além da cor: o peso (a borda inferior saiu na feature 022, FR-002)
+    expect(wishlist).toHaveClass("font-semibold");
   });
 
   it("FR-009 e FR-010: o desejo com link abre em nova aba, sem mostrar o endereço", async () => {

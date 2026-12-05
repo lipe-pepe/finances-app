@@ -37,6 +37,19 @@ describe("listas do planejamento", () => {
     expect(container.querySelector(".bg-category-none-soft")).not.toBeNull();
   });
 
+  it("o ícone da meta mostra o nome da categoria no tooltip (feature 022, FR-028)", async () => {
+    render(
+      await resolveServer(
+        <GoalList
+          categories={[HOUSING]}
+          goals={[{ id: "g2", name: "Reforma", amountCents: 15000, categoryId: HOUSING.id, categoryName: "Moradia" }]}
+        />,
+      ),
+      { wrapper: I18nTestWrapper },
+    );
+    expect(screen.getByRole("button", { name: "Moradia" })).toHaveClass("cursor-default");
+  });
+
   it("mostra a carteira da marca em cada ganho", async () => {
     const { container } = render(
       await resolveServer(<IncomeList incomes={[{ id: "i1", name: "Salário", amountCents: 500000 }]} />),

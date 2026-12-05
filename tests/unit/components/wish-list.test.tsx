@@ -46,6 +46,9 @@ describe("WishList", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(within(link).getByText("(abre em nova aba)")).toHaveClass("sr-only");
+    // Sem sublinhado; o ícone de link continua (feature 022, FR-026)
+    expect(link).not.toHaveClass("underline");
+    expect(link.querySelector("svg.lucide-external-link")).not.toBeNull();
     expect(screen.queryByText(/loja\.exemplo/)).not.toBeInTheDocument();
   });
 

@@ -187,13 +187,19 @@ function EditRow({ item, onCancel, onSave }: EditRowProps) {
         />
         <FormFieldError id={`${amountId}-error`} message={errors.amount?.message} />
       </div>
-      <div className="flex gap-2 tablet:mt-6.5">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          {t("common.cancel")}
-        </Button>
-        <Button type="button" onClick={() => void save()}>
-          {t("common.save")}
-        </Button>
+      {/* Mesmo espaçador do formulário de adicionar: botões alinhados aos campos (feature 022, FR-016) */}
+      <div className="flex flex-col gap-1.5">
+        <span aria-hidden="true" className="hidden text-sm leading-none tablet:block">
+          &nbsp;
+        </span>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="button" onClick={() => void save()}>
+            {t("common.save")}
+          </Button>
+        </div>
       </div>
     </div>
   );

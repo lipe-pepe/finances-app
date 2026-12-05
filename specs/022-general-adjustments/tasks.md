@@ -455,48 +455,48 @@ clique.
 
 ### Tests for User Story 7
 
-- [ ] T056 [P] [US7] Atualizar `tests/unit/components/app-header.test.tsx`:
+- [X] T056 [P] [US7] Atualizar `tests/unit/components/app-header.test.tsx`:
   - os links "Planejamento" e "Lista de Desejos" não contêm `svg`;
   - o link ativo tem `aria-current="page"`, `font-semibold` e não tem `border-b-2` nem `border-primary`;
   - o inativo tem `font-normal`;
   - o botão do tema (`theme.toggleToDark` ou `theme.toggleToLight`) vem antes do seletor de idioma.
 
   Se `tests/unit/specs/021-wishlist.spec.test.ts` afirma a borda do link ativo, atualizar citando a FR-002 da spec 022.
-- [ ] T057 [P] [US7] Atualizar `tests/unit/components/category-icon-tooltip.test.tsx`: o botão tem a classe `cursor-default`, e o tooltip continua abrindo com foco e com toque
-- [ ] T058 [P] [US7] Atualizar `tests/unit/components/actual-expense-list.test.tsx`:
+- [X] T057 [P] [US7] Atualizar `tests/unit/components/category-icon-tooltip.test.tsx`: o botão tem a classe `cursor-default`, e o tooltip continua abrindo com foco e com toque
+- [X] T058 [P] [US7] Atualizar `tests/unit/components/actual-expense-list.test.tsx`:
   - "Pago por {nome}" não tem `font-medium` nem `text-foreground`;
   - o indicador "Gasto do casal" tem um `svg` com `size-3` e `text-primary`, e o texto não tem `text-brand-ink` nem `font-medium`.
-- [ ] T059 [P] [US7] Atualizar `tests/unit/components/wish-list.test.tsx`: o link do nome não tem `underline` e continua com `target="_blank"` e o texto `sr-only` `wishlist.opensInNewTab`
-- [ ] T060 [P] [US7] Acrescentar em `tests/unit/components/planned-item-list.test.tsx` e no teste do `PlannedItemForm` (`expenses-step.test.tsx` ou um arquivo novo `planned-item-form.test.tsx`):
+- [X] T059 [P] [US7] Atualizar `tests/unit/components/wish-list.test.tsx`: o link do nome não tem `underline` e continua com `target="_blank"` e o texto `sr-only` `wishlist.opensInNewTab`
+- [X] T060 [P] [US7] Acrescentar em `tests/unit/components/planned-item-list.test.tsx` e no teste do `PlannedItemForm` (`expenses-step.test.tsx` ou um arquivo novo `planned-item-form.test.tsx`):
   - o botão "Adicionar" não tem `tablet:mt-6.5`;
   - está numa coluna com um espaçador `aria-hidden` com as classes do rótulo (`text-sm leading-none`);
   - o mesmo vale para "Salvar"/"Cancelar" da edição.
-- [ ] T061 [P] [US7] Atualizar `tests/unit/components/goal-list.test.tsx` ou `planning-lists.test.tsx`: o ícone da meta é um `CategoryIconTooltip` (botão com nome acessível da categoria)
+- [X] T061 [P] [US7] Atualizar `tests/unit/components/goal-list.test.tsx` ou `planning-lists.test.tsx`: o ícone da meta é um `CategoryIconTooltip` (botão com nome acessível da categoria)
 
 ### Implementation for User Story 7
 
-- [ ] T062 [US7] Em `src/features/planning/components/app-header.tsx`:
+- [X] T062 [US7] Em `src/features/planning/components/app-header.tsx`:
   - remover `Icon` de `NAV_LINKS`, o import de `CalendarRange` e `Gift` e o `<Icon>`;
   - nas classes do link: base `inline-flex min-h-11 items-center justify-center px-3 text-sm transition-colors`; ativo `font-semibold text-foreground`; inativo `font-normal text-muted-foreground hover:text-foreground`;
   - remover `border-b-2`, `border-primary` e `border-transparent`;
   - atualizar o JSDoc ("peso e `aria-current`, nunca só a cor").
 
   A T056 deve passar, junto com a T040
-- [ ] T063 [US7] Em `src/components/category-icon-tooltip.tsx`, acrescentar `cursor-default` às classes do `button` e um comentário ("não é clicável: só mostra o nome, FR-028 da spec 022"). A T057 deve passar
-- [ ] T064 [US7] Trocar `CategoryIcon` por `CategoryIconTooltip` nos usos restantes, conferindo com `grep -rn "<CategoryIcon " src`. Hoje são `src/features/goals/components/goal-list.tsx` e o que sobrar de `expense-list.tsx`. A T061 deve passar
-- [ ] T065 [US7] Em `src/features/control/components/actual-expense-list.tsx`:
+- [X] T063 [US7] Em `src/components/category-icon-tooltip.tsx`, acrescentar `cursor-default` às classes do `button` e um comentário ("não é clicável: só mostra o nome, FR-028 da spec 022"). A T057 deve passar
+- [X] T064 [US7] Trocar `CategoryIcon` por `CategoryIconTooltip` nos usos restantes, conferindo com `grep -rn "<CategoryIcon " src`. Hoje são `src/features/goals/components/goal-list.tsx` e o que sobrar de `expense-list.tsx`. A T061 deve passar
+- [X] T065 [US7] Em `src/features/control/components/actual-expense-list.tsx`:
   - "Pago por": remover `font-medium text-foreground` do `span`, mantendo o ponto de cor com o nome;
   - "Gasto do casal": trocar `Heart` (preenchido, `size-3.5`) por `HeartHandshake` com `className="size-3 shrink-0 text-primary"` e `aria-hidden`; o `span` do texto perde `font-medium text-brand-ink`.
 
   A T058 deve passar
-- [ ] T066 [US7] Em `src/features/wishlist/components/wish-list.tsx`, remover `underline underline-offset-4` do link do nome, mantendo `hover:text-primary`, o ícone `ExternalLink` e o `sr-only`. A T059 deve passar
-- [ ] T067 [US7] Alinhar o botão "Adicionar" (research R5):
+- [X] T066 [US7] Em `src/features/wishlist/components/wish-list.tsx`, remover `underline underline-offset-4` do link do nome, mantendo `hover:text-primary`, o ícone `ExternalLink` e o `sr-only`. A T059 deve passar
+- [X] T067 [US7] Alinhar o botão "Adicionar" (research R5):
   - em `src/features/couple-planning/components/planned-item-form.tsx`, envolver o `Button` numa `div` `flex flex-col gap-1.5` com `<span aria-hidden="true" className="hidden text-sm leading-none tablet:block">&nbsp;</span>` antes do botão;
   - remover `tablet:mt-6.5`;
   - em `planned-item-list.tsx` (`EditRow`), fazer o mesmo com o grupo "Cancelar"/"Salvar", trocando `tablet:mt-6.5`.
 
   Conferir no navegador, em largura de tablet, que as bordas batem. A T060 deve passar
-- [ ] T068 [US7] Commit `feat(header): cabeçalho sem ícones nem linha rosa; ajustes de listagens, tooltip e alinhamento [T056-T067]`
+- [X] T068 [US7] Commit `feat(header): cabeçalho sem ícones nem linha rosa; ajustes de listagens, tooltip e alinhamento [T056-T067]`
 
 ---
 
