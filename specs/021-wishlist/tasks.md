@@ -355,18 +355,18 @@ indicador além da cor. Em 360 px, nada rola na horizontal.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T055 Escrever o teste rastreável `tests/unit/specs/021-wishlist.spec.test.tsx`, no padrão de `tests/unit/specs/020-settings-page.spec.test.tsx`, cobrindo:
+- [X] T055 Escrever o teste rastreável `tests/unit/specs/021-wishlist.spec.test.tsx`, no padrão de `tests/unit/specs/020-settings-page.spec.test.tsx`, cobrindo:
   - FR-001 e FR-002: os links e o `aria-current`.
   - FR-009 e FR-010: link em nova aba, sem endereço visível.
   - FR-017 a FR-019: nome, valor e link (normalização, `javascript:` recusado).
   - FR-021 e FR-022: o seletor só nos gastos livres.
   - FR-023: o item criado no rascunho com "Outros".
   - FR-033 e FR-034: selo e item desabilitado.
-- [ ] T056 [P] Rodar `npx vitest run tests/unit/design tests/unit/i18n` (tokens sem valores à mão e as mesmas chaves nos dois idiomas) e corrigir o que os componentes novos quebrarem
-- [ ] T057 [P] Conferir que todo `"use client"` novo (`wish-form.tsx`, `wish-picker.tsx`, `planning-wish-picker.tsx` e `wishlist-shell.tsx`) tem o comentário de justificativa; que `wish-list.tsx`, `wish-panel.tsx`, `app-header.tsx` e a página não usam `"use client"`; e que `src/features/wishlist/actions.ts` só exporta Server Actions
-- [ ] T058 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`; todos devem passar. Registrar que os testes de integração foram escritos, mas não rodados (sem Supabase local), e que a migração não foi aplicada
+- [X] T056 [P] Rodar `npx vitest run tests/unit/design tests/unit/i18n` (tokens sem valores à mão e as mesmas chaves nos dois idiomas) e corrigir o que os componentes novos quebrarem
+- [X] T057 [P] Conferir que todo `"use client"` novo (`wish-form.tsx`, `wish-picker.tsx`, `planning-wish-picker.tsx` e `wishlist-shell.tsx`) tem o comentário de justificativa; que `wish-list.tsx`, `wish-panel.tsx`, `app-header.tsx` e a página não usam `"use client"`; e que `src/features/wishlist/actions.ts` só exporta Server Actions
+- [X] T058 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`; todos devem passar. Registrar que os testes de integração foram escritos, mas não rodados (sem Supabase local), e que a migração não foi aplicada
 - [ ] T059 Seguir o roteiro manual de [quickstart.md](quickstart.md) (passos 1–9) com `npm run dev`, nos dois idiomas, nos temas claro e escuro e em 360 px, só se houver banco migrado disponível; senão, registrar no relatório que a validação manual depende da migração
-- [ ] T060 Marcar as tarefas concluídas neste arquivo e commitar no formato `tipo(escopo): descrição [T###]`
+- [X] T060 Marcar as tarefas concluídas neste arquivo e commitar no formato `tipo(escopo): descrição [T###]`
 
 ---
 
