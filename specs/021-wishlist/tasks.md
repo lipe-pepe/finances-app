@@ -115,18 +115,18 @@ edita, abre o link e exclui desejos; outro usuário não os vê.
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Escrever `tests/integration/wishlist.actions.test.ts` (parte individual), no padrão de `tests/integration/expenses.actions.test.ts`:
+- [X] T011 [P] [US1] Escrever `tests/integration/wishlist.actions.test.ts` (parte individual), no padrão de `tests/integration/expenses.actions.test.ts`:
   - `createWish`, `updateWish` e `deleteWish` sem sessão → `UNAUTHENTICATED`.
   - Criar grava `user_id` do autenticado, o valor em `Decimal` e o link normalizado.
   - Link `javascript:` → `VALIDATION`.
   - Editar ou excluir um desejo de outro usuário → `NOT_FOUND`, sem mudar nada.
   - Excluir um desejo deixa os gastos de origem com `wish_id` nulo.
-- [ ] T012 [P] [US1] Escrever `tests/integration/wishlist.queries.test.ts` (parte individual): `getWishes(userId, "individual", month)` devolve só os desejos do usuário, do mais recente ao mais antigo, com `amountCents`, e `plannedThisMonth` verdadeiro só quando há um `expense` do mês com aquele `wish_id`
-- [ ] T013 [P] [US1] Escrever `tests/integration/wishlist.rls.test.ts`, no padrão de `tests/integration/couple-home.rls.test.ts`:
+- [X] T012 [P] [US1] Escrever `tests/integration/wishlist.queries.test.ts` (parte individual): `getWishes(userId, "individual", month)` devolve só os desejos do usuário, do mais recente ao mais antigo, com `amountCents`, e `plannedThisMonth` verdadeiro só quando há um `expense` do mês com aquele `wish_id`
+- [X] T013 [P] [US1] Escrever `tests/integration/wishlist.rls.test.ts`, no padrão de `tests/integration/couple-home.rls.test.ts`:
   - `wishes`: o dono lê; outro usuário não lê; INSERT, UPDATE e DELETE pelo cliente são negados.
   - `couple_wishes`: membros leem; terceiro não lê; casal desfeito (sem membros) não lê; escrita pelo cliente negada.
-- [ ] T014 [P] [US1] Escrever `tests/integration/wishlist.migration.test.ts`, no padrão de `tests/integration/couple-settings.migration.test.ts`: as tabelas e colunas existem; os CHECKs de valor, link e "só livre" recusam dados inválidos; os índices únicos parciais recusam o mesmo `wish_id` no mesmo mês e aceitam em meses diferentes; o `SET NULL` funciona ao excluir o desejo
-- [ ] T015 [P] [US1] Escrever `tests/unit/components/wish-list.test.tsx`:
+- [X] T014 [P] [US1] Escrever `tests/integration/wishlist.migration.test.ts`, no padrão de `tests/integration/couple-settings.migration.test.ts`: as tabelas e colunas existem; os CHECKs de valor, link e "só livre" recusam dados inválidos; os índices únicos parciais recusam o mesmo `wish_id` no mesmo mês e aceitam em meses diferentes; o `SET NULL` funciona ao excluir o desejo
+- [X] T015 [P] [US1] Escrever `tests/unit/components/wish-list.test.tsx`:
   - Desejo com link: o nome é um `<a>` com o `href` normalizado, `target="_blank"` e `rel="noopener noreferrer"`, e o texto oculto "(abre em nova aba)".
   - O endereço não aparece como texto.
   - Desejo sem link: não há `<a>`.
@@ -134,33 +134,33 @@ edita, abre o link e exclui desejos; outro usuário não os vê.
   - O selo "No planejamento deste mês" aparece só com `plannedThisMonth`.
   - Há os botões de editar e excluir.
   - Com a lista vazia, aparece a mensagem de vazio da aba.
-- [ ] T016 [P] [US1] Escrever `tests/unit/components/wish-form.test.tsx`, no padrão de `tests/unit/components/expense-form.test.tsx`:
+- [X] T016 [P] [US1] Escrever `tests/unit/components/wish-form.test.tsx`, no padrão de `tests/unit/components/expense-form.test.tsx`:
   - Criar chama `createWish` com `{ scope, name, amount, url, locale }`; os erros de campo aparecem (nome vazio, valor zero, link inválido).
   - Sucesso mostra o toast e limpa o formulário.
   - O modo editar já vem preenchido e "Cancelar" não chama a action.
   - `NOT_FOUND` mostra "Este desejo não existe mais" e chama `router.refresh()`.
-- [ ] T017 [P] [US1] Atualizar `tests/unit/components/home-view-tabs.test.tsx`: com `ariaLabel`, o `tablist` usa esse rótulo; sem ele, continua `home.tabsLabel`
+- [X] T017 [P] [US1] Atualizar `tests/unit/components/home-view-tabs.test.tsx`: com `ariaLabel`, o `tablist` usa esse rótulo; sem ele, continua `home.tabsLabel`
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Implementar `src/features/wishlist/queries.ts` (`import "server-only"`): tipo `WishItem` ([data-model.md](data-model.md)) e `getWishes(userId, scope, month)`, conforme [contracts/server-actions.md](contracts/server-actions.md). A parte individual lê `wish.findMany({ where: { userId }, orderBy: { createdAt: "desc" } })` e as origens `expense.findMany({ where: { userId, month: toDbDate(month), wishId: { not: null } }, select: { wishId: true } })`. Com `scope = "couple"`, devolve `null` por enquanto (a US3 completa). A T012 (individual) deve passar no tipo
-- [ ] T019 [US1] Implementar em `src/features/wishlist/actions.ts` (`"use server"`) `createWish`, `updateWish` e `deleteWish` para `scope = "individual"`, com `authenticatedAction`, `createWishSchema(inputLocale(input))`, `centsToDecimalString` e `updateMany`/`deleteMany` com `{ id, userId }` (0 linhas → `NOT_FOUND`). Para `scope = "couple"`, devolver `fieldError("scope", "couple.errors.notPaired")` por enquanto. Revalidar conforme research R13: `WISHLIST_ROUTE`, `PLANNING_ROUTE`, `COUPLE_PLAN_PAGE_ROUTE`, e `PERSONAL_PLANNING_ROUTE`/`COUPLE_PLANNING_ROUTE` com `"layout"`. A T011 (individual) deve passar no tipo
-- [ ] T020 [US1] Em `src/features/home/components/home-view-tabs.tsx`, adicionar a prop opcional `ariaLabel?: string`, que tem prioridade sobre `t("home.tabsLabel")`. A T017 deve passar
-- [ ] T021 [P] [US1] Criar o Client Component `src/features/wishlist/components/wish-form.tsx` (`"use client"` justificado: formulário RHF), conforme [contracts/ui.md](contracts/ui.md) § WishForm:
+- [X] T018 [US1] Implementar `src/features/wishlist/queries.ts` (`import "server-only"`): tipo `WishItem` ([data-model.md](data-model.md)) e `getWishes(userId, scope, month)`, conforme [contracts/server-actions.md](contracts/server-actions.md). A parte individual lê `wish.findMany({ where: { userId }, orderBy: { createdAt: "desc" } })` e as origens `expense.findMany({ where: { userId, month: toDbDate(month), wishId: { not: null } }, select: { wishId: true } })`. Com `scope = "couple"`, devolve `null` por enquanto (a US3 completa). A T012 (individual) deve passar no tipo
+- [X] T019 [US1] Implementar em `src/features/wishlist/actions.ts` (`"use server"`) `createWish`, `updateWish` e `deleteWish` para `scope = "individual"`, com `authenticatedAction`, `createWishSchema(inputLocale(input))`, `centsToDecimalString` e `updateMany`/`deleteMany` com `{ id, userId }` (0 linhas → `NOT_FOUND`). Para `scope = "couple"`, devolver `fieldError("scope", "couple.errors.notPaired")` por enquanto. Revalidar conforme research R13: `WISHLIST_ROUTE`, `PLANNING_ROUTE`, `COUPLE_PLAN_PAGE_ROUTE`, e `PERSONAL_PLANNING_ROUTE`/`COUPLE_PLANNING_ROUTE` com `"layout"`. A T011 (individual) deve passar no tipo
+- [X] T020 [US1] Em `src/features/home/components/home-view-tabs.tsx`, adicionar a prop opcional `ariaLabel?: string`, que tem prioridade sobre `t("home.tabsLabel")`. A T017 deve passar
+- [X] T021 [P] [US1] Criar o Client Component `src/features/wishlist/components/wish-form.tsx` (`"use client"` justificado: formulário RHF), conforme [contracts/ui.md](contracts/ui.md) § WishForm:
   - Props `{ mode: "create" | "edit"; scope; wish?: WishItem }`.
   - Campos Nome, Valor (no formato do idioma, como `ExpenseForm`) e Link (com o texto de ajuda); `zodResolver(createWishSchema(locale))` e `FormFieldError`.
   - Envia com `runAction`, mostra os toasts e trata o `NOT_FOUND` com `router.refresh()`.
   - O modo editar abre na própria linha, como `ExpenseForm mode="edit"`.
   - A T016 deve passar.
-- [ ] T022 [US1] Criar o Server Component `src/features/wishlist/components/wish-list.tsx`, conforme [contracts/ui.md](contracts/ui.md) § WishPanel:
+- [X] T022 [US1] Criar o Server Component `src/features/wishlist/components/wish-list.tsx`, conforme [contracts/ui.md](contracts/ui.md) § WishPanel:
   - Cada linha: nome como `<a target="_blank" rel="noopener noreferrer">` com o ícone `ExternalLink` e o texto `sr-only` `wishlist.opensInNewTab` quando há link; texto simples sem link.
   - O selo com o ícone `CalendarCheck` e o texto `wishlist.plannedBadge`, o valor com `formatMoney` e `tabular-nums`.
   - As ações `WishForm mode="edit"` e `DeleteConfirmDialog` com `deleteWish.bind(null, { scope, id })`.
   - Nomes longos quebram linha (`break-words`), sem rolagem horizontal.
   - A T015 deve passar.
-- [ ] T023 [US1] Criar o Server Component `src/features/wishlist/components/wish-panel.tsx` (props `{ scope; wishes: WishItem[] }`): um card com `WishForm mode="create"` e, abaixo, `WishList`. Usa `wishlist.empty.individual` ou `wishlist.empty.couple` conforme o `scope`
-- [ ] T024 [US1] Criar o Client Component `src/features/wishlist/components/wishlist-shell.tsx` (`"use client"` justificado: guarda a aba selecionada): props `{ initialView; couple: ReactNode; individual: ReactNode }`. Usa `HomeViewTabs` com `ariaLabel={t("wishlist.tabsLabel")}` e mostra o painel da aba (research R11)
-- [ ] T025 [US1] Criar `src/app/[lang]/wishlist/page.tsx` (Server Component):
+- [X] T023 [US1] Criar o Server Component `src/features/wishlist/components/wish-panel.tsx` (props `{ scope; wishes: WishItem[] }`): um card com `WishForm mode="create"` e, abaixo, `WishList`. Usa `wishlist.empty.individual` ou `wishlist.empty.couple` conforme o `scope`
+- [X] T024 [US1] Criar o Client Component `src/features/wishlist/components/wishlist-shell.tsx` (`"use client"` justificado: guarda a aba selecionada): props `{ initialView; couple: ReactNode; individual: ReactNode }`. Usa `HomeViewTabs` com `ariaLabel={t("wishlist.tabsLabel")}` e mostra o painel da aba (research R11)
+- [X] T025 [US1] Criar `src/app/[lang]/wishlist/page.tsx` (Server Component):
   - `requireUserId`, `getCurrentPlanningMonth(new Date())`, `getCouple(userId)` e `getWishes(userId, "individual", month)`.
   - `parseHomeView(params[VIEW_PARAM], hasCouple)`.
   - `<AppHeader />`, `<main>` no padrão da Home, `h1` com `wishlist.title` e `WishlistShell`. O painel Casal é `NoPartnerCard` sem casal e `WishPanel scope="couple"` com casal (lista preenchida na US3); o Individual é `WishPanel scope="individual"`.
@@ -336,18 +336,18 @@ em "Outros", o selo para A e B, o bloqueio no mês e a corrida (só um gasto cri
 **Independent Test**: os links levam a `/` e `/wishlist`. O atual tem `aria-current="page"` e um
 indicador além da cor. Em 360 px, nada rola na horizontal.
 
-- [ ] T052 [P] [US5] Atualizar `tests/unit/components/app-header.test.tsx`:
+- [X] T052 [P] [US5] Atualizar `tests/unit/components/app-header.test.tsx`:
   - Há uma `nav` com `aria-label` e os links "Planejamento" (`/pt-BR`) e "Lista de Desejos" (`/pt-BR/wishlist`), em en-US "Planning" e "Wishlist".
   - Sem prop, "Planejamento" tem `aria-current="page"`; com `current="wishlist"`, só a Lista de Desejos tem; com `current={null}`, nenhum tem.
   - Os links têm `min-h-11`.
-- [ ] T053 [US5] Em `src/features/planning/components/app-header.tsx`, conforme [contracts/ui.md](contracts/ui.md) § Cabeçalho e research R12:
+- [X] T053 [US5] Em `src/features/planning/components/app-header.tsx`, conforme [contracts/ui.md](contracts/ui.md) § Cabeçalho e research R12:
   - Prop `current?: "planning" | "wishlist" | null`, padrão `"planning"`.
   - `<nav aria-label={t("nav.label")}>` com dois `Link` (`localizePath(HOME_PATH)` e `localizePath(WISHLIST_PATH)`), com os ícones `CalendarRange` e `Gift`.
   - O atual tem `aria-current="page"`, `font-semibold text-foreground` e uma borda inferior de 2px com um token da marca; os outros, `text-muted-foreground`.
   - Abaixo de `tablet`, a `nav` vai para `order-last w-full`, com dois links de largura igual.
   - Atualizar o comentário do componente (deixa de valer "acessados pelos atalhos da Home").
   - A T052 deve passar.
-- [ ] T054 [US5] Passar `current="wishlist"` em `src/app/[lang]/wishlist/page.tsx` e `current={null}` em `src/features/settings/components/settings-shell.tsx`. Atualizar `tests/unit/components/settings-shell.test.tsx` se ele conferir o cabeçalho
+- [X] T054 [US5] Passar `current="wishlist"` em `src/app/[lang]/wishlist/page.tsx` e `current={null}` em `src/features/settings/components/settings-shell.tsx`. Atualizar `tests/unit/components/settings-shell.test.tsx` se ele conferir o cabeçalho
 
 **Checkpoint**: todas as histórias completas.
 

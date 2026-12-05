@@ -413,6 +413,7 @@ export const ptBR = {
   },
   wishlist: {
     title: "Lista de Desejos",
+    pageTitle: "Lista de Desejos · {app}",
     tabsLabel: "Lista",
     form: {
       name: "Nome do desejo",

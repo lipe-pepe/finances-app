@@ -1,0 +1,81 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/features/wishlist/actions", () => ({
+  createWish: vi.fn(),
+  updateWish: vi.fn(),
+  deleteWish: vi.fn(),
+}));
+
+import { WishList } from "@/features/wishlist/components/wish-list";
+import type { WishItem } from "@/features/wishlist/queries";
+import { renderWithI18n, resolveServer } from "../../setup/i18n";
+
+// Linhas da lista de desejos (feature 021, T015: FR-009, FR-010 e FR-033)
+
+const WITH_LINK: WishItem = {
+  id: "11111111-1111-4111-8111-111111111111",
+  name: "Camisa listrada",
+  amountCents: 12000,
+  url: "https://loja.exemplo/camisa",
+  plannedThisMonth: true,
+};
+const WITHOUT_LINK: WishItem = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Tênis de corrida",
+  amountCents: 45000,
+  url: null,
+  plannedThisMonth: false,
+};
+
+async function renderList(wishes: WishItem[], scope: "individual" | "couple" = "individual") {
+  return renderWithI18n(await resolveServer(<WishList scope={scope} wishes={wishes} />));
+}
+
+describe("WishList", () => {
+  it("com link, o nome abre o endereço em nova aba, sem mostrar o endereço", async () => {
+    await renderList([WITH_LINK]);
+    const link = screen.getByRole("link", { name: /Camisa listrada/ });
+    expect(link).toHaveAttribute("href", "https://loja.exemplo/camisa");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(within(link).getByText("(abre em nova aba)")).toHaveClass("sr-only");
+    expect(screen.queryByText(/loja\.exemplo/)).not.toBeInTheDocument();
+  });
+
+  it("sem link, o nome é texto simples", async () => {
+    await renderList([WITHOUT_LINK]);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText("Tênis de corrida")).toBeInTheDocument();
+  });
+
+  it("mostra o valor formatado", async () => {
+    await renderList([WITHOUT_LINK]);
+    expect(screen.getByText(/R\$\s450,00/)).toBeInTheDocument();
+  });
+
+  it("o selo do mês aparece só no desejo planejado", async () => {
+    await renderList([WITH_LINK, WITHOUT_LINK]);
+    const [planned, notPlanned] = screen.getAllByRole("listitem");
+    expect(within(planned).getByText("No planejamento deste mês")).toBeInTheDocument();
+    expect(within(notPlanned).queryByText("No planejamento deste mês")).not.toBeInTheDocument();
+  });
+
+  it("cada linha tem os botões de editar e excluir", async () => {
+    await renderList([WITHOUT_LINK]);
+    expect(screen.getByRole("button", { name: "Editar Tênis de corrida" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apagar Tênis de corrida" })).toBeInTheDocument();
+  });
+
+  it("lista vazia mostra a mensagem da aba", async () => {
+    await renderList([], "individual");
+    expect(screen.getByText("Sua lista de desejos está vazia.")).toBeInTheDocument();
+  });
+
+  it("lista vazia do casal mostra a mensagem do casal", async () => {
+    await renderList([], "couple");
+    expect(screen.getByText("A lista de desejos do casal está vazia.")).toBeInTheDocument();
+  });
+});

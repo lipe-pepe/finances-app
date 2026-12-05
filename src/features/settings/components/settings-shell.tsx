@@ -33,7 +33,8 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
 
   return (
     <>
-      <AppHeader />
+      {/* As Configurações não são um link do cabeçalho: nenhum fica marcado (feature 021) */}
+      <AppHeader current={null} />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
         <BackLink href={`${localizePath(HOME_PATH)}${HOME_INDIVIDUAL_SEARCH}`} />
         <h1 className="text-3xl font-bold tracking-tight">{t("settings.title")}</h1>

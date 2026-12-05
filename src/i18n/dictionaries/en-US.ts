@@ -412,6 +412,7 @@ export const enUS: Dictionary = {
   },
   wishlist: {
     title: "Wishlist",
+    pageTitle: "Wishlist · {app}",
     tabsLabel: "List",
     form: {
       name: "Wish name",
