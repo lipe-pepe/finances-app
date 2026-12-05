@@ -183,38 +183,38 @@ planejamento (página do mês e etapa). O gasto deve ter a categoria "Vestuário
 
 ### Tests for User Story 2
 
-- [ ] T016 [P] [US2] Atualizar `tests/unit/schemas/wishlist.schemas.test.ts`:
+- [X] T016 [P] [US2] Atualizar `tests/unit/schemas/wishlist.schemas.test.ts`:
   - `createWishSchema` e `createWishUpdateSchema` recusam `categoryId` ausente ou vazio com `validation.categoryMissing`;
   - aceitam um uuid válido.
-- [ ] T017 [P] [US2] Atualizar `tests/integration/wishlist.actions.test.ts`:
+- [X] T017 [P] [US2] Atualizar `tests/integration/wishlist.actions.test.ts`:
   - `createWish` e `updateWish` (individual e casal) sem `categoryId` → `fieldErrors.categoryId = "validation.categoryMissing"` e nada gravado;
   - com uuid inexistente → mesmo erro;
   - com categoria válida → grava `category_id`;
   - `updateWish` troca a categoria;
   - `addWishToPlanning` (individual e casal) cria o gasto livre com o `categoryId` do desejo, não "Outros";
   - remover os casos que dependiam de "Outros".
-- [ ] T018 [P] [US2] Atualizar `tests/integration/wishlist.migration.test.ts`:
+- [X] T018 [P] [US2] Atualizar `tests/integration/wishlist.migration.test.ts`:
   - `wishes.category_id` e `couple_wishes.category_id` existem e são `NOT NULL`;
   - a FK recusa um uuid inexistente;
   - apagar uma categoria em uso é recusado (`RESTRICT`);
   - a categoria "Vestuário" existe.
-- [ ] T019 [P] [US2] Atualizar `tests/integration/wishlist.queries.test.ts`: `getWishes` devolve `categoryId` e `categoryName` em cada `WishItem`, nos escopos individual e casal
-- [ ] T020 [P] [US2] Atualizar `tests/unit/components/wish-form.test.tsx`:
+- [X] T019 [P] [US2] Atualizar `tests/integration/wishlist.queries.test.ts`: `getWishes` devolve `categoryId` e `categoryName` em cada `WishItem`, nos escopos individual e casal
+- [X] T020 [P] [US2] Atualizar `tests/unit/components/wish-form.test.tsx`:
   - o campo de categoria (`wishlist.form.category`) existe;
   - salvar sem categoria mostra o erro e não chama a action;
   - salvar com categoria envia `categoryId`;
   - no modo edição, a categoria atual vem selecionada.
-- [ ] T021 [P] [US2] Atualizar `tests/unit/components/wish-list.test.tsx`: cada item mostra o botão do ícone da categoria com nome acessível igual ao nome traduzido da categoria
-- [ ] T022 [P] [US2] Atualizar `tests/unit/components/expenses-step.test.tsx` (ou o teste do `PlannedGroup`): escolher um desejo no `WishPicker` da etapa acrescenta ao rascunho um item com `categoryId` e `categoryName` do desejo, não de "Outros"
+- [X] T021 [P] [US2] Atualizar `tests/unit/components/wish-list.test.tsx`: cada item mostra o botão do ícone da categoria com nome acessível igual ao nome traduzido da categoria
+- [X] T022 [P] [US2] Atualizar `tests/unit/components/expenses-step.test.tsx` (ou o teste do `PlannedGroup`): escolher um desejo no `WishPicker` da etapa acrescenta ao rascunho um item com `categoryId` e `categoryName` do desejo, não de "Outros"
 
 ### Implementation for User Story 2
 
-- [ ] T023 [US2] Atualizar `prisma/schema.prisma` conforme [data-model.md](data-model.md), com comentários em português:
+- [X] T023 [US2] Atualizar `prisma/schema.prisma` conforme [data-model.md](data-model.md), com comentários em português:
   - `Wish` e `CoupleWish` ganham `categoryId String @map("category_id") @db.Uuid` e `category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)`;
   - `Category` ganha `wishes Wish[]` e `coupleWishes CoupleWish[]`.
 
   Rodar `npx prisma generate`, que **não** toca o banco
-- [ ] T024 [US2] Escrever à mão `prisma/migrations/20261206000000_wish_categories/migration.sql` (timestamp maior que `20261205000000_wishlist`), no padrão de `prisma/migrations/20261205000000_wishlist/migration.sql`, conforme [data-model.md](data-model.md) § Migração, em ordem:
+- [X] T024 [US2] Escrever à mão `prisma/migrations/20261206000000_wish_categories/migration.sql` (timestamp maior que `20261205000000_wishlist`), no padrão de `prisma/migrations/20261205000000_wishlist/migration.sql`, conforme [data-model.md](data-model.md) § Migração, em ordem:
   1. `INSERT INTO "categories" ("name") VALUES ('Vestuário'), ('Outros') ON CONFLICT ("name") DO NOTHING;` Conferir no schema se `categories` tem outras colunas obrigatórias sem default.
   2. `ALTER TABLE "wishes" ADD COLUMN "category_id" UUID;` e o mesmo em `"couple_wishes"`.
   3. `UPDATE … SET "category_id" = (SELECT "id" FROM "categories" WHERE "name" = 'Outros');` nas duas tabelas.
@@ -222,23 +222,23 @@ planejamento (página do mês e etapa). O gasto deve ter a categoria "Vestuário
   5. `ADD CONSTRAINT "wishes_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE` e o equivalente `"couple_wishes_category_id_fkey"`.
 
   Comentários em português. **Não aplicar**: listar o arquivo no relatório final para o usuário autorizar `npm run db:deploy`
-- [ ] T025 [US2] Em `src/features/wishlist/schemas.ts`:
+- [X] T025 [US2] Em `src/features/wishlist/schemas.ts`:
   - acrescentar `categoryId: z.string({ error: "validation.categoryMissing" }).min(1, "validation.categoryMissing").uuid(...)` a `createWishSchema`, seguindo o padrão usado em `src/features/expenses/schemas.ts` para `categoryId`;
   - `createWishUpdateSchema` herda.
 
   A T016 deve passar
-- [ ] T026 [US2] Em `src/features/wishlist/queries.ts`:
+- [X] T026 [US2] Em `src/features/wishlist/queries.ts`:
   - incluir `categoryId` e `category: { select: { name: true } }` em `WISH_SELECT`, nas leituras individual e casal;
   - mapear para `WishItem.categoryId` e `WishItem.categoryName`, conforme [contracts/server-actions.md](contracts/server-actions.md).
 
   A T019 deve passar no tipo
-- [ ] T027 [US2] Em `src/features/wishlist/actions.ts`:
+- [X] T027 [US2] Em `src/features/wishlist/actions.ts`:
   - `createWish` e `updateWish` validam `categoryExists(categoryId)` (`src/lib/category.ts`); se a categoria não existir, devolvem `fieldError("categoryId", MISSING_CATEGORY_MESSAGE)`, e se existir, gravam `categoryId`;
   - `addWishToPlanning` lê o `categoryId` do desejo (já filtrado pelo dono) e o usa no gasto, nos dois escopos, em vez de `getOtherCategoryId()`.
 
   Se `getOtherCategoryId` (em `src/lib/category.ts`) e `OTHER_CATEGORY_NAME` (em `src/lib/category-style.ts`) ficarem sem uso em `src/`, removê-los e ajustar os testes deles. A T017 deve passar no tipo
-- [ ] T028 [US2] Em `src/features/couple-planning/components/planned-group.tsx`, no `onPick` do `WishPicker`, usar `categoryId: wish.categoryId` e `categoryName: wish.categoryName` em vez de procurar "Outros". Conferir se as actions das etapas (`savePersonalPlannedExpenses` e `saveCouplePlannedExpenses`) aceitam qualquer categoria válida para o item com `wishId`; se exigirem "Outros", remover essa exigência. A T022 deve passar
-- [ ] T029 [US2] Em `src/features/wishlist/components/wish-form.tsx`:
+- [X] T028 [US2] Em `src/features/couple-planning/components/planned-group.tsx`, no `onPick` do `WishPicker`, usar `categoryId: wish.categoryId` e `categoryName: wish.categoryName` em vez de procurar "Outros". Conferir se as actions das etapas (`savePersonalPlannedExpenses` e `saveCouplePlannedExpenses`) aceitam qualquer categoria válida para o item com `wishId`; se exigirem "Outros", remover essa exigência. A T022 deve passar
+- [X] T029 [US2] Em `src/features/wishlist/components/wish-form.tsx`:
   - acrescentar o campo de categoria obrigatório com `Controller` + `CategorySelect` (`src/features/planning/components/category-select.tsx`), rótulo `wishlist.form.category`, `FormFieldError` e `aria-describedby`;
   - nova prop `categories: CategoryOption[]`;
   - no modo edição, `defaultValues.categoryId = wish.categoryId`;
@@ -247,9 +247,9 @@ planejamento (página do mês e etapa). O gasto deve ter a categoria "Vestuário
   - remover a chave `wishlist.urlHint` dos dois dicionários, se não houver outro uso.
 
   A T020 deve passar
-- [ ] T030 [US2] Em `src/features/wishlist/components/wish-list.tsx`, colocar `CategoryIconTooltip categoryName={wish.categoryName}` como primeiro elemento do `<li>`. Passar `categories` adiante até o `WishForm` de edição. Fazer o mesmo em `wish-panel.tsx`. A T021 deve passar
-- [ ] T031 [US2] Em `src/app/[lang]/wishlist/page.tsx`, buscar `getCategoryOptions()` (`src/features/planning/categories.ts`) junto das outras leituras e passar `categories` aos dois `WishPanel`
-- [ ] T032 [US2] Commits:
+- [X] T030 [US2] Em `src/features/wishlist/components/wish-list.tsx`, colocar `CategoryIconTooltip categoryName={wish.categoryName}` como primeiro elemento do `<li>`. Passar `categories` adiante até o `WishForm` de edição. Fazer o mesmo em `wish-panel.tsx`. A T021 deve passar
+- [X] T031 [US2] Em `src/app/[lang]/wishlist/page.tsx`, buscar `getCategoryOptions()` (`src/features/planning/categories.ts`) junto das outras leituras e passar `categories` aos dois `WishPanel`
+- [X] T032 [US2] Commits:
   - `feat(db): categoria nos desejos e categoria Vestuário [T023-T024]`
   - `feat(wishlist): categoria obrigatória nos desejos, herdada pelo gasto criado [T016-T022, T025-T031]`
 

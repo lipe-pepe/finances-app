@@ -6,12 +6,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { FormFieldError } from "@/components/form-field-error";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CategorySelect } from "@/features/planning/components/category-select";
+import type { CategoryOption } from "@/features/planning/queries";
 import { createWish, updateWish } from "@/features/wishlist/actions";
 import type { WishItem } from "@/features/wishlist/queries";
 import { createWishSchema, type WishScope } from "@/features/wishlist/schemas";
@@ -19,16 +21,20 @@ import { useI18n } from "@/i18n/i18n-provider";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
 import { centsToInputString } from "@/lib/money";
 
-type WishFormProps = { scope: WishScope } & (
+type WishFormProps = {
+  scope: WishScope;
+  /** Opções do campo de categoria, obrigatório (feature 022, FR-022) */
+  categories: CategoryOption[];
+} & (
   | { mode: "create" }
-  /** Editar: abre na própria linha, como o ExpenseForm */
+  /** Editar: abre na própria linha */
   | { mode: "edit"; wish: WishItem }
 );
 
 /** Campos digitados (o escopo vem da aba). */
-type WishFormValues = { name: string; amount: string; url?: string };
+type WishFormValues = { name: string; amount: string; categoryId: string; url?: string };
 
-const EMPTY_VALUES: WishFormValues = { name: "", amount: "", url: "" };
+const EMPTY_VALUES: WishFormValues = { name: "", amount: "", categoryId: "", url: "" };
 const NOT_FOUND_MESSAGE = "wishlist.errors.notFound";
 
 export function WishForm(props: WishFormProps) {
@@ -57,10 +63,13 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
   const { show } = useToast();
   const fieldId = useId();
   const [formMessage, setFormMessage] = useState<string | null>(null);
+  // O Select do Radix não volta ao texto de "Selecione" quando o valor é limpo: remonta-o
+  const [resetCount, setResetCount] = useState(0);
   const isEdit = props.mode === "edit";
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     setError,
@@ -71,6 +80,7 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
       ? {
           name: props.wish.name,
           amount: centsToInputString(props.wish.amountCents, locale),
+          categoryId: props.wish.categoryId,
           url: props.wish.url ?? "",
         }
       : EMPTY_VALUES,
@@ -88,7 +98,10 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
         onSuccess: () => {
           show(t(isEdit ? "wishlist.toast.updated" : "wishlist.toast.created"));
           if (isEdit) props.onDone();
-          else reset(EMPTY_VALUES);
+          else {
+            reset(EMPTY_VALUES);
+            setResetCount((count) => count + 1);
+          }
         },
         onErrorCode: (code) => {
           // Desejo excluído por outra pessoa (ou em outra aba): avisa e atualiza a lista
@@ -105,8 +118,8 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
 
   const nameId = `${fieldId}-name`;
   const amountId = `${fieldId}-amount`;
+  const categoryId = `${fieldId}-category`;
   const urlId = `${fieldId}-url`;
-  const urlHintId = `${urlId}-hint`;
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-3">
@@ -136,6 +149,26 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
+        <Label htmlFor={categoryId}>{t("wishlist.form.category")}</Label>
+        <Controller
+          control={control}
+          name="categoryId"
+          render={({ field }) => (
+            <CategorySelect
+              key={resetCount}
+              id={categoryId}
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              categories={props.categories}
+              invalid={Boolean(errors.categoryId)}
+              describedBy={errors.categoryId ? `${categoryId}-error` : undefined}
+            />
+          )}
+        />
+        <FormFieldError id={`${categoryId}-error`} message={errors.categoryId?.message} />
+      </div>
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor={urlId}>{t("wishlist.form.url")}</Label>
         <Input
           id={urlId}
@@ -144,12 +177,9 @@ function WishFormFields(props: WishFormProps & { onDone: () => void }) {
           autoComplete="url"
           placeholder={t("wishlist.form.urlPlaceholder")}
           aria-invalid={Boolean(errors.url)}
-          aria-describedby={errors.url ? `${urlHintId} ${urlId}-error` : urlHintId}
+          aria-describedby={errors.url ? `${urlId}-error` : undefined}
           {...register("url")}
         />
-        <p id={urlHintId} className="text-sm text-muted-foreground">
-          {t("wishlist.form.urlHint")}
-        </p>
         <FormFieldError id={`${urlId}-error`} message={errors.url?.message} />
       </div>
       {formMessage && (

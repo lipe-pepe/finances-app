@@ -15,6 +15,8 @@ const SHIRT: WishItem = {
   name: "Camisa listrada",
   amountCents: 12000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 const SHOES: WishItem = {
@@ -22,6 +24,8 @@ const SHOES: WishItem = {
   name: "Tênis de corrida",
   amountCents: 45000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: true,
 };
 const BAG: WishItem = {
@@ -29,6 +33,8 @@ const BAG: WishItem = {
   name: "Mochila",
   amountCents: 30000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 

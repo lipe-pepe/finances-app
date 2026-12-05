@@ -53,6 +53,8 @@ const SHIRT: WishItem = {
   name: "Camisa listrada",
   amountCents: 12_000,
   url: "https://loja.exemplo/camisa",
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 const PLANNED: WishItem = {
@@ -60,6 +62,8 @@ const PLANNED: WishItem = {
   name: "Tênis",
   amountCents: 45_000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: true,
 };
 
@@ -76,7 +80,7 @@ describe("Spec 021 — Lista de Desejos", () => {
   });
 
   it("FR-009 e FR-010: o desejo com link abre em nova aba, sem mostrar o endereço", async () => {
-    renderWithI18n(await resolveServer(<WishList scope="individual" wishes={[SHIRT]} />));
+    renderWithI18n(await resolveServer(<WishList scope="individual" categories={[]} wishes={[SHIRT]} />));
     const link = screen.getByRole("link", { name: /Camisa listrada/ });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -114,7 +118,7 @@ describe("Spec 021 — Lista de Desejos", () => {
     expect(within(group("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
   });
 
-  it("FR-023: na etapa, escolher um desejo cria o item livre em Outros com nome e valor", async () => {
+  it("FR-023: na etapa, escolher um desejo cria o item livre com nome e valor (categoria do desejo desde a feature 022)", async () => {
     const user = userEvent.setup();
     const other = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", name: "Outros" };
     renderWithI18n(
@@ -128,14 +132,14 @@ describe("Spec 021 — Lista de Desejos", () => {
     );
     await user.click(screen.getByRole("button", { name: "Adicionar da lista de desejos" }));
     await user.click(await screen.findByRole("menuitem", { name: /Camisa listrada/ }));
-    const free = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).parentElement as HTMLElement;
+    const free = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).closest("div.flex-col") as HTMLElement;
     expect(within(free).getByText("Camisa listrada")).toBeInTheDocument();
     expect(within(free).getAllByText(/R\$\s120,00/).length).toBeGreaterThan(0);
   });
 
   it("FR-033 e FR-034: o desejo planejado no mês tem o selo e fica desabilitado no seletor", async () => {
     const { unmount } = renderWithI18n(
-      await resolveServer(<WishList scope="individual" wishes={[PLANNED]} />),
+      await resolveServer(<WishList scope="individual" categories={[]} wishes={[PLANNED]} />),
     );
     expect(screen.getByText("No planejamento deste mês")).toBeInTheDocument();
     unmount();

@@ -261,6 +261,8 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     name: "Camisa",
     amountCents: 12_000,
     url: null,
+    categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    categoryName: "Vestuário",
     plannedThisMonth: false,
   };
 
@@ -302,12 +304,13 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
   });
 
-  it("escolher um desejo acrescenta o item com nome, valor e a categoria Outros", async () => {
+  it("escolher um desejo acrescenta o item com nome, valor e a categoria do desejo (feature 022, FR-024)", async () => {
     const user = userEvent.setup();
     renderWithWishes();
     await pickShirt(user);
     const free = groupOf("Gastos livres");
     expect(within(free).getByText("Camisa")).toBeInTheDocument();
+    expect(within(free).getByRole("button", { name: "Vestuário" })).toBeInTheDocument();
     expect(within(free).getAllByText(/R\$\s120,00/).length).toBeGreaterThan(0);
   });
 
@@ -347,7 +350,7 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
       month: "2026-12-01",
       essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
-      free: [{ name: "Camisa", amountCents: 12_000, categoryId: OTHER, wishId: SHIRT.id }],
+      free: [{ name: "Camisa", amountCents: 12_000, categoryId: SHIRT.categoryId, wishId: SHIRT.id }],
       goals: [],
     });
   });

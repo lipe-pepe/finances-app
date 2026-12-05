@@ -13,7 +13,7 @@ import {
 } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
-import { MISSING_CATEGORY_MESSAGE, getOtherCategoryId } from "@/lib/category";
+import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction } from "@/lib/server-action";
@@ -73,11 +73,12 @@ export async function createWish(
   return authenticatedAction(async (userId) => {
     const parsed = createWishSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
-    const { scope, name, amount, url } = parsed.data;
+    const { scope, name, amount, categoryId, url } = parsed.data;
     const owner = await resolveOwner(userId, scope);
     if (!owner) return fieldError("scope", NOT_PAIRED_MESSAGE);
+    if (!(await categoryExists(categoryId))) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
 
-    const data = { name, amount: centsToDecimalString(amount), url: url ?? null };
+    const data = { name, amount: centsToDecimalString(amount), categoryId, url: url ?? null };
     const created =
       owner.scope === "individual"
         ? await prisma.wish.create({ data: { ...data, userId }, select: { id: true } })
@@ -91,19 +92,20 @@ export async function createWish(
   });
 }
 
-/** Edita nome, valor e link. Não muda os gastos já criados a partir do desejo (FR-026). */
+/** Edita nome, valor, categoria e link. Não muda os gastos já criados a partir do desejo (FR-026). */
 export async function updateWish(
   input: WithLocale<WishUpdateInput>,
 ): Promise<ActionResult<{ id: string }>> {
   return authenticatedAction(async (userId) => {
     const parsed = createWishUpdateSchema(inputLocale(input)).safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
-    const { scope, id, name, amount, url } = parsed.data;
+    const { scope, id, name, amount, categoryId, url } = parsed.data;
     const owner = await resolveOwner(userId, scope);
     if (!owner) return fieldError("scope", NOT_PAIRED_MESSAGE);
+    if (!(await categoryExists(categoryId))) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
 
     // O dono no filtro: desejo de outra pessoa, de outro casal ou já excluído → 0 linhas
-    const data = { name, amount: centsToDecimalString(amount), url: url ?? null };
+    const data = { name, amount: centsToDecimalString(amount), categoryId, url: url ?? null };
     const { count } =
       owner.scope === "individual"
         ? await prisma.wish.updateMany({ where: { id, userId }, data })
@@ -136,8 +138,8 @@ export async function deleteWish(input: WishDeleteInput): Promise<ActionResult> 
 }
 
 /**
- * Cria, no planejamento do mês atual, um gasto livre na categoria "Outros" com o nome e o valor do
- * desejo (telas `/planning` e `/planning/couple`, research R8). O desejo continua na lista. O índice
+ * Cria, no planejamento do mês atual, um gasto livre com o nome, o valor e a categoria do desejo
+ * (feature 022, FR-024) (telas `/planning` e `/planning/couple`, research R8). O desejo continua na lista. O índice
  * único parcial impede o mesmo desejo duas vezes no mês, inclusive na corrida do casal (FR-034).
  */
 export async function addWishToPlanning(
@@ -152,11 +154,9 @@ export async function addWishToPlanning(
     if (scope === "individual") {
       const wish = await prisma.wish.findFirst({
         where: { id: wishId, userId },
-        select: { name: true, amount: true },
+        select: { name: true, amount: true, categoryId: true },
       });
       if (!wish) return fail({ code: "NOT_FOUND" });
-      const categoryId = await getOtherCategoryId();
-      if (!categoryId) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
 
       let id: string;
       try {
@@ -167,7 +167,7 @@ export async function addWishToPlanning(
             part: "free",
             name: wish.name,
             amount: wish.amount,
-            categoryId,
+            categoryId: wish.categoryId,
             wishId,
           },
           select: { id: true },
@@ -194,12 +194,10 @@ export async function addWishToPlanning(
     const wish = couple
       ? await prisma.coupleWish.findFirst({
           where: { id: wishId, coupleId: couple.coupleId },
-          select: { name: true, amount: true },
+          select: { name: true, amount: true, categoryId: true },
         })
       : null;
     if (!wish) return fail({ code: "NOT_FOUND" });
-    const categoryId = await getOtherCategoryId();
-    if (!categoryId) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
 
     let id: string;
     try {
@@ -213,7 +211,7 @@ export async function addWishToPlanning(
           group: "free",
           name: wish.name,
           amount: wish.amount,
-          categoryId,
+          categoryId: wish.categoryId,
           position: (last._max.position ?? -1) + 1,
           coupleWishId: wishId,
         },

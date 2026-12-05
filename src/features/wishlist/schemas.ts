@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Locale } from "@/i18n/locales";
 import { monthSchema } from "@/features/couple-planning/schemas";
-import { createAmountSchema, idSchema, nameSchema } from "@/lib/validation";
+import { categoryIdSchema, createAmountSchema, idSchema, nameSchema } from "@/lib/validation";
 
 // Schemas da lista de desejos (feature 021), usados no formulário (cliente) e repetidos nas
 // Server Actions (servidor). As mensagens são chaves do dicionário.
@@ -55,12 +55,16 @@ export const wishUrlSchema = z.string().transform((raw, ctx): string | null => {
   return candidate;
 });
 
-/** Novo desejo: nome, valor no formato do idioma (vira centavos) e link opcional. */
+/**
+ * Novo desejo: nome, valor no formato do idioma (vira centavos), categoria obrigatória (feature 022,
+ * FR-022) e link opcional.
+ */
 export function createWishSchema(locale: Locale) {
   return z.object({
     scope: wishScopeSchema,
     name: nameSchema,
     amount: createAmountSchema(locale),
+    categoryId: categoryIdSchema,
     url: wishUrlSchema.optional(),
   });
 }

@@ -12,7 +12,6 @@ import { WishPicker } from "@/features/wishlist/components/wish-picker";
 import type { WishItem } from "@/features/wishlist/queries";
 import type { WishScope } from "@/features/wishlist/schemas";
 import { useI18n } from "@/i18n/i18n-provider";
-import { OTHER_CATEGORY_NAME } from "@/lib/category-style";
 import { sumCents } from "@/lib/planning";
 
 export type ExpensesStepItem = {
@@ -99,13 +98,12 @@ export function PlannedGroup({
           wishes={wishPicker.wishes.map((wish) => ({ ...wish, plannedThisMonth: false }))}
           draftWishIds={(items ?? []).map((item) => item.wishId).filter((id): id is string => Boolean(id))}
           onPick={(wish) => {
-            // O gasto do desejo entra em "Outros", achada pelo nome na lista de categorias (R4)
-            const other = categories.find((category) => category.name === OTHER_CATEGORY_NAME);
+            // O gasto do desejo herda a categoria do desejo (feature 022, FR-024)
             append({
               name: wish.name,
               amountCents: wish.amountCents,
-              categoryId: other?.id ?? null,
-              categoryName: other?.name ?? null,
+              categoryId: wish.categoryId,
+              categoryName: wish.categoryName,
               wishId: wish.id,
             });
           }}

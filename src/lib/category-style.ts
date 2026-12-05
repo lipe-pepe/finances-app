@@ -36,7 +36,7 @@ export type CategoryKey =
 
 export type CategoryStyle = { key: CategoryKey; Icon: LucideIcon };
 
-/** Nome da categoria "Outros" no seed: é a categoria do gasto criado a partir de um desejo (021). */
+/** Nome da categoria "Outros" no seed (desejos antigos ficam nela, feature 022, FR-025). */
 export const OTHER_CATEGORY_NAME = "Outros";
 
 const STYLES_BY_NAME: Record<string, CategoryStyle> = {

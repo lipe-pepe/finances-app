@@ -4,6 +4,7 @@ import { getCouple } from "@/features/couple/queries";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { WishPanel } from "@/features/wishlist/components/wish-panel";
 import { WishlistShell } from "@/features/wishlist/components/wishlist-shell";
+import { getCategoryOptions } from "@/features/planning/categories";
 import { getWishes } from "@/features/wishlist/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { APP_NAME } from "@/lib/app-name";
@@ -26,12 +27,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function WishlistPage({ searchParams }: WishlistPageProps) {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
-  const [{ t }, couple, individualWishes, coupleWishes, params] = await Promise.all([
+  const [{ t }, couple, individualWishes, coupleWishes, params, categories] = await Promise.all([
     getI18n(),
     getCouple(userId),
     getWishes(userId, "individual", month),
     getWishes(userId, "couple", month),
     searchParams,
+    // Opções do campo de categoria dos desejos (feature 022, FR-022)
+    getCategoryOptions(),
   ]);
   const hasCouple = couple !== null;
 
@@ -44,12 +47,12 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
           initialView={parseHomeView(params[VIEW_PARAM], hasCouple)}
           couple={
             hasCouple && coupleWishes ? (
-              <WishPanel scope="couple" wishes={coupleWishes} />
+              <WishPanel scope="couple" wishes={coupleWishes} categories={categories} />
             ) : (
               <NoPartnerCard />
             )
           }
-          individual={<WishPanel scope="individual" wishes={individualWishes ?? []} />}
+          individual={<WishPanel scope="individual" wishes={individualWishes ?? []} categories={categories} />}
         />
       </main>
     </>

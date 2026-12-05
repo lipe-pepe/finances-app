@@ -47,6 +47,8 @@ describe("getWishes individual", () => {
     await createWishRow(users.userB, { name: "Do outro", amountCents: 500 });
 
     const wishes = await getWishes(users.userA, "individual", TEST_MONTH);
+    // A categoria vem em todo desejo; sem informar, o helper usa "Outros" (feature 022, FR-022)
+    expect(wishes?.every((wish) => wish.categoryName === "Outros" && wish.categoryId.length > 0)).toBe(true);
     expect(wishes).toEqual([
       expect.objectContaining({ name: "Novo", amountCents: 12050, url: "https://a.com", plannedThisMonth: false }),
       expect.objectContaining({ name: "Antigo", amountCents: 1000, url: null, plannedThisMonth: false }),
@@ -118,8 +120,8 @@ describe("getWishes do casal (T043)", () => {
     for (const userId of [users.userA, users.userB]) {
       const wishes = await getWishes(userId, "couple", TEST_MONTH);
       expect(wishes).toEqual([
-        expect.objectContaining({ name: "Mesa", amountCents: 50000, plannedThisMonth: false }),
-        expect.objectContaining({ name: "Sofá", amountCents: 100000, plannedThisMonth: true }),
+        expect.objectContaining({ name: "Mesa", amountCents: 50000, plannedThisMonth: false, categoryName: "Outros" }),
+        expect.objectContaining({ name: "Sofá", amountCents: 100000, plannedThisMonth: true, categoryName: "Outros" }),
       ]);
     }
   });

@@ -426,7 +426,6 @@ export const ptBR = {
       amount: "Valor ({symbol})",
       url: "Link (opcional)",
       urlPlaceholder: "Ex.: loja.com/camisa",
-      urlHint: "Ao clicar no desejo, o link abre em uma nova aba.",
       category: "Categoria",
       add: "Adicionar desejo",
       save: "Salvar",

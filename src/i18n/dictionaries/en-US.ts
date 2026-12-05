@@ -425,7 +425,6 @@ export const enUS: Dictionary = {
       amount: "Amount ({symbol})",
       url: "Link (optional)",
       urlPlaceholder: "E.g. store.com/shirt",
-      urlHint: "Clicking the wish opens the link in a new tab.",
       category: "Category",
       add: "Add wish",
       save: "Save",

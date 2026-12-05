@@ -212,6 +212,8 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     name: "Sofá",
     amountCents: 100_000,
     url: null,
+    categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    categoryName: "Vestuário",
     plannedThisMonth: false,
   };
 
