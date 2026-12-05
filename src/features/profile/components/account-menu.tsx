@@ -1,7 +1,7 @@
 "use client";
 // Client Component: menu suspenso com estado aberto/fechado, foco e navegação por teclado (Radix).
 
-import { LogOut, User } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -15,13 +15,13 @@ import { signOut } from "@/features/auth/actions";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
 import type { ProfileView } from "@/features/profile/queries";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { PROFILE_PATH } from "@/lib/app-routes";
+import { SETTINGS_SECTION_PATHS } from "@/lib/app-routes";
 
 type AccountMenuProps = {
   profile: Pick<ProfileView, "avatarUrl" | "initials" | "displayName" | "email" | "color">;
 };
 
-/** Avatar do cabeçalho que abre o menu "Perfil" / "Sair" (FR-003 a FR-008). */
+/** Avatar do cabeçalho que abre o menu "Configurações" / "Sair" (feature 005; feature 020, FR-001). */
 export function AccountMenu({ profile }: AccountMenuProps) {
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
@@ -46,9 +46,9 @@ export function AccountMenu({ profile }: AccountMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-11">
-          <Link href={localizedPath(PROFILE_PATH)}>
-            <User aria-hidden="true" />
-            {t("profile.menuProfile")}
+          <Link href={localizedPath(SETTINGS_SECTION_PATHS.profile)}>
+            <Settings aria-hidden="true" />
+            {t("settings.menuSettings")}
           </Link>
         </DropdownMenuItem>
         <form action={signOut}>

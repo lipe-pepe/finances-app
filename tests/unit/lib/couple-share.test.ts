@@ -63,3 +63,20 @@ describe("getCoupleShare", () => {
     expect(after.second.essentialsCents).toBe(25_000);
   });
 });
+
+// Divisão do casal (feature 020): cada balde é dividido pelos pesos
+describe("getCoupleShare com pesos", () => {
+  it("personalizado 70/30 divide os três baldes e cada um fecha ao centavo", () => {
+    const share = getCoupleShare({
+      first: { incomeCents: 100_000, weight: 70 },
+      second: { incomeCents: 900_000, weight: 30 },
+      essentialsCents: 10_001,
+      freeCents: 5_000,
+      goalsCents: 3_333,
+    });
+    expect(share.first.freeCents).toBe(3_500);
+    expect(share.second.freeCents).toBe(1_500);
+    expect(share.first.essentialsCents + share.second.essentialsCents).toBe(10_001);
+    expect(share.first.goalsCents + share.second.goalsCents).toBe(3_333);
+  });
+});

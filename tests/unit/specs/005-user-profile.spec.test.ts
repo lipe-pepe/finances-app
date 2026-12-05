@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { profileSchema } from "@/features/profile/schemas";
-import { PROFILE_PATH } from "@/lib/app-routes";
+import { SETTINGS_SECTION_PATHS } from "@/lib/app-routes";
 import { resolveAuthRedirect } from "@/lib/auth-redirect";
 import {
   AVATAR_FILE_ERROR,
@@ -40,10 +40,10 @@ describe("Spec 005 — US1: avatar no cabeçalho", () => {
 });
 
 describe("Spec 005 — US2: ver o perfil", () => {
-  it("FR-009: a página de perfil existe e exige login", () => {
-    expect(PROFILE_PATH).toBe("/profile");
-    expect(resolveAuthRedirect(PROFILE_PATH, false)).toBe("/login");
-    expect(resolveAuthRedirect(PROFILE_PATH, true)).toBeNull();
+  it("FR-009: a página de perfil existe e exige login (hoje em Configurações › Perfil, feature 020)", () => {
+    expect(SETTINGS_SECTION_PATHS.profile).toBe("/settings/profile");
+    expect(resolveAuthRedirect(SETTINGS_SECTION_PATHS.profile, false)).toBe("/login");
+    expect(resolveAuthRedirect(SETTINGS_SECTION_PATHS.profile, true)).toBeNull();
   });
 
   it("US2-2: sem nome, o perfil é identificado pelo email", () => {

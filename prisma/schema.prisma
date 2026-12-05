@@ -160,15 +160,72 @@ enum UserColor {
   @@map("user_color")
 }
 
-// Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito
+// Casal (feature 011): o vínculo entre dois usuários, criado quando um convite é aceito.
+// Feature 020: desfazer apaga os membros e preenche dissolved_at, mas guarda os dados; o par
+// (member_low_id, member_high_id) é único e permite reativar o casal quando as mesmas duas pessoas
+// voltam a formar o casal.
 model Couple {
   id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  // O menor e o maior dos dois user_id do casal (nulos só em dados antigos sem 2 membros)
+  memberLowId    String?               @map("member_low_id") @db.Uuid
+  memberHighId   String?               @map("member_high_id") @db.Uuid
+  // Preenchido quando a parceria é desfeita; nulo = casal ativo
+  dissolvedAt    DateTime?             @map("dissolved_at") @db.Timestamptz(6)
   members        CoupleMember[]
   plannings      CouplePlanning[]
   actualExpenses CoupleActualExpense[]
+  splitSettings  CoupleSplitSetting[]
+  shareSnapshots CoupleShareSnapshot[]
 
+  @@unique([memberLowId, memberHighId])
   @@map("couples")
+}
+
+// Modo de divisão dos gastos do casal (feature 020)
+enum CoupleSplitMode {
+  equal
+  proportional
+  custom
+
+  @@map("couple_split_mode")
+}
+
+// Divisão do casal valendo a partir de um mês (feature 020, research R5). A divisão de um mês M é a
+// linha com o maior month <= M; sem linha, vale proportional. A porcentagem personalizada fica
+// ligada a uma pessoa (custom_user_id), não ao papel de quem convidou ou aceitou.
+model CoupleSplitSetting {
+  coupleId      String          @map("couple_id") @db.Uuid
+  couple        Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  // Dia 1 do mês a partir do qual a divisão vale
+  month         DateTime        @db.Date
+  mode          CoupleSplitMode
+  // Dona de custom_percent; a outra pessoa fica com 100 - custom_percent
+  customUserId  String?         @map("custom_user_id") @db.Uuid
+  customPercent Int?            @map("custom_percent") @db.SmallInt
+  updatedBy     String          @map("updated_by") @db.Uuid
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([coupleId, month])
+  @@map("couple_split_settings")
+}
+
+// Parte congelada de uma pessoa nos gastos do casal num mês anterior ao fim da parceria
+// (feature 020, FR-015a). Criada ao desfazer e apagada se o mesmo casal for refeito.
+model CoupleShareSnapshot {
+  userId     String   @map("user_id") @db.Uuid
+  // Dia 1 do mês
+  month      DateTime @db.Date
+  coupleId   String   @map("couple_id") @db.Uuid
+  couple     Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  essentials Decimal  @db.Decimal(12, 2)
+  free       Decimal  @db.Decimal(12, 2)
+  goals      Decimal  @db.Decimal(12, 2)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([userId, month])
+  @@index([coupleId])
+  @@map("couple_share_snapshots")
 }
 
 // Membro do casal: a chave é o usuário, então cada um pertence a no máximo um casal (FR-011)

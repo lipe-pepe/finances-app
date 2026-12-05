@@ -1,6 +1,9 @@
 import { revalidatePath } from "next/cache";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createCouplePlanningRow,
+  createCoupleSplitRow,
+  createCoupleWithInvite,
   createCoupleRows,
   createInviteRow,
   createProfileRow,
@@ -16,6 +19,7 @@ import { RedirectError, mockAuthenticatedUser } from "../setup/mocks";
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
 import { acceptInvite, createPartnerInvite } from "@/features/couple/actions";
+import { getCoupleSettings } from "@/features/couple-settings/queries";
 
 // Server Action do "Aceitar" na tela de confirmação (feature 011, FR-008, T039)
 
@@ -147,5 +151,80 @@ describe("acceptInvite", () => {
     await createInviteRow(users.userA, TOKEN);
     await expect(acceptInvite({ token: TOKEN })).rejects.toBeInstanceOf(RedirectError);
     expect((await prisma.profile.findUniqueOrThrow({ where: { userId: users.userA } })).color).toBe("red");
+  });
+});
+
+// Feature 020 (T038): refazer o casal com as mesmas duas pessoas reativa o casal desfeito
+describe("acceptInvite com casal desfeito", () => {
+  let users: TestUsers;
+  let userC: string;
+  let oldCoupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    userC = await createThirdTestUser();
+  });
+
+  beforeEach(async () => {
+    freezeTestClock("2026-11-14T12:00:00Z");
+    await resetDatabase();
+    // A convidou B; B tinha 70% no personalizado; o casal foi desfeito com uma parte congelada
+    ({ coupleId: oldCoupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    await createCoupleSplitRow(oldCoupleId, {
+      month: "2026-10-01",
+      mode: "custom",
+      customUserId: users.userB,
+      customPercent: 70,
+      updatedBy: users.userB,
+    });
+    await createCouplePlanningRow(oldCoupleId, "2026-10-01", { expensesSaved: true });
+    await prisma.coupleShareSnapshot.create({
+      data: {
+        userId: users.userA,
+        month: new Date("2026-10-01"),
+        coupleId: oldCoupleId,
+        essentials: "10",
+        free: "0",
+        goals: "0",
+      },
+    });
+    await prisma.coupleMember.deleteMany({ where: { coupleId: oldCoupleId } });
+    await prisma.couple.update({ where: { id: oldCoupleId }, data: { dissolvedAt: new Date() } });
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it("com os papéis trocados reativa o mesmo casal, com os dados e a porcentagem de cada pessoa", async () => {
+    // Agora B convida e A aceita
+    await createInviteRow(users.userB, TOKEN);
+    mockAuthenticatedUser(users.userA);
+    await expect(acceptInvite({ token: TOKEN })).rejects.toBeInstanceOf(RedirectError);
+
+    const couple = await prisma.couple.findUniqueOrThrow({ where: { id: oldCoupleId }, include: { members: true } });
+    expect(couple.dissolvedAt).toBeNull();
+    expect(couple.members.map((member) => member.userId).sort()).toEqual([users.userA, users.userB].sort());
+    expect(await prisma.couple.count()).toBe(1);
+    expect(await prisma.couplePlanning.count({ where: { coupleId: oldCoupleId } })).toBe(1);
+    expect(await prisma.coupleShareSnapshot.count()).toBe(0);
+
+    // B continua com 70% (FR-023a), agora como quem convidou (a esquerda do slider)
+    const settings = await getCoupleSettings(users.userA);
+    expect(settings?.people.map((person) => person.userId)).toEqual([users.userB, users.userA]);
+    expect(settings?.initialLeftPercent).toBe(70);
+  });
+
+  it("com outra pessoa cria um casal novo, vazio e proporcional, com o par preenchido", async () => {
+    await createInviteRow(userC, TOKEN);
+    mockAuthenticatedUser(users.userA);
+    await expect(acceptInvite({ token: TOKEN })).rejects.toBeInstanceOf(RedirectError);
+
+    const membership = await prisma.coupleMember.findUniqueOrThrow({ where: { userId: users.userA } });
+    expect(membership.coupleId).not.toBe(oldCoupleId);
+    const couple = await prisma.couple.findUniqueOrThrow({ where: { id: membership.coupleId } });
+    expect([couple.memberLowId, couple.memberHighId]).toEqual([users.userA, userC].sort());
+    expect(await prisma.couplePlanning.count({ where: { coupleId: membership.coupleId } })).toBe(0);
+    expect((await getCoupleSettings(users.userA))?.rule.mode).toBe("proportional");
+    // O casal antigo continua desfeito, com os dados guardados
+    expect((await prisma.couple.findUniqueOrThrow({ where: { id: oldCoupleId } })).dissolvedAt).not.toBeNull();
   });
 });

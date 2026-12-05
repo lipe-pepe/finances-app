@@ -83,3 +83,60 @@ describe("splitCouplePlanning", () => {
     expect(split.excessCents).toBe(0);
   });
 });
+
+// Divisão do casal (feature 020): o planejado é dividido pelos pesos; a sobra e o excesso, pela renda
+describe("splitCouplePlanning com pesos", () => {
+  const base = { first: { incomeCents: 600_000 }, second: { incomeCents: 400_000 }, plannedCents: 300_001 };
+
+  it("sem peso, o resultado é igual ao proporcional (SC-004)", () => {
+    const withWeights = splitCouplePlanning({
+      ...base,
+      first: { ...base.first, weight: 600_000 },
+      second: { ...base.second, weight: 400_000 },
+    });
+    expect(withWeights).toEqual(splitCouplePlanning(base));
+  });
+
+  it("meio a meio: 50% para cada, a sobra do centavo com o segundo", () => {
+    const split = splitCouplePlanning({
+      ...base,
+      first: { ...base.first, weight: 1 },
+      second: { ...base.second, weight: 1 },
+    });
+    expect(split.first.percent).toBe(50);
+    expect(split.second.percent).toBe(50);
+    expect(split.first.shareCents).toBe(150_001);
+    expect(split.second.shareCents).toBe(150_000);
+    expect(split.first.shareCents + split.second.shareCents).toBe(300_001);
+    // A sobra continua pela renda de cada um
+    expect(split.first.remainingCents).toBe(600_000 - 150_001);
+  });
+
+  it("personalizado 70/30 e 0/100", () => {
+    const seventy = splitCouplePlanning({
+      ...base,
+      first: { ...base.first, weight: 70 },
+      second: { ...base.second, weight: 30 },
+    });
+    expect([seventy.first.percent, seventy.second.percent]).toEqual([70, 30]);
+    expect(seventy.first.shareCents + seventy.second.shareCents).toBe(300_001);
+
+    const all = splitCouplePlanning({
+      ...base,
+      first: { ...base.first, weight: 0 },
+      second: { ...base.second, weight: 100 },
+    });
+    expect(all.first).toMatchObject({ percent: 0, shareCents: 0 });
+    expect(all.second).toMatchObject({ percent: 100, shareCents: 300_001 });
+  });
+
+  it("com renda zero, os pesos ainda dividem; o excesso segue a renda", () => {
+    const split = splitCouplePlanning({
+      first: { incomeCents: 0, weight: 1 },
+      second: { incomeCents: 0, weight: 1 },
+      plannedCents: 1_000,
+    });
+    expect(split.first.shareCents + split.second.shareCents).toBe(1_000);
+    expect(split.excessCents).toBe(1_000);
+  });
+});

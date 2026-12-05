@@ -9,7 +9,8 @@ import { getI18n } from "@/i18n/dictionaries";
 
 /**
  * Cabeçalho da área logada: a logo da plataforma, que leva à Home (feature 009, FR-003), e, no
- * canto direito, o seletor de idioma (feature 008) e o avatar com "Perfil" e "Sair" (feature 005).
+ * canto direito, o seletor de idioma (feature 008) e o avatar com "Configurações" e "Sair" (features
+ * 005 e 020).
  * Planejamento e Controle são acessados pelos atalhos da Home (FR-002).
  */
 export async function AppHeader() {

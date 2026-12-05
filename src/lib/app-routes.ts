@@ -2,8 +2,18 @@
 
 export const PLANNING_PATH = "/planning";
 export const CONTROL_PATH = "/control";
-/** Página de perfil (acessada pelo menu do avatar; não é uma seção da navegação). */
-export const PROFILE_PATH = "/profile";
+/**
+ * Página de Configurações (feature 020), acessada pelo menu do avatar; não é uma seção da
+ * navegação. Cada seção tem a própria rota; `/settings` redireciona para a seção Perfil.
+ */
+export const SETTINGS_PATH = "/settings";
+export const SETTINGS_SECTION_PATHS = {
+  profile: "/settings/profile",
+  couple: "/settings/couple",
+} as const;
+export type SettingsSection = keyof typeof SETTINGS_SECTION_PATHS;
+/** Rota das Configurações com o segmento de idioma, para revalidatePath. */
+export const SETTINGS_ROUTE = "/[lang]/settings";
 
 /** Home: o endereço inicial da plataforma no idioma atual (feature 009, FR-001). */
 export const HOME_PATH = "/";

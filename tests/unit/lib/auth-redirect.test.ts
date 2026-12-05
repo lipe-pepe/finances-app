@@ -33,9 +33,10 @@ describe("resolveAuthRedirect", () => {
     expect(resolveAuthRedirect("/qualquer-rota", false)).toBe("/login");
   });
 
-  it("protege a página de perfil (feature 005, FR-009)", () => {
-    expect(resolveAuthRedirect("/profile", false)).toBe("/login");
-    expect(resolveAuthRedirect("/profile", true)).toBeNull();
+  it("protege as Configurações, onde fica o perfil (feature 005, FR-009; feature 020)", () => {
+    expect(resolveAuthRedirect("/settings/profile", false)).toBe("/login");
+    expect(resolveAuthRedirect("/settings/profile", true)).toBeNull();
+    expect(resolveAuthRedirect("/settings/couple", false)).toBe("/login");
   });
 
   it("sem sessão num link de convite, leva ao login com o convite como destino (feature 011)", () => {

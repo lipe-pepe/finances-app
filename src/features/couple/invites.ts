@@ -127,6 +127,9 @@ export async function previewPartnerInvite(viewerId: string, token: string): Pro
  * Feature 013: as duas linhas de `profiles` são travadas e, se a cor final de quem aceita (a
  * enviada em `color`, ou a atual) for igual à de quem convidou, nada é gravado e o convite
  * continua pendente. Com `color`, ela é gravada na mesma transação.
+ *
+ * Feature 020: se as mesmas duas pessoas já formaram um casal que foi desfeito, ele é reativado
+ * (os dados voltam a aparecer); senão, um casal novo é criado com o par de membros.
  */
 export async function acceptPartnerInvite(
   acceptorId: string,
@@ -154,11 +157,7 @@ export async function acceptPartnerInvite(
       // Outro aceite venceu a corrida
       if (claimed.count === 0) throw new InviteRejection("invalid");
 
-      const couple = await tx.couple.create({
-        data: { members: { create: [{ userId: invite.inviterId }, { userId: acceptorId }] } },
-        select: { id: true },
-      });
-      return couple.id;
+      return formCouple(tx, invite.inviterId, acceptorId);
     });
     return { ok: true, coupleId };
   } catch (error) {
@@ -167,4 +166,42 @@ export async function acceptPartnerInvite(
     if (isUniqueViolation(error)) return { ok: false, error: "already-paired" };
     throw error;
   }
+}
+
+/** O par de membros como fica em `couples`: o menor e o maior id (ordem do tipo uuid). */
+export function couplePair(a: string, b: string): { memberLowId: string; memberHighId: string } {
+  // Ids canônicos em minúsculas: a ordem das strings é a mesma do uuid no Postgres
+  const [memberLowId, memberHighId] = [a.toLowerCase(), b.toLowerCase()].sort();
+  return { memberLowId, memberHighId };
+}
+
+/**
+ * Forma o casal dentro da transação do aceite (feature 020, research R4). Um casal desfeito do
+ * mesmo par é reativado: os membros voltam, `dissolved_at` é limpo e as partes congeladas de
+ * "Gastos do Casal" saem, porque o cálculo ao vivo volta a valer. Sem casal anterior, cria um novo.
+ */
+async function formCouple(tx: Prisma.TransactionClient, inviterId: string, acceptorId: string): Promise<string> {
+  const pair = couplePair(inviterId, acceptorId);
+  const previous = await tx.couple.findUnique({
+    where: { memberLowId_memberHighId: pair },
+    select: { id: true, dissolvedAt: true },
+  });
+
+  if (previous?.dissolvedAt) {
+    await tx.couple.update({ where: { id: previous.id }, data: { dissolvedAt: null } });
+    await tx.coupleMember.createMany({
+      data: [
+        { coupleId: previous.id, userId: inviterId },
+        { coupleId: previous.id, userId: acceptorId },
+      ],
+    });
+    await tx.coupleShareSnapshot.deleteMany({ where: { coupleId: previous.id } });
+    return previous.id;
+  }
+
+  const couple = await tx.couple.create({
+    data: { ...pair, members: { create: [{ userId: inviterId }, { userId: acceptorId }] } },
+    select: { id: true },
+  });
+  return couple.id;
 }

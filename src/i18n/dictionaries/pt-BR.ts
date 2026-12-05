@@ -50,8 +50,6 @@ export const ptBR = {
   },
   profile: {
     title: "Perfil",
-    pageTitle: "Perfil · {app}",
-    menuProfile: "Perfil",
     menuSignOut: "Sair",
     accountMenuLabel: "Menu da conta de {name}",
     avatarAlt: "Foto de {name}",
@@ -166,6 +164,56 @@ export const ptBR = {
     overLimit: "Acima do limite em {amount}",
     coupleExpenseLabel: "Gasto do casal",
   },
+  settings: {
+    title: "Configurações",
+    pageTitle: "Configurações · {app}",
+    menuSettings: "Configurações",
+    navLabel: "Seções das configurações",
+    sections: {
+      profile: "Perfil",
+      couple: "Casal",
+    },
+  },
+  coupleSettings: {
+    partnerTitle: "Parceria",
+    partnerDescription: "Você forma um casal com {name}.",
+    dissolve: {
+      button: "Desfazer parceria",
+      title: "Desfazer parceria?",
+      description:
+        "Você e {name} deixarão de ver o planejamento, os gastos e a divisão do casal. Se vocês formarem o casal de novo, tudo volta a aparecer.",
+      confirm: "Desfazer parceria",
+      confirming: "Desfazendo…",
+      cancel: "Cancelar",
+      success: "Parceria desfeita.",
+      failed: "Não foi possível desfazer a parceria. Tente de novo.",
+    },
+    split: {
+      title: "Divisão do casal",
+      description: "Escolha como os gastos do casal são divididos entre vocês dois.",
+      modes: {
+        equal: {
+          label: "Meio a meio",
+          description: "Cada pessoa paga 50% dos gastos do casal.",
+        },
+        proportional: {
+          label: "Proporcional",
+          description: "Cada pessoa paga o proporcional a sua renda dos gastos do casal.",
+        },
+        custom: {
+          label: "Personalizado",
+          description: "Divisão personalizada dos gastos.",
+        },
+      },
+      sliderLabel: "Divisão personalizada",
+      sliderValue: "{first} {firstPercent}%, {second} {secondPercent}%",
+      personPercent: "{name} {percent}%",
+      save: "Salvar",
+      saving: "Salvando…",
+      saved: "Divisão salva.",
+      failed: "Não foi possível salvar a divisão. Tente de novo.",
+    },
+  },
   couple: {
     home: {
       sectionLabel: "Gastos do casal no mês",
@@ -199,6 +247,7 @@ export const ptBR = {
       own: "Este é o seu próprio convite. Envie o link para o seu parceiro.",
       alreadyPaired: "Você já faz parte de um casal.",
       inviterPaired: "Quem te convidou já faz parte de um casal.",
+      notPaired: "Você não faz parte de um casal.",
     },
     planning: {
       prompt: "Faça o planejamento de {month}",
@@ -235,7 +284,7 @@ export const ptBR = {
       itemName: "Nome do ganho",
       total: "Receita total",
       coupleTotal: "Renda total do casal",
-      proportionNote: "A proporção define quanto cada um contribui para os gastos do casal.",
+      proportionNote: "Na divisão proporcional, essa proporção define quanto cada um contribui para os gastos do casal.",
       legend: "{name} {percent}% · {amount}",
       empty: "Nenhuma fonte de renda registrada.",
       barLabel: "Proporção da renda: {legend}",
@@ -269,7 +318,7 @@ export const ptBR = {
       goals: "Metas",
       plannedTotal: "Total planejado",
       splitTitle: "Divisão entre o casal",
-      splitNote: "Cada um cobre a parte do total planejado proporcional à sua renda.",
+      splitNote: "Cada um cobre a parte do total planejado definida pela divisão do casal, nas Configurações.",
       shareOf: "Parte de {name} no planejado",
       remainingOf: "Restante da renda de {name}",
       incomePercent: "da renda",
@@ -438,6 +487,8 @@ export const ptBR = {
     placeholder: "Selecione",
   },
   validation: {
+    splitModeInvalid: "Escolha uma forma de divisão.",
+    splitPercentInvalid: "A porcentagem deve ser um número inteiro de 0 a 100.",
     nameRequired: "Informe o nome.",
     nameMaxLength: "O nome deve ter no máximo {max} caracteres.",
     maxLength: "Use no máximo {max} caracteres.",
