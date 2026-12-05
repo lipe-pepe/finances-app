@@ -8,6 +8,14 @@
 
 **Input**: User description: "Ajustes gerais — cabeçalho sem marcador rosa e sem ícones, alternância de tema claro/escuro, datas no formato brasileiro nos formulários de gasto, gráficos sem o botão 'Juntos', elemento 'Adicionar da lista de desejos' mais discreto, botão 'Adicionar' alinhado aos campos, planejamento individual igual ao do casal, ajustes nos indicadores das listagens, categorias nos desejos, tooltip sem cursor de clique nos ícones de categoria e nova categoria 'Vestuário'."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Com o app em inglês, a data dos formulários de gasto deve aparecer como DD/MM/YYYY ou MM/DD/YYYY? → A: Segue o idioma do app: português DD/MM/AAAA, inglês MM/DD/YYYY.
+- Q: A escolha de tema fica salva no navegador ou no perfil? → A: No navegador: cada aparelho lembra a própria escolha; sem escolha, segue o sistema. Sem mudança no perfil.
+- Q: Sem a linha rosa, como o link atual do cabeçalho se diferencia? → A: Texto em cor de destaque (branco) e em negrito/seminegrito; o outro link fica com peso normal.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Planejamento individual no mesmo formato do casal (Priority: P1)
@@ -205,8 +213,8 @@ limpa.
 
 - **FR-001**: Os links "Planejamento" e "Lista de Desejos" do cabeçalho MUST NOT ter ícones.
 - **FR-002**: O link da área atual MUST NOT ter a linha rosa embaixo. Ele MUST continuar
-  identificável pelo texto em cor de destaque e por um peso de fonte maior que o do outro link
-  (sinal que não depende só de cor), e MUST continuar anunciado como página atual para leitores de
+  identificável pelo texto em cor de destaque (branco) e em negrito ou seminegrito, enquanto o outro
+  link fica com peso normal (sinal que não depende só de cor), e MUST continuar anunciado como página atual para leitores de
   tela. Isto substitui o FR-002 da spec 021.
 - **FR-003**: O cabeçalho MUST ter, ao lado do seletor de idioma, um controle para alternar entre
   os temas claro e escuro, com ícone que indique o tema e nome acessível que diga a ação.
@@ -214,8 +222,9 @@ limpa.
   duração curta (até cerca de meio segundo); com a preferência de movimento reduzido ativa, a troca
   MUST ser imediata.
 - **FR-005**: A escolha de tema MUST ser lembrada no mesmo navegador entre visitas, e a página MUST
-  já abrir no tema escolhido, sem mostrar o outro tema antes. Sem escolha salva, o tema MUST seguir
-  a preferência do sistema.
+  já abrir no tema escolhido, sem mostrar o outro tema antes, inclusive nas telas sem login. Sem
+  escolha salva, o tema MUST seguir a preferência do sistema. A escolha MUST NOT ser gravada no
+  perfil; cada navegador guarda a sua.
 - **FR-006**: Todas as telas MUST continuar atendendo ao contraste AA nos dois temas quando o tema
   for escolhido pelo controle.
 - **FR-007**: O cabeçalho com o novo controle MUST caber em telas a partir de 360 px sem rolagem
