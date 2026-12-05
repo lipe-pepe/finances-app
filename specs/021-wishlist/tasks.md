@@ -296,29 +296,29 @@ em "Outros", o selo para A e B, o bloqueio no mês e a corrida (só um gasto cri
 
 ### Tests for User Story 4
 
-- [ ] T047 [P] [US4] Acrescentar a `tests/integration/wishlist.actions.test.ts` o `addWishToPlanning` com `scope = "couple"`:
+- [X] T047 [P] [US4] Acrescentar a `tests/integration/wishlist.actions.test.ts` o `addWishToPlanning` com `scope = "couple"`:
   - Cria um `couple_expenses` em `group = "free"`, com `position` no fim, "Outros" e `couple_wish_id`.
   - Planejamento não confirmado → o mesmo erro de `createCouplePlannedItem`.
   - A segunda vez (inclusive com duas chamadas em `Promise.all`, uma de A e outra de B) → exatamente um gasto e um `WISH_ALREADY_PLANNED`.
   - Desejo de outro casal → `NOT_FOUND`.
-- [ ] T048 [P] [US4] Atualizar `tests/integration/couple-planning.actions.test.ts` (`saveCouplePlannedExpenses`): `free` com `wishId` grava `couple_wish_id`; `wishId` de outro casal ou individual → `WISH_NOT_FOUND`; repetido → `VALIDATION`. Atualizar `tests/unit/components/couple-plan-page.test.tsx`: com `wishes`, o seletor aparece só no grupo Gastos livres e chama `addWishToPlanning` com `scope: "couple"` e o mês
+- [X] T048 [P] [US4] Atualizar `tests/integration/couple-planning.actions.test.ts` (`saveCouplePlannedExpenses`): `free` com `wishId` grava `couple_wish_id`; `wishId` de outro casal ou individual → `WISH_NOT_FOUND`; repetido → `VALIDATION`. Atualizar `tests/unit/components/couple-plan-page.test.tsx`: com `wishes`, o seletor aparece só no grupo Gastos livres e chama `addWishToPlanning` com `scope: "couple"` e o mês
 
 ### Implementation for User Story 4
 
-- [ ] T049 [US4] Completar `addWishToPlanning` para `scope = "couple"` em `src/features/wishlist/actions.ts`:
+- [X] T049 [US4] Completar `addWishToPlanning` para `scope = "couple"` em `src/features/wishlist/actions.ts`:
   - Lê o desejo com `{ id, coupleId }` e chama `resolveConfirmedPlanning(userId, month)` de `src/features/couple-planning/planning-access.ts`.
   - `coupleExpense.create` no grupo `free`, com `position = (max ?? -1) + 1`, "Outros" e `coupleWishId`.
   - P2002 → `WISH_ALREADY_PLANNED`.
   - Revalida como `revalidateCouplePlanPage()`, mais `WISHLIST_ROUTE`.
   - Em `src/features/couple-planning/actions.ts`, `updateCouplePlannedItem` e `deleteCouplePlannedItem` passam a revalidar também `WISHLIST_ROUTE`.
   - A T047 deve passar no tipo.
-- [ ] T050 [US4] Em `src/features/couple-planning/actions.ts` (`saveCouplePlannedExpenses`):
+- [X] T050 [US4] Em `src/features/couple-planning/actions.ts` (`saveCouplePlannedExpenses`):
   - Conferir a posse com `prisma.coupleWish.count({ where: { id: { in }, coupleId } })`; se a contagem for diferente, devolver `WISH_NOT_FOUND`.
   - Gravar `coupleWishId` no `createMany` dos itens livres.
   - Revalidar `WISHLIST_ROUTE`.
   - Em `src/features/couple-planning/queries.ts` (`readExpensesLists`), selecionar `coupleWishId` e devolvê-lo como `wishId`.
   - A T048 (actions) deve passar no tipo.
-- [ ] T051 [US4] Ligar o seletor do casal nas duas telas:
+- [X] T051 [US4] Ligar o seletor do casal nas duas telas:
   - Em `src/app/[lang]/couple-planning/expenses/page.tsx`, buscar `getWishes(userId, "couple", month)` e passar `wishes={{ scope: "couple", items }}` ao `ExpensesStep`.
   - Em `src/features/couple-planning/components/couple-plan-page/couple-plan-group.tsx`, adicionar a prop opcional `wishPicker?: ReactNode`, renderizada abaixo do `PlannedItemForm`.
   - Em `couple-plan-tabs.tsx`, passar `<PlanningWishPicker scope="couple" month wishes />` só ao grupo `free`.

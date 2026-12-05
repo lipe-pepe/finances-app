@@ -15,6 +15,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/planning/components/app-header", () => ({ AppHeader: () => null }));
+// Lista de desejos do seletor dos gastos livres (feature 021)
+vi.mock("@/features/wishlist/queries", () => ({ getWishes: vi.fn(async () => []) }));
+vi.mock("@/features/wishlist/actions", () => ({ addWishToPlanning: vi.fn() }));
+vi.mock("@/features/wishlist/components/planning-wish-picker", () => ({ PlanningWishPicker: () => null }));
 // Server Component assíncrono: o render do cliente do teste não o resolve
 vi.mock("@/components/back-link", () => ({
   BackLink: ({ href }: { href: string }) => <a href={href}>Voltar</a>,

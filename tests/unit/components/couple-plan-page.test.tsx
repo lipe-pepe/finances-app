@@ -14,6 +14,13 @@ vi.mock("@/features/couple-planning/actions", () => ({
   deleteCouplePlannedItem: (...args: unknown[]) => deleteCouplePlannedItem(...args),
 }));
 
+const addWishToPlanning = vi.fn();
+vi.mock("@/features/wishlist/actions", () => ({
+  addWishToPlanning: (...args: unknown[]) => addWishToPlanning(...args),
+}));
+
+import { ToastProvider } from "@/components/toast";
+import type { WishItem } from "@/features/wishlist/queries";
 import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
 import { buildCouplePlanTabUrl, parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
@@ -193,3 +200,72 @@ describe("parseCouplePlanTab", () => {
     expect(parseCouplePlanTab(["future"])).toBe("present");
   });
 });
+
+describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
+  const SOFA: WishItem = {
+    id: "11111111-1111-4111-8111-111111111111",
+    name: "Sofá",
+    amountCents: 100_000,
+    url: null,
+    plannedThisMonth: false,
+  };
+
+  beforeEach(() => {
+    addWishToPlanning.mockReset().mockResolvedValue({ ok: true, data: { id: "novo" } });
+  });
+
+  function renderWithWishes() {
+    return renderWithI18n(
+      <ToastProvider>
+        <CouplePlanTabs initialTab="present" data={DATA} wishes={[SOFA]} />
+      </ToastProvider>,
+    );
+  }
+
+  function groupOf(title: string): HTMLElement {
+    return screen.getByRole("heading", { name: title, level: 4 }).parentElement as HTMLElement;
+  }
+
+  it("o seletor aparece só no grupo Gastos livres", () => {
+    renderWithWishes();
+    const trigger = { name: "Adicionar da lista de desejos" };
+    expect(within(groupOf("Gastos livres")).getByRole("button", trigger)).toBeInTheDocument();
+    expect(within(groupOf("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
+  });
+
+  it("sem a prop wishes, não há seletor", () => {
+    renderWithI18n(<CouplePlanTabs initialTab="present" data={DATA} />);
+    expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
+  });
+
+  it("escolher um desejo chama addWishToPlanning com scope couple e o mês", async () => {
+    const user = userEvent.setup();
+    renderWithWishes();
+    await user.click(
+      within(groupOf("Gastos livres")).getByRole("button", { name: "Adicionar da lista de desejos" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: /Sofá/ }));
+    await waitFor(() =>
+      expect(addWishToPlanning).toHaveBeenCalledWith({
+        scope: "couple",
+        wishId: SOFA.id,
+        month: "2026-11-01",
+      }),
+    );
+    expect(await screen.findByText("Desejo adicionado aos gastos livres.")).toBeInTheDocument();
+  });
+
+  it("WISH_ALREADY_PLANNED mostra a mensagem própria", async () => {
+    addWishToPlanning.mockResolvedValue({ ok: false, error: { code: "WISH_ALREADY_PLANNED" } });
+    const user = userEvent.setup();
+    renderWithWishes();
+    await user.click(
+      within(groupOf("Gastos livres")).getByRole("button", { name: "Adicionar da lista de desejos" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: /Sofá/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Este desejo já está no planejamento deste mês.",
+    );
+  });
+});
+
