@@ -28,3 +28,19 @@ export function resolveTheme(stored: Theme | null, systemPrefersDark: boolean): 
  * acompanha a mudança do sistema. Sem localStorage (bloqueado), segue o sistema.
  */
 export const THEME_INIT_SCRIPT = `(function(){var d=document.documentElement,q=window.matchMedia("(prefers-color-scheme: dark)");function s(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");return t==="light"||t==="dark"?t:null}catch(e){return null}}function a(){d.setAttribute("data-theme",s()||(q.matches?"dark":"light"))}a();try{q.addEventListener("change",function(){if(!s())a()})}catch(e){}})()`;
+
+/**
+ * Aplica no <html> o tema salvo ou, sem ele, o do sistema (mesma regra do script do <head>). Usado
+ * no cliente para reaplicar o tema quando o React limpa o atributo no remount do Strict Mode.
+ */
+export function applyStoredTheme(): void {
+  let stored: Theme | null = null;
+  try {
+    stored = parseTheme(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    // Sem localStorage: vale o sistema
+  }
+  const systemPrefersDark =
+    typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", resolveTheme(stored, systemPrefersDark));
+}

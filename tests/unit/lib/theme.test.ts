@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY, parseTheme, resolveTheme } from "@/lib/theme";
+import { THEME_INIT_SCRIPT, THEME_STORAGE_KEY, applyStoredTheme, parseTheme, resolveTheme } from "@/lib/theme";
 
 // Tema escolhido pela pessoa, guardado no navegador (feature 022, US3, FR-005)
 
@@ -88,5 +88,21 @@ describe("THEME_INIT_SCRIPT", () => {
       throw new Error("bloqueado");
     });
     expect(runScript()).toBe("dark");
+  });
+});
+
+describe("applyStoredTheme", () => {
+  it("reaplica o tema salvo depois que o atributo foi limpo (remount do Strict Mode)", () => {
+    mockSystem(false);
+    localStorage.setItem("theme", "dark");
+    document.documentElement.removeAttribute("data-theme");
+    applyStoredTheme();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+  });
+
+  it("sem escolha salva, usa o sistema", () => {
+    mockSystem(true);
+    applyStoredTheme();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 });
