@@ -1,10 +1,16 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   TEST_MONTH,
+  createCoupleExpenseRow,
+  createCouplePlanningRow,
+  createCoupleWishRow,
+  createCoupleWithInvite,
   createExpenseRow,
+  createThirdTestUser,
   createTestUsers,
   createWishRow,
   getAnyCategory,
+  prisma,
   resetDatabase,
   type TestUsers,
 } from "../setup/db";
@@ -69,5 +75,77 @@ describe("getWishes individual", () => {
     const wishes = await getWishes(users.userA, "individual", TEST_MONTH);
     const byName = Object.fromEntries((wishes ?? []).map((wish) => [wish.name, wish.plannedThisMonth]));
     expect(byName).toEqual({ Planejado: true, "Mês passado": false });
+  });
+});
+
+describe("getWishes do casal (T043)", () => {
+  let users: TestUsers;
+  let userC: string;
+  let coupleId: string;
+  let categoryId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    userC = await createThirdTestUser();
+    ({ id: categoryId } = await getAnyCategory("Outros"));
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+  });
+
+  it("os dois membros veem os mesmos desejos, com o selo pelo planejamento do casal no mês", async () => {
+    const planned = await createCoupleWishRow(coupleId, {
+      name: "Sofá",
+      amountCents: 100000,
+      createdAt: new Date("2026-11-02T10:00:00Z"),
+    });
+    await createCoupleWishRow(coupleId, {
+      name: "Mesa",
+      amountCents: 50000,
+      createdAt: new Date("2026-11-05T10:00:00Z"),
+    });
+    const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+    await createCoupleExpenseRow(planning.id, {
+      name: "Sofá",
+      amountCents: 100000,
+      categoryId,
+      group: "free",
+      coupleWishId: planned.id,
+    });
+
+    for (const userId of [users.userA, users.userB]) {
+      const wishes = await getWishes(userId, "couple", TEST_MONTH);
+      expect(wishes).toEqual([
+        expect.objectContaining({ name: "Mesa", amountCents: 50000, plannedThisMonth: false }),
+        expect.objectContaining({ name: "Sofá", amountCents: 100000, plannedThisMonth: true }),
+      ]);
+    }
+  });
+
+  it("o gasto de outro mês não acende o selo", async () => {
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    const october = await createCouplePlanningRow(coupleId, "2026-10-01", { confirmed: true });
+    await createCoupleExpenseRow(october.id, {
+      name: "Sofá",
+      amountCents: 100000,
+      categoryId,
+      group: "free",
+      coupleWishId: wish.id,
+    });
+    const wishes = await getWishes(users.userA, "couple", TEST_MONTH);
+    expect(wishes?.[0].plannedThisMonth).toBe(false);
+  });
+
+  it("sem casal devolve null", async () => {
+    expect(await getWishes(userC, "couple", TEST_MONTH)).toBeNull();
+  });
+
+  it("com o casal desfeito devolve null", async () => {
+    await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    await prisma.coupleMember.deleteMany({ where: { coupleId } });
+    await prisma.couple.update({ where: { id: coupleId }, data: { dissolvedAt: new Date() } });
+    expect(await getWishes(users.userA, "couple", TEST_MONTH)).toBeNull();
   });
 });

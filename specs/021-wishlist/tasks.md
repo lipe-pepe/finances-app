@@ -269,18 +269,18 @@ voltarem.
 
 ### Tests for User Story 3
 
-- [ ] T042 [P] [US3] Acrescentar a `tests/integration/wishlist.actions.test.ts` a parte do casal:
+- [X] T042 [P] [US3] Acrescentar a `tests/integration/wishlist.actions.test.ts` a parte do casal:
   - `createWish` com `scope = "couple"` grava `couple_id` do casal do usuário e `created_by`.
   - O parceiro edita e exclui; um terceiro recebe `NOT_FOUND`.
   - Sem casal → erro de campo `couple.errors.notPaired`.
   - Depois de `dissolveCouple`, `updateWish` dá `NOT_FOUND`; depois do aceite que reativa o casal (feature 020), o desejo volta a ser editável.
-- [ ] T043 [P] [US3] Acrescentar a `tests/integration/wishlist.queries.test.ts` a parte do casal: `getWishes(userId, "couple", month)` devolve os desejos do casal para os dois membros, `null` sem casal ou com o casal desfeito, e `plannedThisMonth` pelas origens em `couple_expenses` do planejamento do casal no mês
+- [X] T043 [P] [US3] Acrescentar a `tests/integration/wishlist.queries.test.ts` a parte do casal: `getWishes(userId, "couple", month)` devolve os desejos do casal para os dois membros, `null` sem casal ou com o casal desfeito, e `plannedThisMonth` pelas origens em `couple_expenses` do planejamento do casal no mês
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Completar `getWishes` para `scope = "couple"` em `src/features/wishlist/queries.ts`: `getCoupleContext(userId)` (null → `null`), `coupleWish.findMany({ where: { coupleId }, orderBy: { createdAt: "desc" } })` e as origens `coupleExpense.findMany({ where: { couplePlanning: { coupleId, month }, coupleWishId: { not: null } }, select: { coupleWishId: true } })`. A T043 deve passar no tipo
-- [ ] T045 [US3] Completar `createWish`, `updateWish` e `deleteWish` para `scope = "couple"` em `src/features/wishlist/actions.ts`: o dono é `coupleId` de `getCoupleContext(userId)` (sem casal → `fieldError("scope", "couple.errors.notPaired")`) e `createdBy = userId`; `updateMany`/`deleteMany` usam `{ id, coupleId }`. A T042 deve passar no tipo
-- [ ] T046 [US3] Em `src/app/[lang]/wishlist/page.tsx`, buscar `getWishes(userId, "couple", month)` quando há casal e passar a lista ao `WishPanel scope="couple"`. Sem casal, mantém o `NoPartnerCard` (FR-008), sem formulário
+- [X] T044 [US3] Completar `getWishes` para `scope = "couple"` em `src/features/wishlist/queries.ts`: `getCoupleContext(userId)` (null → `null`), `coupleWish.findMany({ where: { coupleId }, orderBy: { createdAt: "desc" } })` e as origens `coupleExpense.findMany({ where: { couplePlanning: { coupleId, month }, coupleWishId: { not: null } }, select: { coupleWishId: true } })`. A T043 deve passar no tipo
+- [X] T045 [US3] Completar `createWish`, `updateWish` e `deleteWish` para `scope = "couple"` em `src/features/wishlist/actions.ts`: o dono é `coupleId` de `getCoupleContext(userId)` (sem casal → `fieldError("scope", "couple.errors.notPaired")`) e `createdBy = userId`; `updateMany`/`deleteMany` usam `{ id, coupleId }`. A T042 deve passar no tipo
+- [X] T046 [US3] Em `src/app/[lang]/wishlist/page.tsx`, buscar `getWishes(userId, "couple", month)` quando há casal e passar a lista ao `WishPanel scope="couple"`. Sem casal, mantém o `NoPartnerCard` (FR-008), sem formulário
 
 **Checkpoint**: lista do casal funcionando; US1 e US2 intactas.
 

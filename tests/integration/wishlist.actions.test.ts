@@ -1,8 +1,16 @@
 import { revalidatePath } from "next/cache";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  TEST_MONTH,
+  TEST_MONTH_DATE,
+  createCouplePlanningRow,
+  createCoupleExpenseRow,
+  createCoupleWishRow,
+  createCoupleWithInvite,
   createExpenseRow,
+  createInviteRow,
   createTestUsers,
+  createThirdTestUser,
   createWishRow,
   freezeTestClock,
   getAnyCategory,
@@ -10,7 +18,7 @@ import {
   resetDatabase,
   type TestUsers,
 } from "../setup/db";
-import { mockAuthenticatedUser } from "../setup/mocks";
+import { RedirectError, mockAuthenticatedUser } from "../setup/mocks";
 
 // Server Actions da lista de desejos (feature 021). O relógio fica em 13/11/2026 (mês atual).
 beforeEach(() => freezeTestClock());
@@ -18,7 +26,9 @@ afterEach(() => vi.useRealTimers());
 
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
-import { createWish, deleteWish, updateWish } from "@/features/wishlist/actions";
+import { acceptInvite } from "@/features/couple/actions";
+import { dissolveCouple } from "@/features/couple-settings/actions";
+import { addWishToPlanning, createWish, deleteWish, updateWish } from "@/features/wishlist/actions";
 
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 
@@ -125,5 +135,256 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
     expect(await prisma.wish.count()).toBe(0);
     const row = await prisma.expense.findUniqueOrThrow({ where: { id: expense.id } });
     expect(row.wishId).toBeNull();
+  });
+});
+
+describe("desejos do casal: criar, editar e excluir (T042)", () => {
+  let users: TestUsers;
+  let userC: string;
+  let coupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    userC = await createThirdTestUser();
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("grava o couple_id do casal do usuário e quem cadastrou", async () => {
+    const result = await createWish({ scope: "couple", name: "Sofá", amount: "1.000,00" });
+    expect(result.ok).toBe(true);
+    const row = await prisma.coupleWish.findFirstOrThrow();
+    expect(row).toMatchObject({ coupleId, createdBy: users.userA, name: "Sofá", url: null });
+    expect(await prisma.wish.count()).toBe(0);
+  });
+
+  it("o parceiro edita e exclui; um terceiro recebe NOT_FOUND", async () => {
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000, createdBy: users.userA });
+
+    mockAuthenticatedUser(userC);
+    // C não tem casal: o escopo do casal não vale para ele
+    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
+    });
+    expect(await updateWish({ scope: "individual", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+
+    mockAuthenticatedUser(users.userB);
+    expect(await updateWish({ scope: "couple", id: wish.id, name: "Sofá cinza", amount: "900,00" })).toEqual({
+      ok: true,
+      data: { id: wish.id },
+    });
+    expect((await prisma.coupleWish.findUniqueOrThrow({ where: { id: wish.id } })).name).toBe("Sofá cinza");
+    expect((await deleteWish({ scope: "couple", id: wish.id })).ok).toBe(true);
+    expect(await prisma.coupleWish.count()).toBe(0);
+  });
+
+  it("desejo de outro casal devolve NOT_FOUND", async () => {
+    // Outro casal qualquer (sem membros de teste disponíveis, um casal vazio basta)
+    const foreign = await prisma.couple.create({ data: {}, select: { id: true } });
+    const wish = await createCoupleWishRow(foreign.id, { name: "Alheio", amountCents: 100 });
+    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    expect(await deleteWish({ scope: "couple", id: wish.id })).toEqual({ ok: false, error: { code: "NOT_FOUND" } });
+  });
+
+  it("sem casal, devolve o erro de campo couple.errors.notPaired", async () => {
+    mockAuthenticatedUser(userC);
+    expect(await createWish({ scope: "couple", name: "Sofá", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
+    });
+    expect(await prisma.coupleWish.count()).toBe(0);
+  });
+
+  it("depois de desfeito, o desejo não é editável; depois do aceite que reativa, volta a ser", async () => {
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    expect((await dissolveCouple()).ok).toBe(true);
+    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
+    });
+    // A linha continua no banco (feature 020: desfazer guarda os dados)
+    expect(await prisma.coupleWish.count()).toBe(1);
+
+    // B convida de novo e A aceita: o mesmo casal volta
+    await createInviteRow(users.userB, "w".repeat(43));
+    await expect(acceptInvite({ token: "w".repeat(43) })).rejects.toBeInstanceOf(RedirectError);
+    expect(await updateWish({ scope: "couple", id: wish.id, name: "Sofá de novo", amount: "1,00" })).toEqual({
+      ok: true,
+      data: { id: wish.id },
+    });
+  });
+});
+
+describe("addWishToPlanning individual (T027)", () => {
+  let users: TestUsers;
+  let otherCategoryId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    ({ id: otherCategoryId } = await getAnyCategory("Outros"));
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("sem sessão devolve UNAUTHENTICATED", async () => {
+    mockAuthenticatedUser(null);
+    expect(await addWishToPlanning({ scope: "individual", wishId: MISSING_ID, month: TEST_MONTH })).toEqual({
+      ok: false,
+      error: { code: "UNAUTHENTICATED" },
+    });
+  });
+
+  it("cria o gasto livre do mês em Outros, com nome, valor e origem; o desejo continua na lista", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12050 });
+    const result = await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH });
+    expect(result.ok).toBe(true);
+    const expense = await prisma.expense.findFirstOrThrow();
+    expect(expense).toMatchObject({
+      userId: users.userA,
+      month: TEST_MONTH_DATE,
+      part: "free",
+      name: "Camisa",
+      categoryId: otherCategoryId,
+      wishId: wish.id,
+    });
+    expect(expense.amount.toString()).toBe("120.5");
+    expect(await prisma.wish.count()).toBe(1);
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/wishlist", "page");
+  });
+
+  it("a segunda vez no mesmo mês devolve WISH_ALREADY_PLANNED", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000 });
+    await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH });
+    expect(await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH })).toEqual({
+      ok: false,
+      error: { code: "WISH_ALREADY_PLANNED" },
+    });
+    expect(await prisma.expense.count()).toBe(1);
+  });
+
+  it("desejo de outro usuário devolve NOT_FOUND", async () => {
+    const wish = await createWishRow(users.userB, { name: "Camisa", amountCents: 12000 });
+    expect(await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH })).toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+  });
+
+  it("mês diferente do atual devolve MONTH_CHANGED", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000 });
+    expect(await addWishToPlanning({ scope: "individual", wishId: wish.id, month: "2026-10-01" })).toEqual({
+      ok: false,
+      error: { code: "MONTH_CHANGED" },
+    });
+  });
+
+  it("sem a categoria Outros devolve erro de campo em categoryId", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000 });
+    const original = await prisma.category.findUniqueOrThrow({ where: { name: "Outros" } });
+    await prisma.category.update({ where: { id: original.id }, data: { name: "Outros (temp)" } });
+    try {
+      expect(await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH })).toEqual({
+        ok: false,
+        error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
+      });
+    } finally {
+      await prisma.category.update({ where: { id: original.id }, data: { name: "Outros" } });
+    }
+  });
+});
+
+describe("addWishToPlanning do casal (T047)", () => {
+  let users: TestUsers;
+  let coupleId: string;
+  let otherCategoryId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    await createThirdTestUser();
+    ({ id: otherCategoryId } = await getAnyCategory("Outros"));
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    vi.mocked(revalidatePath).mockClear();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    mockAuthenticatedUser(users.userA);
+  });
+
+  it("cria o gasto livre do casal no fim do grupo, em Outros e com a origem", async () => {
+    const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+    await createCoupleExpenseRow(planning.id, {
+      name: "Cinema",
+      amountCents: 5000,
+      categoryId: otherCategoryId,
+      group: "free",
+      position: 3,
+    });
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    const result = await addWishToPlanning({ scope: "couple", wishId: wish.id, month: TEST_MONTH });
+    expect(result.ok).toBe(true);
+    const created = await prisma.coupleExpense.findFirstOrThrow({ where: { coupleWishId: wish.id } });
+    expect(created).toMatchObject({
+      couplePlanningId: planning.id,
+      group: "free",
+      name: "Sofá",
+      categoryId: otherCategoryId,
+      position: 4,
+    });
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning/couple", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/wishlist", "page");
+  });
+
+  it("planejamento não confirmado devolve o mesmo erro de createCouplePlannedItem", async () => {
+    await createCouplePlanningRow(coupleId, TEST_MONTH, { expensesSaved: true });
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    expect(await addWishToPlanning({ scope: "couple", wishId: wish.id, month: TEST_MONTH })).toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+  });
+
+  it("na corrida entre A e B, só um gasto é criado e o outro recebe WISH_ALREADY_PLANNED", async () => {
+    await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    const input = { scope: "couple" as const, wishId: wish.id, month: TEST_MONTH };
+    // A e B ao mesmo tempo: o mock de sessão é por chamada, então cada uma resolve o próprio usuário
+    mockAuthenticatedUser(users.userA);
+    const first = addWishToPlanning(input);
+    mockAuthenticatedUser(users.userB);
+    const second = addWishToPlanning(input);
+    const results = await Promise.all([first, second]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok)).toEqual([
+      { ok: false, error: { code: "WISH_ALREADY_PLANNED" } },
+    ]);
+    expect(await prisma.coupleExpense.count({ where: { coupleWishId: wish.id } })).toBe(1);
+  });
+
+  it("desejo de outro casal devolve NOT_FOUND", async () => {
+    await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
+    const foreign = await prisma.couple.create({ data: {}, select: { id: true } });
+    const wish = await createCoupleWishRow(foreign.id, { name: "Alheio", amountCents: 100 });
+    expect(await addWishToPlanning({ scope: "couple", wishId: wish.id, month: TEST_MONTH })).toEqual({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
   });
 });
