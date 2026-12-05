@@ -117,7 +117,8 @@ describe("ExpensesStep", () => {
     const user = userEvent.setup();
     renderStep();
     await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
-    expect(await within(groupOf("Metas")).findByText("Sem categoria", { selector: "span.truncate" })).toBeInTheDocument();
+    // A categoria aparece só no ícone com tooltip (feature 022, FR-015)
+    expect(await within(groupOf("Metas")).findByRole("button", { name: "Sem categoria" })).toBeInTheDocument();
 
     const essentials = groupOf("Gastos essenciais");
     await user.type(within(essentials).getByLabelText("Nome do gasto"), "Luz");
@@ -141,7 +142,7 @@ describe("ExpensesStep", () => {
     await user.type(name, "Aluguel do apê");
     await user.click(within(edit).getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText("Aluguel do apê")).toBeInTheDocument();
-    expect(screen.getByText("Moradia", { selector: "span.truncate" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Moradia" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Apagar Aluguel do apê" }));
     expect(screen.queryByText("Aluguel do apê")).not.toBeInTheDocument();

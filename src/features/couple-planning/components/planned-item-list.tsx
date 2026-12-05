@@ -6,14 +6,13 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
-import { CategoryIcon } from "@/components/category-icon";
+import { CategoryIconTooltip } from "@/components/category-icon-tooltip";
 import { FormFieldError } from "@/components/form-field-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { itemFormSchema } from "@/features/couple-planning/schemas";
 import { useI18n } from "@/i18n/i18n-provider";
-import { categoryDisplayName } from "@/lib/category-style";
 import { centsToInputString } from "@/lib/money";
 
 /** Item exibido na lista; `key` é estável entre edições (o id do useFieldArray). */
@@ -77,7 +76,8 @@ export function PlannedItemList({
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>;
+    // Sem mensagem (ex.: há a linha do casal acima), a lista vazia não mostra nada
+    return emptyMessage ? <p className="text-sm text-muted-foreground">{emptyMessage}</p> : null;
   }
 
   return (
@@ -95,15 +95,9 @@ export function PlannedItemList({
             />
           ) : (
             <div className="flex items-center gap-3">
-              {showIcons && <CategoryIcon categoryName={item.categoryName ?? null} />}
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium">{item.name}</span>
-                {showIcons && (
-                  <span className="truncate text-sm text-muted-foreground">
-                    {categoryDisplayName(t, item.categoryName ?? null)}
-                  </span>
-                )}
-              </div>
+              {/* Só o ícone com tooltip identifica a categoria; o nome dela não aparece (feature 022, FR-015) */}
+              {showIcons && <CategoryIconTooltip categoryName={item.categoryName ?? null} />}
+              <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
               <span className="font-semibold tabular-nums">{formatMoney(item.amountCents)}</span>
               <Button
                 type="button"

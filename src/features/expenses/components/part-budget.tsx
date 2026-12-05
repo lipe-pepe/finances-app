@@ -19,10 +19,12 @@ type PartBudgetProps = {
   revenueCents: number;
   /** Soma dos gastos planejados da parte */
   plannedCents: number;
+  /** Mostra o nome da parte; desligado quando o grupo logo abaixo já tem o título (feature 022) */
+  showName?: boolean;
 };
 
 /** Planejado × valor da parte selecionada, com alerta quando ela é excedida (FR-009, FR-014). */
-export function PartBudget({ part, revenueCents, plannedCents }: PartBudgetProps) {
+export function PartBudget({ part, revenueCents, plannedCents, showName = true }: PartBudgetProps) {
   const i18n = useI18n();
   const { parts } = useAllocation();
   const limit = getPartCents(revenueCents, parts)[part];
@@ -31,10 +33,12 @@ export function PartBudget({ part, revenueCents, plannedCents }: PartBudgetProps
   return (
     <div data-testid={`part-budget-${part}`} className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-        <span className="flex items-center gap-2 font-semibold">
-          <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", PART_DOT_CLASSES[part])} />
-          {partName(i18n, part)}
-        </span>
+        {showName && (
+          <span className="flex items-center gap-2 font-semibold">
+            <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", PART_DOT_CLASSES[part])} />
+            {partName(i18n, part)}
+          </span>
+        )}
         <span className={cn("tabular-nums", over ? "font-semibold text-destructive" : "text-muted-foreground")}>
           {partPlannedLabel(i18n, plannedCents, limit)}
         </span>

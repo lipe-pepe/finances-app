@@ -2,15 +2,14 @@ import type { ReactNode } from "react";
 import { getI18n } from "@/i18n/dictionaries";
 import { PlannedAmount } from "@/features/allocation/components/planned-amount";
 import { PresentSplitSlider } from "@/features/allocation/components/present-split-slider";
-import { ExpenseList } from "@/features/expenses/components/expense-list";
-import { PresentPartPanel } from "@/features/expenses/components/present-part-panel";
+import { PartBudget } from "@/features/expenses/components/part-budget";
+import { PersonalPlanGroup } from "@/features/expenses/components/personal-plan-group";
+import { CoupleShareRow } from "@/features/planning/components/couple-share-row";
 import { OverBudgetAlert } from "@/features/planning/components/over-budget-alert";
-import { SectionTotal } from "@/features/planning/components/section-total";
 import type { CategoryOption, ExpenseItem } from "@/features/planning/queries";
 import type { CoupleShareCents } from "@/lib/couple-share";
-import { partEmptyMessage, partTotalLabel } from "@/lib/part-labels";
 import { sectionName } from "@/lib/planning-labels";
-import { PRESENT_PARTS, type PartCents, type PresentPart } from "@/lib/present-parts";
+import { PRESENT_PARTS, type PartCents } from "@/lib/present-parts";
 
 type ExpenseSectionProps = {
   expenses: ExpenseItem[];
@@ -26,8 +25,9 @@ type ExpenseSectionProps = {
 
 /**
  * Seção do Momento Presente: planejado, divisão em partes (feature 006), alerta do Momento Presente
- * inteiro e o painel de uma parte por vez (feature 007). A lista e o total de cada parte são
- * renderizados aqui, no servidor; o painel (cliente) só escolhe qual parte mostrar.
+ * inteiro e as duas partes em sequência, gastos essenciais e depois livres, no mesmo formato da
+ * página do casal (feature 022, FR-013 a FR-015). Cada parte mantém o planejado × valor da parte e a
+ * linha bloqueada "Gastos do Casal" (divergência registrada no research R3).
  */
 export async function ExpenseSection({
   expenses,
@@ -39,25 +39,10 @@ export async function ExpenseSection({
   wishPicker,
 }: ExpenseSectionProps) {
   const i18n = await getI18n();
-  const panels = Object.fromEntries(
-    PRESENT_PARTS.map((part) => [
-      part,
-      <div key={part} className="flex flex-col gap-4">
-        <ExpenseList
-          expenses={expenses.filter((expense) => expense.part === part)}
-          categories={categories}
-          emptyMessage={partEmptyMessage(i18n, part)}
-          coupleShareCents={
-            part === "essentials" ? (coupleShare?.essentialsCents ?? 0) : (coupleShare?.freeCents ?? 0)
-          }
-        />
-        <SectionTotal
-          label={partTotalLabel(i18n, part)}
-          totalCents={expensesTotalCentsByPart[part]}
-        />
-      </div>,
-    ]),
-  ) as Record<PresentPart, ReactNode>;
+  const shareByPart = {
+    essentials: coupleShare?.essentialsCents ?? 0,
+    free: coupleShare?.freeCents ?? 0,
+  };
 
   return (
     <section aria-labelledby="expenses-title" className="flex flex-col gap-4">
@@ -71,13 +56,37 @@ export async function ExpenseSection({
         <PresentSplitSlider revenueCents={revenueCents} />
       </div>
       <OverBudgetAlert section="expenses" revenueCents={revenueCents} totalCents={expensesTotalCents} />
-      <PresentPartPanel
-        panels={panels}
-        categories={categories}
-        revenueCents={revenueCents}
-        plannedCentsByPart={expensesTotalCentsByPart}
-        wishPicker={wishPicker}
-      />
+      <div className="flex flex-col gap-9 rounded-xl border bg-card p-5">
+        {PRESENT_PARTS.map((part) => (
+          <PersonalPlanGroup
+            key={part}
+            part={part}
+            categories={categories}
+            expenses={expenses.filter((expense) => expense.part === part)}
+            wishPicker={part === "free" ? wishPicker : undefined}
+            coupleShareCents={shareByPart[part]}
+            summary={
+              <PartBudget
+                part={part}
+                revenueCents={revenueCents}
+                plannedCents={expensesTotalCentsByPart[part]}
+                showName={false}
+              />
+            }
+            leading={
+              shareByPart[part] > 0 ? (
+                <ul className="border-b">
+                  <CoupleShareRow
+                    name={i18n.t("planning.coupleShare.name")}
+                    hint={i18n.t("planning.coupleShare.locked")}
+                    amount={i18n.formatMoney(shareByPart[part])}
+                  />
+                </ul>
+              ) : undefined
+            }
+          />
+        ))}
+      </div>
     </section>
   );
 }

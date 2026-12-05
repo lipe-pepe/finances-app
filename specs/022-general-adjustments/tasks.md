@@ -104,23 +104,23 @@ falhar.
 
 ### Tests for User Story 1
 
-- [ ] T005 [P] [US1] Escrever `tests/unit/components/plan-items-group.test.tsx` (deve falhar):
+- [X] T005 [P] [US1] Escrever `tests/unit/components/plan-items-group.test.tsx` (deve falhar):
   - renderiza o título com ponto e o `wishPicker` na mesma linha (cabeçalho com o título e o slot);
   - `PlannedItemForm` com categoria obrigatória chama `onCreate` com `{ name, amountCents, categoryId }`;
   - editar chama `onUpdate(id, { name, amountCents })`;
   - apagar abre a confirmação e chama `deleteAction(id)`;
   - um erro de gravação mostra a mensagem `role="alert"`;
   - o total soma os itens.
-- [ ] T006 [P] [US1] Escrever `tests/unit/components/personal-plan-group.test.tsx` (deve falhar), com `createExpense`, `updateExpense` e `deleteExpense` mockados:
+- [X] T006 [P] [US1] Escrever `tests/unit/components/personal-plan-group.test.tsx` (deve falhar), com `createExpense`, `updateExpense` e `deleteExpense` mockados:
   - adicionar chama `createExpense` com `{ name, amountCents, categoryId, part }`, conforme o `part` do grupo (`"essentials"` ou `"free"`);
   - editar chama `updateExpense(id, …)` mantendo `categoryId` e `part` do gasto original, com o nome e o valor novos;
   - apagar chama `deleteExpense(id)`.
 
   Antes, conferir em `src/features/expenses/actions.ts` e `src/features/expenses/schemas.ts` os campos exatos de `ExpenseInput` e `ExpenseUpdateInput`.
-- [ ] T007 [P] [US1] Atualizar `tests/unit/components/planned-item-list.test.tsx`:
+- [X] T007 [P] [US1] Atualizar `tests/unit/components/planned-item-list.test.tsx`:
   - com `showIcons`, o item mostra o botão do ícone com nome acessível igual ao nome da categoria (tooltip);
   - o item **não** mostra o texto do nome da categoria abaixo do nome.
-- [ ] T008 [P] [US1] Reescrever os testes da seção de gastos individuais: substituir `tests/unit/components/present-part-panel.test.tsx` por casos em `tests/unit/components/planning-lists.test.tsx` (ou num arquivo novo `tests/unit/components/expense-section.test.tsx`):
+- [X] T008 [P] [US1] Reescrever os testes da seção de gastos individuais: substituir `tests/unit/components/present-part-panel.test.tsx` por casos em `tests/unit/components/planning-lists.test.tsx` (ou num arquivo novo `tests/unit/components/expense-section.test.tsx`):
   - não existe o seletor `parts.select`;
   - "Gastos essenciais" aparece antes de "Gastos livres";
   - cada parte mostra o `PartBudget` dela;
@@ -131,13 +131,13 @@ falhar.
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Criar o Client Component `src/features/couple-planning/components/plan-items-group.tsx`, extraído do corpo de `src/features/couple-planning/components/couple-plan-page/couple-plan-group.tsx` (research R3). Comentário `"use client"`: "gravação na hora com carregamento e erro".
+- [X] T009 [US1] Criar o Client Component `src/features/couple-planning/components/plan-items-group.tsx`, extraído do corpo de `src/features/couple-planning/components/couple-plan-page/couple-plan-group.tsx` (research R3). Comentário `"use client"`: "gravação na hora com carregamento e erro".
   - Props: `{ group?; title; dotClass; nameLabel; categoryMode; categories; items: { id; name; amountCents; categoryName }[]; emptyMessage; totalLabel; wishPicker?: ReactNode; onCreate(item: NewPlannedItem): Promise<ActionResult<unknown>>; onUpdate(id, values: { name; amountCents }): Promise<ActionResult<unknown>>; deleteAction(id): Promise<ActionResult<unknown>> }`.
   - Cabeçalho: `<div className="flex items-center justify-between gap-2">`, com o `h4` (`min-w-0`, ponto + título) e o `wishPicker`.
   - Mantém o `save()` com `runAction`, `aria-busy`, a mensagem de erro e o total.
   - A T005 deve passar.
-- [ ] T010 [US1] Reduzir `CouplePlanGroup` (`src/features/couple-planning/components/couple-plan-page/couple-plan-group.tsx`) a um wrapper que monta `PlanItemsGroup` com `createCouplePlannedItem`, `updateCouplePlannedItem` e `deleteCouplePlannedItem` (mesmos argumentos de hoje). `tests/unit/components/couple-plan-page.test.tsx` deve continuar passando; ajustar só seletores de posição do picker, se preciso
-- [ ] T011 [US1] Criar o Client Component `src/features/expenses/components/personal-plan-group.tsx`. Comentário `"use client"`: "gravação na hora com carregamento e erro".
+- [X] T010 [US1] Reduzir `CouplePlanGroup` (`src/features/couple-planning/components/couple-plan-page/couple-plan-group.tsx`) a um wrapper que monta `PlanItemsGroup` com `createCouplePlannedItem`, `updateCouplePlannedItem` e `deleteCouplePlannedItem` (mesmos argumentos de hoje). `tests/unit/components/couple-plan-page.test.tsx` deve continuar passando; ajustar só seletores de posição do picker, se preciso
+- [X] T011 [US1] Criar o Client Component `src/features/expenses/components/personal-plan-group.tsx`. Comentário `"use client"`: "gravação na hora com carregamento e erro".
   - Props: `{ part: PresentPart; categories; expenses: ExpenseItem[]; wishPicker?: ReactNode; leading?: ReactNode }`.
   - Monta `PlanItemsGroup` com:
     - `title` de `partName`/`partTotalLabel` de `src/lib/part-labels.ts` (ou chaves equivalentes já usadas no casal, como `couplePlanning.expenses.essentials`/`free`, para o texto ficar idêntico);
@@ -146,7 +146,7 @@ falhar.
   - Liga as actions individuais conforme a T006.
   - `leading` é renderizado antes da lista; recebe a `CoupleShareRow`.
   - A T006 deve passar.
-- [ ] T012 [US1] Reescrever `src/features/expenses/components/expense-section.tsx` (Server Component):
+- [X] T012 [US1] Reescrever `src/features/expenses/components/expense-section.tsx` (Server Component):
   - mantém o título, `PlannedAmount`, `PresentSplitSlider` e `OverBudgetAlert`;
   - troca o `PresentPartPanel` por um bloco por parte, para `PRESENT_PARTS` na ordem essenciais → livres;
   - cada bloco tem `PartBudget` (part, revenueCents, plannedCents) e `PersonalPlanGroup` com `expenses` filtrados pela parte;
@@ -154,20 +154,20 @@ falhar.
   - o `wishPicker` vai só na parte `free`.
 
   Se o `PartBudget` for Client Component dependente de `useAllocation`, mantê-lo dentro do `AllocationProvider` (já é, pela página). A T008 deve passar
-- [ ] T013 [US1] Remover os arquivos sem uso:
+- [X] T013 [US1] Remover os arquivos sem uso:
   - `src/features/expenses/components/present-part-panel.tsx`;
   - `src/features/expenses/components/expense-list.tsx`, se nada mais importar;
   - o modo `edit` de `src/features/expenses/components/expense-form.tsx` ou o arquivo inteiro, se nada mais importar (conferir com `grep -rn "ExpenseForm\|ExpenseList\|PresentPartPanel" src`);
   - a chave `"planning.part"` de `useLocaleSwitchCarry`, se ficar órfã.
 
   Ajustar ou remover os testes correspondentes (`expense-form.test.tsx`). `npx tsc --noEmit` deve passar
-- [ ] T014 [US1] Em `src/features/couple-planning/components/planned-item-list.tsx`:
+- [X] T014 [US1] Em `src/features/couple-planning/components/planned-item-list.tsx`:
   - remover o `<span>` com `categoryDisplayName(...)` abaixo do nome;
   - trocar `CategoryIcon` por `CategoryIconTooltip` (`src/components/category-icon-tooltip.tsx`) quando `showIcons`;
   - remover o import de `categoryDisplayName`, se ficar sem uso.
 
   A T007 deve passar
-- [ ] T015 [US1] Commit `feat(planning): planejamento individual com gastos essenciais e livres em sequência, igual ao do casal [T005-T014]`
+- [X] T015 [US1] Commit `feat(planning): planejamento individual com gastos essenciais e livres em sequência, igual ao do casal [T005-T014]`
 
 **Checkpoint**: US1 funcional e testável sozinha
 

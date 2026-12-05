@@ -28,6 +28,7 @@ vi.mock("@/features/wishlist/actions", () => ({
   addWishToPlanning: vi.fn(),
 }));
 vi.mock("@/features/couple-planning/actions", () => ({ saveCouplePlannedExpenses: vi.fn() }));
+vi.mock("@/features/allocation/actions", () => ({ saveAllocation: vi.fn(), savePresentSplit: vi.fn() }));
 vi.mock("@/features/expenses/actions", () => ({
   createExpense: vi.fn(),
   updateExpense: vi.fn(),
@@ -36,7 +37,7 @@ vi.mock("@/features/expenses/actions", () => ({
 
 import { AllocationProvider } from "@/features/allocation/components/allocation-provider";
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
-import { PresentPartPanel } from "@/features/expenses/components/present-part-panel";
+import { ExpenseSection } from "@/features/expenses/components/expense-section";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { WishList } from "@/features/wishlist/components/wish-list";
 import { WishPicker } from "@/features/wishlist/components/wish-picker";
@@ -91,23 +92,26 @@ describe("Spec 021 — Lista de Desejos", () => {
   });
 
   it("FR-021 e FR-022: o seletor fica só na parte Gastos livres do planejamento", async () => {
-    const user = userEvent.setup();
+    // Desde a feature 022, as duas partes aparecem em sequência, sem o seletor de parte
     renderWithI18n(
       <AllocationProvider initialEssentialPercentage={70} initialFreePercentage={5}>
-        <PresentPartPanel
-          panels={{ essentials: null, free: null }}
-          categories={[]}
-          revenueCents={0}
-          plannedCentsByPart={{ essentials: 0, free: 0 }}
-          wishPicker={<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />}
-        />
+        {await resolveServer(
+          <ExpenseSection
+            expenses={[]}
+            categories={[]}
+            expensesTotalCents={0}
+            expensesTotalCentsByPart={{ essentials: 0, free: 0 }}
+            revenueCents={0}
+            wishPicker={<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />}
+          />,
+        )}
       </AllocationProvider>,
     );
     const trigger = { name: "Adicionar da lista de desejos" };
-    expect(screen.queryByRole("button", trigger)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("combobox", { name: "Parte" }));
-    await user.click(await screen.findByRole("option", { name: "Livre" }));
-    expect(screen.getByRole("button", trigger)).toBeInTheDocument();
+    const group = (title: string) =>
+      screen.getByRole("heading", { name: title, level: 4 }).closest("[aria-busy]") as HTMLElement;
+    expect(within(group("Gastos livres")).getByRole("button", trigger)).toBeInTheDocument();
+    expect(within(group("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
   });
 
   it("FR-023: na etapa, escolher um desejo cria o item livre em Outros com nome e valor", async () => {
