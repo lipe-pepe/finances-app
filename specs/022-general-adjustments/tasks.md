@@ -502,15 +502,28 @@ clique.
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T069 Escrever o teste rastreável `tests/unit/specs/022-general-adjustments.spec.test.ts`, no padrão de `tests/unit/specs/021-wishlist.spec.test.ts`, com um caso por grupo de requisito:
+> **Notas da implementação (2026-12-05)**:
+> - T070: `npm run test:unit` → 170 arquivos, 1452 testes verdes; `npx tsc --noEmit`, `npm run lint`
+>   e `next build` sem erros.
+> - T071 **pendente**: o roteiro manual não foi executado nesta sessão (sem navegador disponível, e a
+>   migração `20261206000000_wish_categories` ainda não está aplicada no banco remoto, então
+>   `/wishlist` e os seletores falhariam ao ler `category_id`).
+> - T035: além dos 3 testes listados, outros 5 também procuravam o bloco escuro pela media query
+>   (`user-colors`, `part-colors`, specs 005, 006 e 013) e foram atualizados.
+> - T025: a categoria vazia usa `validation.categoryRequired` (padrão dos gastos) e a inexistente,
+>   `validation.categoryMissing`, em vez de só `categoryMissing` como no contrato.
+> - US7: `tests/unit/design/cursor.test.ts` (feature 008) proibia `cursor-default`; o ícone de
+>   categoria ficou registrado como exceção (FR-028).
+
+- [X] T069 Escrever o teste rastreável `tests/unit/specs/022-general-adjustments.spec.test.ts`, no padrão de `tests/unit/specs/021-wishlist.spec.test.ts`, com um caso por grupo de requisito:
   - FR-005: `resolveTheme`;
   - FR-008/009: `formatDateInput` e `parseDateInput` em pt-BR e en-US;
   - FR-029: `getCategoryStyle("Vestuário").key === "clothing"` e os tokens `--category-clothing` nos dois blocos do `globals.css`;
   - FR-022: schema de desejo exige `categoryId`;
   - FR-002/FR-001: o `AppHeader` não usa ícones (leitura do módulo ou render).
-- [ ] T070 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`. Corrigir só o que esta feature quebrou, comparando com a linha de base da T001
+- [X] T070 Rodar `npm run test:unit`, `npx tsc --noEmit` e `npm run lint`. Corrigir só o que esta feature quebrou, comparando com a linha de base da T001
 - [ ] T071 Rodar o roteiro manual do [quickstart.md](quickstart.md) com `npm run dev`, nos dois temas, a 360 px e em tela larga, exceto os passos que dependem da migração (13 a 16) enquanto ela não for aplicada. Registrar divergências como nota neste arquivo
-- [ ] T072 Commit `test(tests): teste rastreável da spec 022 e fechamento das tarefas [T069-T071]`. No relatório final ao usuário, pedir autorização para aplicar `prisma/migrations/20261206000000_wish_categories` (`npm run db:deploy`) e rodar `npm run db:seed` e os testes de integração no ambiente de teste
+- [X] T072 Commit `test(tests): teste rastreável da spec 022 e fechamento das tarefas [T069-T071]`. No relatório final ao usuário, pedir autorização para aplicar `prisma/migrations/20261206000000_wish_categories` (`npm run db:deploy`) e rodar `npm run db:seed` e os testes de integração no ambiente de teste
 
 ---
 
