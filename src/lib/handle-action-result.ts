@@ -12,6 +12,9 @@ export const MONTH_CHANGED_MESSAGE = "couplePlanning.errors.monthChanged";
 export const ALREADY_CONFIRMED_MESSAGE = "errors.ALREADY_CONFIRMED";
 export const HAS_COUPLE_MESSAGE = "errors.HAS_COUPLE";
 export const INCOME_REQUIRED_MESSAGE = "errors.INCOME_REQUIRED";
+// Lista de desejos (feature 021)
+export const WISH_ALREADY_PLANNED_MESSAGE = "errors.WISH_ALREADY_PLANNED";
+export const WISH_NOT_FOUND_MESSAGE = "errors.WISH_NOT_FOUND";
 
 type RouterLike = { push(href: string): void };
 
@@ -60,6 +63,7 @@ function isNavigationError(error: unknown): boolean {
  * - VALIDATION → repassa os erros por campo
  * - MONTH_CHANGED → aviso de que o mês mudou (planejamento do casal)
  * - ALREADY_CONFIRMED / HAS_COUPLE / INCOME_REQUIRED → mensagem própria (planejamento individual)
+ * - WISH_ALREADY_PLANNED / WISH_NOT_FOUND → mensagem própria (lista de desejos)
  * - NOT_FOUND / UNKNOWN → mensagem genérica
  */
 export async function runAction<T>(
@@ -105,6 +109,10 @@ export async function runAction<T>(
       return { ok: false, messageKey: HAS_COUPLE_MESSAGE };
     case "INCOME_REQUIRED":
       return { ok: false, messageKey: INCOME_REQUIRED_MESSAGE };
+    case "WISH_ALREADY_PLANNED":
+      return { ok: false, messageKey: WISH_ALREADY_PLANNED_MESSAGE };
+    case "WISH_NOT_FOUND":
+      return { ok: false, messageKey: WISH_NOT_FOUND_MESSAGE };
     default:
       return { ok: false, messageKey: GENERIC_ERROR_MESSAGE };
   }

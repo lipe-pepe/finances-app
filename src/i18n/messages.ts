@@ -2,6 +2,7 @@ import type { Translator } from "@/i18n/translator";
 import { MAX_AMOUNT_CENTS } from "@/lib/money";
 import { NAME_MAX_LENGTH } from "@/lib/validation";
 import { PROFILE_NAME_MAX_LENGTH } from "@/features/profile/schemas";
+import { WISH_URL_MAX_LENGTH } from "@/features/wishlist/schemas";
 
 // Tradução das mensagens de validação e erro que trafegam como chaves (feature 008, R7). Os
 // valores dos placeholders são definidos aqui, no idioma e na moeda de quem vê a mensagem.
@@ -14,6 +15,8 @@ function messageValues(key: string, i18n: MessageTranslator) {
       return { max: NAME_MAX_LENGTH };
     case "validation.maxLength":
       return { max: PROFILE_NAME_MAX_LENGTH };
+    case "wishlist.errors.urlTooLong":
+      return { max: WISH_URL_MAX_LENGTH };
     case "validation.amountMax":
       return { max: i18n.formatMoney(MAX_AMOUNT_CENTS) };
     default:
