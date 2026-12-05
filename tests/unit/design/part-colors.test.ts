@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 // Cores das partes do Momento Presente (feature 007, FR-005): laranja e roxo (Educação saiu na feature 014).
 
 const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "utf8");
-const lightBlock = css.slice(css.indexOf("\n:root {"), css.indexOf("\n@media (prefers-color-scheme: dark) {"));
-const darkBlock = css.slice(css.indexOf("\n@media (prefers-color-scheme: dark) {"));
+const lightBlock = css.slice(css.indexOf("\n:root {"), css.indexOf('\n:root[data-theme="dark"] {'));
+const darkBlock = css.slice(css.indexOf('\n:root[data-theme="dark"] {'));
 
 function token(block: string, name: string): string | undefined {
   return new RegExp(`--${name}:\\s*(#[0-9a-f]{3,6})`, "i").exec(block)?.[1];

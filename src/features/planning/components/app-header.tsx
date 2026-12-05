@@ -1,7 +1,7 @@
 import { cn } from "cn";
-import { CalendarRange, Gift, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { AppLogo } from "@/components/app-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
 import { requireUserId } from "@/lib/auth";
@@ -17,17 +17,18 @@ type AppHeaderProps = {
   current?: AppHeaderSection | null;
 };
 
-const NAV_LINKS: { section: AppHeaderSection; path: string; labelKey: string; Icon: LucideIcon }[] = [
-  { section: "planning", path: HOME_PATH, labelKey: "nav.planning", Icon: CalendarRange },
-  { section: "wishlist", path: WISHLIST_PATH, labelKey: "nav.wishlist", Icon: Gift },
+// Links só com texto, sem ícone (feature 022, FR-001)
+const NAV_LINKS: { section: AppHeaderSection; path: string; labelKey: string }[] = [
+  { section: "planning", path: HOME_PATH, labelKey: "nav.planning" },
+  { section: "wishlist", path: WISHLIST_PATH, labelKey: "nav.wishlist" },
 ];
 
 /**
  * Cabeçalho da área logada: a logo da plataforma, que leva à Home (feature 009, FR-003), os links
- * "Planejamento" e "Lista de Desejos" (feature 021, FR-001) e, no canto direito, o seletor de idioma
- * (feature 008) e o avatar com "Configurações" e "Sair" (features 005 e 020).
- * O link atual vem por prop (Server Component, sem usePathname) e tem `aria-current`, peso e borda
- * inferior, nunca só a cor (FR-002). Abaixo de `tablet`, os links vão para uma segunda linha.
+ * "Planejamento" e "Lista de Desejos" (feature 021, FR-001) e, no canto direito, o botão de tema
+ * (feature 022), o seletor de idioma (feature 008) e o avatar com "Configurações" e "Sair" (features 005 e 020).
+ * O link atual vem por prop (Server Component, sem usePathname) e tem `aria-current`, texto em
+ * destaque e negrito, nunca só a cor; sem a linha rosa embaixo (feature 022, FR-002). Abaixo de `tablet`, os links vão para uma segunda linha.
  */
 export async function AppHeader({ current = "planning" }: AppHeaderProps) {
   const userId = await requireUserId();
@@ -45,7 +46,7 @@ export async function AppHeader({ current = "planning" }: AppHeaderProps) {
           aria-label={t("nav.label")}
           className="order-last grid w-full grid-cols-2 tablet:order-none tablet:mr-auto tablet:flex tablet:w-auto tablet:gap-2"
         >
-          {NAV_LINKS.map(({ section, path, labelKey, Icon }) => {
+          {NAV_LINKS.map(({ section, path, labelKey }) => {
             const active = section === current;
             return (
               <Link
@@ -53,19 +54,18 @@ export async function AppHeader({ current = "planning" }: AppHeaderProps) {
                 href={localizePath(path)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center justify-center gap-2 border-b-2 px-3 text-sm transition-colors",
-                  active
-                    ? "border-primary font-semibold text-foreground"
-                    : "border-transparent font-medium text-muted-foreground hover:text-foreground",
+                  "inline-flex min-h-11 items-center justify-center px-3 text-sm transition-colors",
+                  active ? "font-semibold text-foreground" : "font-normal text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
                 {t(labelKey)}
               </Link>
             );
           })}
         </nav>
         <div className="flex items-center gap-1">
+          {/* Tema claro/escuro ao lado do idioma (feature 022, FR-003) */}
+          <ThemeToggle />
           <LanguageSwitcher />
           <AccountMenu profile={profile} />
         </div>

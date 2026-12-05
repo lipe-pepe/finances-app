@@ -28,6 +28,7 @@ vi.mock("@/features/wishlist/actions", () => ({
   addWishToPlanning: vi.fn(),
 }));
 vi.mock("@/features/couple-planning/actions", () => ({ saveCouplePlannedExpenses: vi.fn() }));
+vi.mock("@/features/allocation/actions", () => ({ saveAllocation: vi.fn(), savePresentSplit: vi.fn() }));
 vi.mock("@/features/expenses/actions", () => ({
   createExpense: vi.fn(),
   updateExpense: vi.fn(),
@@ -36,7 +37,7 @@ vi.mock("@/features/expenses/actions", () => ({
 
 import { AllocationProvider } from "@/features/allocation/components/allocation-provider";
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
-import { PresentPartPanel } from "@/features/expenses/components/present-part-panel";
+import { ExpenseSection } from "@/features/expenses/components/expense-section";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { WishList } from "@/features/wishlist/components/wish-list";
 import { WishPicker } from "@/features/wishlist/components/wish-picker";
@@ -52,6 +53,8 @@ const SHIRT: WishItem = {
   name: "Camisa listrada",
   amountCents: 12_000,
   url: "https://loja.exemplo/camisa",
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 const PLANNED: WishItem = {
@@ -59,6 +62,8 @@ const PLANNED: WishItem = {
   name: "Tênis",
   amountCents: 45_000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: true,
 };
 
@@ -70,12 +75,12 @@ describe("Spec 021 — Lista de Desejos", () => {
     const wishlist = within(nav).getByRole("link", { name: "Lista de Desejos" });
     expect(wishlist).toHaveAttribute("href", "/pt-BR/wishlist");
     expect(wishlist).toHaveAttribute("aria-current", "page");
-    // Sinal além da cor: peso e borda inferior
-    expect(wishlist).toHaveClass("font-semibold", "border-b-2");
+    // Sinal além da cor: o peso (a borda inferior saiu na feature 022, FR-002)
+    expect(wishlist).toHaveClass("font-semibold");
   });
 
   it("FR-009 e FR-010: o desejo com link abre em nova aba, sem mostrar o endereço", async () => {
-    renderWithI18n(await resolveServer(<WishList scope="individual" wishes={[SHIRT]} />));
+    renderWithI18n(await resolveServer(<WishList scope="individual" categories={[]} wishes={[SHIRT]} />));
     const link = screen.getByRole("link", { name: /Camisa listrada/ });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -91,26 +96,29 @@ describe("Spec 021 — Lista de Desejos", () => {
   });
 
   it("FR-021 e FR-022: o seletor fica só na parte Gastos livres do planejamento", async () => {
-    const user = userEvent.setup();
+    // Desde a feature 022, as duas partes aparecem em sequência, sem o seletor de parte
     renderWithI18n(
       <AllocationProvider initialEssentialPercentage={70} initialFreePercentage={5}>
-        <PresentPartPanel
-          panels={{ essentials: null, free: null }}
-          categories={[]}
-          revenueCents={0}
-          plannedCentsByPart={{ essentials: 0, free: 0 }}
-          wishPicker={<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />}
-        />
+        {await resolveServer(
+          <ExpenseSection
+            expenses={[]}
+            categories={[]}
+            expensesTotalCents={0}
+            expensesTotalCentsByPart={{ essentials: 0, free: 0 }}
+            revenueCents={0}
+            wishPicker={<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />}
+          />,
+        )}
       </AllocationProvider>,
     );
     const trigger = { name: "Adicionar da lista de desejos" };
-    expect(screen.queryByRole("button", trigger)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("combobox", { name: "Parte" }));
-    await user.click(await screen.findByRole("option", { name: "Livre" }));
-    expect(screen.getByRole("button", trigger)).toBeInTheDocument();
+    const group = (title: string) =>
+      screen.getByRole("heading", { name: title, level: 4 }).closest("[aria-busy]") as HTMLElement;
+    expect(within(group("Gastos livres")).getByRole("button", trigger)).toBeInTheDocument();
+    expect(within(group("Gastos essenciais")).queryByRole("button", trigger)).not.toBeInTheDocument();
   });
 
-  it("FR-023: na etapa, escolher um desejo cria o item livre em Outros com nome e valor", async () => {
+  it("FR-023: na etapa, escolher um desejo cria o item livre com nome e valor (categoria do desejo desde a feature 022)", async () => {
     const user = userEvent.setup();
     const other = { id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", name: "Outros" };
     renderWithI18n(
@@ -124,14 +132,14 @@ describe("Spec 021 — Lista de Desejos", () => {
     );
     await user.click(screen.getByRole("button", { name: "Adicionar da lista de desejos" }));
     await user.click(await screen.findByRole("menuitem", { name: /Camisa listrada/ }));
-    const free = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).parentElement as HTMLElement;
+    const free = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).closest("div.flex-col") as HTMLElement;
     expect(within(free).getByText("Camisa listrada")).toBeInTheDocument();
     expect(within(free).getAllByText(/R\$\s120,00/).length).toBeGreaterThan(0);
   });
 
   it("FR-033 e FR-034: o desejo planejado no mês tem o selo e fica desabilitado no seletor", async () => {
     const { unmount } = renderWithI18n(
-      await resolveServer(<WishList scope="individual" wishes={[PLANNED]} />),
+      await resolveServer(<WishList scope="individual" categories={[]} wishes={[PLANNED]} />),
     );
     expect(screen.getByText("No planejamento deste mês")).toBeInTheDocument();
     unmount();

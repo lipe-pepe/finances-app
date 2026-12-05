@@ -37,12 +37,21 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("link", { name: "Controle" })).not.toBeInTheDocument();
   });
 
-  it("sem prop, Planejamento é o link atual, com indicador além da cor (FR-002)", async () => {
+  it("sem prop, Planejamento é o link atual, com indicador além da cor e sem a linha rosa (feature 022, FR-002)", async () => {
     render(await AppHeader({}));
     const planning = screen.getByRole("link", { name: "Planejamento" });
+    const wishlist = screen.getByRole("link", { name: "Lista de Desejos" });
     expect(planning).toHaveAttribute("aria-current", "page");
-    expect(planning).toHaveClass("font-semibold", "border-b-2");
-    expect(screen.getByRole("link", { name: "Lista de Desejos" })).not.toHaveAttribute("aria-current");
+    expect(planning).toHaveClass("font-semibold", "text-foreground");
+    expect(planning.className).not.toMatch(/border-b-2|border-primary/);
+    expect(wishlist).not.toHaveAttribute("aria-current");
+    expect(wishlist).toHaveClass("font-normal", "text-muted-foreground");
+  });
+
+  it("os links da navegação não têm ícones (feature 022, FR-001)", async () => {
+    render(await AppHeader({}));
+    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
+    expect(nav.querySelector("svg")).toBeNull();
   });
 
   it("com current='wishlist', só a Lista de Desejos é o link atual", async () => {
@@ -80,6 +89,13 @@ describe("AppHeader", () => {
     const home = screen.getByRole("link", { name: "Duplan" });
     expect(home.querySelectorAll("img")).toHaveLength(2);
     expect(container.querySelector("svg.lucide-wallet")).toBeNull();
+  });
+
+  it("o botão de tema fica antes do seletor de idioma (feature 022, FR-003)", async () => {
+    render(await AppHeader({}));
+    const theme = screen.getByRole("button", { name: /^Ativar tema/ });
+    const language = screen.getByRole("button", { name: "Idioma: Português (Brasil)" });
+    expect(theme.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("mostra o seletor de idioma antes do avatar (feature 008, FR-002)", async () => {

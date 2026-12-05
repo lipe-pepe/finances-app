@@ -40,7 +40,8 @@ function renderStep(initial: CoupleExpensesLists = EMPTY, locale?: "pt-BR" | "en
 /** Bloco de um grupo, achado pelo título (h4). */
 function groupOf(title: string): HTMLElement {
   const heading = screen.getByRole("heading", { name: title, level: 4 });
-  return heading.parentElement as HTMLElement;
+  // O título fica numa linha com o seletor de desejos (feature 022); o grupo é o pai dessa linha
+  return heading.parentElement?.parentElement as HTMLElement;
 }
 
 async function addItem(
@@ -117,7 +118,8 @@ describe("ExpensesStep", () => {
     const user = userEvent.setup();
     renderStep();
     await addItem(user, groupOf("Metas"), "Nome da meta", "Viagem", "1000");
-    expect(await within(groupOf("Metas")).findByText("Sem categoria", { selector: "span.truncate" })).toBeInTheDocument();
+    // A categoria aparece só no ícone com tooltip (feature 022, FR-015)
+    expect(await within(groupOf("Metas")).findByRole("button", { name: "Sem categoria" })).toBeInTheDocument();
 
     const essentials = groupOf("Gastos essenciais");
     await user.type(within(essentials).getByLabelText("Nome do gasto"), "Luz");
@@ -141,7 +143,7 @@ describe("ExpensesStep", () => {
     await user.type(name, "Aluguel do apê");
     await user.click(within(edit).getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText("Aluguel do apê")).toBeInTheDocument();
-    expect(screen.getByText("Moradia", { selector: "span.truncate" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Moradia" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Apagar Aluguel do apê" }));
     expect(screen.queryByText("Aluguel do apê")).not.toBeInTheDocument();
@@ -260,6 +262,8 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     name: "Camisa",
     amountCents: 12_000,
     url: null,
+    categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    categoryName: "Vestuário",
     plannedThisMonth: false,
   };
 
@@ -296,17 +300,25 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     expect(within(groupOf("Metas")).queryByRole("button", trigger)).not.toBeInTheDocument();
   });
 
+  it("o seletor fica na linha do título Gastos livres (feature 022, FR-017)", () => {
+    renderWithWishes();
+    const header = screen.getByRole("heading", { name: "Gastos livres", level: 4 }).parentElement as HTMLElement;
+    expect(header).toHaveClass("justify-between");
+    expect(within(header).getByRole("button", { name: "Adicionar da lista de desejos" })).toBeInTheDocument();
+  });
+
   it("sem a prop wishes, não há seletor", () => {
     renderStep();
     expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
   });
 
-  it("escolher um desejo acrescenta o item com nome, valor e a categoria Outros", async () => {
+  it("escolher um desejo acrescenta o item com nome, valor e a categoria do desejo (feature 022, FR-024)", async () => {
     const user = userEvent.setup();
     renderWithWishes();
     await pickShirt(user);
     const free = groupOf("Gastos livres");
     expect(within(free).getByText("Camisa")).toBeInTheDocument();
+    expect(within(free).getByRole("button", { name: "Vestuário" })).toBeInTheDocument();
     expect(within(free).getAllByText(/R\$\s120,00/).length).toBeGreaterThan(0);
   });
 
@@ -346,7 +358,7 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
       month: "2026-12-01",
       essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
-      free: [{ name: "Camisa", amountCents: 12_000, categoryId: OTHER, wishId: SHIRT.id }],
+      free: [{ name: "Camisa", amountCents: 12_000, categoryId: SHIRT.categoryId, wishId: SHIRT.id }],
       goals: [],
     });
   });

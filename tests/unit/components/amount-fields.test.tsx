@@ -13,7 +13,7 @@ vi.mock("@/features/control/actions", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 import { ActualExpenseForm } from "@/features/control/components/actual-expense-form";
-import { ExpenseForm } from "@/features/expenses/components/expense-form";
+import { PlannedItemForm } from "@/features/couple-planning/components/planned-item-form";
 import { GoalForm } from "@/features/goals/components/goal-form";
 import { IncomeForm } from "@/features/incomes/components/income-form";
 import { renderWithI18n } from "../../setup/i18n";
@@ -24,7 +24,11 @@ const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Moradia
 
 const FORMS: [string, ReactElement][] = [
   ["ganho", <IncomeForm key="income" mode="create" />],
-  ["gasto planejado", <ExpenseForm key="expense" mode="create" part="essentials" categories={CATEGORIES} />],
+  // Gasto planejado: o mesmo formulário nas páginas individual e do casal (feature 022, FR-014)
+  [
+    "gasto planejado",
+    <PlannedItemForm key="expense" nameLabel="Nome" categoryMode="required" categories={CATEGORIES} onAdd={vi.fn()} />,
+  ],
   ["meta", <GoalForm key="goal" mode="create" categories={CATEGORIES} />],
   ["gasto realizado", <ActualExpenseForm key="actual" mode="create" categories={CATEGORIES} />],
 ];

@@ -59,6 +59,9 @@ model Category {
   coupleExpenses       CoupleExpense[]
   coupleGoals          CoupleGoal[]
   coupleActualExpenses CoupleActualExpense[]
+  // Desejos da lista (feature 022): a categoria passa para o gasto criado a partir do desejo
+  wishes               Wish[]
+  coupleWishes         CoupleWish[]
 
   @@map("categories")
 }
@@ -88,16 +91,19 @@ model Expense {
 // Desejo individual (feature 021): o dono é a pessoa. Só tem RLS de leitura; a escrita passa
 // pelas Server Actions.
 model Wish {
-  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String    @map("user_id") @db.Uuid
-  name      String    @db.VarChar(100)
-  amount    Decimal   @db.Decimal(12, 2)
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  name       String    @db.VarChar(100)
+  amount     Decimal   @db.Decimal(12, 2)
   // Link já normalizado (http/https); nulo quando não informado
-  url       String?   @db.VarChar(2048)
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  url        String?   @db.VarChar(2048)
+  // Categoria obrigatória (feature 022); não pode ser apagada enquanto estiver em uso
+  categoryId String    @map("category_id") @db.Uuid
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   // Gastos criados a partir deste desejo
-  expenses  Expense[]
+  expenses   Expense[]
 
   @@index([userId, createdAt])
   @@map("wishes")
@@ -358,18 +364,21 @@ model CoupleExpense {
 // Desejo do casal (feature 021): o dono é o casal; createdBy só informa quem cadastrou.
 // Ao desfazer o casal as linhas ficam e somem das leituras; ao refazer, voltam (mesmo couple_id).
 model CoupleWish {
-  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  coupleId  String          @map("couple_id") @db.Uuid
-  couple    Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
-  createdBy String?         @map("created_by") @db.Uuid
-  name      String          @db.VarChar(100)
-  amount    Decimal         @db.Decimal(12, 2)
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupleId   String          @map("couple_id") @db.Uuid
+  couple     Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  createdBy  String?         @map("created_by") @db.Uuid
+  name       String          @db.VarChar(100)
+  amount     Decimal         @db.Decimal(12, 2)
   // Link já normalizado (http/https); nulo quando não informado
-  url       String?         @db.VarChar(2048)
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  url        String?         @db.VarChar(2048)
+  // Categoria obrigatória (feature 022); não pode ser apagada enquanto estiver em uso
+  categoryId String          @map("category_id") @db.Uuid
+  category   Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
   // Gastos do casal criados a partir deste desejo
-  expenses  CoupleExpense[]
+  expenses   CoupleExpense[]
 
   @@index([coupleId, createdAt])
   @@map("couple_wishes")

@@ -64,19 +64,21 @@ function summaryValue(label: string) {
 }
 
 describe("CoupleMonthOverview", () => {
-  it("a legenda mostra as pessoas e Juntos com as porcentagens, sempre com o nome", () => {
+  it("a legenda mostra as pessoas com as porcentagens, sempre com o nome, sem o botão Juntos (feature 022, FR-010)", () => {
     renderWithI18n(<Harness />);
     const group = screen.getByRole("group", { name: "Pessoas do casal" });
     expect(group).toHaveTextContent("Ana60%");
     expect(group).toHaveTextContent("Bruno40%");
-    expect(group).toHaveTextContent("Juntos100%");
+    expect(within(group).queryByRole("button", { name: /^Juntos,/ })).not.toBeInTheDocument();
   });
 
-  it("sem filtro, o resumo é o de Juntos", () => {
+  it("sem filtro, o resumo é o de Juntos e nenhuma pessoa fica pressionada (FR-011)", () => {
     renderWithI18n(<Harness />);
     expect(summaryValue("Limite")).toBe("R$ 10.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 10.450,00");
-    expect(screen.getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+    for (const button of within(screen.getByRole("group", { name: "Pessoas do casal" })).getAllByRole("button")) {
+      expect(button).toHaveAttribute("aria-pressed", "false");
+    }
     expect(screen.getAllByTestId("line").map((line) => line.dataset.key)).toEqual(["a", "b", "together"]);
   });
 
@@ -93,26 +95,27 @@ describe("CoupleMonthOverview", () => {
     expect(summaryValue("Limite")).toBe("R$ 10.000,00");
   });
 
-  it("tocar em Juntos limpa o filtro", async () => {
+  it("tocar na outra pessoa troca a seleção (FR-011)", async () => {
     renderWithI18n(<Harness />);
     await userEvent.click(screen.getByRole("button", { name: /^Ana,/ }));
     expect(summaryValue("Limite")).toBe("R$ 6.000,00");
-    await userEvent.click(screen.getByRole("button", { name: /^Juntos,/ }));
-    expect(summaryValue("Limite")).toBe("R$ 10.000,00");
+    await userEvent.click(screen.getByRole("button", { name: /^Bruno,/ }));
+    expect(summaryValue("Limite")).toBe("R$ 4.000,00");
+    expect(screen.getByRole("button", { name: /^Ana,/ })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("as cores vêm dos tokens da pessoa e Juntos do token neutro", () => {
+  it("as cores vêm dos tokens da pessoa e a curva Juntos do token neutro", () => {
     renderWithI18n(<Harness />);
     const group = screen.getByRole("group", { name: "Pessoas do casal" });
     expect(group.querySelector(".bg-user-pink")).not.toBeNull();
     expect(group.querySelector(".bg-user-green")).not.toBeNull();
-    expect(group.querySelector(".bg-couple-together")).not.toBeNull();
     const lines = screen.getAllByTestId("line");
     expect(lines.map((line) => line.dataset.stroke)).toEqual([
       "var(--user-pink)",
       "var(--user-green)",
       "var(--couple-together)",
     ]);
-    expect(within(group).getAllByRole("button")).toHaveLength(3);
+    expect(within(group).getAllByRole("button")).toHaveLength(2);
   });
 });

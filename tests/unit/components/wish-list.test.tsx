@@ -20,6 +20,8 @@ const WITH_LINK: WishItem = {
   name: "Camisa listrada",
   amountCents: 12000,
   url: "https://loja.exemplo/camisa",
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: true,
 };
 const WITHOUT_LINK: WishItem = {
@@ -27,11 +29,13 @@ const WITHOUT_LINK: WishItem = {
   name: "Tênis de corrida",
   amountCents: 45000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 
 async function renderList(wishes: WishItem[], scope: "individual" | "couple" = "individual") {
-  return renderWithI18n(await resolveServer(<WishList scope={scope} wishes={wishes} />));
+  return renderWithI18n(await resolveServer(<WishList scope={scope} wishes={wishes} categories={[]} />));
 }
 
 describe("WishList", () => {
@@ -42,6 +46,9 @@ describe("WishList", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(within(link).getByText("(abre em nova aba)")).toHaveClass("sr-only");
+    // Sem sublinhado; o ícone de link continua (feature 022, FR-026)
+    expect(link).not.toHaveClass("underline");
+    expect(link.querySelector("svg.lucide-external-link")).not.toBeNull();
     expect(screen.queryByText(/loja\.exemplo/)).not.toBeInTheDocument();
   });
 
@@ -67,6 +74,13 @@ describe("WishList", () => {
     await renderList([WITHOUT_LINK]);
     expect(screen.getByRole("button", { name: "Editar Tênis de corrida" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Apagar Tênis de corrida" })).toBeInTheDocument();
+  });
+
+  it("cada linha começa com o ícone da categoria, com o nome no tooltip (feature 022, FR-023)", async () => {
+    await renderList([WITHOUT_LINK]);
+    const item = screen.getByRole("listitem");
+    const icon = within(item).getByRole("button", { name: "Vestuário" });
+    expect(item.firstElementChild).toBe(icon);
   });
 
   it("lista vazia mostra a mensagem da aba", async () => {

@@ -95,13 +95,13 @@ describe("CoupleControlDashboard (features 016, 017 e 018)", () => {
     expect(screen.getByRole("region", { name: /novembro/i }).contains(toggle)).toBe(true);
   });
 
-  it("Quem gastou (padrão): barra com Ana, Bruno e Juntos, e o gráfico das pessoas", () => {
+  it("Quem gastou (padrão): barra com Ana e Bruno, sem o botão Juntos, e o gráfico das pessoas e de Juntos", () => {
     renderDashboard();
     expect(screen.getByRole("button", { name: "Quem gastou" })).toHaveAttribute("aria-pressed", "true");
     const bar = within(peopleBar());
     expect(bar.getByRole("button", { name: /^Ana,/ })).toBeInTheDocument();
     expect(bar.getByRole("button", { name: /^Bruno,/ })).toBeInTheDocument();
-    expect(bar.getByRole("button", { name: /^Juntos,/ })).toBeInTheDocument();
+    expect(bar.queryByRole("button", { name: /^Juntos,/ })).not.toBeInTheDocument();
     expect(legends()).toEqual([`chart-legend-${ANA}`, `chart-legend-${BRUNO}`, "chart-legend-together"]);
     expect(summaryValue("Limite")).toBe("R$ 10.000,00");
     expect(summaryValue("Gasto")).toBe("R$ 4.250,00");
@@ -162,7 +162,8 @@ describe("CoupleControlDashboard (features 016, 017 e 018)", () => {
     expect(screen.getByText("Mercado")).toBeInTheDocument();
     expect(screen.getByText("Cinema")).toBeInTheDocument();
     expect(screen.queryByText("Aluguel")).not.toBeInTheDocument();
-    expect(within(peopleBar()).getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+    // De volta à visão do casal: nenhuma pessoa selecionada (feature 022, FR-011)
+    expect(within(peopleBar()).getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("a troca de visão guarda ?chart=type no endereço e some com ele em Quem gastou", async () => {
@@ -197,7 +198,7 @@ describe("CoupleControlDashboard (features 016, 017 e 018)", () => {
     sessionStorage.setItem("locale-switch-carry", JSON.stringify({ "coupleControl.person": "invalido" }));
     renderDashboard();
     await waitFor(() =>
-      expect(within(peopleBar()).getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true"),
+      expect(legends()).toEqual([`chart-legend-${ANA}`, `chart-legend-${BRUNO}`, "chart-legend-together"]),
     );
   });
 });

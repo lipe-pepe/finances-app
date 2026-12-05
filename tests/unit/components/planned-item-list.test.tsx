@@ -153,7 +153,7 @@ describe("PlannedItemForm e PlannedItemList", () => {
     expect(onEditingChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("com categoria obrigatória, exige escolher e mostra o nome da categoria", async () => {
+  it("com categoria obrigatória, exige escolher e mostra só o ícone com tooltip (feature 022, FR-015)", async () => {
     const user = userEvent.setup();
     render(<Harness categoryMode="required" />);
     await user.type(screen.getByLabelText("Nome do ganho"), "Aluguel");
@@ -165,7 +165,9 @@ describe("PlannedItemForm e PlannedItemList", () => {
     await user.click(await screen.findByRole("option", { name: "Moradia" }));
     await user.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(await screen.findByText("Aluguel")).toBeInTheDocument();
-    expect(screen.getByText("Moradia")).toBeInTheDocument();
+    // O ícone é um botão com o nome da categoria; o nome não aparece em texto embaixo do item
+    expect(screen.getByRole("button", { name: "Moradia" })).toBeInTheDocument();
+    expect(screen.queryByText("Moradia")).not.toBeInTheDocument();
   });
 
   it("com categoria opcional, adiciona sem categoria", async () => {
@@ -175,6 +177,22 @@ describe("PlannedItemForm e PlannedItemList", () => {
     await user.type(screen.getByLabelText(/Valor/), "300");
     await user.click(screen.getByRole("button", { name: "Adicionar" }));
     expect(await screen.findByText("Viagem")).toBeInTheDocument();
-    expect(screen.getByText("Sem categoria")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sem categoria" })).toBeInTheDocument();
+  });
+
+  it("o botão Adicionar e os botões da edição ficam alinhados aos campos na tela larga (feature 022, FR-016)", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial={[{ key: "a", name: "Salário", amountCents: 500_000, categoryName: null }]} />);
+    const add = screen.getByRole("button", { name: "Adicionar" });
+    expect(add).not.toHaveClass("tablet:mt-6.5");
+    // O espaçador tem a mesma altura do rótulo dos campos e só aparece a partir de tablet
+    const spacer = add.parentElement?.querySelector("span[aria-hidden='true']");
+    expect(spacer).toHaveClass("hidden", "tablet:block", "text-sm", "leading-none");
+
+    await user.click(screen.getByRole("button", { name: "Editar Salário" }));
+    const save = screen.getByRole("button", { name: "Salvar" });
+    const editSpacer = save.parentElement?.parentElement?.querySelector(":scope > span[aria-hidden='true']");
+    expect(editSpacer).toHaveClass("hidden", "tablet:block", "text-sm", "leading-none");
+    expect(save.parentElement).not.toHaveClass("tablet:mt-6.5");
   });
 });

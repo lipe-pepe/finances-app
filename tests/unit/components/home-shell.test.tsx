@@ -219,12 +219,13 @@ describe("HomeShell — troca de mês nas duas abas", () => {
     expect(screen.getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "true");
     await chooseMonth("Outubro de 2026");
     await screen.findByText("FECHADO");
-    expect(screen.getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+    // Sem filtro, nenhuma pessoa fica pressionada (o botão Juntos saiu na feature 022, FR-010)
+    expect(screen.getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "false");
 
     await userEvent.click(screen.getByRole("button", { name: /^Bruno,/ }));
     await userEvent.click(screen.getByRole("tab", { name: "Individual" }));
     await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
-    expect(screen.getByRole("button", { name: /^Juntos,/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Bruno,/ })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("falha ao buscar: avisa com role=alert e mantém o mês anterior", async () => {

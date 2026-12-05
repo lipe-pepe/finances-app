@@ -21,7 +21,7 @@ type PlanningWishPickerProps = {
 
 /**
  * Seletor das telas do mês (`/planning` e `/planning/couple`): escolher um desejo grava na hora um
- * gasto livre em "Outros" (research R8). A lista e o selo chegam atualizados pela revalidação.
+ * gasto livre com a categoria do desejo (feature 022, FR-024). A lista e o selo chegam atualizados pela revalidação.
  */
 export function PlanningWishPicker({ scope, month, wishes }: PlanningWishPickerProps) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function PlanningWishPicker({ scope, month, wishes }: PlanningWishPickerP
     const outcome = await runAction(() => addWishToPlanning({ scope, wishId: wish.id, month }), {
       router,
       onSuccess: () => show(i18n.t("wishlist.toast.addedToPlanning")),
-      // Sem a categoria "Outros" (ou outro erro de campo), a mensagem aparece abaixo do seletor
+      // Um erro de campo (ex.: categoria inexistente) aparece abaixo do seletor
       onValidationError: (fieldErrors) => {
         fieldMessage = Object.values(fieldErrors)[0]?.[0] ?? null;
       },
@@ -51,10 +51,11 @@ export function PlanningWishPicker({ scope, month, wishes }: PlanningWishPickerP
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    // Fica à direita do título do grupo; o erro aparece logo abaixo do gatilho
+    <div className="flex flex-col items-end gap-1">
       <WishPicker scope={scope} wishes={wishes} onPick={handlePick} pending={pending} />
       {messageKey && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-right text-sm text-destructive">
           {translateMessage(i18n, messageKey)}
         </p>
       )}

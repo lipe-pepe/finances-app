@@ -28,7 +28,7 @@ function tokens(source: string): Record<string, string> {
   return Object.fromEntries([...source.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{3,6})\s*;/gi)].map((m) => [m[1], m[2]]));
 }
 const light = tokens(block(css, css.indexOf("\n:root {")));
-const dark = { ...light, ...tokens(block(css, css.indexOf("\n@media (prefers-color-scheme: dark) {"))) };
+const dark = { ...light, ...tokens(block(css, css.indexOf('\n:root[data-theme="dark"] {'))) };
 
 describe("Spec 013 — cores (FR-001, FR-002, FR-009)", () => {
   it("FR-001/FR-002: são 11 cores, na ordem do espectro, também no enum do banco", () => {

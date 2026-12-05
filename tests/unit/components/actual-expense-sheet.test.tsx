@@ -134,7 +134,7 @@ describe("ActualExpenseSheet (celular)", () => {
     await userEvent.click(trigger);
     const dialog = await screen.findByRole("dialog", { name: "Registrar gasto" });
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
-    expect(screen.getByLabelText("Data")).toHaveValue("2026-11-09");
+    expect(screen.getByLabelText("Data")).toHaveValue("09/11/2026");
     expect(screen.getByRole("button", { name: "Adicionar gasto" })).toBeInTheDocument();
   });
 

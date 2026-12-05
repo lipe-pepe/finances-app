@@ -4,7 +4,6 @@
 
 import { CalendarCheck, ChevronDown, Gift } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,13 +39,18 @@ export function WishPicker({ scope, wishes, draftWishIds = [], onPick, pending =
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" className="min-h-11 w-full sm:w-fit" disabled={pending}>
-          <Gift aria-hidden="true" />
+        {/* Discreto, sem cara de botão, na linha do título "Gastos livres" (feature 022, FR-017 e FR-018) */}
+        <button
+          type="button"
+          disabled={pending}
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+        >
+          <Gift aria-hidden="true" className="size-4 shrink-0" />
           {t("wishlist.picker.trigger")}
-          <ChevronDown aria-hidden="true" />
-        </Button>
+          <ChevronDown aria-hidden="true" className="size-3.5 shrink-0" />
+        </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="max-h-80 w-auto min-w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-2rem)] overflow-y-auto">
+      <DropdownMenuContent align="end" className="max-h-80 w-auto min-w-(--radix-dropdown-menu-trigger-width) max-w-[calc(100vw-2rem)] overflow-y-auto">
         {wishes.length === 0 ? (
           <>
             <p className="px-2 py-2 text-sm text-muted-foreground">{t("wishlist.picker.empty")}</p>

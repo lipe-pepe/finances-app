@@ -6,6 +6,7 @@ import {
   House,
   Plane,
   ShieldCheck,
+  Shirt,
   Star,
   Target,
   TrendingUp,
@@ -32,6 +33,7 @@ describe("getCategoryStyle", () => {
     ["Educação", "education", BookOpen],
     ["Contas e Serviços", "bills", Zap],
     ["Investimentos", "investments", TrendingUp],
+    ["Vestuário", "clothing", Shirt],
     ["Outros", "other", CircleEllipsis],
   ])("associa %s ao estilo %s", (name, key, Icon) => {
     expect(getCategoryStyle(name)).toEqual({ key, Icon });
@@ -54,6 +56,9 @@ describe("categoryDisplayName (feature 008, research R9)", () => {
     expect(categoryDisplayName(pt.t, "Moradia")).toBe("Moradia");
     expect(categoryDisplayName(en.t, "Moradia")).toBe("Housing");
     expect(categoryDisplayName(en.t, "Reserva de Emergência")).toBe("Emergency Fund");
+    // Categoria nova da feature 022 (FR-029)
+    expect(categoryDisplayName(pt.t, "Vestuário")).toBe("Vestuário");
+    expect(categoryDisplayName(en.t, "Vestuário")).toBe("Clothing");
     expect(categoryDisplayName(en.t, null)).toBe("No category");
   });
 

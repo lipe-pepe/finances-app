@@ -31,7 +31,7 @@ function blockAt(source: string, start: number): string {
 }
 
 const light = readTokens(blockAt(css, css.indexOf("\n:root {")));
-const darkOverrides = readTokens(blockAt(css, css.indexOf("\n@media (prefers-color-scheme: dark) {")));
+const darkOverrides = readTokens(blockAt(css, css.indexOf('\n:root[data-theme="dark"] {')));
 const dark = { ...light, ...darkOverrides };
 
 describe.each([

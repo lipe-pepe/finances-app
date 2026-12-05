@@ -50,6 +50,39 @@ describe("migração da lista de desejos", () => {
     ]);
   });
 
+  it("os desejos têm categoria obrigatória (feature 022, migração 20261206000000_wish_categories)", async () => {
+    const rows = await prisma.$queryRaw<{ table_name: string; is_nullable: string }[]>`
+      SELECT table_name, is_nullable FROM information_schema.columns
+      WHERE table_name IN ('wishes', 'couple_wishes') AND column_name = 'category_id'
+      ORDER BY table_name`;
+    expect(rows).toEqual([
+      { table_name: "couple_wishes", is_nullable: "NO" },
+      { table_name: "wishes", is_nullable: "NO" },
+    ]);
+  });
+
+  it("a FK da categoria recusa id inexistente e impede apagar categoria em uso (RESTRICT)", async () => {
+    await expect(
+      createWishRow(users.userA, {
+        name: "Sem categoria",
+        amountCents: 100,
+        categoryId: "00000000-0000-4000-8000-000000000000",
+      }),
+    ).rejects.toThrow();
+    const temp = await prisma.category.create({ data: { name: "Categoria temporária 022" } });
+    try {
+      await createWishRow(users.userA, { name: "Camisa", amountCents: 100, categoryId: temp.id });
+      await expect(prisma.category.delete({ where: { id: temp.id } })).rejects.toThrow();
+    } finally {
+      await prisma.wish.deleteMany({ where: { categoryId: temp.id } });
+      await prisma.category.delete({ where: { id: temp.id } });
+    }
+  });
+
+  it('a categoria "Vestuário" existe (feature 022, FR-029)', async () => {
+    expect(await prisma.category.findUnique({ where: { name: "Vestuário" } })).not.toBeNull();
+  });
+
   it("os CHECKs recusam valor fora do limite e link sem http(s)", async () => {
     const { coupleId } = await createCoupleRows(users.userA, users.userB);
     await expect(createWishRow(users.userA, { name: "Zero", amountCents: 0 })).rejects.toThrow();

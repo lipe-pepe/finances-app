@@ -54,16 +54,6 @@ describe("SeriesUsageBar", () => {
     expect(onToggle).toHaveBeenCalledWith("a");
   });
 
-  it("a entrada extra (Juntos) fica pressionada sem série ativa e chama onToggle com a chave dela", async () => {
-    const together = { key: "together", label: "Juntos", dotClass: "bg-couple-together", percent: 100, toggleLabel: "Juntos, 100%", tooltip: "Juntos", pressed: true };
-    const onToggle = renderBar({ together });
-    const button = screen.getByRole("button", { name: "Juntos, 100%" });
-    expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(button).toHaveClass("min-h-11");
-    await userEvent.click(button);
-    expect(onToggle).toHaveBeenCalledWith("together");
-  });
-
   it("série sem gasto não tem trecho, mas continua na legenda", () => {
     renderBar({ series: [{ ...SERIES[0], spentCents: 0 }, SERIES[1]] });
     expect(screen.queryByTestId("part-segment-a")).not.toBeInTheDocument();

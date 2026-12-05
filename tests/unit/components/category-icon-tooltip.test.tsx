@@ -13,6 +13,11 @@ describe("CategoryIconTooltip", () => {
     expect(button).toHaveClass("size-11");
   });
 
+  it("não mostra o cursor de clique, porque não é clicável (feature 022, FR-028)", () => {
+    renderWithI18n(<CategoryIconTooltip categoryName="Alimentação" />);
+    expect(screen.getByRole("button", { name: "Alimentação" })).toHaveClass("cursor-default");
+  });
+
   it("sem categoria, usa o texto de categoria ausente", () => {
     renderWithI18n(<CategoryIconTooltip categoryName={null} />);
     expect(screen.getByRole("button", { name: "Sem categoria" })).toBeInTheDocument();

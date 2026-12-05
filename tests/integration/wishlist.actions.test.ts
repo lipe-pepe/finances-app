@@ -32,6 +32,12 @@ import { addWishToPlanning, createWish, deleteWish, updateWish } from "@/feature
 
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 
+// Categoria dos desejos criados pelas actions (feature 022, FR-022); "Moradia" existe no seed
+let wishCategoryId = MISSING_ID;
+beforeAll(async () => {
+  ({ id: wishCategoryId } = await getAnyCategory("Moradia"));
+});
+
 describe("desejos individuais: criar, editar e excluir (T011)", () => {
   let users: TestUsers;
 
@@ -48,11 +54,11 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
   it("sem sessão, as três actions devolvem UNAUTHENTICATED", async () => {
     mockAuthenticatedUser(null);
     const unauthenticated = { ok: false, error: { code: "UNAUTHENTICATED" } };
-    expect(await createWish({ scope: "individual", name: "Camisa", amount: "120,00" })).toEqual(
+    expect(await createWish({ scope: "individual", categoryId: wishCategoryId, name: "Camisa", amount: "120,00" })).toEqual(
       unauthenticated,
     );
     expect(
-      await updateWish({ scope: "individual", id: MISSING_ID, name: "Camisa", amount: "120,00" }),
+      await updateWish({ scope: "individual", categoryId: wishCategoryId, id: MISSING_ID, name: "Camisa", amount: "120,00" }),
     ).toEqual(unauthenticated);
     expect(await deleteWish({ scope: "individual", id: MISSING_ID })).toEqual(unauthenticated);
   });
@@ -60,6 +66,7 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
   it("cria com o usuário autenticado, o valor em Decimal e o link normalizado", async () => {
     const result = await createWish({
       scope: "individual",
+      categoryId: wishCategoryId,
       name: "Camisa",
       amount: "120,50",
       url: "loja.exemplo/camisa",
@@ -79,8 +86,30 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/couple-planning", "layout");
   });
 
+  it("grava a categoria; sem categoria ou com categoria inexistente não grava (feature 022, FR-022)", async () => {
+    expect((await createWish({ scope: "individual", categoryId: wishCategoryId, name: "Camisa", amount: "1,00" })).ok).toBe(true);
+    expect((await prisma.wish.findFirstOrThrow()).categoryId).toBe(wishCategoryId);
+    expect(await createWish({ scope: "individual", categoryId: "", name: "Camisa", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryRequired"] } },
+    });
+    expect(await createWish({ scope: "individual", categoryId: MISSING_ID, name: "Camisa", amount: "1,00" })).toEqual({
+      ok: false,
+      error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
+    });
+    expect(await prisma.wish.count()).toBe(1);
+  });
+
+  it("editar troca a categoria (feature 022, FR-022)", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000 });
+    const { id: clothing } = await getAnyCategory("Vestuário");
+    const result = await updateWish({ scope: "individual", categoryId: clothing, id: wish.id, name: "Camisa", amount: "120,00" });
+    expect(result.ok).toBe(true);
+    expect((await prisma.wish.findUniqueOrThrow({ where: { id: wish.id } })).categoryId).toBe(clothing);
+  });
+
   it("interpreta o valor no idioma informado", async () => {
-    const result = await createWish({ scope: "individual", name: "Shirt", amount: "1,200.00", locale: "en-US" });
+    const result = await createWish({ scope: "individual", categoryId: wishCategoryId, name: "Shirt", amount: "1,200.00", locale: "en-US" });
     expect(result.ok).toBe(true);
     expect((await prisma.wish.findFirstOrThrow()).amount.toString()).toBe("1200");
   });
@@ -88,6 +117,7 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
   it("recusa link javascript: com VALIDATION e não grava", async () => {
     const result = await createWish({
       scope: "individual",
+      categoryId: wishCategoryId,
       name: "Camisa",
       amount: "120,00",
       url: "javascript:alert(1)",
@@ -101,7 +131,7 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
 
   it("edita nome, valor e link; o link vazio vira nulo", async () => {
     const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000, url: "https://a.com" });
-    const result = await updateWish({ scope: "individual", id: wish.id, name: "Tênis", amount: "450,00", url: "" });
+    const result = await updateWish({ scope: "individual", categoryId: wishCategoryId, id: wish.id, name: "Tênis", amount: "450,00", url: "" });
     expect(result).toEqual({ ok: true, data: { id: wish.id } });
     const row = await prisma.wish.findUniqueOrThrow({ where: { id: wish.id } });
     expect(row).toMatchObject({ name: "Tênis", url: null });
@@ -111,7 +141,7 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
   it("editar ou excluir o desejo de outro usuário devolve NOT_FOUND sem mudar nada", async () => {
     const wish = await createWishRow(users.userB, { name: "Camisa", amountCents: 12000 });
     expect(
-      await updateWish({ scope: "individual", id: wish.id, name: "Mudou", amount: "1,00" }),
+      await updateWish({ scope: "individual", categoryId: wishCategoryId, id: wish.id, name: "Mudou", amount: "1,00" }),
     ).toEqual({ ok: false, error: { code: "NOT_FOUND" } });
     expect(await deleteWish({ scope: "individual", id: wish.id })).toEqual({
       ok: false,
@@ -156,7 +186,7 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
   });
 
   it("grava o couple_id do casal do usuário e quem cadastrou", async () => {
-    const result = await createWish({ scope: "couple", name: "Sofá", amount: "1.000,00" });
+    const result = await createWish({ scope: "couple", categoryId: wishCategoryId, name: "Sofá", amount: "1.000,00" });
     expect(result.ok).toBe(true);
     const row = await prisma.coupleWish.findFirstOrThrow();
     expect(row).toMatchObject({ coupleId, createdBy: users.userA, name: "Sofá", url: null });
@@ -168,17 +198,17 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
 
     mockAuthenticatedUser(userC);
     // C não tem casal: o escopo do casal não vale para ele
-    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+    expect(await updateWish({ scope: "couple", categoryId: wishCategoryId, id: wish.id, name: "X", amount: "1,00" })).toEqual({
       ok: false,
       error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
     });
-    expect(await updateWish({ scope: "individual", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+    expect(await updateWish({ scope: "individual", categoryId: wishCategoryId, id: wish.id, name: "X", amount: "1,00" })).toEqual({
       ok: false,
       error: { code: "NOT_FOUND" },
     });
 
     mockAuthenticatedUser(users.userB);
-    expect(await updateWish({ scope: "couple", id: wish.id, name: "Sofá cinza", amount: "900,00" })).toEqual({
+    expect(await updateWish({ scope: "couple", categoryId: wishCategoryId, id: wish.id, name: "Sofá cinza", amount: "900,00" })).toEqual({
       ok: true,
       data: { id: wish.id },
     });
@@ -191,7 +221,7 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
     // Outro casal qualquer (sem membros de teste disponíveis, um casal vazio basta)
     const foreign = await prisma.couple.create({ data: {}, select: { id: true } });
     const wish = await createCoupleWishRow(foreign.id, { name: "Alheio", amountCents: 100 });
-    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+    expect(await updateWish({ scope: "couple", categoryId: wishCategoryId, id: wish.id, name: "X", amount: "1,00" })).toEqual({
       ok: false,
       error: { code: "NOT_FOUND" },
     });
@@ -200,7 +230,7 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
 
   it("sem casal, devolve o erro de campo couple.errors.notPaired", async () => {
     mockAuthenticatedUser(userC);
-    expect(await createWish({ scope: "couple", name: "Sofá", amount: "1,00" })).toEqual({
+    expect(await createWish({ scope: "couple", categoryId: wishCategoryId, name: "Sofá", amount: "1,00" })).toEqual({
       ok: false,
       error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
     });
@@ -210,7 +240,7 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
   it("depois de desfeito, o desejo não é editável; depois do aceite que reativa, volta a ser", async () => {
     const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
     expect((await dissolveCouple()).ok).toBe(true);
-    expect(await updateWish({ scope: "couple", id: wish.id, name: "X", amount: "1,00" })).toEqual({
+    expect(await updateWish({ scope: "couple", categoryId: wishCategoryId, id: wish.id, name: "X", amount: "1,00" })).toEqual({
       ok: false,
       error: { code: "VALIDATION", fieldErrors: { scope: ["couple.errors.notPaired"] } },
     });
@@ -220,7 +250,7 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
     // B convida de novo e A aceita: o mesmo casal volta
     await createInviteRow(users.userB, "w".repeat(43));
     await expect(acceptInvite({ token: "w".repeat(43) })).rejects.toBeInstanceOf(RedirectError);
-    expect(await updateWish({ scope: "couple", id: wish.id, name: "Sofá de novo", amount: "1,00" })).toEqual({
+    expect(await updateWish({ scope: "couple", categoryId: wishCategoryId, id: wish.id, name: "Sofá de novo", amount: "1,00" })).toEqual({
       ok: true,
       data: { id: wish.id },
     });
@@ -229,11 +259,11 @@ describe("desejos do casal: criar, editar e excluir (T042)", () => {
 
 describe("addWishToPlanning individual (T027)", () => {
   let users: TestUsers;
-  let otherCategoryId: string;
+  let clothingCategoryId: string;
 
   beforeAll(async () => {
     users = await createTestUsers();
-    ({ id: otherCategoryId } = await getAnyCategory("Outros"));
+    ({ id: clothingCategoryId } = await getAnyCategory("Vestuário"));
   });
 
   beforeEach(async () => {
@@ -250,8 +280,8 @@ describe("addWishToPlanning individual (T027)", () => {
     });
   });
 
-  it("cria o gasto livre do mês em Outros, com nome, valor e origem; o desejo continua na lista", async () => {
-    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12050 });
+  it("cria o gasto livre do mês com nome, valor, origem e a categoria do desejo; o desejo continua na lista (feature 022, FR-024)", async () => {
+    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12050, categoryId: clothingCategoryId });
     const result = await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH });
     expect(result.ok).toBe(true);
     const expense = await prisma.expense.findFirstOrThrow();
@@ -260,7 +290,7 @@ describe("addWishToPlanning individual (T027)", () => {
       month: TEST_MONTH_DATE,
       part: "free",
       name: "Camisa",
-      categoryId: otherCategoryId,
+      categoryId: clothingCategoryId,
       wishId: wish.id,
     });
     expect(expense.amount.toString()).toBe("120.5");
@@ -294,31 +324,19 @@ describe("addWishToPlanning individual (T027)", () => {
       error: { code: "MONTH_CHANGED" },
     });
   });
-
-  it("sem a categoria Outros devolve erro de campo em categoryId", async () => {
-    const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12000 });
-    const original = await prisma.category.findUniqueOrThrow({ where: { name: "Outros" } });
-    await prisma.category.update({ where: { id: original.id }, data: { name: "Outros (temp)" } });
-    try {
-      expect(await addWishToPlanning({ scope: "individual", wishId: wish.id, month: TEST_MONTH })).toEqual({
-        ok: false,
-        error: { code: "VALIDATION", fieldErrors: { categoryId: ["validation.categoryMissing"] } },
-      });
-    } finally {
-      await prisma.category.update({ where: { id: original.id }, data: { name: "Outros" } });
-    }
-  });
 });
 
 describe("addWishToPlanning do casal (T047)", () => {
   let users: TestUsers;
   let coupleId: string;
   let otherCategoryId: string;
+  let clothingCategoryId: string;
 
   beforeAll(async () => {
     users = await createTestUsers();
     await createThirdTestUser();
     ({ id: otherCategoryId } = await getAnyCategory("Outros"));
+    ({ id: clothingCategoryId } = await getAnyCategory("Vestuário"));
   });
 
   beforeEach(async () => {
@@ -328,7 +346,7 @@ describe("addWishToPlanning do casal (T047)", () => {
     mockAuthenticatedUser(users.userA);
   });
 
-  it("cria o gasto livre do casal no fim do grupo, em Outros e com a origem", async () => {
+  it("cria o gasto livre do casal no fim do grupo, com a categoria do desejo e a origem (feature 022, FR-024)", async () => {
     const planning = await createCouplePlanningRow(coupleId, TEST_MONTH, { confirmed: true });
     await createCoupleExpenseRow(planning.id, {
       name: "Cinema",
@@ -337,7 +355,7 @@ describe("addWishToPlanning do casal (T047)", () => {
       group: "free",
       position: 3,
     });
-    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000 });
+    const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100000, categoryId: clothingCategoryId });
     const result = await addWishToPlanning({ scope: "couple", wishId: wish.id, month: TEST_MONTH });
     expect(result.ok).toBe(true);
     const created = await prisma.coupleExpense.findFirstOrThrow({ where: { coupleWishId: wish.id } });
@@ -345,7 +363,7 @@ describe("addWishToPlanning do casal (T047)", () => {
       couplePlanningId: planning.id,
       group: "free",
       name: "Sofá",
-      categoryId: otherCategoryId,
+      categoryId: clothingCategoryId,
       position: 4,
     });
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning/couple", "page");

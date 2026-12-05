@@ -11,6 +11,11 @@ describe("CategoryIcon", () => {
     expect(icon.querySelector("svg")).not.toBeNull();
   });
 
+  it("usa as cores de Vestuário (feature 022, FR-029)", () => {
+    const { container } = render(<CategoryIcon categoryName="Vestuário" />);
+    expect(container.firstElementChild).toHaveClass("bg-category-clothing-soft", "text-category-clothing");
+  });
+
   it("usa o estilo de meta sem categoria", () => {
     const { container } = render(<CategoryIcon categoryName={null} />);
     expect(container.firstElementChild).toHaveClass("bg-category-none-soft", "text-category-none");

@@ -14,11 +14,22 @@ export type WishItem = {
   name: string;
   amountCents: number;
   url: string | null;
+  /** Categoria do desejo, herdada pelo gasto criado a partir dele (feature 022, FR-022 e FR-024) */
+  categoryId: string;
+  /** Nome da categoria como está no banco (traduzido na tela por categoryDisplayName) */
+  categoryName: string;
   /** Há gasto criado a partir dele no planejamento do mês atual do mesmo dono (FR-033) */
   plannedThisMonth: boolean;
 };
 
-type WishRow = { id: string; name: string; amount: { toString(): string }; url: string | null };
+type WishRow = {
+  id: string;
+  name: string;
+  amount: { toString(): string };
+  url: string | null;
+  categoryId: string;
+  category: { name: string };
+};
 
 function toWishItems(rows: WishRow[], plannedIds: Set<string>): WishItem[] {
   return rows.map((row) => ({
@@ -26,11 +37,20 @@ function toWishItems(rows: WishRow[], plannedIds: Set<string>): WishItem[] {
     name: row.name,
     amountCents: decimalToCents(row.amount),
     url: row.url,
+    categoryId: row.categoryId,
+    categoryName: row.category.name,
     plannedThisMonth: plannedIds.has(row.id),
   }));
 }
 
-const WISH_SELECT = { id: true, name: true, amount: true, url: true } as const;
+const WISH_SELECT = {
+  id: true,
+  name: true,
+  amount: true,
+  url: true,
+  categoryId: true,
+  category: { select: { name: true } },
+} as const;
 
 /**
  * Desejos do dono, do mais recente ao mais antigo, com o selo do mês (`month` = "YYYY-MM-01").

@@ -12,7 +12,6 @@ import { WishPicker } from "@/features/wishlist/components/wish-picker";
 import type { WishItem } from "@/features/wishlist/queries";
 import type { WishScope } from "@/features/wishlist/schemas";
 import { useI18n } from "@/i18n/i18n-provider";
-import { OTHER_CATEGORY_NAME } from "@/lib/category-style";
 import { sumCents } from "@/lib/planning";
 
 export type ExpensesStepItem = {
@@ -72,10 +71,33 @@ export function PlannedGroup({
 
   return (
     <div className="flex flex-col gap-4">
-      <h4 className="flex items-center gap-2 font-semibold">
-        <span aria-hidden="true" className={cn("size-2.5 rounded-full", dotClass)} />
-        {title}
-      </h4>
+      {/* O seletor de desejos fica na linha do título, à direita (feature 022, FR-017) */}
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="flex min-w-0 items-center gap-2 font-semibold">
+          <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", dotClass)} />
+          {title}
+        </h4>
+        {wishPicker && (
+          <WishPicker
+            scope={wishPicker.scope}
+            // Salvar a etapa recria todos os itens do mês, então o rascunho manda (contracts/ui.md):
+            // o selo vindo do servidor não vale aqui, e o desejo acrescentado fica desabilitado até
+            // sair da lista
+            wishes={wishPicker.wishes.map((wish) => ({ ...wish, plannedThisMonth: false }))}
+            draftWishIds={(items ?? []).map((item) => item.wishId).filter((id): id is string => Boolean(id))}
+            onPick={(wish) => {
+              // O gasto do desejo herda a categoria do desejo (feature 022, FR-024)
+              append({
+                name: wish.name,
+                amountCents: wish.amountCents,
+                categoryId: wish.categoryId,
+                categoryName: wish.categoryName,
+                wishId: wish.id,
+              });
+            }}
+          />
+        )}
+      </div>
       <PlannedItemForm
         nameLabel={nameLabel}
         categoryMode={categoryMode}
@@ -90,27 +112,6 @@ export function PlannedGroup({
           })
         }
       />
-      {wishPicker && (
-        <WishPicker
-          scope={wishPicker.scope}
-          // Salvar a etapa recria todos os itens do mês, então o rascunho manda (contracts/ui.md):
-          // o selo vindo do servidor não vale aqui, e o desejo acrescentado fica desabilitado até
-          // sair da lista
-          wishes={wishPicker.wishes.map((wish) => ({ ...wish, plannedThisMonth: false }))}
-          draftWishIds={(items ?? []).map((item) => item.wishId).filter((id): id is string => Boolean(id))}
-          onPick={(wish) => {
-            // O gasto do desejo entra em "Outros", achada pelo nome na lista de categorias (R4)
-            const other = categories.find((category) => category.name === OTHER_CATEGORY_NAME);
-            append({
-              name: wish.name,
-              amountCents: wish.amountCents,
-              categoryId: other?.id ?? null,
-              categoryName: other?.name ?? null,
-              wishId: wish.id,
-            });
-          }}
-        />
-      )}
       <PlannedItemList
         items={fields.map((field) => ({
           key: field.id,

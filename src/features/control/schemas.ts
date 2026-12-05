@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isInMonth, isValidCalendarDate } from "@/lib/calendar";
 import type { Locale } from "@/i18n/locales";
+import { parseDateInput } from "@/lib/date-input";
 import {
   categoryIdSchema,
   createAmountSchema,
@@ -33,3 +34,23 @@ export function createActualExpenseSchema(today: string, locale: Locale = "pt-BR
 }
 
 export type ActualExpenseInput = z.input<ReturnType<typeof createActualExpenseSchema>>;
+
+/**
+ * Schema do formulário na tela (feature 022, US5): a data é o texto no formato do idioma (ex.:
+ * DD/MM/AAAA em português), convertido para ISO antes de chamar a action, que valida de novo com
+ * `createActualExpenseSchema`.
+ */
+export function createActualExpenseFormSchema(today: string, locale: Locale = "pt-BR") {
+  return createActualExpenseSchema(today, locale).extend({
+    spentOn: z.string({ error: "validation.dateRequired" }).superRefine((text, ctx) => {
+      const iso = parseDateInput(text, locale);
+      if (text.trim() === "") {
+        ctx.addIssue({ code: "custom", message: "validation.dateRequired" });
+      } else if (!iso) {
+        ctx.addIssue({ code: "custom", message: "validation.dateInvalid" });
+      } else if (!isInMonth(iso, today)) {
+        ctx.addIssue({ code: "custom", message: "validation.dateOutOfMonth" });
+      }
+    }),
+  });
+}

@@ -31,7 +31,8 @@ export function CategoryIconTooltip({ categoryName }: CategoryIconTooltipProps) 
           <button
             type="button"
             aria-label={name}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            // Não é clicável: só mostra o nome, então sem cursor de mão (feature 022, FR-028)
+            className="flex size-11 shrink-0 cursor-default items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onPointerDown={(event) => {
               pointer.current = { type: event.pointerType, wasOpen: open };
             }}

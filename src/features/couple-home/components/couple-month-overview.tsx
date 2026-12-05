@@ -5,7 +5,6 @@
 import { useMemo } from "react";
 import {
   SeriesUsageBar,
-  type UsageLegendOnly,
   type UsageSeries,
 } from "@/features/control/components/series-usage-bar";
 import { SpendingSummary } from "@/features/control/components/spending-summary";
@@ -73,23 +72,9 @@ export function CoupleMonthOverview({
     }),
     tooltip: t("couple.home.tooltip", { name: person.firstName, percentage: person.percent }),
   }));
-  const together: UsageLegendOnly = {
-    key: TOGETHER_KEY,
-    label: t("couple.home.together"),
-    dotClass: "bg-couple-together",
-    percent: 100,
-    toggleLabel: t("couple.home.toggle", {
-      name: t("couple.home.together"),
-      percentage: 100,
-      spent: i18n.formatMoney(spentBy[TOGETHER_KEY]),
-    }),
-    tooltip: t("couple.home.tooltip", { name: t("couple.home.together"), percentage: 100 }),
-    pressed: activePerson === null,
-  };
-
   function toggle(key: string) {
-    // Tocar na pessoa ativa ou em Juntos volta ao casal
-    onSelect(key === TOGETHER_KEY || key === activeUserId ? null : key);
+    // Sem botão "Juntos" (feature 022, FR-010): tocar de novo na pessoa ativa volta à visão do casal
+    onSelect(key === activeUserId ? null : key);
   }
 
   return (
@@ -100,7 +85,6 @@ export function CoupleMonthOverview({
         active={activeUserId}
         onToggle={toggle}
         groupLabel={t("couple.home.peopleLabel")}
-        together={together}
       />
       <SpendingSummary
         limitCents={activePerson ? activePerson.limitCents : togetherLimitCents}

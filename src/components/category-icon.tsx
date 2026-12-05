@@ -13,6 +13,7 @@ const COLOR_CLASSES: Record<CategoryKey, string> = {
   education: "bg-category-education-soft text-category-education",
   bills: "bg-category-bills-soft text-category-bills",
   investments: "bg-category-investments-soft text-category-investments",
+  clothing: "bg-category-clothing-soft text-category-clothing",
   other: "bg-category-other-soft text-category-other",
   neutral: "bg-category-neutral-soft text-category-neutral",
   none: "bg-category-none-soft text-category-none",

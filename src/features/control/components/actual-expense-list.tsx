@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { CategoryIconTooltip } from "@/components/category-icon-tooltip";
 import { deleteActualExpense } from "@/features/control/actions";
@@ -68,7 +68,8 @@ export function ActualExpenseList({
                   // A cor da pessoa vem sempre com o primeiro nome (FR-010)
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                    {/* Mesma cor e tamanho dos textos ao lado (feature 022, FR-020) */}
+                    <span className="inline-flex items-center gap-1.5">
                       <span
                         aria-hidden="true"
                         className={`size-2.5 shrink-0 rounded-full ${USER_COLOR_BG_CLASSES[payer.color]}`}
@@ -83,11 +84,9 @@ export function ActualExpenseList({
                   // O coração vem sempre com o texto, para não depender só da cor
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="inline-flex items-center gap-1 font-medium text-brand-ink">
-                      <Heart
-                        aria-hidden="true"
-                        className="size-3.5 fill-current"
-                      />
+                    {/* Coração menor no rosa do botão "Registrar gasto"; o texto na cor da linha (FR-021) */}
+                    <span className="inline-flex items-center gap-1">
+                      <HeartHandshake aria-hidden="true" className="size-3 shrink-0 text-primary" />
                       {t("control.coupleExpenseLabel")}
                     </span>
                   </>

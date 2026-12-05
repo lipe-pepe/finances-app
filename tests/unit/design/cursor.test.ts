@@ -43,14 +43,21 @@ describe("cursor dos elementos clicáveis", () => {
     }
   });
 
-  it("nenhum componente força cursor-default", () => {
+  // Exceção da feature 022 (FR-028): o ícone de categoria é um botão só para o tooltip, não clicável
+  const CURSOR_DEFAULT_ALLOWED = ["src/components/category-icon-tooltip.tsx"];
+
+  it("nenhum componente força cursor-default, fora as exceções registradas", () => {
     const dirs = ["src/components", "src/features", "src/i18n"];
     const offenders: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
         const path = join(dir, entry.name);
         if (entry.isDirectory()) walk(path);
-        else if (path.endsWith(".tsx") && readFileSync(join(ROOT, path), "utf8").includes("cursor-default")) {
+        else if (
+          path.endsWith(".tsx") &&
+          !CURSOR_DEFAULT_ALLOWED.includes(path) &&
+          readFileSync(join(ROOT, path), "utf8").includes("cursor-default")
+        ) {
           offenders.push(path);
         }
       }

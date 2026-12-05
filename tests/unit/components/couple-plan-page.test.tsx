@@ -47,6 +47,11 @@ const DATA: CouplePlanPageData = {
   },
 };
 
+/** O grupo inteiro (título, formulário, lista e total) pelo título; o título fica numa linha com o seletor de desejos (feature 022). */
+function groupOf(title: string): HTMLElement {
+  return screen.getByRole("heading", { name: title, level: 4 }).closest("[aria-busy]") as HTMLElement;
+}
+
 function renderTabs(initialTab: "present" | "future" = "present") {
   return renderWithI18n(<CouplePlanTabs initialTab={initialTab} data={DATA} />);
 }
@@ -125,7 +130,7 @@ describe("CouplePlanTabs", () => {
   it("adicionar um gasto chama createCouplePlannedItem com o grupo e a categoria", async () => {
     const user = userEvent.setup();
     renderTabs();
-    const group = screen.getByRole("heading", { name: "Gastos essenciais", level: 4 }).parentElement as HTMLElement;
+    const group = groupOf("Gastos essenciais");
     await user.type(within(group).getByLabelText("Nome do gasto"), "Condomínio");
     await user.type(within(group).getByLabelText(/Valor/), "300");
     await user.click(within(group).getByRole("combobox"));
@@ -181,7 +186,7 @@ describe("CouplePlanTabs", () => {
     createCouplePlannedItem.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND" } });
     const user = userEvent.setup();
     renderTabs("future");
-    const group = screen.getByRole("heading", { name: "Metas", level: 4 }).parentElement as HTMLElement;
+    const group = groupOf("Metas");
     await user.type(within(group).getByLabelText("Nome da meta"), "Carro");
     await user.type(within(group).getByLabelText(/Valor/), "1000");
     await user.click(within(group).getByRole("button", { name: "Adicionar" }));
@@ -207,6 +212,8 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     name: "Sofá",
     amountCents: 100_000,
     url: null,
+    categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    categoryName: "Vestuário",
     plannedThisMonth: false,
   };
 
@@ -222,9 +229,6 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     );
   }
 
-  function groupOf(title: string): HTMLElement {
-    return screen.getByRole("heading", { name: title, level: 4 }).parentElement as HTMLElement;
-  }
 
   it("o seletor aparece só no grupo Gastos livres", () => {
     renderWithWishes();

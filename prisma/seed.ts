@@ -13,6 +13,7 @@ const CATEGORY_NAMES = [
   "Viagem",
   "Reserva de Emergência",
   "Investimentos",
+  "Vestuário",
   "Outros",
 ];
 

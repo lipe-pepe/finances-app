@@ -15,6 +15,8 @@ const SHIRT: WishItem = {
   name: "Camisa listrada",
   amountCents: 12000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 const SHOES: WishItem = {
@@ -22,6 +24,8 @@ const SHOES: WishItem = {
   name: "Tênis de corrida",
   amountCents: 45000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: true,
 };
 const BAG: WishItem = {
@@ -29,6 +33,8 @@ const BAG: WishItem = {
   name: "Mochila",
   amountCents: 30000,
   url: null,
+  categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+  categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 
@@ -49,6 +55,14 @@ describe("WishPicker", () => {
     expect(items[0]).toHaveTextContent("Camisa listrada");
     expect(items[0]).toHaveTextContent(/R\$\s120,00/);
     for (const item of items) expect(item).toHaveClass("min-h-11");
+  });
+
+  it("o gatilho é discreto: texto pequeno com ícone, sem fundo nem borda, claro no hover (feature 022, FR-017 e FR-018)", () => {
+    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />);
+    const trigger = screen.getByRole("button", { name: "Adicionar da lista de desejos" });
+    expect(trigger).toHaveClass("text-sm", "text-muted-foreground", "hover:text-foreground", "focus-visible:text-foreground");
+    expect(trigger.className).not.toMatch(/(^|\s)(border|bg-)/);
+    expect(trigger.querySelectorAll("svg")).toHaveLength(2);
   });
 
   it("escolher chama onPick com o desejo", async () => {
