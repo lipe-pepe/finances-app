@@ -20,9 +20,6 @@ export type UsageSeries = {
   tooltip: string;
 };
 
-/** Entrada só da legenda, sem trecho na barra (ex.: "Juntos"). */
-export type UsageLegendOnly = Omit<UsageSeries, "spentCents"> & { pressed: boolean };
-
 type SeriesUsageBarProps = {
   series: UsageSeries[];
   /** Limite total que serve de base às larguras dos trechos */
@@ -32,8 +29,6 @@ type SeriesUsageBarProps = {
   onToggle: (key: string) => void;
   /** Nome do grupo de botões da legenda */
   groupLabel: string;
-  /** Entrada extra na legenda (Juntos), pressionada quando nenhuma série filtra */
-  together?: UsageLegendOnly;
 };
 
 /**
@@ -47,7 +42,6 @@ export function SeriesUsageBar({
   active,
   onToggle,
   groupLabel,
-  together,
 }: SeriesUsageBarProps) {
   const widths = getSeriesBarWidths(
     series.map((item) => item.spentCents),
@@ -107,24 +101,6 @@ export function SeriesUsageBar({
               <TooltipContent>{item.tooltip}</TooltipContent>
             </Tooltip>
           ))}
-          {together && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-pressed={together.pressed}
-                  aria-label={together.toggleLabel}
-                  onClick={() => onToggle(together.key)}
-                  className={legendButtonClass(together.pressed)}
-                >
-                  <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", together.dotClass)} />
-                  <span className="text-foreground">{together.label}</span>
-                  <span className="tabular-nums">{together.percent}%</span>
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{together.tooltip}</TooltipContent>
-            </Tooltip>
-          )}
         </div>
       </div>
     </TooltipProvider>

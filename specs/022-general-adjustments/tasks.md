@@ -432,15 +432,15 @@ Em en-US, mostra `12/05/2026`. `31/02/2026` dá erro.
 **Independent Test**: na Home do casal e em `/control/couple`, não há "Juntos". Clicar numa pessoa
 filtra, clicar de novo volta, e clicar na outra troca.
 
-- [ ] T053 [P] [US6] Atualizar `tests/unit/components/couple-month-overview.test.tsx` e `tests/unit/components/series-usage-bar.test.tsx`:
+- [X] T053 [P] [US6] Atualizar `tests/unit/components/couple-month-overview.test.tsx` e `tests/unit/components/series-usage-bar.test.tsx`:
   - não existe botão com o nome `couple.home.together`;
   - clicar numa pessoa chama `onSelect(userId)` e ela fica `aria-pressed="true"`;
   - clicar de novo chama `onSelect(null)`;
   - clicar na outra chama `onSelect(outroId)`.
 
   Em `couple-people-chart.test.tsx`, com `activeUserId = null`, a série Juntos continua presente.
-- [ ] T054 [US6] Em `src/features/couple-home/components/couple-month-overview.tsx`, parar de montar e passar `together` ao `SeriesUsageBar` e simplificar o `toggle` para `onSelect(key === activeUserId ? null : key)`. Em `src/features/control/components/series-usage-bar.tsx`, remover a prop `together` e o tipo `UsageLegendOnly`, se não houver outro uso (`grep -rn "together=" src`). A T053 deve passar
-- [ ] T055 [US6] Commit `feat(control): gráficos por pessoa sem o botão Juntos [T053-T054]`
+- [X] T054 [US6] Em `src/features/couple-home/components/couple-month-overview.tsx`, parar de montar e passar `together` ao `SeriesUsageBar` e simplificar o `toggle` para `onSelect(key === activeUserId ? null : key)`. Em `src/features/control/components/series-usage-bar.tsx`, remover a prop `together` e o tipo `UsageLegendOnly`, se não houver outro uso (`grep -rn "together=" src`). A T053 deve passar
+- [X] T055 [US6] Commit `feat(control): gráficos por pessoa sem o botão Juntos [T053-T054]`
 
 ---
 
