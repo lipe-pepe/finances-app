@@ -376,19 +376,19 @@ Em en-US, mostra `12/05/2026`. `31/02/2026` dá erro.
 
 ### Tests for User Story 5
 
-- [ ] T046 [P] [US5] Escrever `tests/unit/lib/date-input.test.ts` (deve falhar):
+- [X] T046 [P] [US5] Escrever `tests/unit/lib/date-input.test.ts` (deve falhar):
   - `dateInputPattern("pt-BR") === "DD/MM/AAAA"` e `dateInputPattern("en-US") === "MM/DD/YYYY"`;
   - `formatDateInput("2026-12-05", "pt-BR") === "05/12/2026"` e `formatDateInput("2026-12-05", "en-US") === "12/05/2026"`;
   - `parseDateInput("03/04/2026", "pt-BR") === "2026-04-03"` e `parseDateInput("04/03/2026", "en-US") === "2026-04-03"`;
   - `parseDateInput` devolve `null` para `"31/02/2026"`, `"3/4/26"`, `""` e `"aa/bb/cccc"`;
   - `maskDateInput("03122026") === "03/12/2026"`, `maskDateInput("0312") === "03/12"` e `maskDateInput("03/1") === "03/1"`.
-- [ ] T047 [P] [US5] Escrever `tests/unit/components/date-field.test.tsx` (deve falhar):
+- [X] T047 [P] [US5] Escrever `tests/unit/components/date-field.test.tsx` (deve falhar):
   - em pt-BR, o valor inicial ISO aparece como `DD/MM/AAAA` e o placeholder é o padrão;
   - digitar números insere as barras;
   - o botão `control.datePicker` existe, tem 44 px (`size-11`) e chama `showPicker` no input nativo escondido (mock);
   - mudar o input nativo preenche o texto formatado;
   - em en-US, o valor aparece como `MM/DD/YYYY`.
-- [ ] T048 [P] [US5] Atualizar `tests/unit/components/actual-expense-form.test.tsx`:
+- [X] T048 [P] [US5] Atualizar `tests/unit/components/actual-expense-form.test.tsx`:
   - o campo de data em pt-BR mostra a data de hoje como `DD/MM/AAAA`;
   - enviar com `03/12/2026` chama a action com `spentOn: "2026-12-03"`;
   - `31/02/2026` mostra `validation.dateInvalid` e não chama a action;
@@ -397,14 +397,14 @@ Em en-US, mostra `12/05/2026`. `31/02/2026` dá erro.
 
 ### Implementation for User Story 5
 
-- [ ] T049 [US5] Criar `src/lib/date-input.ts` (puro) com:
+- [X] T049 [US5] Criar `src/lib/date-input.ts` (puro) com:
   - `dateInputPattern(locale)`;
   - `formatDateInput(iso, locale)`;
   - `parseDateInput(text, locale): string | null`, que exige `\d{2}/\d{2}/\d{4}` e valida o dia real do calendário em UTC;
   - `maskDateInput(raw)`: só dígitos, até 8, com barras depois do 2º e do 4º.
 
   A ordem dia/mês vem do idioma (`pt-BR` → DMY, `en-US` → MDY). Comentários em português. A T046 deve passar
-- [ ] T050 [US5] Criar o Client Component `src/components/date-field.tsx`. Comentário `"use client"`: "máscara de digitação e abertura do calendário nativo (showPicker)".
+- [X] T050 [US5] Criar o Client Component `src/components/date-field.tsx`. Comentário `"use client"`: "máscara de digitação e abertura do calendário nativo (showPicker)".
   - Props: `{ id; value: string (texto exibido); onChange(text); onBlur; min?: string (ISO); max?: string (ISO); invalid?; describedBy? }`.
   - Renderiza:
     - um `Input` de texto com `inputMode="numeric"`, `placeholder={dateInputPattern(locale)}`, `maxLength={10}` e `onChange` aplicando `maskDateInput`;
@@ -412,7 +412,7 @@ Em en-US, mostra `12/05/2026`. `31/02/2026` dá erro.
     - um `<input type="date" className="sr-only" tabIndex={-1} aria-hidden min max>`, cujo `onChange` chama `onChange(formatDateInput(e.target.value, locale))`.
 
   A T047 deve passar
-- [ ] T051 [US5] Em `src/features/control/components/actual-expense-form.tsx`:
+- [X] T051 [US5] Em `src/features/control/components/actual-expense-form.tsx`:
   - trocar o `<Input type="date" {...register("spentOn")}>` por `Controller` + `DateField`;
   - o valor do formulário passa a ser o texto no formato do idioma: `defaultValues.spentOn = formatDateInput(isoAtual, locale)` na criação e na edição;
   - no esquema de formulário da tela, validar o texto com `parseDateInput`: vazio → `validation.dateRequired`, `null` → `validation.dateInvalid`, fora de `min`/`max` → mensagem que já existe;
@@ -421,7 +421,7 @@ Em en-US, mostra `12/05/2026`. `31/02/2026` dá erro.
   - manter `dateHint` e o `aria-describedby` com o hint.
 
   A T048 deve passar
-- [ ] T052 [US5] Commit `feat(control): data do gasto no formato do idioma (DD/MM/AAAA em português) [T046-T051]`
+- [X] T052 [US5] Commit `feat(control): data do gasto no formato do idioma (DD/MM/AAAA em português) [T046-T051]`
 
 ---
 

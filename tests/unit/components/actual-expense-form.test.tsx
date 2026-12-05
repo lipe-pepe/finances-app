@@ -78,10 +78,12 @@ describe("ActualExpenseForm", () => {
   it("começa com a data de hoje e limita a data ao mês atual", () => {
     render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
     const date = screen.getByLabelText("Data");
-    expect(date).toHaveAttribute("type", "date");
-    expect(date).toHaveValue("2026-11-09");
-    expect(date).toHaveAttribute("min", "2026-11-01");
-    expect(date).toHaveAttribute("max", "2026-11-30");
+    // Texto no formato do idioma (feature 022, FR-008); o calendário nativo fica limitado ao mês
+    expect(date).toHaveAttribute("type", "text");
+    expect(date).toHaveValue("09/11/2026");
+    const native = document.querySelector('input[type="date"]');
+    expect(native).toHaveAttribute("min", "2026-11-01");
+    expect(native).toHaveAttribute("max", "2026-11-30");
   });
 
   it("explica que só dias do mês atual são aceitos", () => {
@@ -105,10 +107,26 @@ describe("ActualExpenseForm", () => {
     await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
     await userEvent.type(screen.getByLabelText("Valor (R$)"), "10");
     await chooseCategory("Alimentação");
-    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-10-31" } });
+    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "31/10/2026" } });
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
     expect(await screen.findByText("A data deve estar dentro do mês atual.")).toBeInTheDocument();
     expect(createActualExpense).not.toHaveBeenCalled();
+  });
+
+  it("recusa uma data que não existe, sem chamar a action (feature 022, FR-009)", async () => {
+    render(<ActualExpenseForm mode="create" categories={CATEGORIES} />);
+    await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
+    await userEvent.type(screen.getByLabelText("Valor (R$)"), "230,50");
+    await chooseCategory("Alimentação");
+    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "31/02/2026" } });
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
+    expect(await screen.findByText("Data inválida.")).toBeInTheDocument();
+    expect(createActualExpense).not.toHaveBeenCalled();
+  });
+
+  it("em inglês, a data aparece com o mês primeiro (feature 022, FR-008)", () => {
+    renderWithI18n(<ActualExpenseForm mode="create" categories={CATEGORIES} />, { locale: "en-US" });
+    expect(screen.getByLabelText("Date")).toHaveValue("11/09/2026");
   });
 
   it("registra o gasto e volta ao estado inicial com a data de hoje", async () => {
@@ -117,7 +135,7 @@ describe("ActualExpenseForm", () => {
     await userEvent.type(screen.getByLabelText("Nome do gasto"), "Mercado");
     await userEvent.type(screen.getByLabelText("Valor (R$)"), "230,50");
     await chooseCategory("Alimentação");
-    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-11-05" } });
+    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "05/11/2026" } });
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));
 
     expect(createActualExpense).toHaveBeenCalledWith({
@@ -129,7 +147,7 @@ describe("ActualExpenseForm", () => {
       part: "essentials",
     });
     await waitFor(() => expect(screen.getByLabelText("Nome do gasto")).toHaveValue(""));
-    expect(screen.getByLabelText("Data")).toHaveValue("2026-11-09");
+    expect(screen.getByLabelText("Data")).toHaveValue("09/11/2026");
   });
 
   it("mostra no campo de data o erro devolvido pelo servidor", async () => {
@@ -168,7 +186,7 @@ describe("ActualExpenseForm", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Editar Mercado" }));
     expect(screen.getByLabelText("Valor (R$)")).toHaveValue("230,50");
-    expect(screen.getByLabelText("Data")).toHaveValue("2026-11-05");
+    expect(screen.getByLabelText("Data")).toHaveValue("05/11/2026");
     await chooseCategory("Moradia");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(updateActualExpense).toHaveBeenCalledWith("a1", {
@@ -218,7 +236,7 @@ describe("ActualExpenseForm", () => {
       await openEdit();
       await userEvent.clear(screen.getByLabelText("Valor (R$)"));
       await userEvent.type(screen.getByLabelText("Valor (R$)"), "0");
-      fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-10-31" } });
+      fireEvent.change(screen.getByLabelText("Data"), { target: { value: "31/10/2026" } });
       await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
       expect(await screen.findByText("A data deve estar dentro do mês atual.")).toBeInTheDocument();
       expect(updateCoupleActualExpense).not.toHaveBeenCalled();
@@ -275,7 +293,7 @@ describe("ActualExpenseForm", () => {
     await userEvent.type(screen.getByLabelText("Nome do gasto"), "Livro");
     await userEvent.type(screen.getByLabelText("Valor (R$)"), "80");
     await chooseCategory("Alimentação");
-    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-11-05" } });
+    fireEvent.change(screen.getByLabelText("Data"), { target: { value: "05/11/2026" } });
     await userEvent.click(partSelect);
     await userEvent.click(await screen.findByRole("option", { name: "Livre" }));
     await userEvent.click(screen.getByRole("button", { name: "Adicionar gasto" }));

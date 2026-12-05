@@ -7,6 +7,7 @@ import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { DateField } from "@/components/date-field";
 import { FormFieldError } from "@/components/form-field-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,7 @@ import { createActualExpense, updateActualExpense } from "@/features/control/act
 import { useActualExpenseSheet } from "@/features/control/components/actual-expense-sheet-context";
 import type { ActualExpenseItem } from "@/features/control/queries";
 import { createCoupleActualExpense, updateCoupleActualExpense } from "@/features/couple-home/actions";
-import { createActualExpenseSchema, type ActualExpenseInput } from "@/features/control/schemas";
+import { createActualExpenseFormSchema, type ActualExpenseInput } from "@/features/control/schemas";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import { PartSelect } from "@/features/planning/components/part-select";
 import type { CategoryOption } from "@/features/planning/queries";
@@ -24,7 +25,9 @@ import { getMonthRange, getToday } from "@/lib/calendar";
 import { dateHint } from "@/lib/control-labels";
 import { useIsNarrow } from "@/hooks/use-is-narrow";
 import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
+import { formatDateInput, parseDateInput } from "@/lib/date-input";
 import { centsToInputString } from "@/lib/money";
+import type { Locale } from "@/i18n/locales";
 
 type ActualExpenseFormProps = {
   categories: CategoryOption[];
@@ -80,8 +83,9 @@ export function ActualExpenseForm(props: ActualExpenseFormProps) {
   );
 }
 
-function emptyValues(today: string): ActualExpenseInput {
-  return { name: "", amount: "", categoryId: "", spentOn: today, part: "essentials" };
+/** Valores vazios; a data é a de hoje, como texto no formato do idioma (feature 022, FR-008). */
+function emptyValues(today: string, locale: Locale): ActualExpenseInput {
+  return { name: "", amount: "", categoryId: "", spentOn: formatDateInput(today, locale), part: "essentials" };
 }
 
 function ActualExpenseFormFields(
@@ -98,7 +102,7 @@ function ActualExpenseFormFields(
   // "Hoje" no fuso da aplicação, igual ao usado pelo servidor ao validar (research R3)
   const today = getToday(new Date());
   const { first, last } = getMonthRange(today);
-  const schema = useMemo(() => createActualExpenseSchema(today, locale), [today, locale]);
+  const schema = useMemo(() => createActualExpenseFormSchema(today, locale), [today, locale]);
 
   const {
     register,
@@ -114,14 +118,16 @@ function ActualExpenseFormFields(
           name: props.actualExpense.name,
           amount: centsToInputString(props.actualExpense.amountCents, locale),
           categoryId: props.actualExpense.categoryId,
-          spentOn: props.actualExpense.spentOn,
+          spentOn: formatDateInput(props.actualExpense.spentOn, locale),
           part: props.actualExpense.part,
         }
-      : emptyValues(today),
+      : emptyValues(today, locale),
   });
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async (formValues) => {
     setFormMessage(null);
+    // A action recebe a data ISO; o texto já foi validado pelo schema da tela
+    const values = { ...formValues, spentOn: parseDateInput(formValues.spentOn, locale) ?? "" };
     const outcome = await runAction(
       () =>
         isEdit
@@ -142,7 +148,7 @@ function ActualExpenseFormFields(
           if (isEdit) {
             props.onDone();
           } else {
-            reset(emptyValues(getToday(new Date())));
+            reset(emptyValues(getToday(new Date()), locale));
           }
           props.onSuccess?.();
         },
@@ -205,16 +211,21 @@ function ActualExpenseFormFields(
         <PartSelect control={control} name="part" error={errors.part?.message} />
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={dateId}>{t("control.dateLabel")}</Label>
-          <Input
-            id={dateId}
-            type="date"
-            min={first}
-            max={last}
-            aria-invalid={Boolean(errors.spentOn)}
-            aria-describedby={
-              errors.spentOn ? `${dateId}-hint ${dateId}-error` : `${dateId}-hint`
-            }
-            {...register("spentOn")}
+          <Controller
+            control={control}
+            name="spentOn"
+            render={({ field }) => (
+              <DateField
+                id={dateId}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                min={first}
+                max={last}
+                invalid={Boolean(errors.spentOn)}
+                describedBy={errors.spentOn ? `${dateId}-hint ${dateId}-error` : `${dateId}-hint`}
+              />
+            )}
           />
           <p id={`${dateId}-hint`} className="text-xs text-muted-foreground">
             {dateHint(i18n, today)}
