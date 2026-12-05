@@ -34,6 +34,9 @@ export type CategoryKey =
 
 export type CategoryStyle = { key: CategoryKey; Icon: LucideIcon };
 
+/** Nome da categoria "Outros" no seed: é a categoria do gasto criado a partir de um desejo (021). */
+export const OTHER_CATEGORY_NAME = "Outros";
+
 const STYLES_BY_NAME: Record<string, CategoryStyle> = {
   Alimentação: { key: "food", Icon: Utensils },
   Moradia: { key: "housing", Icon: House },
@@ -45,7 +48,7 @@ const STYLES_BY_NAME: Record<string, CategoryStyle> = {
   Educação: { key: "education", Icon: BookOpen },
   "Contas e Serviços": { key: "bills", Icon: Zap },
   Investimentos: { key: "investments", Icon: TrendingUp },
-  Outros: { key: "other", Icon: CircleEllipsis },
+  [OTHER_CATEGORY_NAME]: { key: "other", Icon: CircleEllipsis },
 };
 
 const NEUTRAL: CategoryStyle = { key: "neutral", Icon: CircleEllipsis };

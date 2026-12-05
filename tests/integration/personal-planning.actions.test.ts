@@ -7,6 +7,7 @@ import {
   createGoalRow,
   createIncomeRow,
   createPersonalPlanningRow,
+  createWishRow,
   getAnyCategory,
   createTestUsers,
   freezeTestClock,
@@ -213,6 +214,49 @@ describe("planejamento individual: Server Actions", () => {
       await savePersonalPlannedExpenses(input());
       const other = await prisma.expense.findMany({ where: { userId: users.userB } });
       expect(other.map((row) => row.name)).toEqual(["De B"]);
+    });
+
+    describe("desejo de origem nos gastos livres (feature 021, T028)", () => {
+      it("grava o wish_id do item livre", async () => {
+        const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12_000 });
+        const free = [{ name: "Camisa", amountCents: 12_000, categoryId, wishId: wish.id }];
+        expect((await savePersonalPlannedExpenses(input({ free }))).ok).toBe(true);
+        const row = await prisma.expense.findFirstOrThrow({ where: { userId: users.userA, part: "free" } });
+        expect(row.wishId).toBe(wish.id);
+      });
+
+      it("desejo de outro usuário devolve WISH_NOT_FOUND sem gravar", async () => {
+        const wish = await createWishRow(users.userB, { name: "Camisa", amountCents: 12_000 });
+        const free = [{ name: "Camisa", amountCents: 12_000, categoryId, wishId: wish.id }];
+        expect(await savePersonalPlannedExpenses(input({ free }))).toEqual({
+          ok: false,
+          error: { code: "WISH_NOT_FOUND" },
+        });
+        expect(await prisma.expense.count({ where: { userId: users.userA } })).toBe(0);
+      });
+
+      it("wishId repetido devolve VALIDATION", async () => {
+        const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12_000 });
+        const item = { name: "Camisa", amountCents: 12_000, categoryId, wishId: wish.id };
+        const result = await savePersonalPlannedExpenses(input({ free: [item, item] }));
+        expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+      });
+
+      it("wishId em essentials é recusado", async () => {
+        const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12_000 });
+        const essentials = [{ name: "Camisa", amountCents: 12_000, categoryId, wishId: wish.id }];
+        const result = await savePersonalPlannedExpenses(input({ essentials }));
+        expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
+      });
+
+      it("salvar de novo (recria os itens) mantém a origem", async () => {
+        const wish = await createWishRow(users.userA, { name: "Camisa", amountCents: 12_000 });
+        const free = [{ name: "Camisa", amountCents: 12_000, categoryId, wishId: wish.id }];
+        expect((await savePersonalPlannedExpenses(input({ free }))).ok).toBe(true);
+        expect((await savePersonalPlannedExpenses(input({ free }))).ok).toBe(true);
+        const rows = await prisma.expense.findMany({ where: { userId: users.userA, part: "free" } });
+        expect(rows.map((row) => row.wishId)).toEqual([wish.id]);
+      });
     });
   });
 

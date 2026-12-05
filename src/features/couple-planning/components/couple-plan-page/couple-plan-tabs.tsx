@@ -9,6 +9,8 @@ import { CoupleSplitSummary } from "@/features/couple-planning/components/couple
 import { MomentCard } from "@/features/couple-planning/components/moment-card";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
 import { SummaryTabCard } from "@/features/planning/components/summary-tab-card";
+import { PlanningWishPicker } from "@/features/wishlist/components/planning-wish-picker";
+import type { WishItem } from "@/features/wishlist/queries";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import {
   COUPLE_PLAN_TABS,
@@ -20,13 +22,15 @@ import {
 type CouplePlanTabsProps = {
   initialTab: CouplePlanTab;
   data: CouplePlanPageData;
+  /** Desejos do casal para o seletor dos gastos livres (feature 021); sem a prop, não há seletor */
+  wishes?: WishItem[];
 };
 
 /**
  * Abas Momento Presente e Momento Futuro da página livre do casal (feature 015, FR-015c), com os
  * mesmos cartões de resumo da página Planejamento e um grupo editável por item.
  */
-export function CouplePlanTabs({ initialTab, data }: CouplePlanTabsProps) {
+export function CouplePlanTabs({ initialTab, data, wishes }: CouplePlanTabsProps) {
   const { t, formatMoney } = useI18n();
   const localizedPath = useLocalizedPath();
   const [tab, setTab] = useState<CouplePlanTab>(initialTab);
@@ -99,6 +103,9 @@ export function CouplePlanTabs({ initialTab, data }: CouplePlanTabsProps) {
             items={data.free}
             emptyMessage={t("couplePlanning.expenses.freeEmpty")}
             totalLabel={t("couplePlanning.expenses.freeTotal")}
+            wishPicker={
+              wishes && <PlanningWishPicker scope="couple" month={data.month} wishes={wishes} />
+            }
           />
         </MomentCard>
         <CoupleSplitSummary people={data.split.people} moment="present" />

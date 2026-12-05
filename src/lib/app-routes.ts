@@ -15,6 +15,13 @@ export type SettingsSection = keyof typeof SETTINGS_SECTION_PATHS;
 /** Rota das Configurações com o segmento de idioma, para revalidatePath. */
 export const SETTINGS_ROUTE = "/[lang]/settings";
 
+/**
+ * Lista de desejos (feature 021): página com as abas Casal e Individual, aberta pelo cabeçalho.
+ * A rota com o segmento de idioma é revalidada quando um desejo ou a origem de um gasto muda.
+ */
+export const WISHLIST_PATH = "/wishlist";
+export const WISHLIST_ROUTE = "/[lang]/wishlist";
+
 /** Home: o endereço inicial da plataforma no idioma atual (feature 009, FR-001). */
 export const HOME_PATH = "/";
 

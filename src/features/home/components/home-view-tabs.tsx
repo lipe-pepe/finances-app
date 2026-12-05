@@ -16,6 +16,8 @@ type HomeViewTabsProps = {
   onSelect: (view: HomeViewOption) => void;
   /** Controles do mês, à esquerda das abas na mesma linha (feature 014) */
   leading?: ReactNode;
+  /** Rótulo da lista de abas; sem ele, o da Home (a Lista de Desejos usa o próprio, feature 021) */
+  ariaLabel?: string;
   /** Conteúdo do painel da aba selecionada */
   children: ReactNode;
 };
@@ -32,7 +34,7 @@ function syncAddress(view: HomeViewOption) {
  * Abas Casal e Individual da Home (features 009 e 011), com ícones de coração e pessoa: a lista de
  * abas fica na mesma linha dos controles do mês e o painel da aba selecionada logo abaixo.
  */
-export function HomeViewTabs({ view, onSelect, leading, children }: HomeViewTabsProps) {
+export function HomeViewTabs({ view, onSelect, leading, ariaLabel, children }: HomeViewTabsProps) {
   const { t } = useI18n();
   const baseId = useId();
   const refs = useRef<Record<HomeViewOption, HTMLButtonElement | null>>({
@@ -63,7 +65,7 @@ export function HomeViewTabs({ view, onSelect, leading, children }: HomeViewTabs
         <div className="flex flex-wrap items-center gap-3">{leading}</div>
         <div
           role="tablist"
-          aria-label={t("home.tabsLabel")}
+          aria-label={ariaLabel ?? t("home.tabsLabel")}
           className="inline-flex gap-1 rounded-lg bg-muted p-1"
         >
           {VIEWS.map((option) => {

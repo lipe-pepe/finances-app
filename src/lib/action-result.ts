@@ -15,6 +15,10 @@ export type ActionError =
   | { code: "HAS_COUPLE" }
   // Confirmar o planejamento individual sem renda no mês (feature 015)
   | { code: "INCOME_REQUIRED" }
+  // O desejo já virou gasto no planejamento deste mês (feature 021)
+  | { code: "WISH_ALREADY_PLANNED" }
+  // Um desejo do rascunho da etapa de gastos não existe mais (feature 021)
+  | { code: "WISH_NOT_FOUND" }
   | { code: "UNKNOWN" };
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: ActionError };

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { CONTROL_ROUTE, PLANNING_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, PLANNING_ROUTE, HOME_ROUTE, WISHLIST_ROUTE } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { MISSING_CATEGORY_MESSAGE, categoryExists } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
@@ -77,6 +77,8 @@ export async function updateExpense(
     revalidatePath(CONTROL_ROUTE, "page");
     // A Home mostra os mesmos dados do mês (feature 009, FR-017)
     revalidatePath(HOME_ROUTE, "page");
+    // O selo do desejo de origem na lista (feature 021); editar não muda a origem
+    revalidatePath(WISHLIST_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -96,6 +98,8 @@ export async function deleteExpense(id: string): Promise<ActionResult> {
     revalidatePath(CONTROL_ROUTE, "page");
     // A Home mostra os mesmos dados do mês (feature 009, FR-017)
     revalidatePath(HOME_ROUTE, "page");
+    // O selo do desejo de origem na lista (feature 021); editar não muda a origem
+    revalidatePath(WISHLIST_ROUTE, "page");
     return ok();
   });
 }

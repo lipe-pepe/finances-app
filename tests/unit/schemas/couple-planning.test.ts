@@ -119,3 +119,40 @@ describe("itemFormSchema", () => {
     expect(itemFormSchema("pt-BR").safeParse({ name: "A", amount: "0" }).success).toBe(false);
   });
 });
+
+describe("wishId no item de gasto (feature 021, T029)", () => {
+  const WISH = "44444444-4444-4444-8444-444444444444";
+  const item = { name: "Camisa", amountCents: 12000, categoryId: CATEGORY };
+
+  it("o item aceita wishId uuid, null ou sem o campo", () => {
+    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: WISH }).success).toBe(true);
+    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: null }).success).toBe(true);
+    expect(coupleExpenseItemSchema.safeParse(item).success).toBe(true);
+  });
+
+  it("o item recusa wishId inválido", () => {
+    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: "x" }).success).toBe(false);
+  });
+
+  it("a etapa aceita wishId em free e recusa em essentials", () => {
+    const base = { month: MONTH, essentials: [], free: [], goals: [] };
+    expect(expensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: WISH }] }).success).toBe(true);
+    const result = expensesStepSchema.safeParse({ ...base, essentials: [{ ...item, wishId: WISH }] });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toBe("validation.idInvalid");
+  });
+
+  it("a etapa recusa o mesmo wishId repetido em free", () => {
+    const result = expensesStepSchema.safeParse({
+      month: MONTH,
+      essentials: [],
+      free: [
+        { ...item, wishId: WISH },
+        { ...item, wishId: WISH },
+      ],
+      goals: [],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].path).toEqual(["free"]);
+  });
+});

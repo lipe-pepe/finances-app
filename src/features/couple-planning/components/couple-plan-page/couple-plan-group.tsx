@@ -3,7 +3,7 @@
 // erro; a lista vem do servidor e se atualiza quando a Server Action revalida a página.
 
 import { cn } from "cn";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import {
@@ -33,6 +33,8 @@ type CouplePlanGroupProps = {
   items: CouplePlanPageItem[];
   emptyMessage: string;
   totalLabel: string;
+  /** Seletor "Adicionar da lista de desejos" (só no grupo de gastos livres, feature 021) */
+  wishPicker?: ReactNode;
 };
 
 /**
@@ -50,6 +52,7 @@ export function CouplePlanGroup({
   items,
   emptyMessage,
   totalLabel,
+  wishPicker,
 }: CouplePlanGroupProps) {
   const router = useRouter();
   const { t, formatMoney } = useI18n();
@@ -92,6 +95,7 @@ export function CouplePlanGroup({
           )
         }
       />
+      {wishPicker}
       <PlannedItemList
         items={items.map((item) => ({
           key: item.id,

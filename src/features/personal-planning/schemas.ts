@@ -5,6 +5,7 @@ import {
   coupleGoalItemSchema,
   monthSchema,
   plannedItemSchema,
+  refineExpenseWishIds,
 } from "@/features/couple-planning/schemas";
 import { PRESENT_SPLIT_EXCEEDED_MESSAGE, allocationSchema } from "@/features/allocation/schemas";
 
@@ -47,12 +48,15 @@ export const personalIncomeStepSchema = z
   });
 
 /** Etapa Gastos planejados: essenciais e livres com categoria; metas com categoria opcional. */
-export const personalExpensesStepSchema = z.object({
-  month: monthSchema,
-  essentials: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
-  free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
-  goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
-});
+export const personalExpensesStepSchema = z
+  .object({
+    month: monthSchema,
+    essentials: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+    free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
+    goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
+  })
+  // Desejo de origem só nos gastos livres e sem repetir (feature 021)
+  .superRefine(refineExpenseWishIds);
 
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmPersonalPlanningSchema = z.object({ month: monthSchema });

@@ -84,4 +84,18 @@ describe("HomeViewTabs", () => {
     renderTabs({}, "en-US");
     expect(screen.getByRole("tab", { name: "Couple" })).toBeInTheDocument();
   });
+
+  it("com ariaLabel, a lista de abas usa esse rótulo (feature 021)", () => {
+    renderWithI18n(
+      <HomeViewTabs view="individual" onSelect={() => {}} ariaLabel="Lista">
+        <p>painel</p>
+      </HomeViewTabs>,
+    );
+    expect(screen.getByRole("tablist", { name: "Lista" })).toBeInTheDocument();
+  });
+
+  it("sem ariaLabel, continua com o rótulo da Home", () => {
+    renderTabs();
+    expect(screen.getByRole("tablist", { name: "Visão" })).toBeInTheDocument();
+  });
 });

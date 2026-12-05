@@ -13,7 +13,11 @@ import {
   Zap,
 } from "lucide-react";
 import { describe, expect, it } from "vitest";
-import { categoryDisplayName, getCategoryStyle } from "@/lib/category-style";
+import {
+  OTHER_CATEGORY_NAME,
+  categoryDisplayName,
+  getCategoryStyle,
+} from "@/lib/category-style";
 import { getTestTranslator } from "../../setup/i18n";
 
 describe("getCategoryStyle", () => {
@@ -55,5 +59,12 @@ describe("categoryDisplayName (feature 008, research R9)", () => {
 
   it("mostra o nome do banco para categorias desconhecidas", () => {
     expect(categoryDisplayName(en.t, "Pets")).toBe("Pets");
+  });
+});
+
+describe("OTHER_CATEGORY_NAME (feature 021, research R4)", () => {
+  it("é o nome do seed da categoria Outros, com o estilo 'other'", () => {
+    expect(OTHER_CATEGORY_NAME).toBe("Outros");
+    expect(getCategoryStyle(OTHER_CATEGORY_NAME).key).toBe("other");
   });
 });

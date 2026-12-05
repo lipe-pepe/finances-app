@@ -208,6 +208,8 @@ export type CoupleExpenseItem = {
   amountCents: number;
   categoryId: string;
   categoryName: string;
+  /** Desejo de origem (feature 021): só em gastos livres; null sem origem */
+  wishId: string | null;
 };
 export type CoupleGoalItem = {
   name: string;
@@ -242,6 +244,7 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
           amount: true,
           categoryId: true,
           category: { select: { name: true } },
+          coupleWishId: true,
         },
       },
       goals: {
@@ -262,6 +265,7 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
       amountCents: decimalToCents(row.amount),
       categoryId: row.categoryId,
       categoryName: row.category.name,
+      wishId: row.coupleWishId,
     },
   }));
   return {

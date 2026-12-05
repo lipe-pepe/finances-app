@@ -20,6 +20,8 @@ type ExpenseSectionProps = {
   revenueCents: number;
   /** Parte do usuário nos gastos do casal (feature 015); null sem casal */
   coupleShare?: CoupleShareCents | null;
+  /** Seletor de desejos da parte Gastos livres (feature 021) */
+  wishPicker?: ReactNode;
 };
 
 /**
@@ -34,6 +36,7 @@ export async function ExpenseSection({
   expensesTotalCentsByPart,
   revenueCents,
   coupleShare = null,
+  wishPicker,
 }: ExpenseSectionProps) {
   const i18n = await getI18n();
   const panels = Object.fromEntries(
@@ -73,6 +76,7 @@ export async function ExpenseSection({
         categories={categories}
         revenueCents={revenueCents}
         plannedCentsByPart={expensesTotalCentsByPart}
+        wishPicker={wishPicker}
       />
     </section>
   );
