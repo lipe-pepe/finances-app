@@ -2,8 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Tema escuro segue a preferência de aparência do dispositivo (feature 004, R3) */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/*
+ * Tema escuro pelo atributo data-theme do <html> (feature 022, research R1): o script do <head>
+ * aplica a escolha salva ou, sem ela, a preferência do dispositivo, antes da primeira pintura.
+ */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
  * Tokens do tema — fonte única de cores, fontes, tamanhos e raios (Princípio VI).
@@ -244,90 +247,89 @@
 }
 
 /* Tema escuro */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #131315;
-    --foreground: #ecebe7;
-    --card: #1b1b1f;
-    --card-foreground: #ecebe7;
-    --popover: #1b1b1f;
-    --popover-foreground: #ecebe7;
-    --primary: #f472b6;
-    --primary-foreground: #2a0b19;
-    --secondary: #26262b;
-    --secondary-foreground: #ecebe7;
-    --muted: #2e2e34;
-    --muted-foreground: #a7a49c;
-    --accent: #26262b;
-    --accent-foreground: #ecebe7;
-    --destructive: #f97066;
-    --border: #2e2e34;
-    --input: #2e2e34;
-    --ring: #f472b6;
-    --user-red: #f87171;
-    --user-orange: #fb923c;
-    --user-yellow: #facc15;
-    --user-lime: #a3e635;
-    --user-green: #4ade80;
-    --user-cyan: #22d3ee;
-    --user-light-blue: #7dd3fc;
-    --user-blue: #60a5fa;
-    --user-violet: #a78bfa;
-    --user-purple: #c084fc;
-    --user-pink: #f472b6;
-    --couple-together: #94a3b8;
-    --spending-total: #94a3b8;
+:root[data-theme="dark"] {
+  --background: #131315;
+  --foreground: #ecebe7;
+  --card: #1b1b1f;
+  --card-foreground: #ecebe7;
+  --popover: #1b1b1f;
+  --popover-foreground: #ecebe7;
+  --primary: #f472b6;
+  --primary-foreground: #2a0b19;
+  --secondary: #26262b;
+  --secondary-foreground: #ecebe7;
+  --muted: #2e2e34;
+  --muted-foreground: #a7a49c;
+  --accent: #26262b;
+  --accent-foreground: #ecebe7;
+  --destructive: #f97066;
+  --border: #2e2e34;
+  --input: #2e2e34;
+  --ring: #f472b6;
+  --user-red: #f87171;
+  --user-orange: #fb923c;
+  --user-yellow: #facc15;
+  --user-lime: #a3e635;
+  --user-green: #4ade80;
+  --user-cyan: #22d3ee;
+  --user-light-blue: #7dd3fc;
+  --user-blue: #60a5fa;
+  --user-violet: #a78bfa;
+  --user-purple: #c084fc;
+  --user-pink: #f472b6;
+  --couple-together: #94a3b8;
+  --spending-total: #94a3b8;
 
-    --brand-soft: #3b1a2c;
-    --brand-ink: #f9a8d4;
-    --danger-soft: #3a1d1b;
-    --chart-limit: #a5b4fc;
+  --brand-soft: #3b1a2c;
+  --brand-ink: #f9a8d4;
+  --danger-soft: #3a1d1b;
+  --chart-limit: #a5b4fc;
 
-    --income: #4ade80;
-    --income-foreground: #052e16;
-    --income-soft: #14301f;
-    --income-ink: #86efac;
-    --present: #fb923c;
-    --present-foreground: #2a1205;
-    --present-soft: #3a2412;
-    --present-ink: #fdba74;
-    /* Mesmo valor do --present no tema escuro (os testes de contraste leem valores hex) */
-    --part-essentials: #fb923c;
-    --part-free: #c084fc;
-    --future: #60a5fa;
-    --future-foreground: #0b1b33;
-    --future-soft: #172544;
-    --future-ink: #93c5fd;
+  --income: #4ade80;
+  --income-foreground: #052e16;
+  --income-soft: #14301f;
+  --income-ink: #86efac;
+  --present: #fb923c;
+  --present-foreground: #2a1205;
+  --present-soft: #3a2412;
+  --present-ink: #fdba74;
+  /* Mesmo valor do --present no tema escuro (os testes de contraste leem valores hex) */
+  --part-essentials: #fb923c;
+  --part-free: #c084fc;
+  --future: #60a5fa;
+  --future-foreground: #0b1b33;
+  --future-soft: #172544;
+  --future-ink: #93c5fd;
 
-    --category-food: #fdba74;
-    --category-food-soft: #3a2412;
-    --category-housing: #c4b5fd;
-    --category-housing-soft: #2a2145;
-    --category-transport: #93c5fd;
-    --category-transport-soft: #172544;
-    --category-health: #86efac;
-    --category-health-soft: #14301f;
-    --category-leisure: #f9a8d4;
-    --category-leisure-soft: #3b1a2c;
-    --category-emergency: #5eead4;
-    --category-emergency-soft: #0f302c;
-    --category-travel: #7dd3fc;
-    --category-travel-soft: #0c2a3d;
-    --category-education: #fcd34d;
-    --category-education-soft: #3a2a0a;
-    --category-bills: #fde047;
-    --category-bills-soft: #3a3208;
-    --category-investments: #6ee7b7;
-    --category-investments-soft: #0b2e22;
-    --category-clothing: #a5b4fc;
-    --category-clothing-soft: #1e1b4b;
-    --category-other: #a7a49c;
-    --category-other-soft: #26262b;
-    --category-neutral: #a7a49c;
-    --category-neutral-soft: #26262b;
-    --category-none: #a7a49c;
-    --category-none-soft: #26262b;
-  }
+  --category-food: #fdba74;
+  --category-food-soft: #3a2412;
+  --category-housing: #c4b5fd;
+  --category-housing-soft: #2a2145;
+  --category-transport: #93c5fd;
+  --category-transport-soft: #172544;
+  --category-health: #86efac;
+  --category-health-soft: #14301f;
+  --category-leisure: #f9a8d4;
+  --category-leisure-soft: #3b1a2c;
+  --category-emergency: #5eead4;
+  --category-emergency-soft: #0f302c;
+  --category-travel: #7dd3fc;
+  --category-travel-soft: #0c2a3d;
+  --category-education: #fcd34d;
+  --category-education-soft: #3a2a0a;
+  --category-bills: #fde047;
+  --category-bills-soft: #3a3208;
+  --category-investments: #6ee7b7;
+  --category-investments-soft: #0b2e22;
+  --category-clothing: #a5b4fc;
+  --category-clothing-soft: #1e1b4b;
+  --category-other: #a7a49c;
+  --category-other-soft: #26262b;
+  --category-neutral: #a7a49c;
+  --category-neutral-soft: #26262b;
+  --category-none: #a7a49c;
+  --category-none-soft: #26262b;
+  color-scheme: dark;
 }
 
 /* Cor da parte ativa: a marca por padrão e a parte aberta dentro do Planejamento */
@@ -368,7 +370,8 @@
   }
   html {
     @apply font-sans;
-    color-scheme: light dark;
+    /* O tema escuro troca para dark no bloco :root[data-theme="dark"] */
+    color-scheme: light;
   }
   /* Cursor de mão em tudo que é clicável (feature 008, FR-025); o Tailwind 4 deixa os botões com
      o cursor padrão. Elementos desabilitados não sugerem clique. */
@@ -390,5 +393,34 @@
   [aria-disabled="true"],
   [data-disabled] {
     cursor: not-allowed;
+  }
+}
+
+/*
+ * Transição da troca de tema (feature 022, FR-004): cross-fade da View Transitions API e, nos
+ * navegadores sem ela, transição de cores ligada por pouco tempo pela classe theme-transition.
+ * Com "reduzir movimento", a troca é imediata.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    color 300ms,
+    background-color 300ms,
+    border-color 300ms,
+    fill 300ms,
+    stroke 300ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

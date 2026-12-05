@@ -12,7 +12,7 @@ const pt = getTestTranslator();
 // Teste unitário rastreável à spec specs/007-planning-adjustments/spec.md (Princípio II).
 
 const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "utf8");
-const darkStart = css.indexOf("\n@media (prefers-color-scheme: dark) {");
+const darkStart = css.indexOf('\n:root[data-theme="dark"] {');
 const lightBlock = css.slice(css.indexOf("\n:root {"), darkStart);
 const darkBlock = css.slice(darkStart);
 

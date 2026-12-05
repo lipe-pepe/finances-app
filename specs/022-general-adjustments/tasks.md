@@ -268,20 +268,20 @@ desde o primeiro quadro. Sem escolha salva, o app segue o sistema.
 
 ### Tests for User Story 3
 
-- [ ] T033 [P] [US3] Escrever `tests/unit/lib/theme.test.ts` (deve falhar):
+- [X] T033 [P] [US3] Escrever `tests/unit/lib/theme.test.ts` (deve falhar):
   - `THEME_STORAGE_KEY === "theme"`;
   - `parseTheme("dark"|"light")` devolve o valor, e qualquer outro valor devolve `null`;
   - `resolveTheme(stored, systemPrefersDark)` usa `stored` quando válido e, se não, o sistema;
   - executar `THEME_INIT_SCRIPT` num jsdom com `localStorage.theme = "dark"` deixa `data-theme="dark"` no `<html>`;
   - sem valor salvo e com `matchMedia` escuro, o resultado é `"dark"`;
   - com `localStorage` lançando erro, não quebra e segue o sistema.
-- [ ] T034 [P] [US3] Escrever `tests/unit/components/theme-toggle.test.tsx` (deve falhar):
+- [X] T034 [P] [US3] Escrever `tests/unit/components/theme-toggle.test.tsx` (deve falhar):
   - com `data-theme="light"`, o botão tem nome `theme.toggleToDark`;
   - clicar muda `data-theme` para `"dark"`, grava `localStorage.theme = "dark"` e o nome vira `theme.toggleToLight`;
   - sem `document.startViewTransition`, a classe `theme-transition` é aplicada e removida depois de cerca de 300 ms (usar fake timers);
   - com `prefers-reduced-motion: reduce` (mock do `matchMedia`), não usa `startViewTransition` nem a classe;
   - com `localStorage.setItem` lançando erro, o tema troca mesmo assim.
-- [ ] T035 [P] [US3] Trocar o marcador do bloco escuro, de `"\n@media (prefers-color-scheme: dark) {"` para `'\n:root[data-theme="dark"] {'`, em:
+- [X] T035 [P] [US3] Trocar o marcador do bloco escuro, de `"\n@media (prefers-color-scheme: dark) {"` para `'\n:root[data-theme="dark"] {'`, em:
   - `tests/unit/design/contrast.test.ts`;
   - `tests/unit/specs/004-visual-redesign.spec.test.ts`;
   - `tests/unit/specs/007-planning-adjustments.spec.test.ts`.
@@ -290,7 +290,7 @@ desde o primeiro quadro. Sem escolha salva, o app segue o sistema.
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Criar `src/lib/theme.ts` (puro, sem `"use client"`), research R1:
+- [X] T036 [US3] Criar `src/lib/theme.ts` (puro, sem `"use client"`), research R1:
   - `THEME_STORAGE_KEY = "theme"`, `type Theme = "light" | "dark"`;
   - `parseTheme(value: unknown): Theme | null`;
   - `resolveTheme(stored: Theme | null, systemPrefersDark: boolean): Theme`;
@@ -302,13 +302,13 @@ desde o primeiro quadro. Sem escolha salva, o app segue o sistema.
     - no `catch`, aplica o tema do sistema, se possível.
 
   Comentários em português. A T033 deve passar
-- [ ] T037 [US3] Em `src/app/[lang]/layout.tsx`:
+- [X] T037 [US3] Em `src/app/[lang]/layout.tsx`:
   - acrescentar `suppressHydrationWarning` e `data-theme="light"` no `<html>`;
   - criar o `<head>` com `<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />`, conforme a seção "Themes" do guia do Next;
   - comentário em português citando o guia e a FR-005.
 
   Conferir que o `<head>` explícito não conflita com o `generateMetadata`; o Next mescla os dois
-- [ ] T038 [US3] Em `src/app/globals.css`:
+- [X] T038 [US3] Em `src/app/globals.css`:
   1. `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` e atualizar o comentário acima.
   2. Trocar `@media (prefers-color-scheme: dark) { :root { … } }` por `:root[data-theme="dark"] { … color-scheme: dark; }`, sem mudar nenhum valor.
   3. No `html` de `@layer base`, trocar `color-scheme: light dark` por `color-scheme: light`.
@@ -318,7 +318,7 @@ desde o primeiro quadro. Sem escolha salva, o app segue o sistema.
      - `@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }`.
 
   Conferir com `grep -n "prefers-color-scheme" src` que nada mais depende da media query. A T035 deve passar
-- [ ] T039 [US3] Criar o Client Component `src/components/theme-toggle.tsx`. Comentário `"use client"`: "lê e grava localStorage e altera o atributo do <html>".
+- [X] T039 [US3] Criar o Client Component `src/components/theme-toggle.tsx`. Comentário `"use client"`: "lê e grava localStorage e altera o atributo do <html>".
   - Lê o tema com `useSyncExternalStore`: `subscribe` com `MutationObserver` em `attributes: ["data-theme"]` do `<html>`, `getSnapshot` = `parseTheme(document.documentElement.dataset.theme) ?? "light"` e `getServerSnapshot` = `"light"`.
   - O clique calcula o próximo tema e:
     - grava `localStorage` em `try/catch`;
@@ -326,8 +326,8 @@ desde o primeiro quadro. Sem escolha salva, o app segue o sistema.
   - É um `Button variant="ghost" size="icon"` (44 px) com `aria-label` `t("theme.toggleToDark")` ou `t("theme.toggleToLight")`, e ícone `Moon` (tema claro) ou `Sun` (tema escuro) com `aria-hidden`.
 
   A T034 deve passar
-- [ ] T040 [US3] Em `src/features/planning/components/app-header.tsx`, renderizar `<ThemeToggle />` antes do `<LanguageSwitcher />`, na `div` da direita. Conferir a 360 px que o cabeçalho não rola na horizontal (FR-007). Se `CoupleHeader` ou outro cabeçalho logado tiver o `LanguageSwitcher` (`grep -rn "LanguageSwitcher" src`), acrescentar o `ThemeToggle` lá também
-- [ ] T041 [US3] Commit `feat(theme): alternância de tema claro e escuro com transição suave [T033-T040]`
+- [X] T040 [US3] Em `src/features/planning/components/app-header.tsx`, renderizar `<ThemeToggle />` antes do `<LanguageSwitcher />`, na `div` da direita. Conferir a 360 px que o cabeçalho não rola na horizontal (FR-007). Se `CoupleHeader` ou outro cabeçalho logado tiver o `LanguageSwitcher` (`grep -rn "LanguageSwitcher" src`), acrescentar o `ThemeToggle` lá também
+- [X] T041 [US3] Commit `feat(theme): alternância de tema claro e escuro com transição suave [T033-T040]`
 
 **Checkpoint**: US3 funcional sozinha
 

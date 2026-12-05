@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { CalendarRange, Gift, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { AppLogo } from "@/components/app-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
 import { requireUserId } from "@/lib/auth";
@@ -24,8 +25,8 @@ const NAV_LINKS: { section: AppHeaderSection; path: string; labelKey: string; Ic
 
 /**
  * Cabeçalho da área logada: a logo da plataforma, que leva à Home (feature 009, FR-003), os links
- * "Planejamento" e "Lista de Desejos" (feature 021, FR-001) e, no canto direito, o seletor de idioma
- * (feature 008) e o avatar com "Configurações" e "Sair" (features 005 e 020).
+ * "Planejamento" e "Lista de Desejos" (feature 021, FR-001) e, no canto direito, o botão de tema
+ * (feature 022), o seletor de idioma (feature 008) e o avatar com "Configurações" e "Sair" (features 005 e 020).
  * O link atual vem por prop (Server Component, sem usePathname) e tem `aria-current`, peso e borda
  * inferior, nunca só a cor (FR-002). Abaixo de `tablet`, os links vão para uma segunda linha.
  */
@@ -66,6 +67,8 @@ export async function AppHeader({ current = "planning" }: AppHeaderProps) {
           })}
         </nav>
         <div className="flex items-center gap-1">
+          {/* Tema claro/escuro ao lado do idioma (feature 022, FR-003) */}
+          <ThemeToggle />
           <LanguageSwitcher />
           <AccountMenu profile={profile} />
         </div>

@@ -14,7 +14,7 @@ const pt = getTestTranslator();
 // Teste unitário rastreável à spec specs/004-visual-redesign/spec.md (Princípio II).
 
 const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "utf8");
-const darkBlock = css.slice(css.indexOf("\n@media (prefers-color-scheme: dark) {"));
+const darkBlock = css.slice(css.indexOf('\n:root[data-theme="dark"] {'));
 
 function token(block: string, name: string): string {
   const match = new RegExp(`--${name}:\\s*(#[0-9a-f]{3,6})`, "i").exec(block);
@@ -23,8 +23,9 @@ function token(block: string, name: string): string {
 }
 
 describe("Spec 004 — US1: identidade, temas e contraste", () => {
-  it("FR-002: há tema escuro pela preferência do dispositivo", () => {
-    expect(css).toContain("@custom-variant dark (@media (prefers-color-scheme: dark))");
+  it("FR-002: há tema escuro (desde a feature 022, pelo data-theme: escolha salva ou preferência do dispositivo)", () => {
+    expect(css).toContain("@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *))");
+    expect(css).toContain(':root[data-theme="dark"] {');
   });
 
   it("FR-003: texto principal e texto sobre a marca passam no AA nos dois temas", () => {
