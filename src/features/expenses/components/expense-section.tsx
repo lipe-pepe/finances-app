@@ -9,7 +9,7 @@ import { OverBudgetAlert } from "@/features/planning/components/over-budget-aler
 import type { CategoryOption, ExpenseItem } from "@/features/planning/queries";
 import type { CoupleShareCents } from "@/lib/couple-share";
 import { sectionName } from "@/lib/planning-labels";
-import { PRESENT_PARTS, type PartCents } from "@/lib/present-parts";
+import { PRESENT_PARTS, type PartCents, type PresentPart } from "@/lib/present-parts";
 
 type ExpenseSectionProps = {
   expenses: ExpenseItem[];
@@ -19,8 +19,8 @@ type ExpenseSectionProps = {
   revenueCents: number;
   /** Parte do usuário nos gastos do casal (feature 015); null sem casal */
   coupleShare?: CoupleShareCents | null;
-  /** Seletor de desejos da parte Gastos livres (feature 021) */
-  wishPicker?: ReactNode;
+  /** Seletores por parte: pendências nos essenciais e desejos nos livres (features 021 e 023) */
+  listPickers?: Partial<Record<PresentPart, ReactNode>>;
 };
 
 /**
@@ -36,7 +36,7 @@ export async function ExpenseSection({
   expensesTotalCentsByPart,
   revenueCents,
   coupleShare = null,
-  wishPicker,
+  listPickers = {},
 }: ExpenseSectionProps) {
   const i18n = await getI18n();
   const shareByPart = {
@@ -63,7 +63,7 @@ export async function ExpenseSection({
             part={part}
             categories={categories}
             expenses={expenses.filter((expense) => expense.part === part)}
-            wishPicker={part === "free" ? wishPicker : undefined}
+            listPicker={listPickers[part]}
             coupleShareCents={shareByPart[part]}
             summary={
               <PartBudget

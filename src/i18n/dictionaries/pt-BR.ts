@@ -414,45 +414,103 @@ export const ptBR = {
   nav: {
     label: "Navegação principal",
     planning: "Planejamento",
-    wishlist: "Lista de Desejos",
+    lists: "Listas",
   },
-  wishlist: {
-    title: "Lista de Desejos",
-    pageTitle: "Lista de Desejos · {app}",
-    tabsLabel: "Lista",
+  lists: {
+    title: "Listas",
+    pageTitle: "Listas · {app}",
+    tabsLabel: "Listas",
+    sections: {
+      pending: {
+        title: "Lista de Pendências",
+        description: "Gastos essenciais que estão por vir.",
+        empty: {
+          individual: "Sua lista de pendências está vazia.",
+          couple: "A lista de pendências do casal está vazia.",
+        },
+      },
+      wish: {
+        title: "Lista de Desejos",
+        description: "Coisas que você quer comprar.",
+        empty: {
+          individual: "Sua lista de desejos está vazia.",
+          couple: "A lista de desejos do casal está vazia.",
+        },
+      },
+      goal: {
+        title: "Lista de Metas",
+        description: "Objetivos para guardar dinheiro aos poucos.",
+        empty: {
+          individual: "Sua lista de metas está vazia.",
+          couple: "A lista de metas do casal está vazia.",
+        },
+      },
+    },
     form: {
-      name: "Nome do desejo",
-      namePlaceholder: "Ex.: Camisa listrada",
-      amount: "Valor ({symbol})",
-      url: "Link (opcional)",
-      urlPlaceholder: "Ex.: loja.com/camisa",
-      category: "Categoria",
-      add: "Adicionar desejo",
-      save: "Salvar",
-      cancel: "Cancelar",
+      common: {
+        name: "Nome",
+        amount: "Valor ({symbol})",
+        url: "Link (opcional)",
+        category: "Categoria",
+        categoryOptional: "Categoria (opcional)",
+        save: "Salvar",
+        cancel: "Cancelar",
+      },
+      pending: {
+        namePlaceholder: "Ex.: Conserto do carro",
+        urlPlaceholder: "Ex.: mecanica.com",
+        add: "Adicionar pendência",
+      },
+      wish: {
+        namePlaceholder: "Ex.: Camisa nova",
+        urlPlaceholder: "Ex.: loja.com/camisa",
+        add: "Adicionar desejo",
+      },
+      goal: {
+        namePlaceholder: "Ex.: Apartamento",
+        amount: "Valor total ({symbol})",
+        add: "Adicionar meta",
+      },
     },
-    empty: {
-      individual: "Sua lista de desejos está vazia.",
-      couple: "A lista de desejos do casal está vazia.",
-    },
-    listLabel: "Desejos",
     plannedBadge: "No planejamento deste mês",
     opensInNewTab: "(abre em nova aba)",
+    listLabel: {
+      pending: "Pendências",
+      wish: "Desejos",
+      goal: "Metas",
+    },
     toast: {
-      created: "Desejo adicionado.",
-      updated: "Desejo atualizado.",
-      deleted: "Desejo apagado.",
-      addedToPlanning: "Desejo adicionado aos gastos livres.",
+      created: "Item adicionado.",
+      updated: "Item atualizado.",
+      deleted: "Item apagado.",
+      addedToPlanning: {
+        pending: "Pendência adicionada aos gastos essenciais.",
+        wish: "Desejo adicionado aos gastos livres.",
+      },
     },
     picker: {
-      trigger: "Adicionar da lista de desejos",
-      empty: "Nenhum desejo na lista.",
-      goToList: "Ir para a Lista de Desejos",
+      trigger: {
+        pending: "Adicionar da lista de pendências",
+        wish: "Adicionar da lista de desejos",
+        goal: "Adicionar da lista de metas",
+      },
+      empty: {
+        pending: "Nenhuma pendência na lista.",
+        wish: "Nenhum desejo na lista.",
+        goal: "Nenhuma meta na lista.",
+      },
+      goToList: "Ir para Listas",
+      totalAmount: "Valor total",
+    },
+    goalTotal: "Total: {amount}",
+    goalLink: {
+      label: "Da Lista de Metas: {name}",
+      remove: "Desfazer vínculo com {name}",
     },
     errors: {
       urlInvalid: "Informe um link que comece com http:// ou https://.",
       urlTooLong: "O link deve ter no máximo {max} caracteres.",
-      notFound: "Este desejo não existe mais.",
+      notFound: "Este item não existe mais.",
     },
   },
   planning: {
@@ -571,8 +629,8 @@ export const ptBR = {
     ALREADY_CONFIRMED: "Este planejamento já foi confirmado. Edite-o pela página de planejamento.",
     HAS_COUPLE: "Você faz parte de um casal. Use o planejamento do casal.",
     INCOME_REQUIRED: "Registre ao menos uma fonte de renda para continuar.",
-    WISH_ALREADY_PLANNED: "Este desejo já está no planejamento deste mês.",
-    WISH_NOT_FOUND: "Um desejo da lista não existe mais. A lista foi atualizada.",
+    LIST_ITEM_ALREADY_PLANNED: "Este item já está no planejamento deste mês.",
+    LIST_ITEM_NOT_FOUND: "Um item da lista não existe mais. A lista foi atualizada.",
     invalidCredentials: "Email ou senha inválidos.",
   },
 };

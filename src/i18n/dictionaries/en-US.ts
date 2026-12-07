@@ -413,45 +413,103 @@ export const enUS: Dictionary = {
   nav: {
     label: "Main navigation",
     planning: "Planning",
-    wishlist: "Wishlist",
+    lists: "Lists",
   },
-  wishlist: {
-    title: "Wishlist",
-    pageTitle: "Wishlist · {app}",
-    tabsLabel: "List",
+  lists: {
+    title: "Lists",
+    pageTitle: "Lists · {app}",
+    tabsLabel: "Lists",
+    sections: {
+      pending: {
+        title: "Pending List",
+        description: "Essential expenses coming up.",
+        empty: {
+          individual: "Your pending list is empty.",
+          couple: "The couple's pending list is empty.",
+        },
+      },
+      wish: {
+        title: "Wish List",
+        description: "Things you want to buy.",
+        empty: {
+          individual: "Your wishlist is empty.",
+          couple: "The couple's wishlist is empty.",
+        },
+      },
+      goal: {
+        title: "Goal List",
+        description: "Goals to save money for little by little.",
+        empty: {
+          individual: "Your goal list is empty.",
+          couple: "The couple's goal list is empty.",
+        },
+      },
+    },
     form: {
-      name: "Wish name",
-      namePlaceholder: "E.g. Striped shirt",
-      amount: "Amount ({symbol})",
-      url: "Link (optional)",
-      urlPlaceholder: "E.g. store.com/shirt",
-      category: "Category",
-      add: "Add wish",
-      save: "Save",
-      cancel: "Cancel",
+      common: {
+        name: "Name",
+        amount: "Amount ({symbol})",
+        url: "Link (optional)",
+        category: "Category",
+        categoryOptional: "Category (optional)",
+        save: "Save",
+        cancel: "Cancel",
+      },
+      pending: {
+        namePlaceholder: "E.g. Car repair",
+        urlPlaceholder: "E.g. mechanic.com",
+        add: "Add pending item",
+      },
+      wish: {
+        namePlaceholder: "E.g. New shirt",
+        urlPlaceholder: "E.g. store.com/shirt",
+        add: "Add wish",
+      },
+      goal: {
+        namePlaceholder: "E.g. Apartment",
+        amount: "Total amount ({symbol})",
+        add: "Add goal",
+      },
     },
-    empty: {
-      individual: "Your wishlist is empty.",
-      couple: "The couple's wishlist is empty.",
-    },
-    listLabel: "Wishes",
     plannedBadge: "In this month's plan",
     opensInNewTab: "(opens in a new tab)",
+    listLabel: {
+      pending: "Pending items",
+      wish: "Wishes",
+      goal: "Goals",
+    },
     toast: {
-      created: "Wish added.",
-      updated: "Wish updated.",
-      deleted: "Wish deleted.",
-      addedToPlanning: "Wish added to free spending.",
+      created: "Item added.",
+      updated: "Item updated.",
+      deleted: "Item deleted.",
+      addedToPlanning: {
+        pending: "Pending item added to essential spending.",
+        wish: "Wish added to free spending.",
+      },
     },
     picker: {
-      trigger: "Add from wishlist",
-      empty: "No wishes on the list.",
-      goToList: "Go to the Wishlist",
+      trigger: {
+        pending: "Add from pending list",
+        wish: "Add from wishlist",
+        goal: "Add from goal list",
+      },
+      empty: {
+        pending: "No pending items on the list.",
+        wish: "No wishes on the list.",
+        goal: "No goals on the list.",
+      },
+      goToList: "Go to Lists",
+      totalAmount: "Total amount",
+    },
+    goalTotal: "Total: {amount}",
+    goalLink: {
+      label: "From the Goal List: {name}",
+      remove: "Unlink from {name}",
     },
     errors: {
       urlInvalid: "Enter a link that starts with http:// or https://.",
       urlTooLong: "The link must have at most {max} characters.",
-      notFound: "This wish no longer exists.",
+      notFound: "This item no longer exists.",
     },
   },
   planning: {
@@ -570,8 +628,8 @@ export const enUS: Dictionary = {
     ALREADY_CONFIRMED: "This plan is already confirmed. Edit it on the planning page.",
     HAS_COUPLE: "You are part of a couple. Use the couple plan.",
     INCOME_REQUIRED: "Record at least one income source to continue.",
-    WISH_ALREADY_PLANNED: "This wish is already in this month's plan.",
-    WISH_NOT_FOUND: "A wish from the list no longer exists. The list was updated.",
+    LIST_ITEM_ALREADY_PLANNED: "This item is already in this month's plan.",
+    LIST_ITEM_NOT_FOUND: "An item from the list no longer exists. The list was updated.",
     invalidCredentials: "Invalid email or password.",
   },
 };

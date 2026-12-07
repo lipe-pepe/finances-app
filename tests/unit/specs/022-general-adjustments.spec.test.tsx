@@ -24,7 +24,7 @@ vi.mock("@/features/profile/queries", () => ({
 }));
 
 import { AppHeader } from "@/features/planning/components/app-header";
-import { createWishSchema } from "@/features/wishlist/schemas";
+import { createListItemSchema } from "@/features/lists/schemas";
 import { getCategoryStyle } from "@/lib/category-style";
 import { formatDateInput, parseDateInput } from "@/lib/date-input";
 import { THEME_INIT_SCRIPT, resolveTheme } from "@/lib/theme";
@@ -63,10 +63,11 @@ describe("Spec 022 — Ajustes gerais", () => {
   });
 
   it("FR-022: o desejo exige categoria", () => {
-    const schema = createWishSchema("pt-BR");
-    expect(schema.safeParse({ scope: "individual", name: "Camisa", amount: "1,00" }).success).toBe(false);
+    const schema = createListItemSchema("pt-BR", "wish");
+    expect(schema.safeParse({ kind: "wish", scope: "individual", name: "Camisa", amount: "1,00" }).success).toBe(false);
     expect(
       schema.safeParse({
+        kind: "wish",
         scope: "individual",
         name: "Camisa",
         amount: "1,00",

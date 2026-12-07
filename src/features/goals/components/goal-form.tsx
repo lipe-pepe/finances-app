@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGoal, updateGoal } from "@/features/goals/actions";
 import { NO_CATEGORY, createGoalSchema, type GoalInput } from "@/features/goals/schemas";
+import { GoalLinkChip, type GoalPrefill } from "@/features/lists/components/goal-link-chip";
+import { useGoalPrefill } from "@/features/lists/components/use-goal-prefill";
 import { useI18n } from "@/i18n/i18n-provider";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
@@ -20,7 +22,8 @@ import { applyFieldErrors, runAction } from "@/lib/handle-action-result";
 import { centsToInputString } from "@/lib/money";
 
 type GoalFormProps = { categories: CategoryOption[] } & (
-  | { mode: "create" }
+  /** `prefill` vem do seletor da Lista de Metas (feature 023) */
+  | { mode: "create"; prefill?: GoalPrefill }
   | { mode: "edit"; goal: GoalItem }
 );
 
@@ -60,6 +63,7 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
     handleSubmit,
     reset,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<GoalInput>({
     resolver: zodResolver(createGoalSchema(locale), undefined, { raw: true }),
@@ -72,18 +76,37 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
       : EMPTY_VALUES,
   });
 
+  const prefill = props.mode === "create" ? props.prefill : undefined;
+  const { link, clearLink } = useGoalPrefill(prefill, (value) => {
+    reset({ name: value.name, amount: "", categoryId: value.categoryId ?? NO_CATEGORY });
+    // Um tique depois: o menu do seletor ainda está fechando e prenderia o foco
+    setTimeout(() => setFocus("amount"));
+  });
+
   const onSubmit = handleSubmit(async (values) => {
     setFormMessage(null);
     const outcome = await runAction(
       () => {
         // O idioma acompanha o valor para o servidor interpretar o número (feature 008)
         const input = { ...values, locale };
-        return isEdit ? updateGoal(props.goal.id, input) : createGoal(input);
+        if (isEdit) return updateGoal(props.goal.id, input);
+        return createGoal({ ...input, ...(link ? { listItemId: link.id } : {}) });
       },
       {
         router,
         onValidationError: (fieldErrors) => applyFieldErrors(fieldErrors, setError),
-        onSuccess: () => (isEdit ? props.onDone() : reset(EMPTY_VALUES)),
+        onSuccess: () => {
+          if (isEdit) return props.onDone();
+          clearLink();
+          reset(EMPTY_VALUES);
+        },
+        // O item sumiu ou já está no mês: atualiza o seletor
+        onErrorCode: (code) => {
+          if (code === "LIST_ITEM_NOT_FOUND" || code === "LIST_ITEM_ALREADY_PLANNED") {
+            clearLink();
+            router.refresh();
+          }
+        },
       },
     );
     setFormMessage(outcome.messageKey);
@@ -140,6 +163,7 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
           <FormFieldError id={`${categoryId}-error`} message={errors.categoryId?.message} />
         </div>
       </div>
+      {prefill && <GoalLinkChip link={link} onRemove={clearLink} />}
       {formMessage && (
         <p role="alert" className="text-sm text-destructive">
           {t(formMessage)}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { HOME_ROUTE, PERSONAL_PLANNING_ROUTE, PLANNING_ROUTE, WISHLIST_ROUTE } from "@/lib/app-routes";
+import { HOME_ROUTE, PERSONAL_PLANNING_ROUTE, PLANNING_ROUTE, LISTS_ROUTE } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
 import { MISSING_CATEGORY_MESSAGE } from "@/lib/category";
@@ -125,11 +125,17 @@ export async function savePersonalPlannedExpenses(input: PersonalExpensesStepInp
       if (found !== categoryIds.length) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
     }
 
-    // Desejos de origem dos gastos livres: todos precisam ser do usuário (feature 021)
-    const wishIds = free.map((item) => item.wishId).filter((id): id is string => Boolean(id));
-    if (wishIds.length > 0) {
-      const owned = await prisma.wish.count({ where: { id: { in: wishIds }, userId } });
-      if (owned !== wishIds.length) return fail({ code: "WISH_NOT_FOUND" });
+    // Itens de origem: do usuário e do tipo do grupo (features 021 e 023, research R3)
+    const origins = [
+      [essentials, "pending"],
+      [free, "wish"],
+      [goals, "goal"],
+    ] as const;
+    for (const [items, kind] of origins) {
+      const ids = items.map((item) => item.listItemId).filter((id): id is string => Boolean(id));
+      if (ids.length === 0) continue;
+      const owned = await prisma.listItem.count({ where: { id: { in: ids }, userId, kind } });
+      if (owned !== ids.length) return fail({ code: "LIST_ITEM_NOT_FOUND" });
     }
 
     const base = Date.now();
@@ -149,8 +155,7 @@ export async function savePersonalPlannedExpenses(input: PersonalExpensesStepInp
             amount: centsToDecimalString(item.amountCents),
             categoryId: item.categoryId,
             part,
-            // A origem só vale nos livres (o schema já recusa nos essenciais)
-            wishId: part === "free" ? (item.wishId ?? null) : null,
+            listItemId: item.listItemId ?? null,
             createdAt: new Date(base + index),
           })),
         });
@@ -163,6 +168,10 @@ export async function savePersonalPlannedExpenses(input: PersonalExpensesStepInp
             name: item.name,
             amount: centsToDecimalString(item.amountCents),
             categoryId: item.categoryId,
+            listItemId: item.listItemId ?? null,
+            listItemTotal: item.listItemTotalCents
+              ? centsToDecimalString(item.listItemTotalCents)
+              : null,
             createdAt: new Date(base + index),
           })),
         });
@@ -177,8 +186,8 @@ export async function savePersonalPlannedExpenses(input: PersonalExpensesStepInp
     revalidatePath(CONTROL_ROUTE, "page");
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(PERSONAL_PLANNING_ROUTE, "layout");
-    // O selo "No planejamento deste mês" da lista (feature 021)
-    revalidatePath(WISHLIST_ROUTE, "page");
+    // O selo "No planejamento deste mês" das listas (features 021 e 023)
+    revalidatePath(LISTS_ROUTE, "page");
     return ok({ month });
   });
 }

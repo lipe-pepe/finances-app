@@ -13,7 +13,7 @@ vi.mock("@/features/couple-planning/actions", () => ({
 
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
 import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
-import type { WishItem } from "@/features/wishlist/queries";
+import type { ListItem } from "@/features/lists/queries";
 
 // Etapa Gastos planejados do planejamento do casal (feature 012, US2)
 
@@ -133,7 +133,7 @@ describe("ExpensesStep", () => {
     const user = userEvent.setup();
     renderStep({
       ...EMPTY,
-      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia", wishId: null }],
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, categoryName: "Moradia", listItemId: null }],
     });
     await user.click(screen.getByRole("button", { name: "Editar Aluguel" }));
     const edit = screen.getByRole("group", { name: "Editar Aluguel" });
@@ -174,9 +174,11 @@ describe("ExpensesStep", () => {
     await waitFor(() => expect(saveCouplePlannedExpenses).toHaveBeenCalledTimes(1));
     expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
       month: "2026-12-01",
-      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, listItemId: null }],
       free: [],
-      goals: [{ name: "Viagem", amountCents: 100_000, categoryId: null }],
+      goals: [
+        { name: "Viagem", amountCents: 100_000, categoryId: null, listItemId: null, listItemTotalCents: null },
+      ],
     });
   });
 
@@ -257,10 +259,11 @@ describe("ExpensesStep", () => {
 describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
   const OTHER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
   const CATEGORIES_WITH_OTHER = [...CATEGORIES, { id: OTHER, name: "Outros" }];
-  const SHIRT: WishItem = {
+  const SHIRT: ListItem = {
     id: "11111111-1111-4111-8111-111111111111",
     name: "Camisa",
     amountCents: 12_000,
+    kind: "wish",
     url: null,
     categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
     categoryName: "Vestuário",
@@ -280,7 +283,7 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
         initial={EMPTY}
         categories={CATEGORIES_WITH_OTHER}
         onSave={(input) => saveCouplePlannedExpenses(input)}
-        wishes={{ scope: "couple", items: [SHIRT] }}
+        listItems={{ scope: "couple", items: { pending: [], wish: [SHIRT], goal: [] } }}
       />,
     );
   }
@@ -347,7 +350,7 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     add.mockRestore();
   });
 
-  it("Salvar envia o wishId só nos itens livres", async () => {
+  it("Salvar envia o listItemId do item escolhido; os digitados vão sem origem", async () => {
     const user = userEvent.setup();
     saveCouplePlannedExpenses.mockResolvedValue({ ok: true, data: { month: "2026-12-01" } });
     renderWithWishes();
@@ -357,20 +360,20 @@ describe("ExpensesStep com a lista de desejos (feature 021, T031)", () => {
     await waitFor(() => expect(saveCouplePlannedExpenses).toHaveBeenCalledTimes(1));
     expect(saveCouplePlannedExpenses).toHaveBeenCalledWith({
       month: "2026-12-01",
-      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING }],
-      free: [{ name: "Camisa", amountCents: 12_000, categoryId: SHIRT.categoryId, wishId: SHIRT.id }],
+      essentials: [{ name: "Aluguel", amountCents: 250_000, categoryId: HOUSING, listItemId: null }],
+      free: [{ name: "Camisa", amountCents: 12_000, categoryId: SHIRT.categoryId, listItemId: SHIRT.id }],
       goals: [],
     });
   });
 
-  it("WISH_NOT_FOUND mostra o erro e atualiza a página", async () => {
+  it("LIST_ITEM_NOT_FOUND mostra o erro e atualiza a página", async () => {
     const user = userEvent.setup();
-    saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "WISH_NOT_FOUND" } });
+    saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "LIST_ITEM_NOT_FOUND" } });
     renderWithWishes();
     await pickShirt(user);
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Um desejo da lista não existe mais. A lista foi atualizada.",
+      "Um item da lista não existe mais. A lista foi atualizada.",
     );
     expect(refresh).toHaveBeenCalled();
   });

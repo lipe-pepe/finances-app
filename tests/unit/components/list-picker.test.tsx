@@ -4,34 +4,37 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
-import { WishPicker } from "@/features/wishlist/components/wish-picker";
-import type { WishItem } from "@/features/wishlist/queries";
+import { ListPicker } from "@/features/lists/components/list-picker";
+import type { ListItem } from "@/features/lists/queries";
 import { renderWithI18n } from "../../setup/i18n";
 
 // Seletor "Adicionar da lista de desejos" (feature 021, T026: FR-021, FR-033 e FR-034)
 
-const SHIRT: WishItem = {
+const SHIRT: ListItem = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "Camisa listrada",
   amountCents: 12000,
+  kind: "wish",
   url: null,
   categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   categoryName: "Vestuário",
   plannedThisMonth: false,
 };
-const SHOES: WishItem = {
+const SHOES: ListItem = {
   id: "22222222-2222-4222-8222-222222222222",
   name: "Tênis de corrida",
   amountCents: 45000,
+  kind: "wish",
   url: null,
   categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   categoryName: "Vestuário",
   plannedThisMonth: true,
 };
-const BAG: WishItem = {
+const BAG: ListItem = {
   id: "33333333-3333-4333-8333-333333333333",
   name: "Mochila",
   amountCents: 30000,
+  kind: "wish",
   url: null,
   categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   categoryName: "Vestuário",
@@ -45,9 +48,9 @@ async function open() {
   return user;
 }
 
-describe("WishPicker", () => {
+describe("ListPicker", () => {
   it("o gatilho tem alvo de 44 px e abre o menu com nome e valor de cada desejo", async () => {
-    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT, BAG]} onPick={vi.fn()} />);
+    renderWithI18n(<ListPicker kind="wish" scope="individual" items={[SHIRT, BAG]} onPick={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Adicionar da lista de desejos" })).toHaveClass("min-h-11");
     await open();
     const items = await screen.findAllByRole("menuitem");
@@ -58,7 +61,7 @@ describe("WishPicker", () => {
   });
 
   it("o gatilho é discreto: texto pequeno com ícone, sem fundo nem borda, claro no hover (feature 022, FR-017 e FR-018)", () => {
-    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} />);
+    renderWithI18n(<ListPicker kind="wish" scope="individual" items={[SHIRT]} onPick={vi.fn()} />);
     const trigger = screen.getByRole("button", { name: "Adicionar da lista de desejos" });
     expect(trigger).toHaveClass("text-sm", "text-muted-foreground", "hover:text-foreground", "focus-visible:text-foreground");
     expect(trigger.className).not.toMatch(/(^|\s)(border|bg-)/);
@@ -67,7 +70,7 @@ describe("WishPicker", () => {
 
   it("escolher chama onPick com o desejo", async () => {
     const onPick = vi.fn();
-    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={onPick} />);
+    renderWithI18n(<ListPicker kind="wish" scope="individual" items={[SHIRT]} onPick={onPick} />);
     const user = await open();
     await user.click(await screen.findByRole("menuitem", { name: /Camisa listrada/ }));
     expect(onPick).toHaveBeenCalledWith(SHIRT);
@@ -76,7 +79,7 @@ describe("WishPicker", () => {
   it("o desejo já planejado ou no rascunho fica desabilitado, com o texto do selo", async () => {
     const onPick = vi.fn();
     renderWithI18n(
-      <WishPicker scope="individual" wishes={[SHIRT, SHOES, BAG]} draftWishIds={[BAG.id]} onPick={onPick} />,
+      <ListPicker kind="wish" scope="individual" items={[SHIRT, SHOES, BAG]} draftIds={[BAG.id]} onPick={onPick} />,
     );
     const user = await open();
     const shoes = await screen.findByRole("menuitem", { name: /Tênis de corrida/ });
@@ -91,25 +94,25 @@ describe("WishPicker", () => {
   });
 
   it("lista vazia mostra o texto e o link para a lista da aba", async () => {
-    const { unmount } = renderWithI18n(<WishPicker scope="individual" wishes={[]} onPick={vi.fn()} />);
+    const { unmount } = renderWithI18n(<ListPicker kind="wish" scope="individual" items={[]} onPick={vi.fn()} />);
     await open();
     expect(await screen.findByText("Nenhum desejo na lista.")).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Ir para a Lista de Desejos" })).toHaveAttribute(
+    expect(screen.getByRole("menuitem", { name: "Ir para Listas" })).toHaveAttribute(
       "href",
-      "/pt-BR/wishlist?view=individual",
+      "/pt-BR/lists?view=individual#wish",
     );
     unmount();
-    renderWithI18n(<WishPicker scope="couple" wishes={[]} onPick={vi.fn()} />);
+    renderWithI18n(<ListPicker kind="wish" scope="couple" items={[]} onPick={vi.fn()} />);
     await open();
-    expect(await screen.findByRole("menuitem", { name: "Ir para a Lista de Desejos" })).toHaveAttribute(
+    expect(await screen.findByRole("menuitem", { name: "Ir para Listas" })).toHaveAttribute(
       "href",
-      "/pt-BR/wishlist?view=couple",
+      "/pt-BR/lists?view=couple#wish",
     );
   });
 
   it("funciona pelo teclado: setas e Enter", async () => {
     const onPick = vi.fn();
-    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT, BAG]} onPick={onPick} />);
+    renderWithI18n(<ListPicker kind="wish" scope="individual" items={[SHIRT, BAG]} onPick={onPick} />);
     const user = userEvent.setup();
     screen.getByRole("button", { name: "Adicionar da lista de desejos" }).focus();
     await user.keyboard("{Enter}");
@@ -120,7 +123,30 @@ describe("WishPicker", () => {
   });
 
   it("enquanto grava, o gatilho fica desabilitado", () => {
-    renderWithI18n(<WishPicker scope="individual" wishes={[SHIRT]} onPick={vi.fn()} pending />);
+    renderWithI18n(<ListPicker kind="wish" scope="individual" items={[SHIRT]} onPick={vi.fn()} pending />);
     expect(screen.getByRole("button", { name: "Adicionar da lista de desejos" })).toBeDisabled();
+  });
+});
+
+describe("ListPicker por tipo (feature 023)", () => {
+  it.each([
+    ["pending", "Adicionar da lista de pendências"],
+    ["wish", "Adicionar da lista de desejos"],
+    ["goal", "Adicionar da lista de metas"],
+  ] as const)("%s: texto do gatilho e o mesmo ícone de lista", (kind, name) => {
+    renderWithI18n(<ListPicker kind={kind} scope="individual" items={[]} onPick={vi.fn()} />);
+    const trigger = screen.getByRole("button", { name });
+    expect(trigger.querySelector(".lucide-list")).not.toBeNull();
+    expect(trigger.querySelector(".lucide-gift")).toBeNull();
+  });
+
+  it("o link de lista vazia leva à seção do tipo", async () => {
+    const user = userEvent.setup();
+    renderWithI18n(<ListPicker kind="pending" scope="couple" items={[]} onPick={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Adicionar da lista de pendências" }));
+    expect(await screen.findByRole("menuitem", { name: "Ir para Listas" })).toHaveAttribute(
+      "href",
+      "/pt-BR/lists?view=couple#pending",
+    );
   });
 });

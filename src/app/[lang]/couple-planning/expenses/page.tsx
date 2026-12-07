@@ -5,7 +5,7 @@ import { ExpensesStep } from "@/features/couple-planning/components/expenses-ste
 import { PlanningStepper } from "@/features/couple-planning/components/planning-stepper";
 import { PlanningTitle } from "@/features/couple-planning/components/planning-title";
 import { getCoupleExpensesStep, getCouplePlanningState } from "@/features/couple-planning/queries";
-import { getWishes } from "@/features/wishlist/queries";
+import { EMPTY_LIST_ITEMS, getListItems } from "@/features/lists/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import {
   COUPLE_PLANNING_STEP_PATHS,
@@ -23,11 +23,11 @@ export default async function CouplePlanningExpensesPage() {
   const month = getCurrentPlanningMonth(new Date());
   // Sem casal volta à Home; confirmado vai à página livre do casal (feature 015, FR-015b)
   await guardCoupleFlow(userId, month);
-  const [state, data, wishes, { localizePath }] = await Promise.all([
+  const [state, data, listItems, { localizePath }] = await Promise.all([
     getCouplePlanningState(userId, month),
     getCoupleExpensesStep(userId, month),
     // Desejos do casal para o seletor dos gastos livres (feature 021)
-    getWishes(userId, "couple", month),
+    getListItems(userId, "couple", month),
     getI18n(),
   ]);
   if (!state || !data) {
@@ -48,7 +48,7 @@ export default async function CouplePlanningExpensesPage() {
         previousMonth={state.previousMonth}
         categories={data.categories}
         onSave={saveCouplePlannedExpenses}
-        wishes={{ scope: "couple", items: wishes ?? [] }}
+        listItems={{ scope: "couple", items: listItems ?? EMPTY_LIST_ITEMS }}
       />
     </>
   );

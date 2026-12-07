@@ -5,7 +5,7 @@ import {
   coupleGoalItemSchema,
   monthSchema,
   plannedItemSchema,
-  refineExpenseWishIds,
+  refineListItemIds,
 } from "@/features/couple-planning/schemas";
 import { PRESENT_SPLIT_EXCEEDED_MESSAGE, allocationSchema } from "@/features/allocation/schemas";
 
@@ -55,8 +55,8 @@ export const personalExpensesStepSchema = z
     free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
     goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
   })
-  // Desejo de origem só nos gastos livres e sem repetir (feature 021)
-  .superRefine(refineExpenseWishIds);
+  // Item de origem sem repetir dentro de cada grupo (features 021 e 023)
+  .superRefine(refineListItemIds);
 
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmPersonalPlanningSchema = z.object({ month: monthSchema });

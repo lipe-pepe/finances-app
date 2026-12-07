@@ -108,32 +108,33 @@ describe("confirmPersonalPlanningSchema", () => {
   });
 });
 
-describe("wishId na etapa de gastos individual (feature 021, T029)", () => {
+describe("listItemId na etapa de gastos individual (feature 021, T029)", () => {
   const WISH = "44444444-4444-4444-8444-444444444444";
   const item = { name: "Camisa", amountCents: 12000, categoryId: CATEGORY };
   const base = { month: MONTH, essentials: [], free: [], goals: [] };
 
-  it("aceita wishId em free, null ou sem o campo", () => {
-    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: WISH }] }).success).toBe(true);
-    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: null }] }).success).toBe(true);
+  it("aceita listItemId em free, null ou sem o campo", () => {
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, listItemId: WISH }] }).success).toBe(true);
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, listItemId: null }] }).success).toBe(true);
     expect(personalExpensesStepSchema.safeParse({ ...base, free: [item] }).success).toBe(true);
   });
 
-  it("recusa wishId inválido", () => {
-    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: "x" }] }).success).toBe(false);
+  it("recusa listItemId inválido", () => {
+    expect(personalExpensesStepSchema.safeParse({ ...base, free: [{ ...item, listItemId: "x" }] }).success).toBe(false);
   });
 
-  it("recusa wishId em essentials", () => {
-    const result = personalExpensesStepSchema.safeParse({ ...base, essentials: [{ ...item, wishId: WISH }] });
-    expect(messages(result)).toContain("validation.idInvalid");
+  it("aceita listItemId em essentials (feature 023) e em metas, com o total", () => {
+    expect(personalExpensesStepSchema.safeParse({ ...base, essentials: [{ ...item, listItemId: WISH }] }).success).toBe(true);
+    const goal = { ...item, categoryId: null, listItemId: WISH, listItemTotalCents: 30_000_000 };
+    expect(personalExpensesStepSchema.safeParse({ ...base, goals: [goal] }).data?.goals[0]).toMatchObject(goal);
   });
 
-  it("recusa o mesmo wishId repetido em free", () => {
+  it("recusa o mesmo listItemId repetido em free", () => {
     const result = personalExpensesStepSchema.safeParse({
       ...base,
       free: [
-        { ...item, wishId: WISH },
-        { ...item, wishId: WISH },
+        { ...item, listItemId: WISH },
+        { ...item, listItemId: WISH },
       ],
     });
     expect(messages(result)).toContain("validation.idInvalid");

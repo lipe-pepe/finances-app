@@ -5,7 +5,7 @@ import { PlanningTitle } from "@/features/couple-planning/components/planning-ti
 import { savePersonalPlannedExpenses } from "@/features/personal-planning/actions";
 import { guardPersonalFlow } from "@/features/personal-planning/guards";
 import { getPersonalExpensesStep, getPersonalPlanningState } from "@/features/personal-planning/queries";
-import { getWishes } from "@/features/wishlist/queries";
+import { EMPTY_LIST_ITEMS, getListItems } from "@/features/lists/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
@@ -19,11 +19,11 @@ export default async function PersonalPlanningExpensesPage() {
   const month = getCurrentPlanningMonth(new Date());
   // Com casal ou com o mês confirmado, o fluxo individual não abre (feature 015, FR-015a)
   await guardPersonalFlow(userId, month);
-  const [state, data, wishes, { localizePath }] = await Promise.all([
+  const [state, data, listItems, { localizePath }] = await Promise.all([
     getPersonalPlanningState(userId, month),
     getPersonalExpensesStep(userId, month),
     // Desejos individuais do seletor dos gastos livres (feature 021)
-    getWishes(userId, "individual", month),
+    getListItems(userId, "individual", month),
     getI18n(),
   ]);
   if (!canOpenStep(state, "expenses")) {
@@ -44,7 +44,7 @@ export default async function PersonalPlanningExpensesPage() {
         subtitleKey="personalPlanning.expenses.subtitle"
         stepPaths={PERSONAL_PLANNING_STEP_PATHS}
         errorRedirects={{ ALREADY_CONFIRMED: PLANNING_PATH, HAS_COUPLE: COUPLE_PLANNING_PATH }}
-        wishes={{ scope: "individual", items: wishes ?? [] }}
+        listItems={{ scope: "individual", items: listItems ?? EMPTY_LIST_ITEMS }}
       />
     </>
   );

@@ -26,13 +26,13 @@ import type { ReactNode } from "react";
 import { I18nTestWrapper, serverI18nState } from "../../setup/i18n";
 
 describe("AppHeader", () => {
-  it("tem a navegação com Planejamento e Lista de Desejos, sem Controle (feature 021, FR-001)", async () => {
+  it("tem a navegação com Planejamento e Listas, sem Controle (feature 021, FR-001)", async () => {
     render(await AppHeader({}));
     const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     expect(within(nav).getByRole("link", { name: "Planejamento" })).toHaveAttribute("href", "/pt-BR");
-    expect(within(nav).getByRole("link", { name: "Lista de Desejos" })).toHaveAttribute(
+    expect(within(nav).getByRole("link", { name: "Listas" })).toHaveAttribute(
       "href",
-      "/pt-BR/wishlist",
+      "/pt-BR/lists",
     );
     expect(screen.queryByRole("link", { name: "Controle" })).not.toBeInTheDocument();
   });
@@ -40,7 +40,7 @@ describe("AppHeader", () => {
   it("sem prop, Planejamento é o link atual, com indicador além da cor e sem a linha rosa (feature 022, FR-002)", async () => {
     render(await AppHeader({}));
     const planning = screen.getByRole("link", { name: "Planejamento" });
-    const wishlist = screen.getByRole("link", { name: "Lista de Desejos" });
+    const wishlist = screen.getByRole("link", { name: "Listas" });
     expect(planning).toHaveAttribute("aria-current", "page");
     expect(planning).toHaveClass("font-semibold", "text-foreground");
     expect(planning.className).not.toMatch(/border-b-2|border-primary/);
@@ -54,9 +54,9 @@ describe("AppHeader", () => {
     expect(nav.querySelector("svg")).toBeNull();
   });
 
-  it("com current='wishlist', só a Lista de Desejos é o link atual", async () => {
-    render(await AppHeader({ current: "wishlist" }));
-    expect(screen.getByRole("link", { name: "Lista de Desejos" })).toHaveAttribute("aria-current", "page");
+  it("com current='lists', só Listas é o link atual", async () => {
+    render(await AppHeader({ current: "lists" }));
+    expect(screen.getByRole("link", { name: "Listas" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Planejamento" })).not.toHaveAttribute("aria-current");
   });
 
@@ -116,7 +116,7 @@ describe("AppHeader em inglês (feature 008)", () => {
       expect(screen.getByRole("button", { name: "Account menu for Ana Souza" })).toBeInTheDocument();
       expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: "Planning" })).toHaveAttribute("href", "/en-US");
-      expect(screen.getByRole("link", { name: "Wishlist" })).toHaveAttribute("href", "/en-US/wishlist");
+      expect(screen.getByRole("link", { name: "Lists" })).toHaveAttribute("href", "/en-US/lists");
     } finally {
       serverI18nState.locale = undefined;
     }

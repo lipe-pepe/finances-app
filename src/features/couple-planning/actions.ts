@@ -6,13 +6,15 @@ import {
   COUPLE_PLANNING_ROUTE,
   HOME_ROUTE,
   PLANNING_ROUTE,
-  WISHLIST_ROUTE,
+  LISTS_ROUTE,
 } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
 import { MISSING_CATEGORY_MESSAGE } from "@/lib/category";
 import { centsToDecimalString } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
+import { isUniqueViolation } from "@/lib/prisma-errors";
+import type { Prisma } from "@/generated/prisma/client";
 import { authenticatedAction } from "@/lib/server-action";
 import {
   isCurrentMonth,
@@ -140,13 +142,19 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
       if (found !== categoryIds.length) return fieldError("categoryId", MISSING_CATEGORY_MESSAGE);
     }
 
-    // Desejos de origem dos gastos livres: todos precisam ser do casal (feature 021)
-    const wishIds = free.map((item) => item.wishId).filter((id): id is string => Boolean(id));
-    if (wishIds.length > 0) {
-      const owned = await prisma.coupleWish.count({
-        where: { id: { in: wishIds }, coupleId: couple.coupleId },
+    // Itens de origem: do casal e do tipo do grupo (features 021 e 023, research R3)
+    const origins = [
+      [essentials, "pending"],
+      [free, "wish"],
+      [goals, "goal"],
+    ] as const;
+    for (const [items, kind] of origins) {
+      const ids = items.map((item) => item.listItemId).filter((id): id is string => Boolean(id));
+      if (ids.length === 0) continue;
+      const owned = await prisma.coupleListItem.count({
+        where: { id: { in: ids }, coupleId: couple.coupleId, kind },
       });
-      if (owned !== wishIds.length) return fail({ code: "WISH_NOT_FOUND" });
+      if (owned !== ids.length) return fail({ code: "LIST_ITEM_NOT_FOUND" });
     }
 
     await prisma.$transaction(async (tx) => {
@@ -165,8 +173,7 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
             amount: centsToDecimalString(item.amountCents),
             categoryId: item.categoryId,
             position,
-            // A origem só vale nos livres (o schema já recusa nos essenciais)
-            coupleWishId: group === "free" ? (item.wishId ?? null) : null,
+            coupleListItemId: item.listItemId ?? null,
           })),
         });
       }
@@ -178,6 +185,10 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
             amount: centsToDecimalString(item.amountCents),
             categoryId: item.categoryId,
             position,
+            coupleListItemId: item.listItemId ?? null,
+            listItemTotal: item.listItemTotalCents
+              ? centsToDecimalString(item.listItemTotalCents)
+              : null,
           })),
         });
       }
@@ -193,8 +204,8 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     // Os limites do Controle do casal vêm do planejado (feature 016)
     revalidatePath(COUPLE_CONTROL_ROUTE, "page");
-    // O selo "No planejamento deste mês" da lista (feature 021)
-    revalidatePath(WISHLIST_ROUTE, "page");
+    // O selo "No planejamento deste mês" das listas (features 021 e 023)
+    revalidatePath(LISTS_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -239,7 +250,7 @@ export async function createCouplePlannedItem(
   return authenticatedAction(async (userId) => {
     const parsed = couplePlannedItemCreateSchema.safeParse(input);
     if (!parsed.success) return validationError(parsed.error);
-    const { month, group, name, amountCents, categoryId } = parsed.data;
+    const { month, group, name, amountCents, categoryId, listItemId } = parsed.data;
     const resolved = await resolveConfirmedPlanning(userId, month);
     if ("error" in resolved) return resolved.error;
     const couplePlanningId = resolved.planningId;
@@ -252,12 +263,39 @@ export async function createCouplePlannedItem(
 
     let id: string;
     if (group === "goals") {
+      // Meta vinda da lista do casal (feature 023): fotografa o valor total do item
+      let origin: { coupleListItemId: string; listItemTotal: Prisma.Decimal } | null = null;
+      if (listItemId) {
+        const couple = await getCoupleContext(userId);
+        const source = couple
+          ? await prisma.coupleListItem.findFirst({
+              where: { id: listItemId, coupleId: couple.coupleId, kind: "goal" },
+              select: { amount: true },
+            })
+          : null;
+        if (!source) return fail({ code: "LIST_ITEM_NOT_FOUND" });
+        origin = { coupleListItemId: listItemId, listItemTotal: source.amount };
+      }
       const last = await prisma.coupleGoal.aggregate({ where: { couplePlanningId }, _max: { position: true } });
-      const created = await prisma.coupleGoal.create({
-        data: { couplePlanningId, name, amount, categoryId, position: (last._max.position ?? -1) + 1 },
-        select: { id: true },
-      });
-      id = created.id;
+      try {
+        const created = await prisma.coupleGoal.create({
+          data: {
+            couplePlanningId,
+            name,
+            amount,
+            categoryId,
+            position: (last._max.position ?? -1) + 1,
+            ...origin,
+          },
+          select: { id: true },
+        });
+        id = created.id;
+      } catch (error) {
+        if (isUniqueViolation(error)) return fail({ code: "LIST_ITEM_ALREADY_PLANNED" });
+        throw error;
+      }
+      // O selo "No planejamento deste mês" da lista
+      revalidatePath(LISTS_ROUTE, "page");
     } else {
       // Categoria obrigatória fora das metas: já garantida pelo schema
       const last = await prisma.coupleExpense.aggregate({
@@ -304,8 +342,8 @@ export async function updateCouplePlannedItem(
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidateCouplePlanPage();
-    // Mudar ou apagar o gasto muda o selo do desejo de origem (feature 021)
-    revalidatePath(WISHLIST_ROUTE, "page");
+    // Mudar ou apagar o item muda o selo do item de origem (features 021 e 023)
+    revalidatePath(LISTS_ROUTE, "page");
     return ok({ id });
   });
 }
@@ -327,8 +365,8 @@ export async function deleteCouplePlannedItem(input: CouplePlannedItemDeleteInpu
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidateCouplePlanPage();
-    // Mudar ou apagar o gasto muda o selo do desejo de origem (feature 021)
-    revalidatePath(WISHLIST_ROUTE, "page");
+    // Mudar ou apagar o item muda o selo do item de origem (features 021 e 023)
+    revalidatePath(LISTS_ROUTE, "page");
     return ok();
   });
 }

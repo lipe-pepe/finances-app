@@ -14,13 +14,13 @@ vi.mock("@/features/couple-planning/actions", () => ({
   deleteCouplePlannedItem: (...args: unknown[]) => deleteCouplePlannedItem(...args),
 }));
 
-const addWishToPlanning = vi.fn();
-vi.mock("@/features/wishlist/actions", () => ({
-  addWishToPlanning: (...args: unknown[]) => addWishToPlanning(...args),
+const addListItemToPlanning = vi.fn();
+vi.mock("@/features/lists/actions", () => ({
+  addListItemToPlanning: (...args: unknown[]) => addListItemToPlanning(...args),
 }));
 
 import { ToastProvider } from "@/components/toast";
-import type { WishItem } from "@/features/wishlist/queries";
+import type { ListItem } from "@/features/lists/queries";
 import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
 import { buildCouplePlanTabUrl, parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
@@ -207,10 +207,11 @@ describe("parseCouplePlanTab", () => {
 });
 
 describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
-  const SOFA: WishItem = {
+  const SOFA: ListItem = {
     id: "11111111-1111-4111-8111-111111111111",
     name: "Sofá",
     amountCents: 100_000,
+    kind: "wish",
     url: null,
     categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
     categoryName: "Vestuário",
@@ -218,13 +219,13 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
   };
 
   beforeEach(() => {
-    addWishToPlanning.mockReset().mockResolvedValue({ ok: true, data: { id: "novo" } });
+    addListItemToPlanning.mockReset().mockResolvedValue({ ok: true, data: { id: "novo" } });
   });
 
   function renderWithWishes() {
     return renderWithI18n(
       <ToastProvider>
-        <CouplePlanTabs initialTab="present" data={DATA} wishes={[SOFA]} />
+        <CouplePlanTabs initialTab="present" data={DATA} listItems={{ pending: [], wish: [SOFA], goal: [] }} />
       </ToastProvider>,
     );
   }
@@ -242,7 +243,7 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
   });
 
-  it("escolher um desejo chama addWishToPlanning com scope couple e o mês", async () => {
+  it("escolher um desejo chama addListItemToPlanning com scope couple e o mês", async () => {
     const user = userEvent.setup();
     renderWithWishes();
     await user.click(
@@ -250,17 +251,17 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     );
     await user.click(await screen.findByRole("menuitem", { name: /Sofá/ }));
     await waitFor(() =>
-      expect(addWishToPlanning).toHaveBeenCalledWith({
+      expect(addListItemToPlanning).toHaveBeenCalledWith({
         scope: "couple",
-        wishId: SOFA.id,
+        listItemId: SOFA.id,
         month: "2026-11-01",
       }),
     );
     expect(await screen.findByText("Desejo adicionado aos gastos livres.")).toBeInTheDocument();
   });
 
-  it("WISH_ALREADY_PLANNED mostra a mensagem própria", async () => {
-    addWishToPlanning.mockResolvedValue({ ok: false, error: { code: "WISH_ALREADY_PLANNED" } });
+  it("LIST_ITEM_ALREADY_PLANNED mostra a mensagem própria", async () => {
+    addListItemToPlanning.mockResolvedValue({ ok: false, error: { code: "LIST_ITEM_ALREADY_PLANNED" } });
     const user = userEvent.setup();
     renderWithWishes();
     await user.click(
@@ -268,8 +269,39 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
     );
     await user.click(await screen.findByRole("menuitem", { name: /Sofá/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Este desejo já está no planejamento deste mês.",
+      "Este item já está no planejamento deste mês.",
     );
   });
 });
 
+describe("CouplePlanTabs: um seletor por tipo, com os itens do casal (feature 023)", () => {
+  const item = (kind: "pending" | "wish", name: string): ListItem => ({
+    id: name,
+    kind,
+    name,
+    amountCents: 1000,
+    url: null,
+    categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    categoryName: "Vestuário",
+    plannedThisMonth: false,
+  });
+
+  it.each([
+    ["Adicionar da lista de pendências", /Conserto/, /Sofá/],
+    ["Adicionar da lista de desejos", /Sofá/, /Conserto/],
+  ])("%s", async (trigger, shown, hidden) => {
+    const user = userEvent.setup();
+    renderWithI18n(
+      <ToastProvider>
+        <CouplePlanTabs
+          initialTab="present"
+          data={DATA}
+          listItems={{ pending: [item("pending", "Conserto")], wish: [item("wish", "Sofá")], goal: [] }}
+        />
+      </ToastProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: trigger }));
+    expect(await screen.findByRole("menuitem", { name: shown })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: hidden })).not.toBeInTheDocument();
+  });
+});

@@ -15,6 +15,8 @@ import {
   itemFormSchema,
   type ItemCategoryMode,
 } from "@/features/couple-planning/schemas";
+import { GoalLinkChip, type GoalPrefill } from "@/features/lists/components/goal-link-chip";
+import { useGoalPrefill } from "@/features/lists/components/use-goal-prefill";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
@@ -28,6 +30,9 @@ export type NewPlannedItem = {
   amountCents: number;
   categoryId?: string | null;
   categoryName?: string | null;
+  /** Meta vinda da Lista de Metas (feature 023) */
+  listItemId?: string;
+  listItemTotalCents?: number;
 };
 
 type PlannedItemFormProps = {
@@ -35,6 +40,8 @@ type PlannedItemFormProps = {
   categoryMode?: ItemCategoryMode;
   categories?: CategoryOption[];
   onAdd: (item: NewPlannedItem) => void;
+  /** Preenchimento vindo do seletor da Lista de Metas: nome e categoria, com o valor vazio */
+  prefill?: GoalPrefill;
 };
 
 export function PlannedItemForm({
@@ -42,6 +49,7 @@ export function PlannedItemForm({
   categoryMode = "none",
   categories = [],
   onAdd,
+  prefill,
 }: PlannedItemFormProps) {
   const { t, locale, currencySymbol } = useI18n();
   const fieldId = useId();
@@ -52,6 +60,7 @@ export function PlannedItemForm({
     control,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors },
   } = useForm<FormValues, unknown, ParsedValues>({
     resolver: zodResolver(itemFormSchema(locale, categoryMode)) as unknown as Resolver<
@@ -60,6 +69,12 @@ export function PlannedItemForm({
       ParsedValues
     >,
     defaultValues: { name: "", amount: "", categoryId: "" },
+  });
+
+  const { link, clearLink } = useGoalPrefill(prefill, (value) => {
+    reset({ name: value.name, amount: "", categoryId: value.categoryId ?? NO_CATEGORY_VALUE });
+    // Um tique depois: o menu do seletor ainda está fechando e prenderia o foco
+    setTimeout(() => setFocus("amount"));
   });
 
   const onSubmit = handleSubmit((values) => {
@@ -73,7 +88,9 @@ export function PlannedItemForm({
             categoryId: chosen,
             categoryName: categories.find((category) => category.id === chosen)?.name ?? null,
           }),
+      ...(link ? { listItemId: link.id, listItemTotalCents: link.totalCents } : {}),
     });
+    clearLink();
     reset({ name: "", amount: "", categoryId: "" });
     setResetCount((count) => count + 1);
   });
@@ -92,7 +109,7 @@ export function PlannedItemForm({
           void onSubmit();
         }
       }}
-      className="flex flex-col gap-3 tablet:flex-row tablet:items-start"
+      className="flex flex-col gap-3 tablet:flex-row tablet:flex-wrap tablet:items-start"
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Label htmlFor={nameId}>{nameLabel}</Label>
@@ -156,6 +173,11 @@ export function PlannedItemForm({
           {t("couplePlanning.actions.add")}
         </Button>
       </div>
+      {prefill && (
+        <div className="tablet:w-full">
+          <GoalLinkChip link={link} onRemove={clearLink} />
+        </div>
+      )}
     </div>
   );
 }

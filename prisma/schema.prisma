@@ -59,9 +59,9 @@ model Category {
   coupleExpenses       CoupleExpense[]
   coupleGoals          CoupleGoal[]
   coupleActualExpenses CoupleActualExpense[]
-  // Desejos da lista (feature 022): a categoria passa para o gasto criado a partir do desejo
-  wishes               Wish[]
-  coupleWishes         CoupleWish[]
+  // Itens das listas (features 022 e 023): a categoria passa para o gasto ou a meta criados do item
+  listItems            ListItem[]
+  coupleListItems      CoupleListItem[]
 
   @@map("categories")
 }
@@ -77,10 +77,11 @@ model Expense {
   categoryId String      @map("category_id") @db.Uuid
   category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   part       PresentPart @default(essentials)
-  // Desejo de origem (feature 021): só em gastos livres; vira nulo se o desejo for excluído.
-  // O índice único parcial (user_id, month, wish_id) WHERE wish_id IS NOT NULL fica só no SQL.
-  wishId     String?     @map("wish_id") @db.Uuid
-  wish       Wish?       @relation(fields: [wishId], references: [id], onDelete: SetNull)
+  // Item de origem das listas (features 021 e 023): pendência nos essenciais, desejo nos livres;
+  // vira nulo se o item for excluído. O índice único parcial (user_id, month, list_item_id) fica só
+  // no SQL.
+  listItemId String?     @map("list_item_id") @db.Uuid
+  listItem   ListItem?   @relation(fields: [listItemId], references: [id], onDelete: SetNull)
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -88,39 +89,57 @@ model Expense {
   @@map("expenses")
 }
 
-// Desejo individual (feature 021): o dono é a pessoa. Só tem RLS de leitura; a escrita passa
-// pelas Server Actions.
-model Wish {
+// Tipo da lista de um item (feature 023): decide para onde ele vai no planejamento
+enum ListKind {
+  pending
+  wish
+  goal
+
+  @@map("list_kind")
+}
+
+// Item individual das listas de Pendências, Desejos e Metas (features 021 e 023): o dono é a pessoa.
+// Só tem RLS de leitura; a escrita passa pelas Server Actions.
+model ListItem {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId     String    @map("user_id") @db.Uuid
+  kind       ListKind
   name       String    @db.VarChar(100)
+  // Nas metas é o valor total
   amount     Decimal   @db.Decimal(12, 2)
-  // Link já normalizado (http/https); nulo quando não informado
+  // Link já normalizado (http/https); nulo quando não informado e sempre nulo em metas (CHECK)
   url        String?   @db.VarChar(2048)
-  // Categoria obrigatória (feature 022); não pode ser apagada enquanto estiver em uso
-  categoryId String    @map("category_id") @db.Uuid
-  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // Obrigatória em pendências e desejos, opcional em metas (CHECK); em uso, não pode ser apagada
+  categoryId String?   @map("category_id") @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  // Gastos criados a partir deste desejo
+  // Gastos e metas criados a partir deste item
   expenses   Expense[]
+  goals      Goal[]
 
-  @@index([userId, createdAt])
-  @@map("wishes")
+  @@index([userId, kind, createdAt])
+  @@map("list_items")
 }
 
 // Meta futura; a categoria é opcional e vira nula se a categoria for apagada
 model Goal {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
   // Mês do planejamento (feature 010): sempre o dia 1 do mês
-  month      DateTime  @db.Date
-  name       String    @db.VarChar(100)
-  amount     Decimal   @db.Decimal(12, 2)
-  categoryId String?   @map("category_id") @db.Uuid
-  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  month         DateTime  @db.Date
+  name          String    @db.VarChar(100)
+  amount        Decimal   @db.Decimal(12, 2)
+  categoryId    String?   @map("category_id") @db.Uuid
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  // Item da Lista de Metas de origem (feature 023); vira nulo se o item for excluído. O índice único
+  // parcial (user_id, month, list_item_id) fica só no SQL.
+  listItemId    String?   @map("list_item_id") @db.Uuid
+  listItem      ListItem? @relation(fields: [listItemId], references: [id], onDelete: SetNull)
+  // Fotografia do valor total do item na gravação; continua mesmo sem o item
+  listItemTotal Decimal?  @map("list_item_total") @db.Decimal(12, 2)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@index([userId, month])
   @@map("goals")
@@ -205,8 +224,8 @@ model Couple {
   actualExpenses CoupleActualExpense[]
   splitSettings  CoupleSplitSetting[]
   shareSnapshots CoupleShareSnapshot[]
-  // Lista de desejos do casal (feature 021)
-  wishes         CoupleWish[]
+  // Listas do casal (features 021 e 023)
+  listItems      CoupleListItem[]
 
   @@unique([memberLowId, memberHighId])
   @@map("couples")
@@ -351,50 +370,57 @@ model CoupleExpense {
   category         Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   // Ordem na tela: salvar a etapa recria tudo na ordem
   position         Int                @db.SmallInt
-  // Desejo do casal de origem (feature 021): só no grupo free; vira nulo se o desejo for excluído.
-  // O índice único parcial (couple_planning_id, couple_wish_id) fica só no SQL.
-  coupleWishId     String?            @map("couple_wish_id") @db.Uuid
-  coupleWish       CoupleWish?        @relation(fields: [coupleWishId], references: [id], onDelete: SetNull)
+  // Item de origem das listas do casal (features 021 e 023); vira nulo se o item for excluído.
+  // O índice único parcial (couple_planning_id, couple_list_item_id) fica só no SQL.
+  coupleListItemId String?            @map("couple_list_item_id") @db.Uuid
+  coupleListItem   CoupleListItem?    @relation(fields: [coupleListItemId], references: [id], onDelete: SetNull)
   createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([couplePlanningId, group, position])
   @@map("couple_expenses")
 }
 
-// Desejo do casal (feature 021): o dono é o casal; createdBy só informa quem cadastrou.
-// Ao desfazer o casal as linhas ficam e somem das leituras; ao refazer, voltam (mesmo couple_id).
-model CoupleWish {
+// Item das listas do casal (features 021 e 023): o dono é o casal; createdBy só informa quem
+// cadastrou. Ao desfazer o casal as linhas ficam e somem das leituras; ao refazer, voltam.
+model CoupleListItem {
   id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   coupleId   String          @map("couple_id") @db.Uuid
   couple     Couple          @relation(fields: [coupleId], references: [id], onDelete: Cascade)
   createdBy  String?         @map("created_by") @db.Uuid
+  kind       ListKind
   name       String          @db.VarChar(100)
   amount     Decimal         @db.Decimal(12, 2)
-  // Link já normalizado (http/https); nulo quando não informado
+  // Link já normalizado (http/https); nulo quando não informado e sempre nulo em metas (CHECK)
   url        String?         @db.VarChar(2048)
-  // Categoria obrigatória (feature 022); não pode ser apagada enquanto estiver em uso
-  categoryId String          @map("category_id") @db.Uuid
-  category   Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  // Obrigatória em pendências e desejos, opcional em metas (CHECK)
+  categoryId String?         @map("category_id") @db.Uuid
+  category   Category?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
-  // Gastos do casal criados a partir deste desejo
+  // Gastos e metas do casal criados a partir deste item
   expenses   CoupleExpense[]
+  goals      CoupleGoal[]
 
-  @@index([coupleId, createdAt])
-  @@map("couple_wishes")
+  @@index([coupleId, kind, createdAt])
+  @@map("couple_list_items")
 }
 
 // Meta do casal no mês (Momento Futuro); a categoria é opcional e vira nula se for apagada
 model CoupleGoal {
-  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  couplePlanningId String         @map("couple_planning_id") @db.Uuid
-  couplePlanning   CouplePlanning @relation(fields: [couplePlanningId], references: [id], onDelete: Cascade)
-  name             String         @db.VarChar(100)
-  amount           Decimal        @db.Decimal(12, 2)
-  categoryId       String?        @map("category_id") @db.Uuid
-  category         Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  position         Int            @db.SmallInt
-  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  couplePlanningId String          @map("couple_planning_id") @db.Uuid
+  couplePlanning   CouplePlanning  @relation(fields: [couplePlanningId], references: [id], onDelete: Cascade)
+  name             String          @db.VarChar(100)
+  amount           Decimal         @db.Decimal(12, 2)
+  categoryId       String?         @map("category_id") @db.Uuid
+  category         Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  position         Int             @db.SmallInt
+  // Origem na Lista de Metas do casal e fotografia do valor total (feature 023); o índice único
+  // parcial (couple_planning_id, couple_list_item_id) fica só no SQL.
+  coupleListItemId String?         @map("couple_list_item_id") @db.Uuid
+  coupleListItem   CoupleListItem? @relation(fields: [coupleListItemId], references: [id], onDelete: SetNull)
+  listItemTotal    Decimal?        @map("list_item_total") @db.Decimal(12, 2)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([couplePlanningId, position])
   @@map("couple_goals")

@@ -16,8 +16,8 @@ type PersonalPlanGroupProps = {
   categories: CategoryOption[];
   /** Gastos já filtrados pela parte */
   expenses: ExpenseItem[];
-  /** "Adicionar da lista de desejos" (só na parte livre, feature 021) */
-  wishPicker?: ReactNode;
+  /** Seletor da lista da parte: pendências ou desejos (features 021 e 023) */
+  listPicker?: ReactNode;
   /** Planejado × valor da parte, logo abaixo do título */
   summary?: ReactNode;
   /** Linha bloqueada "Gastos do Casal", entre o formulário e a lista (feature 015) */
@@ -49,7 +49,7 @@ export function PersonalPlanGroup({
   part,
   categories,
   expenses,
-  wishPicker,
+  listPicker,
   summary,
   leading,
   coupleShareCents = 0,
@@ -67,7 +67,7 @@ export function PersonalPlanGroup({
       items={expenses}
       emptyMessage={t(keys.empty)}
       totalLabel={t(keys.total)}
-      wishPicker={wishPicker}
+      listPicker={listPicker}
       summary={summary}
       leading={leading}
       extraTotalCents={coupleShareCents}

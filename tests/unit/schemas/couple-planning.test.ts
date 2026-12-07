@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   coupleExpenseItemSchema,
+  couplePlannedItemCreateSchema,
   coupleGoalItemSchema,
   expensesStepSchema,
   incomeStepSchema,
@@ -120,39 +121,66 @@ describe("itemFormSchema", () => {
   });
 });
 
-describe("wishId no item de gasto (feature 021, T029)", () => {
+describe("listItemId no item de gasto (feature 021, T029)", () => {
   const WISH = "44444444-4444-4444-8444-444444444444";
   const item = { name: "Camisa", amountCents: 12000, categoryId: CATEGORY };
 
-  it("o item aceita wishId uuid, null ou sem o campo", () => {
-    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: WISH }).success).toBe(true);
-    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: null }).success).toBe(true);
+  it("o item aceita listItemId uuid, null ou sem o campo", () => {
+    expect(coupleExpenseItemSchema.safeParse({ ...item, listItemId: WISH }).success).toBe(true);
+    expect(coupleExpenseItemSchema.safeParse({ ...item, listItemId: null }).success).toBe(true);
     expect(coupleExpenseItemSchema.safeParse(item).success).toBe(true);
   });
 
-  it("o item recusa wishId inválido", () => {
-    expect(coupleExpenseItemSchema.safeParse({ ...item, wishId: "x" }).success).toBe(false);
+  it("o item recusa listItemId inválido", () => {
+    expect(coupleExpenseItemSchema.safeParse({ ...item, listItemId: "x" }).success).toBe(false);
   });
 
-  it("a etapa aceita wishId em free e recusa em essentials", () => {
+  it("a etapa aceita listItemId nos essenciais e nos livres (feature 023)", () => {
     const base = { month: MONTH, essentials: [], free: [], goals: [] };
-    expect(expensesStepSchema.safeParse({ ...base, free: [{ ...item, wishId: WISH }] }).success).toBe(true);
-    const result = expensesStepSchema.safeParse({ ...base, essentials: [{ ...item, wishId: WISH }] });
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0].message).toBe("validation.idInvalid");
+    expect(expensesStepSchema.safeParse({ ...base, free: [{ ...item, listItemId: WISH }] }).success).toBe(true);
+    expect(expensesStepSchema.safeParse({ ...base, essentials: [{ ...item, listItemId: WISH }] }).success).toBe(true);
+    // Em grupos diferentes passa no schema; a action recusa pelo tipo
+    const both = { ...base, essentials: [{ ...item, listItemId: WISH }], free: [{ ...item, listItemId: WISH }] };
+    expect(expensesStepSchema.safeParse(both).success).toBe(true);
+    const repeated = { ...base, essentials: [{ ...item, listItemId: WISH }, { ...item, listItemId: WISH }] };
+    expect(expensesStepSchema.safeParse(repeated).success).toBe(false);
   });
 
-  it("a etapa recusa o mesmo wishId repetido em free", () => {
+  it("a etapa recusa o mesmo listItemId repetido em free", () => {
     const result = expensesStepSchema.safeParse({
       month: MONTH,
       essentials: [],
       free: [
-        { ...item, wishId: WISH },
-        { ...item, wishId: WISH },
+        { ...item, listItemId: WISH },
+        { ...item, listItemId: WISH },
       ],
       goals: [],
     });
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(["free"]);
+  });
+});
+
+describe("metas vindas da Lista de Metas (feature 023)", () => {
+  const ITEM = "44444444-4444-4444-8444-444444444444";
+  const goal = { name: "Apartamento", amountCents: 150_000, categoryId: null };
+  const step = (goals: object[]) =>
+    expensesStepSchema.safeParse({ month: MONTH, essentials: [], free: [], goals }).success;
+
+  it("aceita origem e total, e total sem origem", () => {
+    expect(step([{ ...goal, listItemId: ITEM, listItemTotalCents: 30_000_000 }])).toBe(true);
+    expect(step([{ ...goal, listItemId: null, listItemTotalCents: 30_000_000 }])).toBe(true);
+  });
+
+  it("recusa total zero ou acima do máximo e origem repetida", () => {
+    expect(step([{ ...goal, listItemTotalCents: 0 }])).toBe(false);
+    expect(step([{ ...goal, listItemTotalCents: 100_000_000_000 }])).toBe(false);
+    expect(step([{ ...goal, listItemId: ITEM }, { ...goal, listItemId: ITEM }])).toBe(false);
+  });
+
+  it("na página do casal, listItemId só é aceito nas metas", () => {
+    const base = { month: MONTH, ...goal, categoryId: CATEGORY, listItemId: ITEM };
+    expect(couplePlannedItemCreateSchema.safeParse({ ...base, group: "goals" }).success).toBe(true);
+    expect(couplePlannedItemCreateSchema.safeParse({ ...base, group: "free" }).success).toBe(false);
   });
 });

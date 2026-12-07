@@ -5,8 +5,8 @@ import {
   CONNECTION_ERROR_MESSAGE,
   HAS_COUPLE_MESSAGE,
   INCOME_REQUIRED_MESSAGE,
-  WISH_ALREADY_PLANNED_MESSAGE,
-  WISH_NOT_FOUND_MESSAGE,
+  LIST_ITEM_ALREADY_PLANNED_MESSAGE,
+  LIST_ITEM_NOT_FOUND_MESSAGE,
   GENERIC_ERROR_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
   MONTH_CHANGED_MESSAGE,
@@ -144,8 +144,8 @@ describe("mensagens como chaves (feature 008, research R7)", () => {
 
   it("traduz os códigos da lista de desejos em mensagens próprias (feature 021)", async () => {
     const cases = [
-      ["WISH_ALREADY_PLANNED", WISH_ALREADY_PLANNED_MESSAGE],
-      ["WISH_NOT_FOUND", WISH_NOT_FOUND_MESSAGE],
+      ["LIST_ITEM_ALREADY_PLANNED", LIST_ITEM_ALREADY_PLANNED_MESSAGE],
+      ["LIST_ITEM_NOT_FOUND", LIST_ITEM_NOT_FOUND_MESSAGE],
     ] as const;
     for (const [code, messageKey] of cases) {
       const onErrorCode = vi.fn();

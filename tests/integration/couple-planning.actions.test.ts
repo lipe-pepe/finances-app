@@ -6,12 +6,12 @@ import {
   createCoupleExpenseRow,
   createCoupleGoalRow,
   createCouplePlanningRow,
-  createCoupleWishRow,
+  createCoupleListItemRow,
   createExpenseRow,
   createGoalRow,
   createIncomeRow,
   createTestUsers,
-  createWishRow,
+  createListItemRow,
   freezeTestClock,
   getAnyCategory,
   prisma,
@@ -413,32 +413,32 @@ describe("planejamento do casal: Server Actions", () => {
     describe("desejo de origem nos gastos livres (feature 021, T048)", () => {
       it("grava o couple_wish_id do item livre", async () => {
         await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
-        const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100_000 });
-        const free = [{ name: "Sofá", amountCents: 100_000, categoryId: otherCategoryId, wishId: wish.id }];
+        const wish = await createCoupleListItemRow(coupleId, { name: "Sofá", amountCents: 100_000 });
+        const free = [{ name: "Sofá", amountCents: 100_000, categoryId: otherCategoryId, listItemId: wish.id }];
         expect((await saveCouplePlannedExpenses(input({ free }))).ok).toBe(true);
         const row = await prisma.coupleExpense.findFirstOrThrow({ where: { group: "free" } });
-        expect(row.coupleWishId).toBe(wish.id);
+        expect(row.coupleListItemId).toBe(wish.id);
       });
 
-      it("desejo de outro casal ou individual devolve WISH_NOT_FOUND", async () => {
+      it("desejo de outro casal ou individual devolve LIST_ITEM_NOT_FOUND", async () => {
         await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
         const foreign = await prisma.couple.create({ data: {}, select: { id: true } });
-        const otherCoupleWish = await createCoupleWishRow(foreign.id, { name: "Alheio", amountCents: 100 });
-        const individualWish = await createWishRow(users.userA, { name: "Meu", amountCents: 100 });
-        for (const wishId of [otherCoupleWish.id, individualWish.id]) {
-          const free = [{ name: "X", amountCents: 100, categoryId: otherCategoryId, wishId }];
+        const otherCoupleWish = await createCoupleListItemRow(foreign.id, { name: "Alheio", amountCents: 100 });
+        const individualWish = await createListItemRow(users.userA, { name: "Meu", amountCents: 100 });
+        for (const listItemId of [otherCoupleWish.id, individualWish.id]) {
+          const free = [{ name: "X", amountCents: 100, categoryId: otherCategoryId, listItemId }];
           expect(await saveCouplePlannedExpenses(input({ free }))).toEqual({
             ok: false,
-            error: { code: "WISH_NOT_FOUND" },
+            error: { code: "LIST_ITEM_NOT_FOUND" },
           });
         }
         expect(await prisma.coupleExpense.count()).toBe(0);
       });
 
-      it("wishId repetido devolve VALIDATION", async () => {
+      it("listItemId repetido devolve VALIDATION", async () => {
         await createCouplePlanningRow(coupleId, TEST_MONTH, { incomeSaved: true });
-        const wish = await createCoupleWishRow(coupleId, { name: "Sofá", amountCents: 100_000 });
-        const item = { name: "Sofá", amountCents: 100_000, categoryId: otherCategoryId, wishId: wish.id };
+        const wish = await createCoupleListItemRow(coupleId, { name: "Sofá", amountCents: 100_000 });
+        const item = { name: "Sofá", amountCents: 100_000, categoryId: otherCategoryId, listItemId: wish.id };
         const result = await saveCouplePlannedExpenses(input({ free: [item, item] }));
         expect(result).toMatchObject({ ok: false, error: { code: "VALIDATION" } });
       });

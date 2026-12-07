@@ -21,8 +21,8 @@ vi.mock("@/features/personal-planning/actions", () => ({
   confirmPersonalPlanning: vi.fn(),
 }));
 // Lista de desejos do seletor dos gastos livres (feature 021)
-vi.mock("@/features/wishlist/queries", () => ({ getWishes: vi.fn(async () => []) }));
-vi.mock("@/features/wishlist/actions", () => ({ addWishToPlanning: vi.fn() }));
+vi.mock("@/features/lists/queries", () => ({ getListItems: vi.fn(async () => []) }));
+vi.mock("@/features/lists/actions", () => ({ addListItemToPlanning: vi.fn() }));
 
 const context = vi.fn();
 vi.mock("@/features/couple-planning/queries", () => ({

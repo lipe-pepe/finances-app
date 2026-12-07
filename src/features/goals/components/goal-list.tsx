@@ -38,6 +38,11 @@ export async function GoalList({ goals, categories, coupleShareCents = 0 }: Goal
           <CategoryIconTooltip categoryName={goal.categoryName} />
           <div className="flex min-w-0 flex-1 basis-40 flex-col">
             <span className="truncate font-semibold">{goal.name}</span>
+            {goal.listItemTotalCents != null && (
+              <span className="text-sm text-muted-foreground">
+                {t("lists.goalTotal", { amount: formatMoney(goal.listItemTotalCents) })}
+              </span>
+            )}
             <span className="text-sm text-muted-foreground">
               {categoryDisplayName(t, goal.categoryName)}
             </span>

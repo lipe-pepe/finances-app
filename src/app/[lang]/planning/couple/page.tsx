@@ -4,7 +4,7 @@ import { guardCouplePlanPage } from "@/features/couple-planning/guards";
 import { getCouplePlanPageData } from "@/features/couple-planning/queries";
 import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
 import { AppHeader } from "@/features/planning/components/app-header";
-import { getWishes } from "@/features/wishlist/queries";
+import { EMPTY_LIST_ITEMS, getListItems } from "@/features/lists/queries";
 import { getI18n } from "@/i18n/dictionaries";
 import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
@@ -23,12 +23,12 @@ export default async function CouplePlanPage({ searchParams }: CouplePlanPagePro
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
   await guardCouplePlanPage(userId, month);
-  const [data, params, { t, locale, localizePath }, wishes] = await Promise.all([
+  const [data, params, { t, locale, localizePath }, listItems] = await Promise.all([
     getCouplePlanPageData(userId, month),
     searchParams,
     getI18n(),
-    // Desejos do casal para o seletor dos gastos livres (feature 021)
-    getWishes(userId, "couple", month),
+    // Listas do casal para os seletores (features 021 e 023)
+    getListItems(userId, "couple", month),
   ]);
   if (!data) redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
 
@@ -44,7 +44,7 @@ export default async function CouplePlanPage({ searchParams }: CouplePlanPagePro
         <CouplePlanTabs
           initialTab={parseCouplePlanTab(params[PLANNING_TAB_PARAM])}
           data={data}
-          wishes={wishes ?? []}
+          listItems={listItems ?? EMPTY_LIST_ITEMS}
         />
       </main>
     </>
