@@ -61,8 +61,8 @@ export async function resetDatabase(): Promise<void> {
   await emptyAvatarsBucket();
   await prisma.$transaction([
     // Lista de desejos (feature 021); os gastos de origem ficam com a origem nula
-    prisma.coupleWish.deleteMany(),
-    prisma.wish.deleteMany(),
+    prisma.coupleListItem.deleteMany(),
+    prisma.listItem.deleteMany(),
     // Gastos realizados do casal (feature 014)
     prisma.coupleActualExpense.deleteMany(),
     // Planejamento do casal (feature 012); as filhas saem em cascata, mas ficam explícitas
@@ -192,7 +192,14 @@ export async function createIncomeRow(
 /** Grava uma meta direto no banco. */
 export async function createGoalRow(
   userId: string,
-  row: { name: string; amountCents: number; categoryId?: string | null; month?: string },
+  row: {
+    name: string;
+    amountCents: number;
+    categoryId?: string | null;
+    month?: string;
+    listItemId?: string | null;
+    listItemTotalCents?: number | null;
+  },
 ): Promise<{ id: string }> {
   return prisma.goal.create({
     data: {
@@ -201,6 +208,9 @@ export async function createGoalRow(
       name: row.name,
       amount: centsToDecimalString(row.amountCents),
       categoryId: row.categoryId ?? null,
+      // Origem na Lista de Metas (feature 023)
+      listItemId: row.listItemId ?? null,
+      listItemTotal: row.listItemTotalCents ? centsToDecimalString(row.listItemTotalCents) : null,
     },
     select: { id: true },
   });
@@ -215,7 +225,7 @@ export async function createExpenseRow(
     categoryId: string;
     part?: PresentPart;
     month?: string;
-    wishId?: string | null;
+    listItemId?: string | null;
   },
 ): Promise<{ id: string }> {
   return prisma.expense.create({
@@ -227,23 +237,27 @@ export async function createExpenseRow(
       categoryId: row.categoryId,
       ...(row.part ? { part: row.part } : {}),
       // Desejo de origem (feature 021)
-      ...(row.wishId ? { wishId: row.wishId } : {}),
+      ...(row.listItemId ? { listItemId: row.listItemId } : {}),
     },
     select: { id: true },
   });
 }
 
 /** Grava um desejo individual direto no banco (feature 021). */
-export async function createWishRow(
+export async function createListItemRow(
   userId: string,
-  row: { name: string; amountCents: number; url?: string | null; categoryId?: string; createdAt?: Date },
+  row: { kind?: "pending" | "wish" | "goal"; name: string; amountCents: number; url?: string | null; categoryId?: string | null; createdAt?: Date },
 ): Promise<{ id: string }> {
-  return prisma.wish.create({
+  return prisma.listItem.create({
     data: {
+      kind: row.kind ?? "wish",
       userId,
       name: row.name,
       // Sem categoria informada, o desejo fica em "Outros" (feature 022)
-      categoryId: row.categoryId ?? (await getAnyCategory("Outros")).id,
+      categoryId:
+        row.categoryId !== undefined || row.kind === "goal"
+          ? (row.categoryId ?? null)
+          : (await getAnyCategory("Outros")).id,
       amount: centsToDecimalString(row.amountCents),
       url: row.url ?? null,
       ...(row.createdAt ? { createdAt: row.createdAt } : {}),
@@ -253,22 +267,27 @@ export async function createWishRow(
 }
 
 /** Grava um desejo do casal direto no banco (feature 021). */
-export async function createCoupleWishRow(
+export async function createCoupleListItemRow(
   coupleId: string,
   row: {
+    kind?: "pending" | "wish" | "goal";
     name: string;
     amountCents: number;
     url?: string | null;
-    categoryId?: string;
+    categoryId?: string | null;
     createdBy?: string | null;
     createdAt?: Date;
   },
 ): Promise<{ id: string }> {
-  return prisma.coupleWish.create({
+  return prisma.coupleListItem.create({
     data: {
+      kind: row.kind ?? "wish",
       coupleId,
       // Sem categoria informada, o desejo fica em "Outros" (feature 022)
-      categoryId: row.categoryId ?? (await getAnyCategory("Outros")).id,
+      categoryId:
+        row.categoryId !== undefined || row.kind === "goal"
+          ? (row.categoryId ?? null)
+          : (await getAnyCategory("Outros")).id,
       createdBy: row.createdBy ?? null,
       name: row.name,
       amount: centsToDecimalString(row.amountCents),
@@ -493,7 +512,7 @@ export async function createCoupleExpenseRow(
     categoryId: string;
     group?: "essentials" | "free";
     position?: number;
-    coupleWishId?: string | null;
+    coupleListItemId?: string | null;
   },
 ): Promise<{ id: string }> {
   return prisma.coupleExpense.create({
@@ -505,7 +524,7 @@ export async function createCoupleExpenseRow(
       group: row.group ?? "essentials",
       position: row.position ?? 0,
       // Desejo do casal de origem (feature 021)
-      ...(row.coupleWishId ? { coupleWishId: row.coupleWishId } : {}),
+      ...(row.coupleListItemId ? { coupleListItemId: row.coupleListItemId } : {}),
     },
     select: { id: true },
   });
@@ -514,7 +533,14 @@ export async function createCoupleExpenseRow(
 /** Grava uma meta do casal direto no banco. */
 export async function createCoupleGoalRow(
   couplePlanningId: string,
-  row: { name: string; amountCents: number; categoryId?: string | null; position?: number },
+  row: {
+    name: string;
+    amountCents: number;
+    categoryId?: string | null;
+    position?: number;
+    coupleListItemId?: string | null;
+    listItemTotalCents?: number | null;
+  },
 ): Promise<{ id: string }> {
   return prisma.coupleGoal.create({
     data: {
@@ -523,6 +549,8 @@ export async function createCoupleGoalRow(
       amount: centsToDecimalString(row.amountCents),
       categoryId: row.categoryId ?? null,
       position: row.position ?? 0,
+      coupleListItemId: row.coupleListItemId ?? null,
+      listItemTotal: row.listItemTotalCents ? centsToDecimalString(row.listItemTotalCents) : null,
     },
     select: { id: true },
   });

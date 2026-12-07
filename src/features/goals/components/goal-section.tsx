@@ -1,6 +1,7 @@
 import { PlannedAmount } from "@/features/allocation/components/planned-amount";
-import { GoalForm } from "@/features/goals/components/goal-form";
+import { GoalComposer } from "@/features/goals/components/goal-composer";
 import { GoalList } from "@/features/goals/components/goal-list";
+import type { ListItem } from "@/features/lists/queries";
 import { OverBudgetAlert } from "@/features/planning/components/over-budget-alert";
 import { SectionTotal } from "@/features/planning/components/section-total";
 import type { CategoryOption, GoalItem } from "@/features/planning/queries";
@@ -15,6 +16,8 @@ type GoalSectionProps = {
   revenueCents: number;
   /** Parte do usuário nas metas do casal (feature 015); null sem casal */
   coupleShare?: CoupleShareCents | null;
+  /** Itens da Lista de Metas do seletor (feature 023) */
+  goalListItems?: ListItem[];
 };
 
 /** Seção do Momento Futuro: planejado, alerta, formulário em linha, lista e soma das metas. */
@@ -24,6 +27,7 @@ export async function GoalSection({
   goalsTotalCents,
   revenueCents,
   coupleShare = null,
+  goalListItems = [],
 }: GoalSectionProps) {
   const i18n = await getI18n();
   return (
@@ -35,9 +39,17 @@ export async function GoalSection({
         <PlannedAmount section="goals" revenueCents={revenueCents} />
       </div>
       <OverBudgetAlert section="goals" revenueCents={revenueCents} totalCents={goalsTotalCents} />
-      <div className="rounded-2xl border bg-card p-4">
-        <GoalForm mode="create" categories={categories} />
-      </div>
+      <GoalComposer
+        title={
+          <h3 className="flex min-w-0 items-center gap-2 font-semibold">
+            <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-future" />
+            {i18n.t("couplePlanning.expenses.goals")}
+          </h3>
+        }
+        categories={categories}
+        scope="individual"
+        items={goalListItems}
+      />
       <GoalList goals={goals} categories={categories} coupleShareCents={coupleShare?.goalsCents ?? 0} />
       <SectionTotal label={sectionTotalLabel(i18n, "goals")} totalCents={goalsTotalCents} />
     </section>

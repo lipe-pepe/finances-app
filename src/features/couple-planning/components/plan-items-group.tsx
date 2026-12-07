@@ -11,6 +11,10 @@ import { PlannedItemList } from "@/features/couple-planning/components/planned-i
 import type { ItemCategoryMode } from "@/features/couple-planning/schemas";
 import { DeleteConfirmDialog } from "@/features/planning/components/delete-confirm-dialog";
 import type { CategoryOption } from "@/features/planning/queries";
+import { toGoalPrefill, type GoalPrefill } from "@/features/lists/components/goal-link-chip";
+import { ListPicker } from "@/features/lists/components/list-picker";
+import type { ListItem } from "@/features/lists/queries";
+import type { ListScope } from "@/features/lists/schemas";
 import { useI18n } from "@/i18n/i18n-provider";
 import { runAction } from "@/lib/handle-action-result";
 import { sumCents } from "@/lib/planning";
@@ -21,6 +25,7 @@ export type PlanGroupItem = {
   name: string;
   amountCents: number;
   categoryName: string | null;
+  listItemTotalCents?: number | null;
 };
 
 type PlanItemsGroupProps = {
@@ -33,8 +38,10 @@ type PlanItemsGroupProps = {
   items: PlanGroupItem[];
   emptyMessage: string;
   totalLabel: string;
-  /** "Adicionar da lista de desejos", na linha do título, à direita (feature 022, FR-017) */
-  wishPicker?: ReactNode;
+  /** Seletor de pendências ou desejos, na linha do título, à direita (feature 022, FR-017) */
+  listPicker?: ReactNode;
+  /** Lista de Metas (feature 023): escolher preenche o formulário, sem gravar */
+  goalList?: { scope: ListScope; items: ListItem[] };
   /** Resumo logo abaixo do título (ex.: planejado × valor da parte no planejamento individual) */
   summary?: ReactNode;
   /** Conteúdo entre o formulário e a lista (ex.: a linha bloqueada "Gastos do Casal") */
@@ -60,7 +67,8 @@ export function PlanItemsGroup({
   items,
   emptyMessage,
   totalLabel,
-  wishPicker,
+  listPicker,
+  goalList,
   summary,
   leading,
   extraTotalCents = 0,
@@ -72,6 +80,7 @@ export function PlanItemsGroup({
   const { t, formatMoney } = useI18n();
   const [pending, setPending] = useState(false);
   const [messageKey, setMessageKey] = useState<string | null>(null);
+  const [prefill, setPrefill] = useState<GoalPrefill | undefined>(undefined);
 
   /** Executa uma gravação, mostrando carregamento e o erro (a lista atualiza pela revalidação). */
   async function save(action: () => Promise<ActionResult<unknown>>) {
@@ -80,6 +89,10 @@ export function PlanItemsGroup({
     const outcome = await runAction(action, {
       router,
       onValidationError: () => setMessageKey("couplePlanning.errors.saveFailed"),
+      // O item de origem sumiu ou já foi planejado por outra pessoa: atualiza a lista e o selo
+      onErrorCode: (code) => {
+        if (code === "LIST_ITEM_NOT_FOUND" || code === "LIST_ITEM_ALREADY_PLANNED") router.refresh();
+      },
     });
     setPending(false);
     if (outcome.messageKey) setMessageKey(outcome.messageKey);
@@ -94,13 +107,22 @@ export function PlanItemsGroup({
           <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", dotClass)} />
           {title}
         </h4>
-        {wishPicker}
+        {listPicker}
+        {goalList && (
+          <ListPicker
+            kind="goal"
+            scope={goalList.scope}
+            items={goalList.items}
+            onPick={(item) => setPrefill((previous) => toGoalPrefill(item, previous))}
+          />
+        )}
       </div>
       {summary}
       <PlannedItemForm
         nameLabel={nameLabel}
         categoryMode={categoryMode}
         categories={categories}
+        prefill={prefill}
         onAdd={(item) => void save(() => onCreate(item))}
       />
       {leading}
@@ -110,6 +132,7 @@ export function PlanItemsGroup({
           name: item.name,
           amountCents: item.amountCents,
           categoryName: item.categoryName,
+          listItemTotalCents: item.listItemTotalCents,
         }))}
         // Com a linha do casal acima, a lista vazia não precisa da mensagem
         emptyMessage={leading ? "" : emptyMessage}

@@ -34,6 +34,10 @@ export type GoalItem = {
   amountCents: number;
   categoryId: string | null;
   categoryName: string | null;
+  /** Item da Lista de Metas de origem (feature 023) */
+  listItemId: string | null;
+  /** "Total" gravado a partir da lista; nulo sem origem na gravação */
+  listItemTotalCents: number | null;
 };
 
 export type PlanningData = {
@@ -107,6 +111,8 @@ export async function getPlanningData(userId: string, month: string): Promise<Pl
     amountCents: decimalToCents(row.amount),
     categoryId: row.categoryId,
     categoryName: row.category?.name ?? null,
+    listItemId: row.listItemId,
+    listItemTotalCents: row.listItemTotal ? decimalToCents(row.listItemTotal) : null,
   }));
   // Ordenação final em pt-BR para não depender da collation do banco
   const categories = categoryRows

@@ -11,6 +11,7 @@ import {
 import { PlanItemsGroup } from "@/features/couple-planning/components/plan-items-group";
 import type { CouplePlanPageItem } from "@/features/couple-planning/queries";
 import type { CouplePlannedGroup, ItemCategoryMode } from "@/features/couple-planning/schemas";
+import type { ListItem } from "@/features/lists/queries";
 import type { CategoryOption } from "@/features/planning/queries";
 
 type CouplePlanGroupProps = {
@@ -25,8 +26,10 @@ type CouplePlanGroupProps = {
   items: CouplePlanPageItem[];
   emptyMessage: string;
   totalLabel: string;
-  /** Seletor "Adicionar da lista de desejos" (só no grupo de gastos livres, feature 021) */
-  wishPicker?: ReactNode;
+  /** Seletor de pendências (essenciais) ou de desejos (livres) */
+  listPicker?: ReactNode;
+  /** Lista de Metas do casal (só no grupo de metas, feature 023) */
+  goalList?: { scope: "couple"; items: ListItem[] };
 };
 
 /**
@@ -45,6 +48,7 @@ export function CouplePlanGroup({ month, group, items, ...groupProps }: CouplePl
           name: item.name,
           amountCents: item.amountCents,
           categoryId: item.categoryId ?? null,
+          ...(item.listItemId ? { listItemId: item.listItemId } : {}),
         })
       }
       onUpdate={(id, values) =>

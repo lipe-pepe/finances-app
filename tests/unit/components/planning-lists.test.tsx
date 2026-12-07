@@ -31,7 +31,7 @@ describe("listas do planejamento", () => {
     const { container } = render(
       await resolveServer(<GoalList
         categories={[HOUSING]}
-        goals={[{ id: "g1", name: "Presente", amountCents: 15000, categoryId: null, categoryName: null }]}
+        goals={[{ id: "g1", name: "Presente", amountCents: 15000, categoryId: null, categoryName: null, listItemId: null, listItemTotalCents: null }]}
       />),
     );
     expect(container.querySelector(".bg-category-none-soft")).not.toBeNull();
@@ -42,7 +42,7 @@ describe("listas do planejamento", () => {
       await resolveServer(
         <GoalList
           categories={[HOUSING]}
-          goals={[{ id: "g2", name: "Reforma", amountCents: 15000, categoryId: HOUSING.id, categoryName: "Moradia" }]}
+          goals={[{ id: "g2", name: "Reforma", amountCents: 15000, categoryId: HOUSING.id, categoryName: "Moradia", listItemId: null, listItemTotalCents: null }]}
         />,
       ),
       { wrapper: I18nTestWrapper },
@@ -72,7 +72,7 @@ describe("listas do planejamento em inglês e em outra moeda (feature 008)", () 
         await resolveServer(
           <GoalList
             categories={[HOUSING]}
-            goals={[{ id: "g3", name: "House", amountCents: 150000, categoryId: HOUSING.id, categoryName: "Moradia" }]}
+            goals={[{ id: "g3", name: "House", amountCents: 150000, categoryId: HOUSING.id, categoryName: "Moradia", listItemId: null, listItemTotalCents: null }]}
           />,
         ),
         { wrapper },

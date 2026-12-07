@@ -3,42 +3,44 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
-vi.mock("@/features/wishlist/actions", () => ({
-  createWish: vi.fn(),
-  updateWish: vi.fn(),
-  deleteWish: vi.fn(),
+vi.mock("@/features/lists/actions", () => ({
+  createListItem: vi.fn(),
+  updateListItem: vi.fn(),
+  deleteListItem: vi.fn(),
 }));
 
-import { WishList } from "@/features/wishlist/components/wish-list";
-import type { WishItem } from "@/features/wishlist/queries";
+import { ListItemList } from "@/features/lists/components/list-item-list";
+import type { ListItem } from "@/features/lists/queries";
 import { renderWithI18n, resolveServer } from "../../setup/i18n";
 
 // Linhas da lista de desejos (feature 021, T015: FR-009, FR-010 e FR-033)
 
-const WITH_LINK: WishItem = {
+const WITH_LINK: ListItem = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "Camisa listrada",
   amountCents: 12000,
+  kind: "wish",
   url: "https://loja.exemplo/camisa",
   categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   categoryName: "Vestuário",
   plannedThisMonth: true,
 };
-const WITHOUT_LINK: WishItem = {
+const WITHOUT_LINK: ListItem = {
   id: "22222222-2222-4222-8222-222222222222",
   name: "Tênis de corrida",
   amountCents: 45000,
+  kind: "wish",
   url: null,
   categoryId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
   categoryName: "Vestuário",
   plannedThisMonth: false,
 };
 
-async function renderList(wishes: WishItem[], scope: "individual" | "couple" = "individual") {
-  return renderWithI18n(await resolveServer(<WishList scope={scope} wishes={wishes} categories={[]} />));
+async function renderList(items: ListItem[], scope: "individual" | "couple" = "individual") {
+  return renderWithI18n(await resolveServer(<ListItemList kind="wish" scope={scope} items={items} categories={[]} />));
 }
 
-describe("WishList", () => {
+describe("ListItemList", () => {
   it("com link, o nome abre o endereço em nova aba, sem mostrar o endereço", async () => {
     await renderList([WITH_LINK]);
     const link = screen.getByRole("link", { name: /Camisa listrada/ });

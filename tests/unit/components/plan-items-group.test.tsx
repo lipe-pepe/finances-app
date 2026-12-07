@@ -37,7 +37,7 @@ function renderGroup(overrides: Partial<Parameters<typeof PlanItemsGroup>[0]> = 
 
 describe("PlanItemsGroup", () => {
   it("o seletor de desejos fica na mesma linha do título (FR-017)", () => {
-    renderGroup({ wishPicker: <button type="button">Adicionar da lista de desejos</button> });
+    renderGroup({ listPicker: <button type="button">Adicionar da lista de desejos</button> });
     const header = screen.getByRole("heading", { name: "Gastos essenciais", level: 4 }).parentElement as HTMLElement;
     expect(header).toHaveClass("justify-between");
     expect(within(header).getByRole("button", { name: "Adicionar da lista de desejos" })).toBeInTheDocument();

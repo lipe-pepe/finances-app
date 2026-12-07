@@ -99,14 +99,21 @@ async function readExpensesLists(userId: string, month: string): Promise<CoupleE
         amount: true,
         categoryId: true,
         category: { select: { name: true } },
-        // Desejo de origem: viaja no rascunho e no "Copiar dados anteriores" (feature 021, R9)
-        wishId: true,
+        // Item de origem: viaja no rascunho e no "Copiar dados anteriores" (feature 021, R9)
+        listItemId: true,
       },
     }),
     prisma.goal.findMany({
       where: { userId, month: monthDate },
       orderBy: { createdAt: "asc" },
-      select: { name: true, amount: true, categoryId: true, category: { select: { name: true } } },
+      select: {
+        name: true,
+        amount: true,
+        categoryId: true,
+        category: { select: { name: true } },
+        listItemId: true,
+        listItemTotal: true,
+      },
     }),
   ]);
   const toExpense = (row: (typeof expenses)[number]) => ({
@@ -114,7 +121,7 @@ async function readExpensesLists(userId: string, month: string): Promise<CoupleE
     amountCents: decimalToCents(row.amount),
     categoryId: row.categoryId,
     categoryName: row.category.name,
-    wishId: row.wishId,
+    listItemId: row.listItemId,
   });
   return {
     essentials: expenses.filter((row) => row.part === "essentials").map(toExpense),
@@ -124,6 +131,8 @@ async function readExpensesLists(userId: string, month: string): Promise<CoupleE
       amountCents: decimalToCents(row.amount),
       categoryId: row.categoryId,
       categoryName: row.category?.name ?? null,
+      listItemId: row.listItemId,
+      listItemTotalCents: row.listItemTotal ? decimalToCents(row.listItemTotal) : null,
     })),
   };
 }

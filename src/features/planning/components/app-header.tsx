@@ -5,12 +5,12 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
 import { requireUserId } from "@/lib/auth";
-import { HOME_PATH, WISHLIST_PATH } from "@/lib/app-routes";
+import { HOME_PATH, LISTS_PATH } from "@/lib/app-routes";
 import { LanguageSwitcher } from "@/i18n/components/language-switcher";
 import { getI18n } from "@/i18n/dictionaries";
 
 /** Link do cabeçalho marcado como atual; `null` quando a página não é de nenhum (Configurações). */
-export type AppHeaderSection = "planning" | "wishlist";
+export type AppHeaderSection = "planning" | "lists";
 
 type AppHeaderProps = {
   /** Padrão "planning": as páginas da área de planejamento não precisam passar a prop */
@@ -20,7 +20,7 @@ type AppHeaderProps = {
 // Links só com texto, sem ícone (feature 022, FR-001)
 const NAV_LINKS: { section: AppHeaderSection; path: string; labelKey: string }[] = [
   { section: "planning", path: HOME_PATH, labelKey: "nav.planning" },
-  { section: "wishlist", path: WISHLIST_PATH, labelKey: "nav.wishlist" },
+  { section: "lists", path: LISTS_PATH, labelKey: "nav.lists" },
 ];
 
 /**

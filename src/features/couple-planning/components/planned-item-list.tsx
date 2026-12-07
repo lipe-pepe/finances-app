@@ -22,6 +22,8 @@ export type PlannedListItem = {
   amountCents: number;
   /** Só nas listas com ícone: nome da categoria (null = meta sem categoria) */
   categoryName?: string | null;
+  /** "Total" de uma meta vinda da Lista de Metas (feature 023) */
+  listItemTotalCents?: number | null;
 };
 
 type PlannedItemListProps = {
@@ -97,7 +99,14 @@ export function PlannedItemList({
             <div className="flex items-center gap-3">
               {/* Só o ícone com tooltip identifica a categoria; o nome dela não aparece (feature 022, FR-015) */}
               {showIcons && <CategoryIconTooltip categoryName={item.categoryName ?? null} />}
-              <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-medium">{item.name}</span>
+                {item.listItemTotalCents != null && (
+                  <span className="text-sm text-muted-foreground">
+                    {t("lists.goalTotal", { amount: formatMoney(item.listItemTotalCents) })}
+                  </span>
+                )}
+              </div>
               <span className="font-semibold tabular-nums">{formatMoney(item.amountCents)}</span>
               <Button
                 type="button"

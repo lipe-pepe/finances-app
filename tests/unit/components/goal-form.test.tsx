@@ -69,7 +69,7 @@ describe("GoalForm", () => {
           name: "Viagem",
           amountCents: 50000,
           categoryId: CATEGORIES[0].id,
-          categoryName: "Viagem",
+          categoryName: "Viagem", listItemId: null, listItemTotalCents: null,
         }}
       />,
     );

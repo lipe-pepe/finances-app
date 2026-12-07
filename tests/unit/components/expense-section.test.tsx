@@ -45,7 +45,10 @@ async function renderSection(coupleShare: CoupleShareCents | null = null) {
         expensesTotalCentsByPart={{ essentials: 150_000, free: 5_000 }}
         revenueCents={1_000_000}
         coupleShare={coupleShare}
-        wishPicker={<button type="button">Adicionar da lista de desejos</button>}
+        listPickers={{
+          essentials: <button type="button">Adicionar da lista de pendências</button>,
+          free: <button type="button">Adicionar da lista de desejos</button>,
+        }}
       />,
     ),
     { wrapper },
@@ -58,6 +61,15 @@ function groupOf(title: string): HTMLElement {
 }
 
 describe("ExpenseSection (feature 022, US1)", () => {
+  it("pendências ficam nos essenciais e desejos nos livres (feature 023)", async () => {
+    await renderSection();
+    const pending = { name: "Adicionar da lista de pendências" };
+    const wish = { name: "Adicionar da lista de desejos" };
+    expect(within(groupOf("Gastos essenciais")).getByRole("button", pending)).toBeInTheDocument();
+    expect(within(groupOf("Gastos essenciais")).queryByRole("button", wish)).not.toBeInTheDocument();
+    expect(within(groupOf("Gastos livres")).getByRole("button", wish)).toBeInTheDocument();
+  });
+
   it("não tem o seletor de parte", async () => {
     await renderSection();
     expect(screen.queryByRole("combobox", { name: "Parte" })).not.toBeInTheDocument();

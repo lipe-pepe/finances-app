@@ -21,39 +21,40 @@ export const plannedItemSchema = z.object({
   amountCents: amountCentsSchema,
 });
 
+const listItemIdSchema = z.uuid("validation.idInvalid").nullable().optional();
+
 /**
- * Gasto planejado: categoria obrigatória. `wishId` é o desejo de origem (feature 021), só aceito nos
- * gastos livres; a etapa confere isso em `refineExpenseWishIds`.
+ * Gasto planejado: categoria obrigatória. `listItemId` é o item de origem das listas (features 021 e
+ * 023): pendência nos essenciais e desejo nos livres, conferido na action.
  */
 export const coupleExpenseItemSchema = plannedItemSchema.extend({
   categoryId: categoryIdSchema,
-  wishId: z.uuid("validation.idInvalid").nullable().optional(),
+  listItemId: listItemIdSchema,
 });
 
-type ExpenseListsWithWish = {
-  essentials: { wishId?: string | null }[];
-  free: { wishId?: string | null }[];
-};
+type ListsWithOrigin = Record<"essentials" | "free" | "goals", { listItemId?: string | null }[]>;
 
 /**
- * Desejo de origem nas etapas de gastos (feature 021): só nos gastos livres e sem repetir. As metas
- * usam outro schema de item, que descarta o campo.
+ * Item de origem nas etapas: o mesmo item não repete dentro de um grupo. Se o tipo combina com o
+ * grupo é conferido na action, junto com o dono (research R3).
  */
-export function refineExpenseWishIds(value: ExpenseListsWithWish, ctx: z.RefinementCtx): void {
-  value.essentials.forEach((item, index) => {
-    if (item.wishId) {
-      ctx.addIssue({ code: "custom", path: ["essentials", index, "wishId"], message: "validation.idInvalid" });
+export function refineListItemIds(value: ListsWithOrigin, ctx: z.RefinementCtx): void {
+  for (const group of ["essentials", "free", "goals"] as const) {
+    const ids = value[group].map((item) => item.listItemId).filter((id): id is string => Boolean(id));
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: "custom", path: [group], message: "validation.idInvalid" });
     }
-  });
-  const wishIds = value.free.map((item) => item.wishId).filter((id): id is string => Boolean(id));
-  if (new Set(wishIds).size !== wishIds.length) {
-    ctx.addIssue({ code: "custom", path: ["free"], message: "validation.idInvalid" });
   }
 }
 
-/** Meta do casal: categoria opcional. */
+/**
+ * Meta: categoria opcional. Leva o item de origem e o "Total" gravado (feature 023, R5), que pode
+ * continuar sem origem quando o item foi excluído.
+ */
 export const coupleGoalItemSchema = plannedItemSchema.extend({
   categoryId: categoryIdSchema.nullable(),
+  listItemId: listItemIdSchema,
+  listItemTotalCents: amountCentsSchema.nullable().optional(),
 });
 
 /** Mês do planejamento: sempre o dia 1 ("YYYY-MM-01"). */
@@ -89,7 +90,7 @@ export const expensesStepSchema = z
     free: z.array(coupleExpenseItemSchema).max(MAX_ITEMS_PER_LIST),
     goals: z.array(coupleGoalItemSchema).max(MAX_ITEMS_PER_LIST),
   })
-  .superRefine(refineExpenseWishIds);
+  .superRefine(refineListItemIds);
 
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmStepSchema = z.object({ month: monthSchema });
@@ -107,8 +108,13 @@ export const couplePlannedItemCreateSchema = z
     name: nameSchema,
     amountCents: amountCentsSchema,
     categoryId: categoryIdSchema.nullable(),
+    // Só nas metas; em essenciais e livres a origem chega por addListItemToPlanning
+    listItemId: listItemIdSchema,
   })
   .superRefine((value, ctx) => {
+    if (value.group !== "goals" && value.listItemId) {
+      ctx.addIssue({ code: "custom", path: ["listItemId"], message: "validation.idInvalid" });
+    }
     if (value.group !== "goals" && value.categoryId === null) {
       ctx.addIssue({ code: "custom", path: ["categoryId"], message: "validation.categoryRequired" });
     }

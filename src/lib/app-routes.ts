@@ -16,11 +16,11 @@ export type SettingsSection = keyof typeof SETTINGS_SECTION_PATHS;
 export const SETTINGS_ROUTE = "/[lang]/settings";
 
 /**
- * Lista de desejos (feature 021): página com as abas Casal e Individual, aberta pelo cabeçalho.
- * A rota com o segmento de idioma é revalidada quando um desejo ou a origem de um gasto muda.
+ * Listas de Pendências, Desejos e Metas (features 021 e 023): página com as abas Casal e Individual, aberta pelo cabeçalho.
+ * A rota com o segmento de idioma é revalidada quando um item ou a origem de um gasto ou meta muda.
  */
-export const WISHLIST_PATH = "/wishlist";
-export const WISHLIST_ROUTE = "/[lang]/wishlist";
+export const LISTS_PATH = "/lists";
+export const LISTS_ROUTE = "/[lang]/lists";
 
 /** Home: o endereço inicial da plataforma no idioma atual (feature 009, FR-001). */
 export const HOME_PATH = "/";

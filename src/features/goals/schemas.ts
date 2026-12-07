@@ -16,6 +16,8 @@ export function createGoalSchema(locale: Locale) {
       })
       .optional()
       .transform((value) => (value && value !== NO_CATEGORY ? value : null)),
+    // Item da Lista de Metas de origem (feature 023); só vale ao criar
+    listItemId: z.uuid("validation.idInvalid").nullable().optional(),
   });
 }
 

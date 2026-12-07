@@ -11,12 +11,13 @@ import {
   PlannedGroup,
   type ExpensesStepValues,
   type GroupName,
-  type WishPickerSource,
 } from "@/features/couple-planning/components/planned-group";
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
 import { UnsavedChangesDialog } from "@/features/couple-planning/components/unsaved-changes-dialog";
 import type { CoupleExpensesLists } from "@/features/couple-planning/queries";
 import { expensesStepSchema, type ExpensesStepInput } from "@/features/couple-planning/schemas";
+import type { ListItemsByKind } from "@/features/lists/queries";
+import type { ListKind, ListScope } from "@/features/lists/schemas";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
@@ -44,8 +45,8 @@ type ExpensesStepProps = {
   stepPaths?: PlanningStepPaths;
   /** Para onde levar quando o servidor devolve ALREADY_CONFIRMED ou HAS_COUPLE */
   errorRedirects?: Partial<Record<"ALREADY_CONFIRMED" | "HAS_COUPLE", string>>;
-  /** Desejos do seletor dos gastos livres (feature 021); sem a prop, não há seletor */
-  wishes?: { scope: WishPickerSource["scope"]; items: WishPickerSource["wishes"] };
+  /** Listas dos seletores (features 021 e 023); sem a prop, não há seletores */
+  listItems?: { scope: ListScope; items: ListItemsByKind };
 };
 
 export function ExpensesStep({
@@ -58,7 +59,7 @@ export function ExpensesStep({
   subtitleKey = "couplePlanning.expenses.subtitle",
   stepPaths = COUPLE_PLANNING_STEP_PATHS,
   errorRedirects = { ALREADY_CONFIRMED: COUPLE_PLAN_PAGE_PATH },
-  wishes,
+  listItems,
 }: ExpensesStepProps) {
   const router = useRouter();
   const localizedPath = useLocalizedPath();
@@ -82,10 +83,9 @@ export function ExpensesStep({
     formState: { isSubmitting, isDirty },
   } = useForm<ExpensesStepValues>({
     defaultValues: {
-      essentials: initial.essentials.map((item) => ({ ...item })),
-      free: initial.free.map((item) => ({ ...item })),
-      // As metas não têm desejo de origem
-      goals: initial.goals.map((item) => ({ ...item, wishId: null })),
+      essentials: initial.essentials.map((item) => ({ ...item, listItemTotalCents: null })),
+      free: initial.free.map((item) => ({ ...item, listItemTotalCents: null })),
+      goals: initial.goals.map((item) => ({ ...item })),
     },
   });
 
@@ -99,25 +99,34 @@ export function ExpensesStep({
     ...previous.free.map((item) => ({ group: "free" as const, item })),
   ];
 
+  const pickerFor = (kind: ListKind) =>
+    listItems && { kind, scope: listItems.scope, items: listItems.items[kind] };
+
   const onEditingChange = (group: GroupName) => (editing: boolean) =>
     setEditing((current) => (current[group] === editing ? current : { ...current, [group]: editing }));
 
   const onSubmit = handleSubmit(async (values) => {
     setMessageKey(null);
-    // O servidor recebe só nome, valor e categoria (o nome da categoria é só para exibição); o
-    // desejo de origem vai só nos gastos livres (feature 021)
+    // O nome da categoria é só para exibição; o item de origem vai nos três grupos e o "Total" só
+    // nas metas (features 021 e 023)
     const strip = (items: ExpensesStepValues[GroupName]) =>
-      items.map(({ name, amountCents, categoryId }) => ({ name, amountCents, categoryId }));
-    const parsed = expensesStepSchema.safeParse({
-      month,
-      essentials: strip(values.essentials),
-      free: values.free.map(({ name, amountCents, categoryId, wishId }) => ({
+      items.map(({ name, amountCents, categoryId, listItemId }) => ({
         name,
         amountCents,
         categoryId,
-        wishId,
+        listItemId,
+      }));
+    const parsed = expensesStepSchema.safeParse({
+      month,
+      essentials: strip(values.essentials),
+      free: strip(values.free),
+      goals: values.goals.map(({ name, amountCents, categoryId, listItemId, listItemTotalCents }) => ({
+        name,
+        amountCents,
+        categoryId,
+        listItemId,
+        listItemTotalCents,
       })),
-      goals: strip(values.goals),
     });
     if (!parsed.success) {
       setMessageKey("couplePlanning.errors.saveFailed");
@@ -128,8 +137,8 @@ export function ExpensesStep({
       router,
       onErrorCode: (code) => {
         if (code === "ALREADY_CONFIRMED" || code === "HAS_COUPLE") redirectTo = errorRedirects[code];
-        // Um desejo do rascunho foi excluído: a mensagem aparece e a lista do seletor é atualizada
-        if (code === "WISH_NOT_FOUND") router.refresh();
+        // Um item do rascunho foi excluído: a mensagem aparece e a lista do seletor é atualizada
+        if (code === "LIST_ITEM_NOT_FOUND") router.refresh();
       },
       onValidationError: () => setMessageKey("couplePlanning.errors.saveFailed"),
       onSuccess: () => {
@@ -164,7 +173,9 @@ export function ExpensesStep({
             onCopy={(entries) => {
               // Substitui as duas listas do card pelos itens do mês anterior (não soma)
               const pick = (group: "essentials" | "free") =>
-                entries.filter((entry) => entry.group === group).map((entry) => ({ ...entry.item }));
+                entries
+                  .filter((entry) => entry.group === group)
+                  .map((entry) => ({ ...entry.item, listItemTotalCents: null }));
               setValue("essentials", pick("essentials"), { shouldDirty: true });
               setValue("free", pick("free"), { shouldDirty: true });
             }}
@@ -182,6 +193,7 @@ export function ExpensesStep({
           emptyMessage={t("couplePlanning.expenses.essentialsEmpty")}
           totalLabel={t("couplePlanning.expenses.essentialsTotal")}
           onEditingChange={onEditingChange("essentials")}
+          listPicker={pickerFor("pending")}
         />
         <PlannedGroup
           name="free"
@@ -194,7 +206,7 @@ export function ExpensesStep({
           emptyMessage={t("couplePlanning.expenses.freeEmpty")}
           totalLabel={t("couplePlanning.expenses.freeTotal")}
           onEditingChange={onEditingChange("free")}
-          wishPicker={wishes ? { scope: wishes.scope, wishes: wishes.items } : undefined}
+          listPicker={pickerFor("wish")}
         />
       </MomentCard>
       <MomentCard
@@ -205,10 +217,11 @@ export function ExpensesStep({
           <CopyPreviousButton
             items={previous.goals}
             previousMonth={previousMonth}
+            // A cópia mantém a origem e o "Total" das metas (FR-018a)
             onCopy={(goals) =>
               setValue(
                 "goals",
-                goals.map((goal) => ({ ...goal, wishId: null })),
+                goals.map((goal) => ({ ...goal })),
                 { shouldDirty: true },
               )
             }
@@ -226,6 +239,7 @@ export function ExpensesStep({
           emptyMessage={t("couplePlanning.expenses.goalsEmpty")}
           totalLabel={t("couplePlanning.expenses.goalsTotal")}
           onEditingChange={onEditingChange("goals")}
+          listPicker={pickerFor("goal")}
         />
       </MomentCard>
       <StepFooter

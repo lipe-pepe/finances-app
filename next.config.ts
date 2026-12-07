@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/:lang/profile", destination: "/:lang/settings/profile", permanent: true },
+      // A Lista de Desejos virou a página Listas (feature 023, FR-002); a query (?view=) é repassada
+      { source: "/:lang/wishlist", destination: "/:lang/lists", permanent: true },
     ];
   },
   experimental: {

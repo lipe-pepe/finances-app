@@ -53,6 +53,8 @@ describe("dicionários pt-BR e en-US", () => {
       "currency.names.EUR",
       // Só o placeholder do mês, já formatado no idioma
       "planning.monthLabel",
+      // "Total" é igual nos dois idiomas (feature 023)
+      "lists.goalTotal",
       "home.tabs.individual",
       // Só placeholders ("{name} {percent}% · {amount}")
       "couplePlanning.income.legend",

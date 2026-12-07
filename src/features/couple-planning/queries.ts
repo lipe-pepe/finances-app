@@ -208,14 +208,17 @@ export type CoupleExpenseItem = {
   amountCents: number;
   categoryId: string;
   categoryName: string;
-  /** Desejo de origem (feature 021): só em gastos livres; null sem origem */
-  wishId: string | null;
+  /** Item de origem das listas (features 021 e 023); null sem origem */
+  listItemId: string | null;
 };
 export type CoupleGoalItem = {
   name: string;
   amountCents: number;
   categoryId: string | null;
   categoryName: string | null;
+  /** Item da Lista de Metas de origem e o "Total" gravado (feature 023) */
+  listItemId: string | null;
+  listItemTotalCents: number | null;
 };
 
 /** Gastos e metas de um planejamento do casal, em centavos, na ordem da tela. */
@@ -244,7 +247,7 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
           amount: true,
           categoryId: true,
           category: { select: { name: true } },
-          coupleWishId: true,
+          coupleListItemId: true,
         },
       },
       goals: {
@@ -254,6 +257,8 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
           amount: true,
           categoryId: true,
           category: { select: { name: true } },
+          coupleListItemId: true,
+          listItemTotal: true,
         },
       },
     },
@@ -265,7 +270,7 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
       amountCents: decimalToCents(row.amount),
       categoryId: row.categoryId,
       categoryName: row.category.name,
-      wishId: row.coupleWishId,
+      listItemId: row.coupleListItemId,
     },
   }));
   return {
@@ -276,6 +281,8 @@ async function readExpensesLists(coupleId: string, month: string): Promise<Coupl
       amountCents: decimalToCents(row.amount),
       categoryId: row.categoryId,
       categoryName: row.category?.name ?? null,
+      listItemId: row.coupleListItemId,
+      listItemTotalCents: row.listItemTotal ? decimalToCents(row.listItemTotal) : null,
     })),
   };
 }
@@ -370,6 +377,9 @@ export type CouplePlanPageItem = {
   amountCents: number;
   categoryId: string | null;
   categoryName: string | null;
+  /** Só nas metas (feature 023) */
+  listItemId?: string | null;
+  listItemTotalCents?: number | null;
 };
 
 /** Parte de uma pessoa nos totais da página do casal (feature 017, FR-002 a FR-005). */
@@ -436,6 +446,8 @@ export async function getCouplePlanPageData(
             amount: true,
             categoryId: true,
             category: { select: { name: true } },
+            coupleListItemId: true,
+            listItemTotal: true,
           },
         },
       },
@@ -468,6 +480,8 @@ export async function getCouplePlanPageData(
     amountCents: decimalToCents(row.amount),
     categoryId: row.categoryId,
     categoryName: row.category?.name ?? null,
+    listItemId: row.coupleListItemId,
+    listItemTotalCents: row.listItemTotal ? decimalToCents(row.listItemTotal) : null,
   }));
   const essentialsCents = sumCents(essentials.map((item) => item.amountCents));
   const freeCents = sumCents(free.map((item) => item.amountCents));

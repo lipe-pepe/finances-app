@@ -7,18 +7,18 @@ import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
 import { useI18n } from "@/i18n/i18n-provider";
 import type { HomeViewOption } from "@/lib/home-view";
 
-type WishlistShellProps = {
+type ListsShellProps = {
   initialView: HomeViewOption;
   couple: ReactNode;
   individual: ReactNode;
 };
 
-/** Abas da Lista de Desejos, as mesmas da Home (visual, teclado e `?view=`, FR-005). */
-export function WishlistShell({ initialView, couple, individual }: WishlistShellProps) {
+/** Abas da página Listas, as mesmas da Home (visual, teclado e `?view=`, FR-005). */
+export function ListsShell({ initialView, couple, individual }: ListsShellProps) {
   const { t } = useI18n();
   const [view, setView] = useState<HomeViewOption>(initialView);
   return (
-    <HomeViewTabs view={view} onSelect={setView} ariaLabel={t("wishlist.tabsLabel")}>
+    <HomeViewTabs view={view} onSelect={setView} ariaLabel={t("lists.tabsLabel")}>
       {view === "couple" ? couple : individual}
     </HomeViewTabs>
   );
