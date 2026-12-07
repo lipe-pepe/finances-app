@@ -34,6 +34,11 @@ Apartamento)."
   Desejos "Coisas que você quer comprar."; Metas "Objetivos para guardar dinheiro aos poucos."
 - Q: O "Total" de uma meta criada pela lista acompanha edições/exclusão do item? → A: Não; guarda o
   valor total da hora em que a meta foi criada e continua aparecendo mesmo se o item for excluído.
+- Q: A categoria de um item da Lista de Metas é obrigatória ou opcional? → A: Opcional, com a opção
+  "Sem categoria", igual às metas do planejamento.
+- Q: Ao copiar as metas do mês anterior no novo planejamento, a meta copiada continua ligada ao item
+  da Lista de Metas? → A: Sim; mantém o vínculo e o "Total" gravado, e o selo e o bloqueio de
+  repetição passam a valer no mês novo.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -168,6 +173,9 @@ de metas, conferir o formulário preenchido sem valor, digitar 1.500,00, salvar 
 8. **Given** uma meta da lista já usada no planejamento do mês, **When** a pessoa abre o seletor,
    **Then** ela aparece com o selo "No planejamento deste mês" e não pode ser escolhida de novo no
    mesmo mês.
+9. **Given** a meta "Apartamento" criada pela lista no mês anterior, com "Total: R$ 300.000,00",
+   **When** a pessoa copia as metas do mês anterior no novo planejamento e salva a etapa, **Then** a
+   meta copiada mostra o mesmo "Total" e o item fica com o selo no mês novo.
 
 ---
 
@@ -221,6 +229,9 @@ lista nos três seletores.
   "Total", e excluir o item não remove a linha.
 - **Formulário de meta preenchido pela lista e a pessoa troca o nome antes de salvar**: a meta
   continua ligada ao item da lista escolhido (o selo e o "Total" continuam valendo).
+- **Meta copiada do mês anterior com o mesmo item já escolhido no rascunho**: se o item da lista já
+  estiver no rascunho do mês novo (por cópia ou pelo seletor), ele fica desabilitado no seletor; a
+  mesma meta da lista não entra duas vezes no mesmo mês.
 - **Formulário de meta em modo de edição**: o seletor só preenche o formulário de nova meta; não
   altera uma meta que está sendo editada.
 - **Desejos e gastos já existentes**: os desejos cadastrados continuam na Lista de Desejos, com seus
@@ -256,7 +267,8 @@ lista nos três seletores.
 **Comportamento das listas**
 
 - **FR-006**: A Lista de Pendências e a Lista de Metas MUST se comportar como a Lista de Desejos atual:
-  mesmos campos (nome, valor, categoria e link opcional), mesmas validações, mesma ordem, mesma
+  mesmos campos (nome, valor, categoria e link opcional), mesmas validações (exceto a categoria da
+  Lista de Metas, ver FR-008a), mesma ordem, mesma
   edição e exclusão com confirmação, mesmos avisos, mesma mensagem de lista vazia, mesmo selo "No
   planejamento deste mês" e mesmo bloqueio de repetição no mês, mesmas regras de casal e individual
   e de quem pode ver e alterar — com as diferenças de FR-007 a FR-009.
@@ -264,6 +276,9 @@ lista nos três seletores.
   comportamento de link nos itens.
 - **FR-008**: Na Lista de Metas, o rótulo do valor MUST ser "Valor total" em todos os lugares em que
   aparece (formulário, edição e seletor). A regra do valor é a mesma das outras listas.
+- **FR-008a**: Na Lista de Metas, a categoria MUST ser opcional, com a opção "Sem categoria", como nas
+  metas do planejamento; nas Listas de Pendências e de Desejos ela continua obrigatória. Um item sem
+  categoria mostra o mesmo indicador de "sem categoria" usado nas metas.
 - **FR-009**: Cada item MUST pertencer a uma única lista; o app MUST NOT permitir mover itens entre
   listas.
 - **FR-010**: Os desejos já cadastrados MUST continuar na Lista de Desejos, sem perda de dados, selo
@@ -299,6 +314,11 @@ lista nos três seletores.
 - **FR-018**: Uma meta gravada a partir da lista MUST guardar de qual item veio, para o selo, o
   bloqueio de repetição no mês e a linha de "Total". Limpar o formulário ou escolher outro item antes
   de salvar MUST desfazer o vínculo anterior.
+- **FR-018a**: Ao copiar as metas do mês anterior no novo planejamento (individual ou do casal), a
+  meta copiada MUST manter o vínculo com o item da Lista de Metas e o mesmo "Total" gravado da meta
+  original; uma vez gravada no mês novo, o item MUST mostrar o selo e ficar bloqueado no seletor
+  daquele mês. Se o item tiver sido excluído da lista, a cópia mantém o "Total" e nada mais muda.
+  Pendências e desejos copiados seguem a regra atual (a cópia não fica ligada à lista).
 - **FR-019**: Nas telas de planejamento, abaixo do nome de uma meta criada a partir da lista, MUST
   aparecer, em texto menos destacado, "Total: <valor>", na moeda e no formato escolhidos pela pessoa.
   O valor MUST ser o valor total do item no momento em que a meta foi gravada; editar ou excluir o
@@ -316,7 +336,7 @@ lista nos três seletores.
 ### Key Entities
 
 - **Item de lista**: algo que a pessoa ou o casal planeja pagar. Tem tipo (pendência, desejo ou meta),
-  nome, valor (o valor total, no caso de meta), categoria, link opcional (só pendências e desejos),
+  nome, valor (o valor total, no caso de meta), categoria (opcional só nas metas), link opcional (só pendências e desejos),
   dono (a pessoa ou o casal), quem cadastrou e data de cadastro. Não pertence a nenhum mês. Os
   desejos atuais passam a ser itens do tipo desejo.
 - **Gasto essencial** (já existe): pode guardar de qual pendência veio, só para o selo e o bloqueio de
@@ -348,8 +368,9 @@ lista nos três seletores.
 - "Se comportam exatamente como a lista de desejos" inclui o estado atual da lista de desejos depois
   da feature 022: categoria obrigatória (com "Outros" como padrão de itens antigos), selo "No
   planejamento deste mês" e bloqueio de repetição no mesmo mês.
-- A categoria da Lista de Metas usa as mesmas opções e a mesma obrigatoriedade das outras listas; ao
-  preencher o formulário de meta, a categoria do item é copiada.
+- A categoria da Lista de Metas usa as mesmas opções das metas do planejamento, incluindo "Sem
+  categoria" (FR-008a); ao preencher o formulário de meta, a categoria do item (ou "Sem categoria")
+  é copiada.
 - Para metas, o selo "No planejamento deste mês" e o bloqueio de repetição contam a partir do momento
   em que a meta é gravada; enquanto o formulário só está preenchido, nada muda na lista.
 - As abas Casal e Individual ficam no topo da página e valem para as três seções ao mesmo tempo, e a
