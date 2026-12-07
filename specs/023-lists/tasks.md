@@ -47,11 +47,25 @@ prioridade: US1, US3, US4 (P1); US2, US5 (P2); US6 (P3).
 
 ---
 
+## Notas da implementação (2026-12-07)
+
+- **Linha de base (T001)**: 171 arquivos e 1456 testes unitários passando; `tsc` e lint limpos.
+- **Final (T067)**: 173 arquivos de teste; `tsc`, lint e `npm run build` limpos.
+- **Testes**: parte dos casos pedidos em arquivos próprios (`planned-item-form`, `goal-composer`,
+  `goal-list`, `lists-panel`, metas nas actions) ficou concentrada em
+  `tests/unit/specs/023-lists.spec.test.tsx` e `tests/integration/lists.planning.test.ts`. Os testes
+  não foram escritos antes do código.
+- **Integração**: não rodou (sem Supabase local); conferida só com `tsc`.
+- **T004**: diferenças intencionais do `migrate diff`: renomes no lugar de `DROP`/`CREATE`, índices
+  parciais e CHECKs.
+- **T056**: `PlanItemsGroup` ganhou a prop `goalList`, separada de `listPicker`.
+- **T068**: pendente até a migração `20261207000000_lists` ser aplicada.
+
 ## Phase 1: Setup
 
 **Purpose**: linha de base
 
-- [ ] T001 Conferir `git branch --show-current` = `023-lists`. Rodar `npm run test:unit` e anotar no topo deste arquivo, como nota, o total de testes e as falhas preexistentes. Ler `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/redirects.md`
+- [X] T001 Conferir `git branch --show-current` = `023-lists`. Rodar `npm run test:unit` e anotar no topo deste arquivo, como nota, o total de testes e as falhas preexistentes. Ler `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/redirects.md`
 
 ---
 
@@ -63,7 +77,7 @@ funcionam como hoje, já com os nomes novos.
 
 ### Banco
 
-- [ ] T002 Ajustar `prisma/schema.prisma` conforme [data-model.md](data-model.md):
+- [X] T002 Ajustar `prisma/schema.prisma` conforme [data-model.md](data-model.md):
   - `enum ListKind { pending wish goal @@map("list_kind") }`.
   - `model Wish` vira `model ListItem` com `@@map("list_items")`, com:
     - campo `kind ListKind` (sem default);
@@ -78,7 +92,7 @@ funcionam como hoje, já com os nomes novos.
   - `Category`: as relações viram `listItems ListItem[]` e `coupleListItems CoupleListItem[]`.
   - `Couple`: a relação vira `listItems CoupleListItem[]`.
   - Comentários em português citando a feature 023 e dizendo que os índices únicos parciais ficam só no SQL.
-- [ ] T003 Escrever à mão `prisma/migrations/20261207000000_lists/migration.sql`, na ordem de [data-model.md](data-model.md) § Migração. Usar `RENAME` em tudo, nunca `DROP`/`CREATE` de tabela ou coluna existente:
+- [X] T003 Escrever à mão `prisma/migrations/20261207000000_lists/migration.sql`, na ordem de [data-model.md](data-model.md) § Migração. Usar `RENAME` em tudo, nunca `DROP`/`CREATE` de tabela ou coluna existente:
   1. `CREATE TYPE "list_kind" AS ENUM ('pending', 'wish', 'goal');`
   2. Renomear as tabelas `wishes` → `list_items` e `couple_wishes` → `couple_list_items`, e mais:
      - as constraints `wishes_pkey`, `wishes_user_id_fkey`, `wishes_category_id_fkey`, `wishes_amount_check`, `wishes_url_check` e as equivalentes do casal (`couple_wishes_couple_id_fkey`, `couple_wishes_created_by_fkey`, …), para o prefixo novo;
@@ -102,11 +116,11 @@ funcionam como hoje, já com os nomes novos.
      Em `couple_goals`, o mesmo com `couple_list_item_id`, FK para `couple_list_items` e o índice `couple_goals_planning_list_item_key ("couple_planning_id", "couple_list_item_id") WHERE "couple_list_item_id" IS NOT NULL`.
 
   Cabeçalho em português explicando que a migração é manual para preservar os desejos (FR-010).
-- [ ] T004 Rodar `npx prisma validate` e `npx prisma generate`. Conferir com `npx prisma migrate diff --from-schema-datamodel <schema de main> --to-schema-datamodel prisma/schema.prisma --script` (ver [quickstart.md](quickstart.md)) que todo objeto do diff (colunas, FKs, índices não parciais, nomes) tem equivalente na migração da T003. Anotar diferenças intencionais (renomes, índices parciais, CHECKs) como nota nesta tarefa. Commit `feat(db): listas com tipo, origem e total nas metas [T002-T004]`
+- [X] T004 Rodar `npx prisma validate` e `npx prisma generate`. Conferir com `npx prisma migrate diff --from-schema-datamodel <schema de main> --to-schema-datamodel prisma/schema.prisma --script` (ver [quickstart.md](quickstart.md)) que todo objeto do diff (colunas, FKs, índices não parciais, nomes) tem equivalente na migração da T003. Anotar diferenças intencionais (renomes, índices parciais, CHECKs) como nota nesta tarefa. Commit `feat(db): listas com tipo, origem e total nas metas [T002-T004]`
 
 ### Código renomeado (sem mudar o comportamento)
 
-- [ ] T005 Mover `src/features/wishlist/` para `src/features/lists/` com `git mv` e renomear os arquivos:
+- [X] T005 Mover `src/features/wishlist/` para `src/features/lists/` com `git mv` e renomear os arquivos:
   - `wishlist-shell.tsx` → `lists-shell.tsx`
   - `wish-panel.tsx` → `lists-panel.tsx`
   - `wish-form.tsx` → `list-item-form.tsx`
@@ -123,7 +137,7 @@ funcionam como hoje, já com os nomes novos.
   - componentes `WishlistShell` → `ListsShell`, `WishPanel` → `ListsPanel`, `WishForm` → `ListItemForm`, `WishList` → `ListItemList`, `WishPicker` → `ListPicker`, `PlanningWishPicker` → `PlanningListPicker`
 
   Os modelos Prisma passam a ser `prisma.listItem` e `prisma.coupleListItem`. Nesta tarefa, toda leitura e escrita filtra por `kind: "wish"` e todo `create` grava `kind: "wish"`, para manter o comportamento atual. Os comentários dizem "item da lista" onde o código já é genérico.
-- [ ] T006 Atualizar quem importa a feature e os campos de origem renomeados:
+- [X] T006 Atualizar quem importa a feature e os campos de origem renomeados:
   - `src/app/[lang]/wishlist/page.tsx`, `src/app/[lang]/planning/page.tsx`, `src/app/[lang]/planning/couple/page.tsx`, `src/app/[lang]/personal-planning/expenses/page.tsx` e `src/app/[lang]/couple-planning/expenses/page.tsx`.
   - Em `src/features/couple-planning/`: `queries.ts`, `schemas.ts`, `actions.ts`, `components/planned-group.tsx`, `components/expenses-step.tsx`, `components/plan-items-group.tsx`, `components/couple-plan-page/couple-plan-tabs.tsx` e `components/couple-plan-page/couple-plan-group.tsx`.
   - Em `src/features/personal-planning/`: `queries.ts`, `schemas.ts` e `actions.ts`.
@@ -138,13 +152,13 @@ funcionam como hoje, já com os nomes novos.
   - prop `wishes` do `ExpensesStep` → `listItems`.
 
   `npx tsc --noEmit` sem erros.
-- [ ] T007 [P] Renomear os códigos de erro em `src/lib/action-result.ts` e `src/lib/handle-action-result.ts`:
+- [X] T007 [P] Renomear os códigos de erro em `src/lib/action-result.ts` e `src/lib/handle-action-result.ts`:
   - `WISH_ALREADY_PLANNED` → `LIST_ITEM_ALREADY_PLANNED`;
   - `WISH_NOT_FOUND` → `LIST_ITEM_NOT_FOUND`;
   - constantes `LIST_ITEM_ALREADY_PLANNED_MESSAGE = "errors.LIST_ITEM_ALREADY_PLANNED"` e `LIST_ITEM_NOT_FOUND_MESSAGE`.
 
   Atualizar os usos em `src/features/lists/`, `src/features/couple-planning/` e `src/features/personal-planning/`.
-- [ ] T008 [P] Reorganizar os textos em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`, com as mesmas chaves nos dois. O namespace `wishlist` vira `lists`, conforme [research.md](research.md) R13 e [contracts/ui.md](contracts/ui.md):
+- [X] T008 [P] Reorganizar os textos em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`, com as mesmas chaves nos dois. O namespace `wishlist` vira `lists`, conforme [research.md](research.md) R13 e [contracts/ui.md](contracts/ui.md):
   - `nav.wishlist` → `nav.lists`: "Listas" / "Lists".
   - `lists.title`: "Listas"; `lists.pageTitle`: "Listas · {app}"; `lists.tabsLabel`: "Listas".
   - `lists.sections.pending`:
@@ -177,12 +191,12 @@ funcionam como hoje, já com os nomes novos.
   - `errors.LIST_ITEM_ALREADY_PLANNED`: "Este item já está no planejamento deste mês."; `errors.LIST_ITEM_NOT_FOUND`: "Um item da lista não existe mais. A lista foi atualizada.". Remover as chaves `WISH_*`.
 
   Atualizar todos os `t("wishlist.…")` e `nav.wishlist` em `src/` para as chaves novas, mantendo o comportamento. O teste de paridade em `tests/unit/i18n/` precisa continuar passando.
-- [ ] T009 [P] Atualizar `tests/setup/db.ts`:
+- [X] T009 [P] Atualizar `tests/setup/db.ts`:
   - `prisma.coupleWish`/`prisma.wish` → `prisma.coupleListItem`/`prisma.listItem` na limpeza;
   - `createWishRow` → `createListItemRow(userId, { kind = "wish", … })` e `createCoupleWishRow` → `createCoupleListItemRow`;
   - `wishId`/`coupleWishId` → `listItemId`/`coupleListItemId` nos helpers de gasto;
   - helpers de meta aceitam `listItemId` e `listItemTotal`.
-- [ ] T010 Renomear os testes da 021/022 com `git mv` e adaptar imports, nomes e chaves, mantendo os casos:
+- [X] T010 Renomear os testes da 021/022 com `git mv` e adaptar imports, nomes e chaves, mantendo os casos:
   - `tests/unit/schemas/wishlist.schemas.test.ts` → `tests/unit/schemas/lists.schemas.test.ts`;
   - `tests/unit/components/wish-form.test.tsx` → `list-item-form.test.tsx`;
   - `wish-list.test.tsx` → `list-item-list.test.tsx`;
@@ -209,60 +223,60 @@ e excluir um item em cada uma. Conferir que a meta não tem link e diz "Valor to
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Em `tests/unit/schemas/lists.schemas.test.ts` (deve falhar), cobrir `createListItemSchema(locale, kind)`:
+- [X] T011 [P] [US1] Em `tests/unit/schemas/lists.schemas.test.ts` (deve falhar), cobrir `createListItemSchema(locale, kind)`:
   - `pending`/`wish` exigem `categoryId` (vazio → `validation.categoryRequired`) e aceitam `url`;
   - `goal` aceita `categoryId` vazio ou `NO_CATEGORY` → `null`, e recusa ou descarta `url` (a meta nunca sai com URL);
   - `kind` inválido → erro;
   - o update exige `id`.
-- [ ] T012 [P] [US1] Em `tests/unit/components/list-item-form.test.tsx` (deve falhar):
+- [X] T012 [P] [US1] Em `tests/unit/components/list-item-form.test.tsx` (deve falhar):
   - com `kind="goal"`, não há campo de link, o rótulo do valor é "Valor total (R$)" e a categoria tem a opção "Sem categoria";
   - com `kind="pending"`, há link e a categoria é obrigatória;
   - enviar chama `createListItem` com `{ kind, scope, … }`.
-- [ ] T013 [P] [US1] Em `tests/unit/components/list-item-list.test.tsx` (deve falhar):
+- [X] T013 [P] [US1] Em `tests/unit/components/list-item-list.test.tsx` (deve falhar):
   - um item `goal` nunca vira `<a>`;
   - um item `goal` sem categoria mostra o ícone "sem categoria" (`getCategoryStyle(null)`);
   - o `aria-label` da lista vem de `lists.listLabel.{kind}`;
   - o selo continua com texto.
-- [ ] T014 [P] [US1] Criar `tests/unit/components/lists-panel.test.tsx` (deve falhar):
+- [X] T014 [P] [US1] Criar `tests/unit/components/lists-panel.test.tsx` (deve falhar):
   - as três seções aparecem na ordem Pendências, Desejos, Metas;
   - cada uma tem `h2`, descrição e `id` igual ao `kind`;
   - a mensagem de vazio é por tipo e escopo.
-- [ ] T015 [P] [US1] Atualizar `tests/unit/components/app-header.test.tsx`: o link diz "Listas", vai para `/{lang}/lists` e tem `aria-current="page"` com `current="lists"`
-- [ ] T016 [P] [US1] Criar `tests/unit/config/next-config.test.ts` (deve falhar): `redirects()` contém `{ source: "/:lang/wishlist", destination: "/:lang/lists", permanent: true }`
-- [ ] T017 [P] [US1] Atualizar `tests/integration/lists.actions.test.ts`, com e sem sessão:
+- [X] T015 [P] [US1] Atualizar `tests/unit/components/app-header.test.tsx`: o link diz "Listas", vai para `/{lang}/lists` e tem `aria-current="page"` com `current="lists"`
+- [X] T016 [P] [US1] Criar `tests/unit/config/next-config.test.ts` (deve falhar): `redirects()` contém `{ source: "/:lang/wishlist", destination: "/:lang/lists", permanent: true }`
+- [X] T017 [P] [US1] Atualizar `tests/integration/lists.actions.test.ts`, com e sem sessão:
   - `createListItem` grava `kind`;
   - meta sem categoria é aceita;
   - meta com `url` sai com `url = null` ou é recusada (igual ao schema);
   - `updateListItem` e `deleteListItem` de outro `kind` com o mesmo id → `NOT_FOUND`;
   - escopo casal sem casal → `fieldError("scope")`.
-- [ ] T018 [P] [US1] Atualizar `tests/integration/lists.queries.test.ts`:
+- [X] T018 [P] [US1] Atualizar `tests/integration/lists.queries.test.ts`:
   - `getListItems` devolve `{ pending, wish, goal }`, cada um do mais recente ao mais antigo;
   - `plannedThisMonth` vale para pendência com gasto essencial, desejo com gasto livre e meta com `goals.list_item_id` no mês;
   - casal sem casal → `null`.
-- [ ] T019 [P] [US1] Atualizar `tests/integration/lists.migration.test.ts`:
+- [X] T019 [P] [US1] Atualizar `tests/integration/lists.migration.test.ts`:
   - os CHECKs `*_goal_no_url` e `*_category_required` recusam meta com URL e pendência sem categoria;
   - um desejo antigo aparece com `kind = 'wish'`;
   - `goals.list_item_id` vira `NULL` ao excluir o item, e `list_item_total` fica.
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Em `src/features/lists/schemas.ts`:
+- [X] T020 [US1] Em `src/features/lists/schemas.ts`:
   - `LIST_KINDS = ["pending", "wish", "goal"] as const`, `listKindSchema` e o tipo `ListKind`;
   - `createListItemSchema(locale, kind)` com `kind` no objeto. Para `goal`: `categoryId` opcional como em `createGoalSchema` (`""`, `NO_CATEGORY` ou `null` → `null`; reaproveitar `NO_CATEGORY` de `src/features/goals/schemas.ts`) e sem `url` (o campo é omitido e o valor final é sempre `null`). Para os outros: `categoryIdSchema` obrigatório e `listItemUrlSchema.optional()`;
   - os tipos `ListItemInput` e `ListItemUpdateInput` incluem `kind`.
-- [ ] T021 [US1] Em `src/features/lists/queries.ts`, `getListItems(userId, scope, month): Promise<ListItemsByKind | null>`, conforme [contracts/server-actions.md](contracts/server-actions.md):
+- [X] T021 [US1] Em `src/features/lists/queries.ts`, `getListItems(userId, scope, month): Promise<ListItemsByKind | null>`, conforme [contracts/server-actions.md](contracts/server-actions.md):
   - três leituras em paralelo:
     1. itens do dono, `orderBy createdAt desc`, com `kind`;
     2. gastos do mês com origem (`listItemId`/`coupleListItemId` não nulo);
     3. metas do mês com origem: `goal.findMany({ userId, month, listItemId not null })` no individual e `coupleGoal` pelo `couplePlanning` do mês no casal;
   - agrupar por `kind`. `ListItem.categoryId` e `categoryName` passam a aceitar `null`;
   - tirar o filtro `kind: "wish"` da T005.
-- [ ] T022 [US1] Em `src/features/lists/actions.ts`:
+- [X] T022 [US1] Em `src/features/lists/actions.ts`:
   - `createListItem`, `updateListItem` e `deleteListItem` usam o `kind` validado. O filtro de update e delete é `{ id, dono, kind }`;
   - a categoria só é conferida quando informada;
   - `url` vira sempre `null` em metas;
   - `revalidateLists()` revalida `LISTS_ROUTE` (T024) e as quatro telas de planejamento.
-- [ ] T023 [US1] Em `src/features/lists/components/list-item-form.tsx`, a prop `kind`:
+- [X] T023 [US1] Em `src/features/lists/components/list-item-form.tsx`, a prop `kind`:
   - sem o campo Link quando `kind === "goal"`;
   - rótulo do valor `lists.form.goal.amount` nas metas e `lists.form.common.amount` nos outros tipos;
   - categoria com `emptyOption` "Sem categoria" (`categories.none`) só nas metas;
@@ -275,21 +289,21 @@ e excluir um item em cada uma. Conferir que a meta não tem link e diz "Valor to
   - `CategoryIconTooltip` com `categoryName` nulo;
   - `aria-label` `lists.listLabel.{kind}`;
   - repassar `kind` ao formulário de edição.
-- [ ] T024 [US1] Em `src/lib/app-routes.ts`, trocar `WISHLIST_PATH`/`WISHLIST_ROUTE` por `LISTS_PATH = "/lists"` e `LISTS_ROUTE = "/[lang]/lists"`, com comentário da feature 023, e atualizar todos os usos (`grep -rn WISHLIST src`). Em `next.config.ts`, acrescentar em `redirects()` `{ source: "/:lang/wishlist", destination: "/:lang/lists", permanent: true }`, com comentário (FR-002)
-- [ ] T025 [US1] Criar o Server Component `src/features/lists/components/list-section.tsx`, com props `{ kind, scope, items, categories }`:
+- [X] T024 [US1] Em `src/lib/app-routes.ts`, trocar `WISHLIST_PATH`/`WISHLIST_ROUTE` por `LISTS_PATH = "/lists"` e `LISTS_ROUTE = "/[lang]/lists"`, com comentário da feature 023, e atualizar todos os usos (`grep -rn WISHLIST src`). Em `next.config.ts`, acrescentar em `redirects()` `{ source: "/:lang/wishlist", destination: "/:lang/lists", permanent: true }`, com comentário (FR-002)
+- [X] T025 [US1] Criar o Server Component `src/features/lists/components/list-section.tsx`, com props `{ kind, scope, items, categories }`:
   - `Card` com `id={kind}`, `aria-labelledby` no `h2` (`lists.sections.{kind}.title`) e a descrição em `text-sm text-muted-foreground`;
   - em seguida, o `ListItemForm mode="create"`;
   - depois, `ListItemList` ou `lists.sections.{kind}.empty.{scope}`.
 
   Reescrever `lists-panel.tsx` para renderizar as três `ListSection` na ordem `["pending", "wish", "goal"]` a partir de `ListItemsByKind` (FR-003).
-- [ ] T026 [US1] Mover `src/app/[lang]/wishlist/page.tsx` para `src/app/[lang]/lists/page.tsx` com `git mv` e usar:
+- [X] T026 [US1] Mover `src/app/[lang]/wishlist/page.tsx` para `src/app/[lang]/lists/page.tsx` com `git mv` e usar:
   - `getListItems` (individual e casal);
   - `ListsShell` e `ListsPanel`;
   - o título `lists.title` e o metadata `lists.pageTitle` (FR-005);
   - `AppHeader current="lists"`.
 
   Sem casal, a aba Casal continua com `NoPartnerCard`.
-- [ ] T027 [US1] Em `src/features/planning/components/app-header.tsx`, mudar `AppHeaderSection` para `"planning" | "lists"` e o item de navegação para `{ section: "lists", path: LISTS_PATH, labelKey: "nav.lists" }`. Atualizar quem passa `current` (ex.: `src/features/settings/components/settings-shell.tsx`, se citar `"wishlist"`)
+- [X] T027 [US1] Em `src/features/planning/components/app-header.tsx`, mudar `AppHeaderSection` para `"planning" | "lists"` e o item de navegação para `{ section: "lists", path: LISTS_PATH, labelKey: "nav.lists" }`. Atualizar quem passa `current` (ex.: `src/features/settings/components/settings-shell.tsx`, se citar `"wishlist"`)
 
 **Checkpoint**: testes da US1 verdes; `/lists` funciona com as três listas. Commit `feat(lists): página Listas com pendências, desejos e metas [T011-T027]`
 
@@ -306,41 +320,41 @@ lista.
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] Em `tests/unit/components/list-picker.test.tsx` (deve falhar):
+- [X] T028 [P] [US3] Em `tests/unit/components/list-picker.test.tsx` (deve falhar):
   - `kind="pending"` mostra "Adicionar da lista de pendências";
   - o link de vazio aponta para `/{lang}/lists?view={scope}#pending`;
   - itens em `draftIds` ou com `plannedThisMonth` ficam desabilitados com o selo;
   - `onPick` recebe o item.
-- [ ] T029 [P] [US3] Atualizar `tests/unit/components/expense-section.test.tsx`: o seletor de pendências aparece no grupo de essenciais e o de desejos no de livres, cada um com os itens do seu tipo
-- [ ] T030 [P] [US3] Atualizar `tests/unit/components/expenses-step.test.tsx`:
+- [X] T029 [P] [US3] Atualizar `tests/unit/components/expense-section.test.tsx`: o seletor de pendências aparece no grupo de essenciais e o de desejos no de livres, cada um com os itens do seu tipo
+- [X] T030 [P] [US3] Atualizar `tests/unit/components/expenses-step.test.tsx`:
   - o grupo de essenciais tem o seletor de pendências;
   - escolher faz `append` com `{ name, amountCents, categoryId, categoryName, listItemId }`;
   - o item fica desabilitado no seletor enquanto está no rascunho;
   - salvar envia `listItemId` nos essenciais.
-- [ ] T031 [P] [US3] Em `tests/unit/schemas/couple-planning.test.ts` e `tests/unit/schemas/personal-planning.schemas.test.ts`, cobrir `refineListItemIds`:
+- [X] T031 [P] [US3] Em `tests/unit/schemas/couple-planning.test.ts` e `tests/unit/schemas/personal-planning.schemas.test.ts`, cobrir `refineListItemIds`:
   - `listItemId` agora é aceito nos essenciais;
   - repetir o mesmo id dentro de um grupo é recusado;
   - o mesmo id em grupos diferentes passa no schema (a action recusa pelo tipo).
-- [ ] T032 [P] [US3] Atualizar `tests/integration/lists.actions.test.ts` para `addListItemToPlanning`:
+- [X] T032 [P] [US3] Atualizar `tests/integration/lists.actions.test.ts` para `addListItemToPlanning`:
   - pendência → gasto `part = essentials` com a categoria dela, no individual e no casal;
   - desejo → `free`;
   - meta → `LIST_ITEM_NOT_FOUND`;
   - repetir no mês → `LIST_ITEM_ALREADY_PLANNED`;
   - mês virado → `MONTH_CHANGED`;
   - sem sessão → `UNAUTHENTICATED`.
-- [ ] T033 [P] [US3] Atualizar `tests/integration/personal-planning.actions.test.ts` e `tests/integration/couple-planning.actions.test.ts`:
+- [X] T033 [P] [US3] Atualizar `tests/integration/personal-planning.actions.test.ts` e `tests/integration/couple-planning.actions.test.ts`:
   - pendência nos essenciais é gravada com `list_item_id`;
   - desejo nos essenciais ou pendência nos livres → `LIST_ITEM_NOT_FOUND`;
   - item de outro dono → `LIST_ITEM_NOT_FOUND`.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Em `src/features/lists/actions.ts`, `addListItemToPlanning`:
+- [X] T034 [US3] Em `src/features/lists/actions.ts`, `addListItemToPlanning`:
   - busca por `{ id, dono, kind: { in: ["pending", "wish"] } }`;
   - `part`/`group = kind === "pending" ? "essentials" : "free"`;
   - grava `listItemId`/`coupleListItemId` e mantém o P2002 → `LIST_ITEM_ALREADY_PLANNED`;
   - revalida `LISTS_ROUTE`.
-- [ ] T035 [US3] Em `src/features/lists/components/list-picker.tsx`:
+- [X] T035 [US3] Em `src/features/lists/components/list-picker.tsx`:
   - prop `kind: ListKind`;
   - gatilho `lists.picker.trigger.{kind}`;
   - vazio `lists.picker.empty.{kind}` com o link `${localizedPath(LISTS_PATH)}?${VIEW_PARAM}=${scope}#${kind}`;
@@ -351,12 +365,12 @@ lista.
   - prop `kind: "pending" | "wish"`;
   - toast `lists.toast.addedToPlanning.{kind}`;
   - códigos `LIST_ITEM_*`.
-- [ ] T036 [US3] Em `src/features/couple-planning/schemas.ts`, `refineListItemIds`: tirar a recusa de `listItemId` nos essenciais e conferir repetição dentro de cada grupo. Em `src/features/personal-planning/schemas.ts`, o mesmo uso
-- [ ] T037 [US3] Em `src/features/couple-planning/actions.ts` (`saveCouplePlannedExpenses`) e `src/features/personal-planning/actions.ts` (`savePersonalPlannedExpenses`):
+- [X] T036 [US3] Em `src/features/couple-planning/schemas.ts`, `refineListItemIds`: tirar a recusa de `listItemId` nos essenciais e conferir repetição dentro de cada grupo. Em `src/features/personal-planning/schemas.ts`, o mesmo uso
+- [X] T037 [US3] Em `src/features/couple-planning/actions.ts` (`saveCouplePlannedExpenses`) e `src/features/personal-planning/actions.ts` (`savePersonalPlannedExpenses`):
   - conferir posse e tipo por grupo, com `count({ id in ids, dono, kind })`: `pending` nos essenciais e `wish` nos livres. Se faltar algum → `LIST_ITEM_NOT_FOUND`;
   - gravar `listItemId`/`coupleListItemId` nos dois grupos;
   - revalidar `LISTS_ROUTE`.
-- [ ] T038 [US3] Ligar o seletor de pendências nas quatro telas:
+- [X] T038 [US3] Ligar o seletor de pendências nas quatro telas:
   - `src/app/[lang]/planning/page.tsx` e `src/features/expenses/components/expense-section.tsx`:
     - `getListItems(userId, "individual", month)`;
     - `ExpenseSection` recebe `listPickers: Partial<Record<PresentPart, ReactNode>>`;
@@ -393,7 +407,7 @@ total.
 
 ### Tests for User Story 4
 
-- [ ] T039 [P] [US4] Em `tests/unit/components/planned-item-form.test.tsx` (criar se não existir; deve falhar):
+- [X] T039 [P] [US4] Em `tests/unit/components/planned-item-form.test.tsx` (criar se não existir; deve falhar):
   - um `prefill` novo preenche nome e categoria, deixa o valor vazio e põe o foco no valor;
   - o chip "Da Lista de Metas: Apartamento" aparece;
   - o × remove o chip e mantém os campos;
@@ -401,28 +415,28 @@ total.
   - depois de enviar, o chip some;
   - um segundo `prefill` com o mesmo item e `token` novo preenche de novo;
   - enviar sem valor mostra o erro de valor obrigatório.
-- [ ] T040 [P] [US4] Em `tests/unit/components/goal-form.test.tsx`: os mesmos casos de prefill e chip para `GoalForm mode="create"`. Enviar chama `createGoal` com `listItemId`; sem vínculo, sem `listItemId`
-- [ ] T041 [P] [US4] Criar `tests/unit/components/goal-composer.test.tsx` (deve falhar): o título "Metas" e o seletor "Adicionar da lista de metas" ficam na mesma linha; escolher um item preenche o `GoalForm`; a meta já planejada fica desabilitada
-- [ ] T042 [P] [US4] Em `tests/unit/components/planned-item-list.test.tsx` e num caso novo de `GoalList` (`tests/unit/components/goal-list.test.tsx`, criar): com `listItemTotalCents`, aparece "Total: R$ 300.000,00" abaixo do nome, em `text-muted-foreground`; sem ele, não aparece
-- [ ] T043 [P] [US4] Em `tests/unit/components/plan-items-group.test.tsx`: com `listPicker` de `kind="goal"`, escolher preenche o formulário e não chama `onCreate`; adicionar depois chama `onCreate` com `listItemId`
-- [ ] T044 [P] [US4] Em `tests/unit/components/expenses-step.test.tsx` e `tests/unit/components/copy-previous.test.tsx`:
+- [X] T040 [P] [US4] Em `tests/unit/components/goal-form.test.tsx`: os mesmos casos de prefill e chip para `GoalForm mode="create"`. Enviar chama `createGoal` com `listItemId`; sem vínculo, sem `listItemId`
+- [X] T041 [P] [US4] Criar `tests/unit/components/goal-composer.test.tsx` (deve falhar): o título "Metas" e o seletor "Adicionar da lista de metas" ficam na mesma linha; escolher um item preenche o `GoalForm`; a meta já planejada fica desabilitada
+- [X] T042 [P] [US4] Em `tests/unit/components/planned-item-list.test.tsx` e num caso novo de `GoalList` (`tests/unit/components/goal-list.test.tsx`, criar): com `listItemTotalCents`, aparece "Total: R$ 300.000,00" abaixo do nome, em `text-muted-foreground`; sem ele, não aparece
+- [X] T043 [P] [US4] Em `tests/unit/components/plan-items-group.test.tsx`: com `listPicker` de `kind="goal"`, escolher preenche o formulário e não chama `onCreate`; adicionar depois chama `onCreate` com `listItemId`
+- [X] T044 [P] [US4] Em `tests/unit/components/expenses-step.test.tsx` e `tests/unit/components/copy-previous.test.tsx`:
   - escolher uma meta no grupo de metas preenche o formulário;
   - adicionar faz `append` com `listItemId` e `listItemTotalCents`;
   - "Copiar dados anteriores" das metas mantém `listItemId` e `listItemTotalCents`;
   - salvar os envia.
-- [ ] T045 [P] [US4] Em `tests/unit/schemas/couple-planning.test.ts` e `tests/unit/schemas/personal-planning.schemas.test.ts`:
+- [X] T045 [P] [US4] Em `tests/unit/schemas/couple-planning.test.ts` e `tests/unit/schemas/personal-planning.schemas.test.ts`:
   - meta aceita `listItemId` e `listItemTotalCents` (inteiro de 1 a `MAX_AMOUNT_CENTS`);
   - meta com total e sem `listItemId` é aceita;
   - total 0 ou acima do máximo é recusado;
   - `couplePlannedItemCreateSchema` aceita `listItemId` só com `group = "goals"`.
-- [ ] T046 [P] [US4] Em `tests/integration/goals.actions.test.ts`:
+- [X] T046 [P] [US4] Em `tests/integration/goals.actions.test.ts`:
   - `createGoal` com `listItemId` de meta própria grava `list_item_id` e `list_item_total` = valor do item, com `amount` = parcela digitada;
   - com `listItemId` de pendência ou de outra pessoa → `LIST_ITEM_NOT_FOUND`;
   - repetir no mês → `LIST_ITEM_ALREADY_PLANNED`;
   - sem sessão → `UNAUTHENTICATED`;
   - `updateGoal` não muda origem nem total.
-- [ ] T047 [P] [US4] Em `tests/integration/couple-plan-page.actions.test.ts`: `createCouplePlannedItem` com `group = "goals"` e `listItemId` do casal grava `couple_list_item_id` e o total; com item de outro tipo ou de outro casal → `LIST_ITEM_NOT_FOUND`; repetir → `LIST_ITEM_ALREADY_PLANNED`
-- [ ] T048 [P] [US4] Em `tests/integration/personal-planning.actions.test.ts` e `tests/integration/couple-planning.actions.test.ts`:
+- [X] T047 [P] [US4] Em `tests/integration/couple-plan-page.actions.test.ts`: `createCouplePlannedItem` com `group = "goals"` e `listItemId` do casal grava `couple_list_item_id` e o total; com item de outro tipo ou de outro casal → `LIST_ITEM_NOT_FOUND`; repetir → `LIST_ITEM_ALREADY_PLANNED`
+- [X] T048 [P] [US4] Em `tests/integration/personal-planning.actions.test.ts` e `tests/integration/couple-planning.actions.test.ts`:
   - meta do rascunho com `listItemId` e `listItemTotalCents` é gravada com os dois;
   - meta com `listItemId` de desejo → `LIST_ITEM_NOT_FOUND`;
   - meta com total e sem origem mantém o total.
@@ -431,18 +445,18 @@ total.
 
 ### Implementation for User Story 4
 
-- [ ] T049 [US4] Schemas:
+- [X] T049 [US4] Schemas:
   - `src/features/goals/schemas.ts`: `listItemId: z.uuid("validation.idInvalid").nullable().optional()`.
   - `src/features/couple-planning/schemas.ts`:
     - `coupleGoalItemSchema` ganha `listItemId` e `listItemTotalCents: amountCentsSchema.nullable().optional()`;
     - `couplePlannedItemCreateSchema` ganha `listItemId` com refinamento "só em goals";
     - `refineListItemIds` cobre também as metas.
   - `src/features/personal-planning/schemas.ts`: o mesmo das metas.
-- [ ] T050 [US4] Leituras com origem e total:
+- [X] T050 [US4] Leituras com origem e total:
   - `src/features/planning/queries.ts`: `GoalItem` ganha `listItemId` e `listItemTotalCents`, a partir de `listItemTotal` com `decimalToCents`.
   - `src/features/couple-planning/queries.ts`: `CoupleGoalItem` e `CouplePlanPageItem` ganham os dois campos, nas leituras da etapa e da página do casal.
   - `src/features/personal-planning/queries.ts`: as metas da leitura da etapa ganham os dois campos.
-- [ ] T051 [US4] Actions de meta:
+- [X] T051 [US4] Actions de meta:
   - `src/features/goals/actions.ts` (`createGoal`):
     - com `listItemId`, buscar `prisma.listItem.findFirst({ where: { id, userId, kind: "goal" }, select: { amount: true } })`; sem resultado → `fail({ code: "LIST_ITEM_NOT_FOUND" })`;
     - gravar `listItemId` e `listItemTotal: item.amount`;
@@ -450,10 +464,10 @@ total.
     - revalidar `LISTS_ROUTE`.
   - `deleteGoal`: revalidar `LISTS_ROUTE`.
   - `src/features/couple-planning/actions.ts`: o mesmo em `createCouplePlannedItem` para `group = "goals"`, com `prisma.coupleListItem` por `{ id, coupleId, kind: "goal" }`; e revalidar `LISTS_ROUTE` em `deleteCouplePlannedItem`.
-- [ ] T052 [US4] Etapas:
+- [X] T052 [US4] Etapas:
   - em `saveCouplePlannedExpenses` e `savePersonalPlannedExpenses`, conferir posse e tipo `goal` dos `listItemId` das metas;
   - gravar `listItemId`/`coupleListItemId` e `listItemTotal: listItemTotalCents ? centsToDecimalString(listItemTotalCents) : null` nas metas (research R5).
-- [ ] T053 [US4] Em `src/features/couple-planning/components/planned-item-form.tsx`:
+- [X] T053 [US4] Em `src/features/couple-planning/components/planned-item-form.tsx`:
   - prop `prefill?: { token: number; name: string; categoryId: string | null; listItem: { id: string; name: string; totalCents: number } }`;
   - um `useEffect` por `prefill?.token` faz `reset({ name, amount: "", categoryId: categoryId ?? NO_CATEGORY_VALUE })`, `setFocus("amount")` e guarda o vínculo num `useState` (o vínculo não é campo do formulário);
   - o chip fica abaixo dos campos: `lists.goalLink.label`, ícone `List` e botão × (`lists.goalLink.remove`, `size-11`), em `aria-live="polite"`;
@@ -463,20 +477,20 @@ total.
   Em `planned-item-list.tsx`:
   - `PlannedListItem` ganha `listItemTotalCents?: number | null`;
   - abaixo do nome, `<span className="text-sm text-muted-foreground">{t("lists.goalTotal", { amount: formatMoney(...) })}</span>`.
-- [ ] T054 [US4] Em `src/features/goals/components/goal-form.tsx`, o mesmo `prefill`, chip e limpeza do T053 para `mode="create"`, com `createGoal({ ...values, listItemId, locale })`. Em `goal-list.tsx`, a linha "Total: …" abaixo do nome quando `goal.listItemTotalCents` existe (FR-019)
-- [ ] T055 [US4] Criar o Client Component `src/features/goals/components/goal-composer.tsx`, com comentário `"use client"`: "liga o seletor da Lista de Metas ao formulário de nova meta".
+- [X] T054 [US4] Em `src/features/goals/components/goal-form.tsx`, o mesmo `prefill`, chip e limpeza do T053 para `mode="create"`, com `createGoal({ ...values, listItemId, locale })`. Em `goal-list.tsx`, a linha "Total: …" abaixo do nome quando `goal.listItemTotalCents` existe (FR-019)
+- [X] T055 [US4] Criar o Client Component `src/features/goals/components/goal-composer.tsx`, com comentário `"use client"`: "liga o seletor da Lista de Metas ao formulário de nova meta".
   - Props: `{ title: ReactNode; categories; scope: "individual"; items: ListItem[] }`.
   - Guarda `prefill` com `token` crescente.
   - Renderiza a linha do título com `ListPicker kind="goal"` à direita e, abaixo, o card com `GoalForm mode="create" prefill={prefill}`.
 
   Em `goal-section.tsx`, trocar o título e o card do formulário pelo `GoalComposer`, recebendo `goalListItems` por prop. Em `src/app/[lang]/planning/page.tsx`, passar `listItems.goal`.
-- [ ] T056 [US4] Em `src/features/couple-planning/components/plan-items-group.tsx`:
+- [X] T056 [US4] Em `src/features/couple-planning/components/plan-items-group.tsx`:
   - prop `listPicker?: { kind: ListKind; scope; items } | ReactNode`. Para `goal`, o grupo renderiza o `ListPicker` e guarda o `prefill`, que passa ao `PlannedItemForm`; para os outros tipos, recebe o nó pronto (`PlanningListPicker`);
   - `onCreate` recebe `listItemId`;
   - os itens repassam `listItemTotalCents` à lista.
 
   Em `couple-plan-page/couple-plan-group.tsx`, enviar `listItemId` em `createCouplePlannedItem`. Em `couple-plan-tabs.tsx`, o grupo de metas recebe `listPicker` com `kind="goal"`.
-- [ ] T057 [US4] Em `src/features/couple-planning/components/planned-group.tsx`:
+- [X] T057 [US4] Em `src/features/couple-planning/components/planned-group.tsx`:
   - no grupo de metas, o `ListPicker kind="goal"` guarda o `prefill` e o passa ao `PlannedItemForm`;
   - `onAdd` faz `append` com `listItemId` e `listItemTotalCents`;
   - `draftIds` inclui as metas;
@@ -499,12 +513,12 @@ total.
 
 **Independent Test**: abrir `/lists` em tela larga e em 360 px e conferir layout e placeholders.
 
-- [ ] T058 [P] [US2] Em `tests/unit/components/list-item-form.test.tsx`:
+- [X] T058 [P] [US2] Em `tests/unit/components/list-item-form.test.tsx`:
   - os placeholders por tipo: "Ex.: Conserto do carro"/"Ex.: mecanica.com", "Ex.: Camisa nova"/"Ex.: loja.com/camisa", "Ex.: Apartamento";
   - Nome, Valor e Categoria estão no mesmo contêiner de grade;
   - Link e botão estão no contêiner seguinte;
   - nas metas, o contêiner seguinte tem só o botão.
-- [ ] T059 [US2] Em `src/features/lists/components/list-item-form.tsx`, aplicar o layout de [contracts/ui.md](contracts/ui.md) (FR-011):
+- [X] T059 [US2] Em `src/features/lists/components/list-item-form.tsx`, aplicar o layout de [contracts/ui.md](contracts/ui.md) (FR-011):
   - grade `grid gap-3 tablet:grid-cols-[1fr_9rem_12rem]` com Nome, Valor e Categoria;
   - abaixo, `flex flex-col gap-3 tablet:flex-row tablet:items-end` com Link (`flex-1`) e o botão (e Cancelar na edição);
   - nas metas, só os botões;
@@ -524,12 +538,12 @@ do casal.
 **Independent Test**: com um casal formado, uma pessoa cadastra uma pendência e uma meta na aba
 Casal e a outra as vê e usa no planejamento do casal.
 
-- [ ] T060 [P] [US5] Em `tests/integration/lists.actions.test.ts` e `tests/integration/lists.rls.test.ts`:
+- [X] T060 [P] [US5] Em `tests/integration/lists.actions.test.ts` e `tests/integration/lists.rls.test.ts`:
   - pendência e meta do casal criadas por uma pessoa são lidas, editadas e excluídas pela outra;
   - pessoa de outro casal não vê nem altera (RLS com `my_couple_id()` na tabela renomeada);
   - casal desfeito e refeito volta a ver as três listas.
-- [ ] T061 [P] [US5] Em `tests/unit/components/couple-plan-page.test.tsx` e `tests/unit/components/couple-planning-pages.test.tsx`: os três seletores do casal recebem só os itens do casal do seu tipo (`scope="couple"`)
-- [ ] T062 [US5] Revisar `src/app/[lang]/lists/page.tsx`, `src/app/[lang]/planning/couple/page.tsx` e `src/app/[lang]/couple-planning/expenses/page.tsx`: todo `getListItems` do casal usa `scope="couple"` e repassa `ListItemsByKind` inteiro. Sem casal, a aba Casal mostra só o `NoPartnerCard`, sem nenhuma das três seções (US5, cenário 2). Corrigir o que faltar
+- [X] T061 [P] [US5] Em `tests/unit/components/couple-plan-page.test.tsx` e `tests/unit/components/couple-planning-pages.test.tsx`: os três seletores do casal recebem só os itens do casal do seu tipo (`scope="couple"`)
+- [X] T062 [US5] Revisar `src/app/[lang]/lists/page.tsx`, `src/app/[lang]/planning/couple/page.tsx` e `src/app/[lang]/couple-planning/expenses/page.tsx`: todo `getListItems` do casal usa `scope="couple"` e repassa `ListItemsByKind` inteiro. Sem casal, a aba Casal mostra só o `NoPartnerCard`, sem nenhuma das três seções (US5, cenário 2). Corrigir o que faltar
 
 **Checkpoint**: commit `test(lists): listas do casal [T060-T062]`
 
@@ -541,8 +555,8 @@ Casal e a outra as vê e usa no planejamento do casal.
 
 **Independent Test**: os três seletores de uma tela de planejamento mostram o ícone de lista.
 
-- [ ] T063 [P] [US6] Em `tests/unit/components/list-picker.test.tsx`: para os três `kind`, o gatilho tem o mesmo ícone (`lucide-list`) e nenhum `lucide-gift`
-- [ ] T064 [US6] Em `src/features/lists/components/list-picker.tsx`, trocar `Gift` por `List` (lucide-react), com `aria-hidden`. Usar o mesmo `List` no chip do vínculo (T053/T054). Conferir que `grep -rn "Gift" src` não acha mais nada (FR-015)
+- [X] T063 [P] [US6] Em `tests/unit/components/list-picker.test.tsx`: para os três `kind`, o gatilho tem o mesmo ícone (`lucide-list`) e nenhum `lucide-gift`
+- [X] T064 [US6] Em `src/features/lists/components/list-picker.tsx`, trocar `Gift` por `List` (lucide-react), com `aria-hidden`. Usar o mesmo `List` no chip do vínculo (T053/T054). Conferir que `grep -rn "Gift" src` não acha mais nada (FR-015)
 
 **Checkpoint**: commit `feat(lists): ícone de lista nos seletores [T063-T064]`
 
@@ -550,7 +564,7 @@ Casal e a outra as vê e usa no planejamento do casal.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T065 Escrever o teste rastreável `tests/unit/specs/023-lists.spec.test.tsx`, no padrão de `tests/unit/specs/022-general-adjustments.spec.test.tsx`, com um caso por grupo de requisito:
+- [X] T065 Escrever o teste rastreável `tests/unit/specs/023-lists.spec.test.tsx`, no padrão de `tests/unit/specs/022-general-adjustments.spec.test.tsx`, com um caso por grupo de requisito:
   - FR-002: o redirect no `next.config.ts`;
   - FR-003: a ordem das seções;
   - FR-007/FR-008/FR-008a: o schema de meta, sem URL e com categoria opcional;
@@ -559,15 +573,15 @@ Casal e a outra as vê e usa no planejamento do casal.
   - FR-017: escolher meta não grava;
   - FR-019: "Total: …";
   - FR-018a: a cópia mantém o total.
-- [ ] T066 Conferir que nada sobrou do nome antigo com `grep -rni "wish" src tests --include=*.ts --include=*.tsx`. Só podem aparecer:
+- [X] T066 Conferir que nada sobrou do nome antigo com `grep -rni "wish" src tests --include=*.ts --include=*.tsx`. Só podem aparecer:
   - o valor `"wish"` de `ListKind` e as chaves `lists.*.wish`;
   - os textos de desejo;
   - os testes e o código das specs 021 e 022 que citam a feature pelo nome.
 
   Renomear o que sobrou
-- [ ] T067 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`. Corrigir só o que esta feature quebrou, comparando com a linha de base da T001. Anotar os números como nota no topo da Phase 9
+- [X] T067 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`. Corrigir só o que esta feature quebrou, comparando com a linha de base da T001. Anotar os números como nota no topo da Phase 9
 - [ ] T068 Rodar o roteiro manual do [quickstart.md](quickstart.md) com `npm run dev`, nos dois temas, a 360 px e em tela larga, **só se a migração já estiver aplicada**. Sem ela, as leituras falham, porque as tabelas ainda se chamam `wishes`. Nesse caso, deixar a tarefa pendente com uma nota
-- [ ] T069 Marcar as tarefas concluídas neste arquivo e fazer o commit `test(tests): teste rastreável da spec 023 e fechamento das tarefas [T065-T069]`. No relatório final ao usuário, pedir autorização para aplicar `prisma/migrations/20261207000000_lists` (`npm run db:deploy`) e rodar os testes de integração no ambiente de teste
+- [X] T069 Marcar as tarefas concluídas neste arquivo e fazer o commit `test(tests): teste rastreável da spec 023 e fechamento das tarefas [T065-T069]`. No relatório final ao usuário, pedir autorização para aplicar `prisma/migrations/20261207000000_lists` (`npm run db:deploy`) e rodar os testes de integração no ambiente de teste
 
 ---
 
