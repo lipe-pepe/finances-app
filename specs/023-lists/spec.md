@@ -318,7 +318,8 @@ lista nos três seletores.
   meta copiada MUST manter o vínculo com o item da Lista de Metas e o mesmo "Total" gravado da meta
   original; uma vez gravada no mês novo, o item MUST mostrar o selo e ficar bloqueado no seletor
   daquele mês. Se o item tiver sido excluído da lista, a cópia mantém o "Total" e nada mais muda.
-  Pendências e desejos copiados seguem a regra atual (a cópia não fica ligada à lista).
+  Pendências e desejos copiados seguem a mesma regra, que já vale hoje para os desejos (feature 021,
+  R9): a cópia mantém o vínculo com o item de origem.
 - **FR-019**: Nas telas de planejamento, abaixo do nome de uma meta criada a partir da lista, MUST
   aparecer, em texto menos destacado, "Total: <valor>", na moeda e no formato escolhidos pela pessoa.
   O valor MUST ser o valor total do item no momento em que a meta foi gravada; editar ou excluir o
