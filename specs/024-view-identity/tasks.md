@@ -46,8 +46,8 @@ US6 (P3).
 
 ## Phase 1: Setup
 
-- [ ] T001 Criar a branch `024-view-identity` a partir da `main`, commitar os documentos de `specs/024-view-identity/` e registrar a linha de base de `npm run test:unit`, `npx tsc --noEmit` e `npm run lint` numa seção "Notas da implementação" em `specs/024-view-identity/tasks.md`
-- [ ] T002 Emendar o Princípio VI em `.specify/memory/constitution.md` com o texto de research R10: versão 1.5.0, data da emenda e Sync Impact Report atualizados. Bloqueia toda tarefa de cor
+- [X] T001 Criar a branch `024-view-identity` a partir da `main`, commitar os documentos de `specs/024-view-identity/` e registrar a linha de base de `npm run test:unit`, `npx tsc --noEmit` e `npm run lint` numa seção "Notas da implementação" em `specs/024-view-identity/tasks.md`
+- [X] T002 Emendar o Princípio VI em `.specify/memory/constitution.md` com o texto de research R10: versão 1.5.0, data da emenda e Sync Impact Report atualizados. Bloqueia toda tarefa de cor
 
 ---
 
@@ -56,17 +56,17 @@ US6 (P3).
 **Purpose**: a aba atual com fonte única no endereço e os utilitários de rota (research R2, R3 e R5). As
 constantes antigas continuam existindo até a T031.
 
-- [ ] T003 [P] Criar `tests/setup/search-params.ts`, um mock de `next/navigation` em que `useSearchParams` e `usePathname` acompanham `window.location` e reagem a `history.replaceState`, com uma função para definir o endereço inicial do teste
-- [ ] T004 [P] Testar em `tests/unit/lib/app-routes.test.ts` a função `withView`: `/` com `couple` → `/?view=couple`, `/planning` com `individual` → `/planning?view=individual`, e a versão localizada da Home sem barra dupla
-- [ ] T005 [P] Testar em `tests/unit/lib/replace-search-param.test.ts` que só o parâmetro pedido muda, que `null` o remove, e que caminho, demais parâmetros, hash e `history.state` são mantidos
-- [ ] T006 Testar em `tests/unit/components/view-provider.test.tsx`: sem `?view=` válido abre `couple` com casal e `individual` sem casal; `setView` grava sempre o valor, inclusive `individual`; o endereço alterado por fora troca a aba; `fixedView` ignora o endereço; `data-accent` é `brand` no casal e a cor do perfil no individual, com `light_blue` virando `light-blue` (depende de T003)
-- [ ] T007 [P] Adicionar `withView(path, view)` em `src/lib/app-routes.ts`
-- [ ] T008 [P] Criar `replaceSearchParam(name, value)` em `src/lib/replace-search-param.ts`
-- [ ] T009 Criar `ViewProvider` e `useView` em `src/features/view/components/view-provider.tsx`: lê `useSearchParams`, aplica `parseHomeView`, expõe `{ view, setView }` e renderiza `<div data-accent className="contents">` (depende de T008)
-- [ ] T010 Criar `ViewScope` (servidor) em `src/features/view/components/view-scope.tsx`: recebe `hasCouple` ou `fixedView`, lê a cor com `getProfile` e envolve os filhos com `ViewProvider` (depende de T009)
-- [ ] T011 Alterar `src/features/home/components/home-view-tabs.tsx` para ler e trocar a aba por `useView`, sem as props `view` e `onSelect` e sem `syncAddress`; atualizar `tests/unit/components/home-view-tabs.test.tsx` (depende de T009)
-- [ ] T012 Alterar `src/features/home/components/home-shell.tsx` para usar `useView` no lugar de `initialView` e envolver cabeçalho e conteúdo de `src/app/[lang]/page.tsx` com `ViewScope`; atualizar `tests/unit/components/home-shell.test.tsx` (depende de T010 e T011)
-- [ ] T013 Criar `ViewPanels` em `src/features/view/components/view-panels.tsx` (props `couple`, `individual`, `leading`, `ariaLabel`), usá-lo com `ViewScope` em `src/app/[lang]/lists/page.tsx`, apagar `src/features/lists/components/lists-shell.tsx` e cobrir em `tests/unit/components/view-panels.test.tsx` (depende de T010 e T011)
+- [X] T003 [P] Criar `tests/setup/search-params.ts`, um mock de `next/navigation` em que `useSearchParams` e `usePathname` acompanham `window.location` e reagem a `history.replaceState`, com uma função para definir o endereço inicial do teste
+- [X] T004 [P] Testar em `tests/unit/lib/app-routes.test.ts` a função `withView`: `/` com `couple` → `/?view=couple`, `/planning` com `individual` → `/planning?view=individual`, e a versão localizada da Home sem barra dupla
+- [X] T005 [P] Testar em `tests/unit/lib/replace-search-param.test.ts` que só o parâmetro pedido muda, que `null` o remove, e que caminho, demais parâmetros, hash e `history.state` são mantidos
+- [X] T006 Testar em `tests/unit/components/view-provider.test.tsx`: sem `?view=` válido abre `couple` com casal e `individual` sem casal; `setView` grava sempre o valor, inclusive `individual`; o endereço alterado por fora troca a aba; `fixedView` ignora o endereço; `data-accent` é `brand` no casal e a cor do perfil no individual, com `light_blue` virando `light-blue` (depende de T003)
+- [X] T007 [P] Adicionar `withView(path, view)` em `src/lib/app-routes.ts`
+- [X] T008 [P] Criar `replaceSearchParam(name, value)` em `src/lib/replace-search-param.ts`
+- [X] T009 Criar `ViewProvider` e `useView` em `src/features/view/components/view-provider.tsx`: lê `useSearchParams`, aplica `parseHomeView`, expõe `{ view, setView }` e renderiza `<div data-accent className="contents">` (depende de T008)
+- [X] T010 Criar `ViewScope` (servidor) em `src/features/view/components/view-scope.tsx`: recebe `hasCouple` ou `fixedView`, lê a cor com `getProfile` e envolve os filhos com `ViewProvider` (depende de T009)
+- [X] T011 Alterar `src/features/home/components/home-view-tabs.tsx` para ler e trocar a aba por `useView`, sem as props `view` e `onSelect` e sem `syncAddress`; atualizar `tests/unit/components/home-view-tabs.test.tsx` (depende de T009)
+- [X] T012 Alterar `src/features/home/components/home-shell.tsx` para usar `useView` no lugar de `initialView` e envolver cabeçalho e conteúdo de `src/app/[lang]/page.tsx` com `ViewScope`; atualizar `tests/unit/components/home-shell.test.tsx` (depende de T010 e T011)
+- [X] T013 Criar `ViewPanels` em `src/features/view/components/view-panels.tsx` (props `couple`, `individual`, `leading`, `ariaLabel`), usá-lo com `ViewScope` em `src/app/[lang]/lists/page.tsx`, apagar `src/features/lists/components/lists-shell.tsx` e cobrir em `tests/unit/components/view-panels.test.tsx` (depende de T010 e T011)
 
 **Checkpoint**: Home e Listas funcionam como antes, e recarregar em "Individual" mantém a aba (FR-006).
 
@@ -282,3 +282,7 @@ T020 tests/integration/couple-home.actions.test.ts + lists.actions.test.ts
 - Publicar o código sem a migração é seguro: as categorias novas só não aparecem. O inverso também: elas
   aparecem com o ícone neutro.
 - Sem os testes exigidos pelo Princípio II, a feature não é considerada concluída.
+
+## Notas da implementação
+
+- **Linha de base (T001)**: `test:unit` 173 arquivos / 1481 testes passando; `tsc --noEmit` e `lint` limpos.

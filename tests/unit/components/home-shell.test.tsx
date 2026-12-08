@@ -24,15 +24,15 @@ vi.mock("@/features/home/actions", () => ({
   loadHomeMonth: (...args: unknown[]) => loadHomeMonth(...args),
 }));
 vi.mock("@/features/couple/actions", () => ({ createPartnerInvite: vi.fn() }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
-}));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 import { ToastProvider } from "@/components/toast";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { HomeShell } from "@/features/home/components/home-shell";
 import type { HomeMonthBundle, HomeMonthData, HomeMonthStatus } from "@/features/home/queries";
+import { ViewProvider } from "@/features/view/components/view-provider";
 import { renderWithI18n } from "../../setup/i18n";
+import { setTestUrl } from "../../setup/search-params";
 
 // Topo da Home (feature 014): o mês e o selo FECHADO valem para as duas abas
 
@@ -88,10 +88,11 @@ function renderShell(
   } = {},
 ) {
   const { initialView = "individual", current = bundle("2026-11-01", "open"), couple = COUPLE } = options;
+  setTestUrl(`/pt-BR?view=${initialView}`);
   return renderWithI18n(
     <ToastProvider>
+    <ViewProvider hasCouple={couple !== null} color="blue">
     <HomeShell
-      initialView={initialView}
       today="2026-11-13"
       currentMonth="2026-11-01"
       months={["2026-11-01", "2026-10-01", "2026-09-01"]}
@@ -102,6 +103,7 @@ function renderShell(
       individualShortcuts={<nav aria-label="atalhos individuais" />}
       coupleShortcuts={<nav aria-label="atalhos do casal" />}
     />
+    </ViewProvider>
     </ToastProvider>,
   );
 }
@@ -113,7 +115,7 @@ async function chooseMonth(name: string) {
 
 beforeEach(() => {
   loadHomeMonth.mockReset();
-  window.history.replaceState(null, "", "/pt-BR");
+  setTestUrl("/pt-BR");
 });
 
 describe("HomeShell — linha do topo", () => {
@@ -163,7 +165,7 @@ describe("HomeShell — destino do Planejar e aba inicial (feature 015)", () => 
     expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute("href", "/pt-BR/couple-planning");
   });
 
-  it("a aba inicial vem de initialView", () => {
+  it("a aba inicial vem do endereço", () => {
     renderShell({ initialView: "couple" });
     expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Individual" })).toHaveAttribute("aria-selected", "false");

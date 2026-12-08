@@ -25,6 +25,14 @@ export const LISTS_ROUTE = "/[lang]/lists";
 /** Home: o endereço inicial da plataforma no idioma atual (feature 009, FR-001). */
 export const HOME_PATH = "/";
 
+/**
+ * Endereço de uma página com a aba (feature 024): `?view=couple` ou `?view=individual`. Recebe o
+ * caminho com ou sem o idioma.
+ */
+export function withView(path: string, view: "couple" | "individual"): string {
+  return `${path}?view=${view}`;
+}
+
 // Rotas com o segmento de idioma, para revalidatePath depois de gravar (feature 008, R11)
 export const PLANNING_ROUTE = "/[lang]/planning";
 export const CONTROL_ROUTE = "/[lang]/control";

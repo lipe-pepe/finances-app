@@ -1,29 +1,38 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
+
 import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
 import type { HomeViewOption } from "@/lib/home-view";
+import { useView, ViewProvider } from "@/features/view/components/view-provider";
 import { renderWithI18n } from "../../setup/i18n";
+import { setTestUrl } from "../../setup/search-params";
 
 // Abas Casal e Individual com painéis (features 009 e 011)
 
-// O estado da aba fica no HomeShell (feature 014); aqui um pai mínimo faz o mesmo papel
-function Harness({ initialView = "individual" }: { initialView?: HomeViewOption }) {
-  const [view, setView] = useState<HomeViewOption>(initialView);
-  return (
-    <HomeViewTabs view={view} onSelect={setView} leading={<span>controles do mês</span>}>
-      {view === "couple" ? <p>conteúdo do casal</p> : <p>conteúdo individual</p>}
-    </HomeViewTabs>
+// A aba vem do endereço, pelo ViewProvider (feature 024)
+function Panel() {
+  const { view } = useView();
+  return view === "couple" ? <p>conteúdo do casal</p> : <p>conteúdo individual</p>;
+}
+
+function renderTabs(
+  { initialView = "individual", ariaLabel }: { initialView?: HomeViewOption; ariaLabel?: string } = {},
+  locale?: "pt-BR" | "en-US",
+) {
+  setTestUrl(`/pt-BR?part=present&view=${initialView}`);
+  return renderWithI18n(
+    <ViewProvider hasCouple color="blue">
+      <HomeViewTabs leading={<span>controles do mês</span>} ariaLabel={ariaLabel}>
+        <Panel />
+      </HomeViewTabs>
+    </ViewProvider>,
+    locale ? { locale } : undefined,
   );
 }
 
-function renderTabs(props: { initialView?: HomeViewOption } = {}, locale?: "pt-BR" | "en-US") {
-  return renderWithI18n(<Harness {...props} />, locale ? { locale } : undefined);
-}
-
 describe("HomeViewTabs", () => {
-  beforeEach(() => window.history.replaceState(null, "", "/pt-BR?part=present"));
   afterEach(() => vi.restoreAllMocks());
 
   it("mostra as duas abas com Individual selecionada e o painel dela", () => {
@@ -53,11 +62,12 @@ describe("HomeViewTabs", () => {
     expect(replaceState).toHaveBeenCalled();
     expect(window.location.pathname + window.location.search).toBe("/pt-BR?part=present&view=couple");
 
+    // Feature 024: "Individual" também fica no endereço
     await userEvent.click(screen.getByRole("tab", { name: "Individual" }));
-    expect(window.location.pathname + window.location.search).toBe("/pt-BR?part=present");
+    expect(window.location.pathname + window.location.search).toBe("/pt-BR?part=present&view=individual");
   });
 
-  it("abre em Casal com initialView", () => {
+  it("abre em Casal com view=couple", () => {
     renderTabs({ initialView: "couple" });
     expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveTextContent("conteúdo do casal");
@@ -86,11 +96,7 @@ describe("HomeViewTabs", () => {
   });
 
   it("com ariaLabel, a lista de abas usa esse rótulo (feature 021)", () => {
-    renderWithI18n(
-      <HomeViewTabs view="individual" onSelect={() => {}} ariaLabel="Lista">
-        <p>painel</p>
-      </HomeViewTabs>,
-    );
+    renderTabs({ ariaLabel: "Lista" });
     expect(screen.getByRole("tablist", { name: "Lista" })).toBeInTheDocument();
   });
 
