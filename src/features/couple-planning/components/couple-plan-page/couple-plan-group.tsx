@@ -33,7 +33,7 @@ type CouplePlanGroupProps = {
 };
 
 /**
- * Um grupo da página livre do casal (feature 015, FR-015c a FR-015e): o grupo editável comum
+ * Um grupo da aba Casal do Planejamento (feature 015, FR-015c a FR-015e): o grupo editável comum
  * (feature 022) com as actions do casal. Cada ação vai direto ao servidor.
  */
 export function CouplePlanGroup({ month, group, items, ...groupProps }: CouplePlanGroupProps) {

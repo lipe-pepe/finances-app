@@ -15,7 +15,7 @@ import { getCurrentPlanningMonth } from "@/lib/planning-month";
 export default async function CouplePlanningReviewPage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
-  // Sem casal volta à Home; confirmado vai à página livre do casal (feature 015, FR-015b)
+  // Sem casal volta à Home; confirmado vai à aba Casal do Planejamento (feature 015, FR-015b)
   await guardCoupleFlow(userId, month);
   const [state, review, { localizePath }] = await Promise.all([
     getCouplePlanningState(userId, month),

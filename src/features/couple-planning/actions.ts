@@ -64,7 +64,7 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
     if (!isCouple) return fail({ code: "NOT_FOUND" });
 
     const monthDate = toDbDate(month);
-    // Confirmado, o fluxo fecha: a edição passa pela página livre do casal (feature 015, FR-015b)
+    // Confirmado, o fluxo fecha: a edição passa pela aba Casal do Planejamento (feature 015, FR-015b)
     const existing = await prisma.couplePlanning.findUnique({
       where: { coupleId_month: { coupleId: couple.coupleId, month: monthDate } },
       select: { confirmedAt: true },
@@ -126,7 +126,7 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
       select: { id: true, incomeSavedAt: true, confirmedAt: true },
     });
     if (!planning?.incomeSavedAt) return fail({ code: "NOT_FOUND" });
-    // Confirmado, o fluxo fecha: a edição passa pela página livre do casal (feature 015, FR-015b)
+    // Confirmado, o fluxo fecha: a edição passa pela aba Casal do Planejamento (feature 015, FR-015b)
     if (planning.confirmedAt) return fail({ code: "ALREADY_CONFIRMED" });
 
     // Toda categoria informada precisa existir (a lista é global)

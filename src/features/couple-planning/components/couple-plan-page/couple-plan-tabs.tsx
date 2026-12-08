@@ -27,7 +27,7 @@ type CouplePlanTabsProps = {
 };
 
 /**
- * Abas Momento Presente e Momento Futuro da página livre do casal (feature 015, FR-015c), com os
+ * Abas Momento Presente e Momento Futuro da aba Casal do Planejamento (feature 015, FR-015c), com os
  * mesmos cartões de resumo da página Planejamento e um grupo editável por item.
  */
 export function CouplePlanTabs({ data, listItems }: CouplePlanTabsProps) {

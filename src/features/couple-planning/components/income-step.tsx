@@ -111,7 +111,7 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
         router.push(localizedPath(COUPLE_PLANNING_STEP_PATHS.expenses));
       },
     });
-    // O planejamento foi confirmado em outro lugar: segue para a página livre do casal
+    // O planejamento foi confirmado em outro lugar: segue para a aba Casal do Planejamento
     if (confirmedElsewhere) {
       reset(getValues());
       setSaved(true);

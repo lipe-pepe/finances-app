@@ -56,12 +56,6 @@ describe("planning-labels", () => {
     expect(incomeCountLabel(pt, 2)).toBe("2 ganhos cadastrados");
   });
 
-  it("define a frase de apoio do Planejamento", () => {
-    expect(pt.t("planning.subtitle")).toBe(
-      "Defina sua receita e divida entre o Momento Presente e o Momento Futuro.",
-    );
-  });
-
   it("monta os textos em inglês com a moeda configurada (feature 008)", () => {
     expect(tabName(en, "present")).toBe("Present Moment");
     expect(overBudgetMessage(en, "goals", 10000)).toBe(

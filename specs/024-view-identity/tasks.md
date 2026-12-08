@@ -213,9 +213,9 @@ encontra imports de `features/`.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T064 Criar o teste rastreável `tests/unit/specs/024-view-identity.spec.test.tsx`, com ao menos um caso por história e as regras que atravessam telas: nenhuma referência às rotas removidas em `src/`, nenhum `variant="section"` e `pink` diferente da marca nos dois temas
-- [ ] T065 [P] Procurar sobras em `src/`: links para `/planning`, `/control`, `/lists` ou Home sem aba, chaves de tradução sem uso (como `planning.title` e `planning.subtitle`) e comentários que citem as páginas removidas; corrigir e ajustar os testes
-- [ ] T066 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`, e `npm run test:integration` se houver `.env.test`; registrar o resultado, inclusive o que não rodou, nas notas de `specs/024-view-identity/tasks.md`
+- [X] T064 Criar o teste rastreável `tests/unit/specs/024-view-identity.spec.test.tsx`, com ao menos um caso por história e as regras que atravessam telas: nenhuma referência às rotas removidas em `src/`, nenhum `variant="section"` e `pink` diferente da marca nos dois temas
+- [X] T065 [P] Procurar sobras em `src/`: links para `/planning`, `/control`, `/lists` ou Home sem aba, chaves de tradução sem uso (como `planning.title` e `planning.subtitle`) e comentários que citem as páginas removidas; corrigir e ajustar os testes
+- [X] T066 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`, e `npm run test:integration` se houver `.env.test`; registrar o resultado, inclusive o que não rodou, nas notas de `specs/024-view-identity/tasks.md`
 - [ ] T067 Percorrer o roteiro de `specs/024-view-identity/quickstart.md` em 360 px e em tela larga, nos dois temas, e registrar nas notas de `specs/024-view-identity/tasks.md` os passos que dependem do usuário (migração, contas A, B e C)
 
 ---
@@ -286,3 +286,16 @@ T020 tests/integration/couple-home.actions.test.ts + lists.actions.test.ts
 ## Notas da implementação
 
 - **Linha de base (T001)**: `test:unit` 173 arquivos / 1481 testes passando; `tsc --noEmit` e `lint` limpos.
+- **Verificação final (T066)**: `test:unit` 185 arquivos / 1552 testes passando; `tsc --noEmit`, `lint` e
+  `build` limpos. `test:integration` **não rodou** (não há `.env.test`): `categories.migration.test.ts` é novo, e
+  `couple-home.actions` e `lists.actions` foram ajustados (rotas revalidadas; o de listas ainda esperava
+  `/[lang]/wishlist`, anterior à feature 023) sem serem executados.
+- **US4 junto da US2**: os tons finais de amarelo e rosa (T054) entraram direto, sem a etapa intermediária
+  prevista na T036.
+- **Decisões na implementação**: o menu do celular fecha pelo `onClick` do link (o `Link` do Next chama
+  `preventDefault`, o que anularia o `SheetClose`); o contorno nos gráficos só é desenhado para amarelo e
+  rosa; `?tab=` e `?chart=` passam a ser gravados também no valor padrão, para a troca de aba manter a parte.
+- **Pendente com o usuário**:
+  - T043, T057 e T067: roteiro do `quickstart.md` no navegador (360 px e tela larga, dois temas), com as
+    contas A, B e C. Nenhuma conferência visual foi feita.
+  - Aplicar a migração `20261208000000_new_categories` (`npm run db:deploy`), com autorização.

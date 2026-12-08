@@ -20,7 +20,7 @@ export function isCurrentMonth(month: string): boolean {
 }
 
 /**
- * Página livre do casal (feature 015, research R13): as actions por item exigem casal formado, mês
+ * Aba Casal do Planejamento (feature 015, research R13): as actions por item exigem casal formado, mês
  * atual e o planejamento do casal do mês confirmado. Devolvem o id do planejamento do casal, ou o
  * erro que a action deve repassar.
  */

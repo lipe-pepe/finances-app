@@ -525,8 +525,6 @@ export const ptBR = {
     },
   },
   planning: {
-    title: "Planejamento",
-    monthLabel: "{month}",
     planMonth: "Faça o planejamento de {month}",
     confirmIndividual: "Confirmar planejamento individual",
     confirmIndividualPending: "Confirmando…",
@@ -534,7 +532,6 @@ export const ptBR = {
       name: "Gastos do Casal",
       locked: "Vem do planejamento do casal",
     },
-    subtitle: "Defina sua receita e divida entre o Momento Presente e o Momento Futuro.",
     sections: {
       expenses: "Momento Presente",
       goals: "Momento Futuro",

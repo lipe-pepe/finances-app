@@ -524,8 +524,6 @@ export const enUS: Dictionary = {
     },
   },
   planning: {
-    title: "Planning",
-    monthLabel: "{month}",
     planMonth: "Plan {month}",
     confirmIndividual: "Confirm individual plan",
     confirmIndividualPending: "Confirming…",
@@ -533,7 +531,6 @@ export const enUS: Dictionary = {
       name: "Couple expenses",
       locked: "Comes from the couple plan",
     },
-    subtitle: "Set your income and split it between the Present Moment and the Future Moment.",
     sections: {
       expenses: "Present Moment",
       goals: "Future Moment",
