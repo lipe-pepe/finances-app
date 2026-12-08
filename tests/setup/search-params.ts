@@ -8,6 +8,9 @@ const listeners = new Set<() => void>();
 const original = window.history.replaceState.bind(window.history);
 window.history.replaceState = (...args: Parameters<History["replaceState"]>) => {
   original(...args);
+  // Como o Next: estado marcado como dele (`__NA`/`_N`) não atualiza o roteador
+  const data = args[0] as { __NA?: boolean; _N?: boolean } | null;
+  if (data?.__NA || data?._N) return;
   listeners.forEach((listener) => listener());
 };
 

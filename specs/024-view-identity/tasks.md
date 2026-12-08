@@ -299,3 +299,11 @@ T020 tests/integration/couple-home.actions.test.ts + lists.actions.test.ts
   - T043, T057 e T067: roteiro do `quickstart.md` no navegador (360 px e tela larga, dois temas), com as
     contas A, B e C. Nenhuma conferência visual foi feita.
   - Aplicar a migração `20261208000000_new_categories` (`npm run db:deploy`), com autorização.
+
+### Ajustes após o teste no navegador (2026-12-08)
+
+- Abas não trocavam: `replaceSearchParam` repassava `history.state` (com `__NA`) e o Next ignorava a
+  mudança. Agora passa `null`; o simulador dos testes reproduz a regra.
+- Atalhos da Home com seta antes e alinhados à esquerda (FR-019 revisto).
+- Contorno das cores de usuário e os tokens `-edge` removidos (FR-027 revisto, constituição 1.6.0).
+  Substitui o que research.md R6, contracts/ui.md e as tarefas T052–T057 dizem sobre contorno.

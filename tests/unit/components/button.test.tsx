@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 // Botão padrão na cor do contexto (feature 024, FR-011)
 
 describe("Button", () => {
-  it("o padrão usa a cor, o hover e o contorno do contexto", () => {
+  it("o padrão usa a cor e o hover do contexto", () => {
     render(<Button>Adicionar</Button>);
-    expect(screen.getByRole("button")).toHaveClass("bg-primary", "hover:bg-primary-hover", "border-primary-edge");
+    expect(screen.getByRole("button")).toHaveClass("bg-primary", "hover:bg-primary-hover");
   });
 
   it("a variante section não existe", () => {

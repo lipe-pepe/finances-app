@@ -42,15 +42,13 @@ describe.each([
     expect(own[`user-${color.replace("_", "-")}`]).toBeTruthy();
   });
 
-  // Feature 024: a cor ou o contorno dela (-edge) precisa de 3:1
-  it.each(["background", "card"])("cada cor, ou o contorno, contrasta ≥ 3:1 com %s", (surface) => {
+  // Feature 024: amarelo e rosa no tema claro ficam abaixo de 3:1, sem contorno, por decisão do
+  // usuário (constituição 1.6.0)
+  it.each(["background", "card"])("as demais cores contrastam ≥ 3:1 com %s", (surface) => {
     for (const color of USER_COLORS) {
+      if (tokens === light && (color === "yellow" || color === "pink")) continue;
       const token = `user-${color.replace("_", "-")}`;
-      const best = Math.max(
-        contrastRatio(tokens[token], tokens[surface]),
-        contrastRatio(tokens[`${token}-edge`], tokens[surface]),
-      );
-      expect(best, color).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(tokens[token], tokens[surface]), color).toBeGreaterThanOrEqual(3);
     }
   });
 });

@@ -12,7 +12,7 @@
 
 ### Session 2026-12-08
 
-- Q: Qual tom de amarelo usar no tema claro, já que um amarelo vivo fica abaixo de 3:1 com o fundo? → A: `#EAB308`, com contorno fino mais escuro onde a cor aparece e texto escuro nos botões.
+- Q: Qual tom de amarelo usar no tema claro, já que um amarelo vivo fica abaixo de 3:1 com o fundo? → A: `#EAB308`, com texto escuro nos botões (o contorno foi retirado depois, ver FR-027).
 - Q: O "Rosa" de usuário é igual ao da marca; manter? → A: Não. "Rosa" e "Rosa claro" viram uma cor só: o "Rosa" de usuário passa a ser o rosa claro `#F472B6`, diferente do rosa da marca. Continuam 11 cores.
 - Q: Os endereços antigos do casal precisam redirecionar? → A: Não, "/planning/couple" e "/control/couple" podem deixar de existir.
 - Q: Os links do cabeçalho mantêm a aba em que a pessoa está? → A: Sim, os links e a logo mantêm a aba atual; vindo de uma página sem abas, vale o contexto dela (casal ou individual).
@@ -129,7 +129,7 @@ A pessoa pode classificar gastos, metas e itens das listas como "Pets", "Trabalh
 ### User Story 6 - Atalhos da Home mais sutis (Priority: P3)
 
 No fim da Home, "Acessar planejamento" e "Ver controle completo" viram links de texto pequenos, sem
-contorno, fundo ou ícones.
+contorno ou fundo, com uma seta antes e alinhados à esquerda.
 
 **Why this priority**: refinamento visual; o acesso principal passa a ser o cabeçalho (US3).
 
@@ -137,7 +137,7 @@ contorno, fundo ou ícones.
 
 **Acceptance Scenarios**:
 
-1. **Given** a Home, **When** a pessoa chega ao fim da página, **Then** vê os dois links em texto simples e pequeno, sem contorno, fundo nem ícone.
+1. **Given** a Home, **When** a pessoa chega ao fim da página, **Then** vê os dois links em texto simples e pequeno, sem contorno nem fundo, com uma seta antes, alinhados à esquerda.
 2. **Given** a aba "Casal" da Home, **When** a pessoa usa um dos links, **Then** a página abre na aba "Casal"; a partir da "Individual", abre na "Individual".
 
 ### Edge Cases
@@ -215,14 +215,14 @@ contorno, fundo ou ícones.
   NOT mudar, e MUST NOT ser criada uma opção "Rosa claro" separada.
 - **FR-018**: As cores já escolhidas pelos usuários MUST ser mantidas; quem usa "Amarelo" ou "Rosa" só
   passa a ver o tom novo.
-- **FR-027**: Onde uma cor de usuário tiver menos de 3:1 de contraste com o fundo (amarelo e rosa no
-  tema claro), o elemento MUST ter um contorno fino mais escuro, com no mínimo 3:1, em avatares,
-  botões, amostras, barras e linhas de gráfico.
+- **FR-027**: Cores de usuário MUST NOT ter contorno, nem no amarelo e no rosa do tema claro, mesmo
+  ficando abaixo de 3:1 com o fundo (revisto após o teste no navegador).
 
 **Home**
 
 - **FR-019**: "Acessar planejamento" e "Ver controle completo" MUST ser links de texto simples e
-  pequeno, sem contorno, fundo, ícone ou seta, com área de toque de no mínimo 44 × 44 px, foco visível
+  pequeno, sem contorno nem fundo, com uma seta antes, alinhados à esquerda
+  do conteúdo, com área de toque de no mínimo 44 × 44 px, foco visível
   e destaque discreto ao passar o mouse. Cada um MUST abrir a página na aba atual da Home.
 
 **Cabeçalho**

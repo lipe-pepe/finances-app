@@ -1,12 +1,10 @@
 <!--
 Sync Impact Report
-- Versão: 1.4.0 → 1.5.0 (MINOR: nova permissão no Princípio VI)
-- Princípio alterado: VI. O rosa passa a cobrir também as telas do casal; nas telas individuais, a
-  cor do usuário pode ser a cor de ação; cor de pessoa abaixo de 3:1 exige contorno; nenhuma cor
-  de pessoa pode ser igual à da marca.
-- Motivo: spec 024-view-identity (research R10).
-- Templates: `.specify/templates/plan-template.md` conferido, continua coerente (só referencia
-  os princípios de forma genérica).
+- Versão: 1.5.0 → 1.6.0 (MINOR: exceção de contraste ampliada no Princípio VI)
+- Princípio alterado: VI. Amarelo e rosa de usuário podem ficar abaixo de 3:1 no tema claro sem
+  contorno.
+- Motivo: ajuste da spec 024-view-identity pedido pelo usuário (o contorno ficou ruim).
+- Templates: `.specify/templates/plan-template.md` continua coerente.
 -->
 # Finanças Pessoais Constitution
 
@@ -115,8 +113,8 @@ filtragem explícita por usuário garante o isolamento dos dados financeiros de 
   separados dos tokens de parte (marca, Receita, Presente, Futuro, alerta) e não carregam o
   significado deles. Nas telas individuais, a cor do usuário logado MAY ser a cor de ação (botões,
   ícones em destaque, seleção e foco) sem o nome ao lado, desde que a aba ou o título identifique a
-  tela como individual (feature 024). Uma cor de pessoa MAY ter menos de 3:1 com o fundo se o
-  elemento tiver contorno com no mínimo 3:1. Nenhuma cor de pessoa pode ser igual à da marca.
+  tela como individual (feature 024). Amarelo e rosa MAY ter menos de 3:1 com o fundo no tema
+  claro, sem contorno; o texto sobre elas e o indicador de foco continuam obrigados ao contraste. Nenhuma cor de pessoa pode ser igual à da marca.
 - Toda tela MUST funcionar em larguras a partir de 360 px (celular) sem rolagem horizontal da
   página, com alvos de toque de no mínimo 44 × 44 px.
 - A referência visual aprovada fica em `docs/design/`; divergências intencionais em relação a
@@ -225,4 +223,4 @@ mão do controle humano sobre o que é publicado ou reescrito.
 - A conformidade MUST ser reavaliada a cada nova feature durante o `/speckit-plan` e o
   `/speckit-analyze`.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-12-08
+**Version**: 1.6.0 | **Ratified**: 2026-11-08 | **Last Amended**: 2026-12-08

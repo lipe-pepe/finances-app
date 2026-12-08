@@ -33,7 +33,7 @@ npm run build
 | 10 | Percorrer os dois fluxos de novo planejamento | Casal em rosa, individual na cor do usuário | FR-009 |
 | 11 | `/control?view=individual` com gasto do casal | O coração continua rosa | FR-012 |
 | 12 | Trocar a cor para cada uma das 11, nos dois temas | Texto dos botões legível, também no hover | FR-015 |
-| 13 | Amarelo e Rosa no tema claro: avatar, botões, barras e gráfico | Tons novos com contorno fino | FR-016, FR-017, FR-027 |
+| 13 | Amarelo e Rosa no tema claro: avatar, botões, barras e gráfico | Tons novos, sem contorno | FR-016, FR-017, FR-027 |
 | 14 | Rosa no tema escuro, alternando as abas | Dois tons de rosa distintos | FR-013 |
 | 15 | 360 px: abrir o menu, navegar, trocar idioma e tema, fechar com Esc e tocando fora | Cabeçalho em uma linha; foco volta ao botão | US3 |
 | 16 | Alargar a janela com o menu aberto | O menu fecha | Edge Cases |

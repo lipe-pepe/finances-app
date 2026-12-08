@@ -84,7 +84,7 @@ describe("PlanningStepper — visual (feature 013, FR-014)", () => {
       expect(badge).not.toHaveClass("bg-background");
     }
     expect(badges[0]).toHaveClass("bg-primary");
-    expect(badges[1]).toHaveClass("bg-primary-soft", "border-primary-edge");
+    expect(badges[1]).toHaveClass("bg-primary-soft", "border-primary");
     expect(badges[2]).toHaveClass("bg-muted");
   });
 

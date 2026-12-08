@@ -32,9 +32,8 @@ describe("user-color", () => {
   it("cada cor tem classe de anel e de fundo", () => {
     for (const color of USER_COLORS) {
       const token = color.replace("_", "-");
-      // Feature 024: com o contorno (-edge)
-      expect(USER_COLOR_RING_CLASSES[color]).toBe(`ring-user-${token} outline-1 outline-offset-4 outline-user-${token}-edge`);
-      expect(USER_COLOR_BG_CLASSES[color]).toBe(`bg-user-${token} inset-ring inset-ring-user-${token}-edge`);
+      expect(USER_COLOR_RING_CLASSES[color]).toBe(`ring-user-${token}`);
+      expect(USER_COLOR_BG_CLASSES[color]).toBe(`bg-user-${token}`);
     }
   });
 });

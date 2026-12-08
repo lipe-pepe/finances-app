@@ -6,7 +6,7 @@ vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).se
 import { HomeShortcuts } from "@/features/home/components/home-shortcuts";
 import { resolveServer } from "../../setup/i18n";
 
-// Atalhos da Home (feature 009, US5; em texto simples e com a aba desde a feature 024)
+// Atalhos da Home (feature 009, US5; em texto e com a aba desde a feature 024)
 
 describe("HomeShortcuts", () => {
   it.each(["individual", "couple"] as const)("abre Planejamento e Controle na aba %s", async (view) => {
@@ -22,10 +22,11 @@ describe("HomeShortcuts", () => {
     );
   });
 
-  it("são texto simples: sem ícone, borda ou fundo, com alvo de 44 px", async () => {
-    const { container } = render(await resolveServer(<HomeShortcuts view="couple" />));
-    expect(container.querySelector("svg")).toBeNull();
+  it("são texto com uma seta antes, alinhados à esquerda, sem borda ou fundo", async () => {
+    render(await resolveServer(<HomeShortcuts view="couple" />));
+    expect(screen.getByRole("navigation").className).not.toContain("justify-center");
     for (const link of screen.getAllByRole("link")) {
+      expect(link.firstElementChild?.tagName).toBe("svg");
       expect(link).toHaveClass("min-h-11", "text-sm", "text-muted-foreground");
       expect(link.className).not.toMatch(/(^| )(border|bg-)/);
     }

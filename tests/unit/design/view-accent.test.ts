@@ -43,7 +43,7 @@ function value(tokens: Record<string, string>, name: string): string {
   return raw;
 }
 
-type Pairs = { color: string; foreground: string; hover: string; ink: string; soft: string; edge: string };
+type Pairs = { color: string; foreground: string; hover: string; ink: string; soft: string; ring: string };
 
 function check(tokens: Record<string, string>, pairs: Pairs) {
   const ratio = (a: string, b: string) => contrastRatio(a, b);
@@ -51,8 +51,8 @@ function check(tokens: Record<string, string>, pairs: Pairs) {
   expect(ratio(pairs.foreground, pairs.hover)).toBeGreaterThanOrEqual(4.5);
   expect(ratio(pairs.ink, pairs.soft)).toBeGreaterThanOrEqual(4.5);
   expect(ratio(pairs.ink, value(tokens, "card"))).toBeGreaterThanOrEqual(4.5);
-  expect(ratio(pairs.edge, value(tokens, "background"))).toBeGreaterThanOrEqual(3);
-  expect(ratio(pairs.edge, value(tokens, "card"))).toBeGreaterThanOrEqual(3);
+  expect(ratio(pairs.ring, value(tokens, "background"))).toBeGreaterThanOrEqual(3);
+  expect(ratio(pairs.ring, value(tokens, "card"))).toBeGreaterThanOrEqual(3);
 }
 
 describe.each([
@@ -66,7 +66,7 @@ describe.each([
       hover: value(tokens, "primary-hover"),
       ink: value(tokens, "brand-ink"),
       soft: value(tokens, "brand-soft"),
-      edge: value(tokens, "brand"),
+      ring: value(tokens, "brand"),
     });
   });
 
@@ -78,7 +78,8 @@ describe.each([
       hover: value(tokens, `user-${color}-hover`),
       ink: value(tokens, `user-${color}-ink`),
       soft: mix(value(tokens, "card"), value(tokens, `user-${color}`), weight),
-      edge: value(tokens, `user-${color}-edge`),
+      // O foco usa o -ink, que é escuro também no amarelo e no rosa
+      ring: value(tokens, `user-${color}-ink`),
     });
   });
 });
@@ -88,5 +89,6 @@ describe("regras data-accent", () => {
     const rule = css.indexOf(`:root:has([data-accent="${color}"])`);
     expect(rule).toBeGreaterThan(css.indexOf('\n:root[data-theme="dark"] {'));
     expect(css.slice(rule, css.indexOf("\n}", rule))).toContain(`--primary: var(--user-${color});`);
+    expect(css.slice(rule, css.indexOf("\n}", rule))).toContain(`--ring: var(--user-${color}-ink);`);
   });
 });

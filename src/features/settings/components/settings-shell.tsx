@@ -49,7 +49,7 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
                         "-mb-px flex min-h-11 items-center justify-center gap-2 border-b-2 px-3 text-sm transition-colors tablet:mb-0 tablet:justify-start tablet:rounded-r-lg tablet:border-b-0 tablet:border-l-2",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                         isActive
-                          ? "border-primary-edge bg-muted font-semibold text-foreground"
+                          ? "border-primary bg-muted font-semibold text-foreground"
                           : "border-transparent font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >

@@ -22,6 +22,8 @@ function renderTabs(
   locale?: "pt-BR" | "en-US",
 ) {
   setTestUrl(`/pt-BR?part=present&view=${initialView}`);
+  // No navegador o estado do histórico vem marcado pelo Next
+  History.prototype.replaceState.call(window.history, { __NA: true }, "");
   return renderWithI18n(
     <ViewProvider hasCouple color="blue">
       <HomeViewTabs leading={<span>controles do mês</span>} ariaLabel={ariaLabel}>
