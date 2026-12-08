@@ -38,6 +38,6 @@ describe("resolveIndividualPlanHref", () => {
   });
 
   it("com casal confirmado, leva à página Planejamento", () => {
-    expect(resolveIndividualPlanHref({ hasCouple: true, coupleConfirmed: true })).toBe(PLANNING_PATH);
+    expect(resolveIndividualPlanHref({ hasCouple: true, coupleConfirmed: true })).toBe(`${PLANNING_PATH}?view=individual`);
   });
 });

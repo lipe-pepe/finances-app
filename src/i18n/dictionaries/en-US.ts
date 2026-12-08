@@ -369,6 +369,12 @@ export const enUS: Dictionary = {
       incomeRequired: "Record at least one income source to continue.",
     },
   },
+  viewPages: {
+    planningTitle: "Individual plan",
+    planningTabsLabel: "Plan: couple or individual",
+    controlTitle: "Individual control",
+    controlTabsLabel: "Control: couple or individual",
+  },
   couplePlanPage: {
     title: "Couple plan",
     splitTitle: "Each person's share",
@@ -413,6 +419,11 @@ export const enUS: Dictionary = {
   nav: {
     label: "Main navigation",
     planning: "Planning",
+    control: "Control",
+    openMenu: "Open menu",
+    menu: "Menu",
+    language: "Language",
+    theme: "Theme",
     lists: "Lists",
   },
   lists: {
@@ -513,8 +524,6 @@ export const enUS: Dictionary = {
     },
   },
   planning: {
-    title: "Planning",
-    monthLabel: "{month}",
     planMonth: "Plan {month}",
     confirmIndividual: "Confirm individual plan",
     confirmIndividualPending: "Confirming…",
@@ -522,7 +531,6 @@ export const enUS: Dictionary = {
       name: "Couple expenses",
       locked: "Comes from the couple plan",
     },
-    subtitle: "Set your income and split it between the Present Moment and the Future Moment.",
     sections: {
       expenses: "Present Moment",
       goals: "Future Moment",
@@ -589,6 +597,9 @@ export const enUS: Dictionary = {
     bills: "Bills and Utilities",
     investments: "Investments",
     clothing: "Clothing",
+    pets: "Pets",
+    work: "Work",
+    shopping: "Shopping",
     other: "Other",
     none: "No category",
     placeholder: "Select",

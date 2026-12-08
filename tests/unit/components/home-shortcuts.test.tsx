@@ -6,41 +6,29 @@ vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).se
 import { HomeShortcuts } from "@/features/home/components/home-shortcuts";
 import { resolveServer } from "../../setup/i18n";
 
-// Atalhos da Home (feature 009, US5)
+// Atalhos da Home (feature 009, US5; em texto e com a aba desde a feature 024)
 
 describe("HomeShortcuts", () => {
-  it("leva ao Planejamento e ao Controle, lado a lado em telas largas", async () => {
-    render(await resolveServer(<HomeShortcuts />));
-    const nav = screen.getByRole("navigation", { name: "Atalhos" });
-    expect(nav).toHaveClass("grid-cols-1", "tablet:grid-cols-2");
+  it.each(["individual", "couple"] as const)("abre Planejamento e Controle na aba %s", async (view) => {
+    render(await resolveServer(<HomeShortcuts view={view} />));
+    expect(screen.getByRole("navigation", { name: "Atalhos" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute(
       "href",
-      "/pt-BR/planning",
+      `/pt-BR/planning?view=${view}`,
     );
     expect(screen.getByRole("link", { name: "Ver controle completo" })).toHaveAttribute(
       "href",
-      "/pt-BR/control",
-    );
-    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveClass("min-h-18");
-  });
-
-  it("na aba Casal, os dois atalhos levam às páginas do casal (feature 016, FR-017)", async () => {
-    render(
-      await resolveServer(<HomeShortcuts planningHref="/planning/couple" controlHref="/control/couple" />),
-    );
-    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute(
-      "href",
-      "/pt-BR/planning/couple",
-    );
-    expect(screen.getByRole("link", { name: "Ver controle completo" })).toHaveAttribute(
-      "href",
-      "/pt-BR/control/couple",
+      `/pt-BR/control?view=${view}`,
     );
   });
 
-  it("controlHref null esconde o atalho do Controle", async () => {
-    render(await resolveServer(<HomeShortcuts controlHref={null} />));
-    expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(screen.queryByRole("link", { name: "Ver controle completo" })).not.toBeInTheDocument();
+  it("são texto com uma seta antes, alinhados à esquerda, sem borda ou fundo", async () => {
+    render(await resolveServer(<HomeShortcuts view="couple" />));
+    expect(screen.getByRole("navigation").className).not.toContain("justify-center");
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.firstElementChild?.tagName).toBe("svg");
+      expect(link).toHaveClass("min-h-11", "text-sm", "text-muted-foreground");
+      expect(link.className).not.toMatch(/(^| )(border|bg-)/);
+    }
   });
 });

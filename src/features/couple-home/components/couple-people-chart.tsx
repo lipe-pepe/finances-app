@@ -6,7 +6,10 @@ import { SeriesChart, type ChartSeries } from "@/features/control/components/ser
 import { useI18n } from "@/i18n/i18n-provider";
 import { seriesChartSummary } from "@/lib/part-labels";
 import { buildCumulativeSeriesByKey } from "@/lib/spending-series";
-import { USER_COLOR_BORDER_CLASSES, USER_COLOR_STROKES, type UserColor } from "@/lib/user-color";
+import {
+  USER_COLOR_BORDER_CLASSES,
+  USER_COLOR_STROKES, type UserColor,
+} from "@/lib/user-color";
 
 /** Chave de Juntos nas séries; nunca é um id de usuário. */
 const TOGETHER_KEY = "together";

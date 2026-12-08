@@ -1,12 +1,15 @@
 import {
   BookOpen,
+  Briefcase,
   Car,
   CircleEllipsis,
   Heart,
   House,
+  PawPrint,
   Plane,
   ShieldCheck,
   Shirt,
+  ShoppingBag,
   Star,
   Target,
   TrendingUp,
@@ -30,6 +33,9 @@ export type CategoryKey =
   | "bills"
   | "investments"
   | "clothing"
+  | "pets"
+  | "work"
+  | "shopping"
   | "other"
   | "neutral"
   | "none";
@@ -52,6 +58,10 @@ const STYLES_BY_NAME: Record<string, CategoryStyle> = {
   Investimentos: { key: "investments", Icon: TrendingUp },
   // Categoria nova da feature 022 (FR-029)
   Vestuário: { key: "clothing", Icon: Shirt },
+  // Categorias novas da feature 024 (FR-024)
+  Pets: { key: "pets", Icon: PawPrint },
+  Trabalho: { key: "work", Icon: Briefcase },
+  Compras: { key: "shopping", Icon: ShoppingBag },
   [OTHER_CATEGORY_NAME]: { key: "other", Icon: CircleEllipsis },
 };
 

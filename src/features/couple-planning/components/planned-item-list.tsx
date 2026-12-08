@@ -37,7 +37,7 @@ type PlannedItemListProps = {
   onRemove?: (index: number) => void;
   /**
    * Substitui o botão de apagar, por exemplo por um diálogo de confirmação que apaga no servidor
-   * (página livre do casal, feature 015).
+   * (aba Casal do Planejamento, feature 015).
    */
   renderRemove?: (item: PlannedListItem, index: number) => ReactNode;
   /** Avisa quando há item em edição, para o aviso de não salvos (FR-011) */

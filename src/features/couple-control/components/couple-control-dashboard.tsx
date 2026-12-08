@@ -2,6 +2,7 @@
 // Client Component: guarda a visão, a pessoa ou a parte ativa e a categoria, e filtra os gastos do
 // mês no navegador, sem ida ao servidor a cada troca (features 016 e 018; mesmo padrão do Controle).
 
+import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { ActualExpenseList } from "@/features/control/components/actual-expense-list";
@@ -10,9 +11,13 @@ import { CoupleChartViewToggle } from "@/features/couple-control/components/coup
 import { CoupleMonthOverview } from "@/features/couple-home/components/couple-month-overview";
 import { CategorySelect } from "@/features/planning/components/category-select";
 import type { CategoryOption } from "@/features/planning/queries";
-import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
+import { useI18n } from "@/i18n/i18n-provider";
 import { useLocaleSwitchCarry } from "@/i18n/locale-switch-carry";
-import { buildCoupleChartViewUrl, type CoupleChartView } from "@/lib/couple-chart-view";
+import {
+  COUPLE_CHART_VIEW_PARAM,
+  parseCoupleChartView,
+  type CoupleChartView,
+} from "@/lib/couple-chart-view";
 import {
   filterByPayer,
   parsePayer,
@@ -25,6 +30,7 @@ import {
   type PartPercentages,
   type PresentPart,
 } from "@/lib/present-parts";
+import { replaceSearchParam } from "@/lib/replace-search-param";
 import { ALL_CATEGORIES, filterActualExpenses, type CategorySelection } from "@/lib/spending";
 
 type CoupleControlDashboardProps = {
@@ -36,8 +42,6 @@ type CoupleControlDashboardProps = {
   partPercentages: PartPercentages;
   presentLimitCents: number;
   partLimitCents: PartCents;
-  /** Visão do gráfico vinda do endereço (?chart=), lida no servidor (feature 017) */
-  initialView: CoupleChartView;
 };
 
 /**
@@ -53,17 +57,16 @@ export function CoupleControlDashboard({
   partPercentages,
   presentLimitCents,
   partLimitCents,
-  initialView,
 }: CoupleControlDashboardProps) {
   const { t, formatMonth } = useI18n();
-  const localizedPath = useLocalizedPath();
   const selectId = useId();
   const headingId = useId();
   const listHeadingId = useId();
   const [selected, setSelected] = useState<CategorySelection>(ALL_CATEGORIES);
   const [activePart, setActivePart] = useState<PresentPart | null>(null);
   const [person, setPerson] = useState<string | null>(null);
-  const [view, setView] = useState<CoupleChartView>(initialView);
+  // A visão do gráfico vem do endereço (?chart=), sem apagar a aba (feature 024)
+  const view = parseCoupleChartView(useSearchParams().get(COUPLE_CHART_VIEW_PARAM));
   // Na troca de idioma, os filtros continuam, sem ir para o endereço (feature 008)
   useLocaleSwitchCarry("control.part", activePart, (carried) => {
     setActivePart(parsePresentPart(carried));
@@ -108,9 +111,7 @@ export function CoupleControlDashboard({
     // Trocar de visão desfaz a pessoa e a parte; a categoria continua
     setPerson(null);
     setActivePart(null);
-    setView(next);
-    // replaceState: guarda a visão no endereço sem recarregar e sem nova entrada no histórico
-    window.history.replaceState(null, "", localizedPath(buildCoupleChartViewUrl(next)));
+    replaceSearchParam(COUPLE_CHART_VIEW_PARAM, next);
   }
 
   function toggle(part: PresentPart) {

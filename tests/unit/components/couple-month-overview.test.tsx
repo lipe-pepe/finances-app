@@ -63,6 +63,10 @@ function summaryValue(label: string) {
   return term.parentElement?.querySelector("dd")?.textContent;
 }
 
+/** Linhas das séries, sem as de contorno que vão por baixo (feature 024). */
+const seriesLines = () =>
+  screen.getAllByTestId("line").filter((line, index, all) => line.dataset.key !== all[index + 1]?.dataset.key);
+
 describe("CoupleMonthOverview", () => {
   it("a legenda mostra as pessoas com as porcentagens, sempre com o nome, sem o botão Juntos (feature 022, FR-010)", () => {
     renderWithI18n(<Harness />);
@@ -79,7 +83,7 @@ describe("CoupleMonthOverview", () => {
     for (const button of within(screen.getByRole("group", { name: "Pessoas do casal" })).getAllByRole("button")) {
       expect(button).toHaveAttribute("aria-pressed", "false");
     }
-    expect(screen.getAllByTestId("line").map((line) => line.dataset.key)).toEqual(["a", "b", "together"]);
+    expect(seriesLines().map((line) => line.dataset.key)).toEqual(["a", "b", "together"]);
   });
 
   it("tocar em Bruno mostra o limite e o gasto dele e o excesso; tocar de novo volta ao casal", async () => {
@@ -110,7 +114,7 @@ describe("CoupleMonthOverview", () => {
     const group = screen.getByRole("group", { name: "Pessoas do casal" });
     expect(group.querySelector(".bg-user-pink")).not.toBeNull();
     expect(group.querySelector(".bg-user-green")).not.toBeNull();
-    const lines = screen.getAllByTestId("line");
+    const lines = seriesLines();
     expect(lines.map((line) => line.dataset.stroke)).toEqual([
       "var(--user-pink)",
       "var(--user-green)",

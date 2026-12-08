@@ -163,7 +163,7 @@ describe("CoupleHomeView — planejamento individual pendente (feature 015, US3)
     expect(screen.getByText("Falta o seu planejamento individual de novembro")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Fazer planejamento individual" })).toHaveAttribute(
       "href",
-      "/pt-BR/planning",
+      "/pt-BR/planning?view=individual",
     );
   });
 

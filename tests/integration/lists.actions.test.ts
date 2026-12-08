@@ -80,9 +80,8 @@ describe("desejos individuais: criar, editar e excluir (T011)", () => {
       url: "https://loja.exemplo/camisa",
     });
     expect(row.amount.toString()).toBe("120.5");
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/wishlist", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/lists", "page");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning/couple", "page");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/personal-planning", "layout");
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/couple-planning", "layout");
   });
@@ -298,7 +297,7 @@ describe("addListItemToPlanning individual (T027)", () => {
     expect(expense.amount.toString()).toBe("120.5");
     expect(await prisma.listItem.count()).toBe(1);
     expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/wishlist", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/lists", "page");
   });
 
   it("a segunda vez no mesmo mês devolve LIST_ITEM_ALREADY_PLANNED", async () => {
@@ -368,8 +367,8 @@ describe("addListItemToPlanning do casal (T047)", () => {
       categoryId: clothingCategoryId,
       position: 4,
     });
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning/couple", "page");
-    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/wishlist", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/planning", "page");
+    expect(revalidatePath).toHaveBeenCalledWith("/[lang]/lists", "page");
   });
 
   it("planejamento não confirmado devolve o mesmo erro de createCouplePlannedItem", async () => {

@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithI18n } from "../../setup/i18n";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () =>
+  (await import("../../setup/search-params")).navigationMock({
+    useRouter: () => ({ push, refresh: vi.fn() }),
+  }),
+);
 const createCouplePlannedItem = vi.fn();
 const updateCouplePlannedItem = vi.fn();
 const deleteCouplePlannedItem = vi.fn();
@@ -22,8 +26,9 @@ vi.mock("@/features/lists/actions", () => ({
 import { ToastProvider } from "@/components/toast";
 import type { ListItem } from "@/features/lists/queries";
 import { CouplePlanTabs } from "@/features/couple-planning/components/couple-plan-page/couple-plan-tabs";
-import { buildCouplePlanTabUrl, parseCouplePlanTab } from "@/lib/couple-plan-tab";
+import { parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import type { CouplePlanPageData } from "@/features/couple-planning/queries";
+import { setTestUrl } from "../../setup/search-params";
 
 // Página livre do casal (feature 015, US6, FR-015c a FR-015e)
 
@@ -53,8 +58,12 @@ function groupOf(title: string): HTMLElement {
 }
 
 function renderTabs(initialTab: "present" | "future" = "present") {
-  return renderWithI18n(<CouplePlanTabs initialTab={initialTab} data={DATA} />);
+  setTestUrl(`/pt-BR/planning?view=couple&tab=${initialTab}`);
+  return renderWithI18n(<CouplePlanTabs data={DATA} />);
 }
+
+// Cada teste começa no Momento Presente (a parte vem do endereço, feature 024)
+beforeEach(() => setTestUrl("/pt-BR/planning?view=couple"));
 
 describe("CouplePlanTabs", () => {
   beforeEach(() => {
@@ -117,13 +126,9 @@ describe("CouplePlanTabs", () => {
     const replaceState = vi.spyOn(window.history, "replaceState");
     renderTabs();
     await userEvent.click(screen.getByRole("tab", { name: "Momento Futuro" }));
-    expect(replaceState).toHaveBeenLastCalledWith(
-      null,
-      "",
-      `/pt-BR${buildCouplePlanTabUrl("future")}`,
-    );
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning?view=couple&tab=future");
     await userEvent.click(screen.getByRole("tab", { name: "Momento Presente" }));
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", `/pt-BR${buildCouplePlanTabUrl("present")}`);
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning?view=couple&tab=present");
     replaceState.mockRestore();
   });
 
@@ -225,7 +230,7 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
   function renderWithWishes() {
     return renderWithI18n(
       <ToastProvider>
-        <CouplePlanTabs initialTab="present" data={DATA} listItems={{ pending: [], wish: [SOFA], goal: [] }} />
+        <CouplePlanTabs data={DATA} listItems={{ pending: [], wish: [SOFA], goal: [] }} />
       </ToastProvider>,
     );
   }
@@ -239,7 +244,7 @@ describe("CouplePlanTabs com a lista de desejos (feature 021, T048)", () => {
   });
 
   it("sem a prop wishes, não há seletor", () => {
-    renderWithI18n(<CouplePlanTabs initialTab="present" data={DATA} />);
+    renderWithI18n(<CouplePlanTabs data={DATA} />);
     expect(screen.queryByRole("button", { name: "Adicionar da lista de desejos" })).not.toBeInTheDocument();
   });
 
@@ -294,7 +299,6 @@ describe("CouplePlanTabs: um seletor por tipo, com os itens do casal (feature 02
     renderWithI18n(
       <ToastProvider>
         <CouplePlanTabs
-          initialTab="present"
           data={DATA}
           listItems={{ pending: [item("pending", "Conserto")], wish: [item("wish", "Sofá")], goal: [] }}
         />

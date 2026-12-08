@@ -1,7 +1,7 @@
 // Abas da Home (features 009 e 011): regra compartilhada entre a página (servidor), as abas
 // (cliente) e a rota de aceite do convite.
 
-import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_PATH, PLANNING_PATH } from "@/lib/app-routes";
+import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_PATH, PLANNING_PATH, withView } from "@/lib/app-routes";
 
 export const HOME_VIEWS = ["couple", "individual"] as const;
 export type HomeViewOption = (typeof HOME_VIEWS)[number];
@@ -27,5 +27,5 @@ export function resolveIndividualPlanHref(input: {
   coupleConfirmed?: boolean;
 }): string {
   if (!input.hasCouple) return PERSONAL_PLANNING_PATH;
-  return input.coupleConfirmed ? PLANNING_PATH : COUPLE_PLANNING_PATH;
+  return input.coupleConfirmed ? withView(PLANNING_PATH, "individual") : COUPLE_PLANNING_PATH;
 }

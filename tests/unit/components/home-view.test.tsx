@@ -126,7 +126,7 @@ describe("HomeView — mês sem planejamento (US4)", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Planejar" })).toHaveAttribute(
       "href",
-      "/pt-BR/planning",
+      "/pt-BR/planning?view=individual",
     );
     expect(screen.queryByRole("group", { name: "Partes do Momento Presente" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Registrar gasto" })).not.toBeInTheDocument();
@@ -135,7 +135,7 @@ describe("HomeView — mês sem planejamento (US4)", () => {
   it("em inglês", () => {
     renderHome(monthData("2026-11-01", "unplanned"), "en-US");
     expect(screen.getByRole("heading", { name: "Plan November" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Plan" })).toHaveAttribute("href", "/en-US/planning");
+    expect(screen.getByRole("link", { name: "Plan" })).toHaveAttribute("href", "/en-US/planning?view=individual");
   });
 
   it("mês fechado nunca planejado: só o aviso, sem botão Planejar (FR-019a)", () => {

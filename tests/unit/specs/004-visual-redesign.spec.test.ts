@@ -31,12 +31,12 @@ describe("Spec 004 — US1: identidade, temas e contraste", () => {
   it("FR-003: texto principal e texto sobre a marca passam no AA nos dois temas", () => {
     for (const block of [css, darkBlock]) {
       expect(contrastRatio(token(block, "foreground"), token(block, "background"))).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(token(block, "primary-foreground"), token(block, "primary"))).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(token(block, "primary-foreground"), token(block, "brand"))).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("FR-004: as cores com significado existem nos dois temas", () => {
-    for (const name of ["primary", "income", "present", "future", "destructive"]) {
+    for (const name of ["brand", "income", "present", "future", "destructive"]) {
       expect(token(css, name)).toMatch(/^#/);
       expect(token(darkBlock, name)).toMatch(/^#/);
     }

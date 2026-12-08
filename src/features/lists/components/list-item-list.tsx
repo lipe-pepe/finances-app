@@ -41,7 +41,7 @@ export async function ListItemList({ kind, scope, items, categories }: ListItemL
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 font-semibold break-words text-foreground hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="inline-flex min-h-11 items-center gap-1.5 font-semibold break-words text-foreground hover:text-primary-ink focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span className="min-w-0 break-words">{item.name}</span>
                 <ExternalLink aria-hidden="true" className="size-4 shrink-0" />

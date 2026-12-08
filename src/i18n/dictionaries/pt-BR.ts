@@ -370,6 +370,12 @@ export const ptBR = {
       incomeRequired: "Registre ao menos uma fonte de renda para continuar.",
     },
   },
+  viewPages: {
+    planningTitle: "Planejamento individual",
+    planningTabsLabel: "Planejamento: casal ou individual",
+    controlTitle: "Controle individual",
+    controlTabsLabel: "Controle: casal ou individual",
+  },
   couplePlanPage: {
     title: "Planejamento do casal",
     splitTitle: "Quanto cabe a cada um",
@@ -414,6 +420,11 @@ export const ptBR = {
   nav: {
     label: "Navegação principal",
     planning: "Planejamento",
+    control: "Controle",
+    openMenu: "Abrir menu",
+    menu: "Menu",
+    language: "Idioma",
+    theme: "Tema",
     lists: "Listas",
   },
   lists: {
@@ -514,8 +525,6 @@ export const ptBR = {
     },
   },
   planning: {
-    title: "Planejamento",
-    monthLabel: "{month}",
     planMonth: "Faça o planejamento de {month}",
     confirmIndividual: "Confirmar planejamento individual",
     confirmIndividualPending: "Confirmando…",
@@ -523,7 +532,6 @@ export const ptBR = {
       name: "Gastos do Casal",
       locked: "Vem do planejamento do casal",
     },
-    subtitle: "Defina sua receita e divida entre o Momento Presente e o Momento Futuro.",
     sections: {
       expenses: "Momento Presente",
       goals: "Momento Futuro",
@@ -590,6 +598,9 @@ export const ptBR = {
     bills: "Contas e Serviços",
     investments: "Investimentos",
     clothing: "Vestuário",
+    pets: "Pets",
+    work: "Trabalho",
+    shopping: "Compras",
     other: "Outros",
     none: "Sem categoria",
     placeholder: "Selecione",

@@ -170,7 +170,7 @@ function GoalFormFields(props: GoalFormProps & { onDone: () => void }) {
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" variant="section" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? t("common.saving") : isEdit ? t("common.save") : t("goals.add")}
         </Button>
         {isEdit && (

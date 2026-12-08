@@ -1,4 +1,3 @@
-import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 class RedirectSignal extends Error {
@@ -64,7 +63,9 @@ vi.mock("@/features/couple-planning/queries", () => ({
   })),
 }));
 
-import CouplePlanPage from "@/app/[lang]/planning/couple/page";
+// O layout só importa o escopo da aba; o teste confere os redirecionamentos
+vi.mock("@/features/view/components/view-scope", () => ({ ViewScope: () => null }));
+
 import CouplePlanningLayout from "@/app/[lang]/couple-planning/layout";
 import CouplePlanningEntryPage from "@/app/[lang]/couple-planning/page";
 import CouplePlanningExpensesPage from "@/app/[lang]/couple-planning/expenses/page";
@@ -132,7 +133,7 @@ describe("navegação do fluxo do casal", () => {
       CouplePlanningExpensesPage,
       CouplePlanningReviewPage,
     ]) {
-      expect(await destinationOf(page)).toBe("/pt-BR/planning/couple");
+      expect(await destinationOf(page)).toBe("/pt-BR/planning?view=couple");
     }
   });
 
@@ -151,34 +152,5 @@ describe("navegação do fluxo do casal", () => {
     expect(await destinationOf(CouplePlanningExpensesPage)).toBeNull();
     state.mockResolvedValue(BOTH);
     expect(await destinationOf(CouplePlanningReviewPage)).toBeNull();
-  });
-
-  describe("página livre do casal (feature 015, FR-015c)", () => {
-    const open = () => CouplePlanPage({ searchParams: Promise.resolve({}) });
-
-    it("sem casal, volta à aba Casal da Home", async () => {
-      context.mockResolvedValue(null);
-      state.mockResolvedValue(null);
-      expect(await destinationOf(open)).toBe("/pt-BR?view=couple");
-    });
-
-    it("com o planejamento do casal não confirmado, leva ao fluxo do casal", async () => {
-      state.mockResolvedValue(BOTH);
-      expect(await destinationOf(open)).toBe("/pt-BR/couple-planning");
-    });
-
-    it("com o planejamento do casal confirmado, abre", async () => {
-      state.mockResolvedValue(CONFIRMED);
-      expect(await destinationOf(open)).toBeNull();
-    });
-
-    it("o título é só Planejamento do casal e o mês e o ano vão no subtítulo (feature 017, FR-001)", async () => {
-      state.mockResolvedValue(CONFIRMED);
-      render(await open());
-      expect(screen.getByRole("heading", { level: 2, name: "Planejamento do casal" })).toBeInTheDocument();
-      expect(screen.queryByText(/Planejamento do casal de/)).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/pt-BR?view=couple");
-      expect(screen.getByText(/^[A-ZÀ-Ú][a-zç]+ de \d{4}$/)).toBeInTheDocument();
-    });
   });
 });

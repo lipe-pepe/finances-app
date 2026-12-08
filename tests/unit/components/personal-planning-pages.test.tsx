@@ -131,7 +131,7 @@ describe("navegação do fluxo individual", () => {
   it("sem casal e com o mês confirmado, toda página do fluxo leva à página Planejamento (FR-015a)", async () => {
     state.mockResolvedValue(CONFIRMED);
     for (const page of PAGES) {
-      expect(await destinationOf(page)).toBe("/pt-BR/planning");
+      expect(await destinationOf(page)).toBe("/pt-BR/planning?view=individual");
     }
   });
 });

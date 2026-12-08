@@ -34,7 +34,7 @@ function RadioGroupItem({
     >
       <RadioGroupPrimitive.Indicator
         data-slot="radio-group-indicator"
-        className="size-2.5 rounded-full bg-primary"
+        className="size-2.5 rounded-full bg-primary-ink"
       />
     </RadioGroupPrimitive.Item>
   )

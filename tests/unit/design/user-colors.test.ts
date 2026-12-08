@@ -42,10 +42,31 @@ describe.each([
     expect(own[`user-${color.replace("_", "-")}`]).toBeTruthy();
   });
 
-  it.each(["background", "card"])("cada cor contrasta ≥ 3:1 com %s", (surface) => {
+  // Feature 024: amarelo e rosa no tema claro ficam abaixo de 3:1, sem contorno, por decisão do
+  // usuário (constituição 1.6.0)
+  it.each(["background", "card"])("as demais cores contrastam ≥ 3:1 com %s", (surface) => {
     for (const color of USER_COLORS) {
-      const value = tokens[`user-${color.replace("_", "-")}`];
-      expect(contrastRatio(value, tokens[surface]), color).toBeGreaterThanOrEqual(3);
+      if (tokens === light && (color === "yellow" || color === "pink")) continue;
+      const token = `user-${color.replace("_", "-")}`;
+      expect(contrastRatio(tokens[token], tokens[surface]), color).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe("amarelo e rosa de usuário (feature 024)", () => {
+  it("têm os tons novos", () => {
+    expect(light["user-yellow"]).toBe("#eab308");
+    expect(light["user-pink"]).toBe("#f472b6");
+    expect(dark["user-pink"]).toBe("#fbcfe8");
+  });
+
+  it.each([
+    ["claro", light],
+    ["escuro", dark],
+  ])("nenhuma cor é igual à da marca no tema %s", (_theme, tokens) => {
+    expect(tokens.brand).toBeTruthy();
+    for (const color of USER_COLORS) {
+      expect(tokens[`user-${color.replace("_", "-")}`], color).not.toBe(tokens.brand);
     }
   });
 });

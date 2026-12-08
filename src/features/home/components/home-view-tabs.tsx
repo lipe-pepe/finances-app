@@ -1,51 +1,38 @@
 "use client";
-// Client Component: troca as abas com as setas do teclado (padrão de abas) e reflete a aba no
-// endereço sem recarregar a página. O estado da aba fica no HomeShell (feature 014).
+// Client Component: troca as abas com as setas do teclado (padrão de abas). A aba vem do endereço,
+// pelo ViewProvider, e muda sem recarregar a página (feature 024).
 
 import { cn } from "cn";
 import { Heart, User, type LucideIcon } from "lucide-react";
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useView } from "@/features/view/components/view-provider";
 import { useI18n } from "@/i18n/i18n-provider";
-import { HOME_VIEWS as VIEWS, VIEW_PARAM, type HomeViewOption } from "@/lib/home-view";
+import { HOME_VIEWS as VIEWS, type HomeViewOption } from "@/lib/home-view";
 
 /** Ícone de cada aba (feature 011, US4): só traço, sem fundo. */
 const ICONS: Record<HomeViewOption, LucideIcon> = { couple: Heart, individual: User };
 
 type HomeViewTabsProps = {
-  view: HomeViewOption;
-  onSelect: (view: HomeViewOption) => void;
   /** Controles do mês, à esquerda das abas na mesma linha (feature 014) */
   leading?: ReactNode;
-  /** Rótulo da lista de abas; sem ele, o da Home (a Lista de Desejos usa o próprio, feature 021) */
+  /** Rótulo da lista de abas; sem ele, o da Home (as demais páginas usam o próprio) */
   ariaLabel?: string;
   /** Conteúdo do painel da aba selecionada */
   children: ReactNode;
 };
 
-/** Atualiza `?view=` mantendo o caminho localizado e os demais parâmetros. */
-function syncAddress(view: HomeViewOption) {
-  const url = new URL(window.location.href);
-  if (view === "couple") url.searchParams.set(VIEW_PARAM, "couple");
-  else url.searchParams.delete(VIEW_PARAM);
-  window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-}
-
 /**
  * Abas Casal e Individual da Home (features 009 e 011), com ícones de coração e pessoa: a lista de
  * abas fica na mesma linha dos controles do mês e o painel da aba selecionada logo abaixo.
  */
-export function HomeViewTabs({ view, onSelect, leading, ariaLabel, children }: HomeViewTabsProps) {
+export function HomeViewTabs({ leading, ariaLabel, children }: HomeViewTabsProps) {
   const { t } = useI18n();
+  const { view, setView: select } = useView();
   const baseId = useId();
   const refs = useRef<Record<HomeViewOption, HTMLButtonElement | null>>({
     couple: null,
     individual: null,
   });
-
-  function select(next: HomeViewOption) {
-    onSelect(next);
-    syncAddress(next);
-  }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

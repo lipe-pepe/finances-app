@@ -14,7 +14,7 @@ import { ReviewSummaryCards } from "@/features/couple-planning/components/review
 import { StepFooter } from "@/features/couple-planning/components/step-footer";
 import type { CoupleReview } from "@/features/couple-planning/queries";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { COUPLE_PLANNING_STEP_PATHS, HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
+import { COUPLE_PLANNING_STEP_PATHS, HOME_PATH, withView } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
 
 export function ReviewStep({ review }: { review: CoupleReview }) {
@@ -30,7 +30,7 @@ export function ReviewStep({ review }: { review: CoupleReview }) {
     const outcome = await runAction(() => confirmCouplePlanning({ month: review.month }), {
       router,
       // Depois de confirmar, volta para a aba Casal da Home (FR-024)
-      onSuccess: () => router.push(`${localizedPath(HOME_PATH)}${HOME_COUPLE_SEARCH}`),
+      onSuccess: () => router.push(withView(localizedPath(HOME_PATH), "couple")),
     });
     if (outcome.ok) return; // continua em carregamento até a Home abrir
     setPending(false);

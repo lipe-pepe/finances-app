@@ -18,7 +18,7 @@ export async function IncomeList({ incomes }: { incomes: IncomeItem[] }) {
         <li key={income.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3">
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink"
           >
             <Wallet className="size-5" />
           </span>

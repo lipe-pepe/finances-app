@@ -6,7 +6,7 @@ import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { PLANNING_PATH } from "@/lib/app-routes";
+import { PLANNING_PATH, withView } from "@/lib/app-routes";
 import { monthInSentence } from "@/lib/planning-month";
 
 /**
@@ -28,7 +28,7 @@ export function PersonalPlanningNotice({ month }: { month: string }) {
         {t("home.personalPlanningPending", { month: monthInSentence(month, locale) })}
       </p>
       <Button asChild variant="outline" className="min-h-11">
-        <Link href={localizedPath(PLANNING_PATH)}>{t("home.personalPlanningPendingAction")}</Link>
+        <Link href={localizedPath(withView(PLANNING_PATH, "individual"))}>{t("home.personalPlanningPendingAction")}</Link>
       </Button>
     </div>
   );

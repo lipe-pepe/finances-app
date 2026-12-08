@@ -4,11 +4,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/auth/actions", () => ({ signOut: vi.fn() }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-  usePathname: () => "/pt-BR",
-  useSearchParams: () => new URLSearchParams(),
-}));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/profile/queries", () => ({
@@ -24,6 +20,7 @@ vi.mock("@/features/profile/queries", () => ({
 }));
 
 import { AppHeader } from "@/features/planning/components/app-header";
+import { ViewProvider } from "@/features/view/components/view-provider";
 import { createListItemSchema } from "@/features/lists/schemas";
 import { getCategoryStyle } from "@/lib/category-style";
 import { formatDateInput, parseDateInput } from "@/lib/date-input";
@@ -35,9 +32,18 @@ import { renderWithI18n } from "../../setup/i18n";
 const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "utf8");
 const darkStart = css.indexOf('\n:root[data-theme="dark"] {');
 
+// O cabeçalho lê a aba atual (feature 024)
+async function header(current: "planning" | "lists") {
+  return (
+    <ViewProvider color="blue">
+      {await AppHeader({ current })}
+    </ViewProvider>
+  );
+}
+
 describe("Spec 022 — Ajustes gerais", () => {
   it("FR-001 e FR-002: os links do cabeçalho não têm ícone nem linha rosa; o atual fica em negrito", async () => {
-    renderWithI18n(await AppHeader({}));
+    renderWithI18n(await header("planning"));
     const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     expect(nav.querySelector("svg")).toBeNull();
     const planning = within(nav).getByRole("link", { name: "Planejamento" });
@@ -47,7 +53,7 @@ describe("Spec 022 — Ajustes gerais", () => {
   });
 
   it("FR-003 e FR-005: o botão de tema está no cabeçalho e o script aplica a escolha salva antes da pintura", async () => {
-    renderWithI18n(await AppHeader({}));
+    renderWithI18n(await header("planning"));
     expect(screen.getByRole("button", { name: /^Ativar tema/ })).toBeInTheDocument();
     expect(resolveTheme(null, true)).toBe("dark");
     expect(resolveTheme("light", true)).toBe("light");

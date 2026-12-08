@@ -127,9 +127,15 @@ export function SeriesChart({ points, series, monthLabel }: SeriesChartProps) {
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
         {series.map((item) => (
           <li key={item.key} data-testid={`chart-legend-${item.key}`} className="flex items-center gap-2">
-            <span aria-hidden="true" className={`w-4 border-t-4 ${item.borderClass}`} />
+            <span
+              aria-hidden="true"
+              className={`w-4 border-t-4 ${item.borderClass}`}
+            />
             <span className="font-medium text-foreground">{item.label}</span>
-            <span aria-hidden="true" className={`w-4 border-t-2 border-dashed ${item.borderClass}`} />
+            <span
+              aria-hidden="true"
+              className={`w-4 border-t-2 border-dashed ${item.borderClass}`}
+            />
             <span>
               {t("control.chartLimit")} {formatMoney(item.limitCents)}
             </span>

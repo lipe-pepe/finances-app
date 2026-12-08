@@ -16,11 +16,7 @@ import type { PersonalIncomeStepData } from "@/features/personal-planning/querie
 import { personalIncomeStepSchema } from "@/features/personal-planning/schemas";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import {
-  COUPLE_PLANNING_PATH,
-  PERSONAL_PLANNING_STEP_PATHS,
-  PLANNING_PATH,
-} from "@/lib/app-routes";
+import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH, withView } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
 import { sumCents } from "@/lib/planning";
 import { monthInSentence } from "@/lib/planning-month";
@@ -89,7 +85,7 @@ export function PersonalIncomeStep({ month, previousMonth, initial }: PersonalIn
       onErrorCode: (code) => {
         // O casal foi formado ou o mês foi confirmado em outro lugar: segue para o fluxo certo
         if (code === "HAS_COUPLE") redirectTo = COUPLE_PLANNING_PATH;
-        if (code === "ALREADY_CONFIRMED") redirectTo = PLANNING_PATH;
+        if (code === "ALREADY_CONFIRMED") redirectTo = withView(PLANNING_PATH, "individual");
       },
       onSuccess: () => {
         // Os valores salvos passam a ser o ponto de partida: a etapa deixa de estar "suja"

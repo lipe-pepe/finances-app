@@ -203,7 +203,7 @@ function ListItemFormFields(props: ListItemFormProps & { onDone: () => void }) {
           </div>
         )}
         <div className="flex gap-2">
-          <Button type="submit" variant="section" disabled={isSubmitting}>
+          <Button type="submit" disabled={isSubmitting}>
             {isSubmitting
               ? t("common.saving")
               : isEdit

@@ -204,7 +204,7 @@ describe("ExpensesStep", () => {
     saveCouplePlannedExpenses.mockResolvedValue({ ok: false, error: { code: "ALREADY_CONFIRMED" } });
     renderStep();
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning/couple"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning?view=couple"));
   });
 
   describe("com as props do fluxo individual (feature 015)", () => {

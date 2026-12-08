@@ -68,13 +68,11 @@ describe("Spec 009 — US4: mês sem planejamento", () => {
 });
 
 describe("Spec 009 — US5/US6: navegação e abas", () => {
-  it("FR-002: o cabeçalho não tem mais os links de Planejamento e Controle por seção", () => {
-    // A feature 021 trouxe uma <nav> com "Planejamento" (a Home) e "Lista de Desejos"; os links
-    // diretos para /planning e /control continuam fora do cabeçalho
-    const header = read("src/features/planning/components/app-header.tsx");
-    expect(header).not.toContain("PLANNING_PATH");
-    expect(header).not.toContain("CONTROL_PATH");
-    expect(header).toContain("HOME_PATH");
+  it("FR-002: o cabeçalho leva à Home pela logo (links por seção voltaram na feature 024)", () => {
+    const nav = read("src/features/planning/components/header-nav.tsx");
+    expect(nav).toContain("PLANNING_PATH");
+    expect(nav).toContain("CONTROL_PATH");
+    expect(nav).toContain("HOME_PATH");
   });
 
   it("FR-004/FR-005: atalhos e abas nos dois idiomas", () => {

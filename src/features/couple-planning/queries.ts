@@ -398,7 +398,7 @@ export type CouplePlanSplitPerson = {
   futureCents: number;
 };
 
-/** Dados da página livre do casal (feature 015): listas do mês com o `id` de cada item. */
+/** Dados da aba Casal do Planejamento (feature 015): listas do mês com o `id` de cada item. */
 export type CouplePlanPageData = {
   month: string;
   essentials: CouplePlanPageItem[];

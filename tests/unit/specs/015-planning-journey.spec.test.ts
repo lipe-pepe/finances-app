@@ -5,7 +5,6 @@ import { enUS } from "@/i18n/dictionaries/en-US";
 import { ptBR } from "@/i18n/dictionaries/pt-BR";
 import {
   COUPLE_PLANNING_PATH,
-  COUPLE_PLAN_PAGE_PATH,
   PERSONAL_PLANNING_PATH,
   PLANNING_PATH,
 } from "@/lib/app-routes";
@@ -32,7 +31,7 @@ describe("Spec 015 — Home abre no lugar certo e leva ao fluxo certo (US1)", ()
   it("FR-003: o Planejar da aba Individual leva ao destino certo para cada caso", () => {
     expect(resolveIndividualPlanHref({ hasCouple: false })).toBe(PERSONAL_PLANNING_PATH);
     expect(resolveIndividualPlanHref({ hasCouple: true, coupleConfirmed: false })).toBe(COUPLE_PLANNING_PATH);
-    expect(resolveIndividualPlanHref({ hasCouple: true, coupleConfirmed: true })).toBe(PLANNING_PATH);
+    expect(resolveIndividualPlanHref({ hasCouple: true, coupleConfirmed: true })).toBe(`${PLANNING_PATH}?view=individual`);
   });
 });
 
@@ -103,21 +102,15 @@ describe("Spec 015 — fluxos fechados e página do casal (US6)", () => {
     expect(resolveFlowRedirect({ flow: "personal", hasCouple: true })).toBe("other-flow");
     expect(flowRedirectPath("personal", "other-flow")).toBe(COUPLE_PLANNING_PATH);
     expect(resolveFlowRedirect({ flow: "personal", hasCouple: false, confirmed: true })).toBe("free-page");
-    expect(flowRedirectPath("personal", "free-page")).toBe(PLANNING_PATH);
+    expect(flowRedirectPath("personal", "free-page")).toBe(`${PLANNING_PATH}?view=individual`);
   });
 
   it("FR-015b: com o planejamento do casal confirmado, o fluxo do casal leva à página livre do casal", () => {
     expect(resolveFlowRedirect({ flow: "couple", hasCouple: true, confirmed: true })).toBe("free-page");
-    expect(flowRedirectPath("couple", "free-page")).toBe(COUPLE_PLAN_PAGE_PATH);
+    expect(flowRedirectPath("couple", "free-page")).toBe(`${PLANNING_PATH}?view=couple`);
     // E as Server Actions de salvar etapa recusam o mês confirmado
     const actions = read("src/features/couple-planning/actions.ts");
     expect(actions.match(/code: "ALREADY_CONFIRMED"/g)?.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("FR-015c: a página livre do casal só abre com casal formado e planejamento confirmado", () => {
-    expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: false })).toBe("home");
-    expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: true, confirmed: false })).toBe("other-flow");
-    expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: true, confirmed: true })).toBeNull();
   });
 
   it("a proteção fica em cada página e não no layout, que não re-renderiza na navegação (research R4)", () => {

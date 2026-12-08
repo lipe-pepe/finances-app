@@ -103,6 +103,6 @@ describe("GoalForm", () => {
 
   it("usa no botão de envio a cor da parte ativa do Planejamento", () => {
     render(<GoalForm mode="create" categories={CATEGORIES} />);
-    expect(screen.getByRole("button", { name: "Adicionar meta" })).toHaveClass("bg-section");
+    expect(screen.getByRole("button", { name: "Adicionar meta" })).toHaveClass("bg-primary"); // feature 024: cor do contexto
   });
 });

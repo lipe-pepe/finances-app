@@ -9,7 +9,7 @@ import {
   getCouplePlanningState,
 } from "@/features/couple-planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
-import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
+import { HOME_PATH, withView } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
 
@@ -17,7 +17,7 @@ import { getCurrentPlanningMonth } from "@/lib/planning-month";
 export default async function CouplePlanningIncomePage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
-  // Sem casal volta à Home; confirmado vai à página livre do casal (feature 015, FR-015b)
+  // Sem casal volta à Home; confirmado vai à aba Casal do Planejamento (feature 015, FR-015b)
   await guardCoupleFlow(userId, month);
   const [people, state, income, { localizePath }] = await Promise.all([
     getCouplePlanningPeople(userId),
@@ -26,7 +26,7 @@ export default async function CouplePlanningIncomePage() {
     getI18n(),
   ]);
   if (!people || !state || !income) {
-    redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
+    redirect(withView(localizePath(HOME_PATH), "couple"));
   }
 
   return (

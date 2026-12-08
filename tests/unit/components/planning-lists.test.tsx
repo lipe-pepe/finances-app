@@ -54,7 +54,7 @@ describe("listas do planejamento", () => {
     const { container } = render(
       await resolveServer(<IncomeList incomes={[{ id: "i1", name: "Salário", amountCents: 500000 }]} />),
     );
-    expect(container.querySelector(".bg-brand-soft")).not.toBeNull();
+    expect(container.querySelector(".bg-primary-soft")).not.toBeNull();
   });
 });
 

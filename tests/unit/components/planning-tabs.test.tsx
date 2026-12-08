@@ -6,17 +6,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/features/allocation/actions", () => ({
   saveAllocation: vi.fn().mockResolvedValue({ ok: true, data: { essentialPercentage: 50 } }),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 import { AllocationProvider } from "@/features/allocation/components/allocation-provider";
 import { PlanningTabs } from "@/features/planning/components/planning-tabs";
 import type { PlanningTab } from "@/lib/planning-tab";
+import { setTestUrl } from "../../setup/search-params";
 
 type TabsProps = ComponentProps<typeof PlanningTabs>;
 
 function tabsProps(overrides: Partial<TabsProps> = {}): TabsProps {
   return {
-    initialTab: "income",
     revenueCents: 400000,
     expensesTotalCents: 0,
     goalsTotalCents: 0,
@@ -28,13 +28,18 @@ function tabsProps(overrides: Partial<TabsProps> = {}): TabsProps {
   };
 }
 
-function renderTabs(overrides: Partial<TabsProps> = {}, essentialPercentage = 50) {
+function renderTabs(
+  { initialTab, ...overrides }: Partial<TabsProps> & { initialTab?: PlanningTab } = {},
+  essentialPercentage = 50,
+) {
+  // A parte vem do endereço (feature 024)
+  setTestUrl(`/pt-BR/planning?view=individual${initialTab ? `&tab=${initialTab}` : ""}`);
   const view = render(
     <AllocationProvider initialEssentialPercentage={essentialPercentage}>
       <PlanningTabs {...tabsProps(overrides)} />
     </AllocationProvider>,
   );
-  const rerenderTabs = (next: Partial<TabsProps>) =>
+  const rerenderTabs = (next: Partial<TabsProps> & { initialTab?: PlanningTab }) =>
     view.rerender(
       <AllocationProvider initialEssentialPercentage={essentialPercentage}>
         <PlanningTabs {...tabsProps(next)} />
@@ -73,7 +78,7 @@ describe("PlanningTabs", () => {
     expect(screen.queryByText("conteúdo futuro")).not.toBeInTheDocument();
   });
 
-  it("abre na aba indicada pelo servidor", () => {
+  it("abre na parte indicada pelo endereço", () => {
     renderTabs({ initialTab: "future" });
     expect(screen.getByRole("tab", { name: "Momento Futuro" })).toHaveAttribute(
       "aria-selected",
@@ -87,10 +92,10 @@ describe("PlanningTabs", () => {
     renderTabs();
     await userEvent.click(screen.getByRole("tab", { name: "Momento Presente" }));
     expect(screen.getByText("conteúdo presente")).toBeInTheDocument();
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning?tab=present");
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning?view=individual&tab=present");
 
     await userEvent.click(screen.getByRole("tab", { name: "Receita" }));
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning");
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/planning?view=individual&tab=income");
     expect(pushState).not.toHaveBeenCalled();
   });
 

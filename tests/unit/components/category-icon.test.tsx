@@ -16,6 +16,15 @@ describe("CategoryIcon", () => {
     expect(container.firstElementChild).toHaveClass("bg-category-clothing-soft", "text-category-clothing");
   });
 
+  it.each([
+    ["Pets", "pets"],
+    ["Trabalho", "work"],
+    ["Compras", "shopping"],
+  ])("usa as cores de %s (feature 024)", (name, key) => {
+    const { container } = render(<CategoryIcon categoryName={name} />);
+    expect(container.firstElementChild).toHaveClass(`bg-category-${key}-soft`, `text-category-${key}`);
+  });
+
   it("usa o estilo de meta sem categoria", () => {
     const { container } = render(<CategoryIcon categoryName={null} />);
     expect(container.firstElementChild).toHaveClass("bg-category-none-soft", "text-category-none");

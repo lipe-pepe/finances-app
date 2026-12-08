@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   COUPLE_CHART_VIEWS,
-  buildCoupleChartViewUrl,
   parseCoupleChartView,
 } from "@/lib/couple-chart-view";
 
@@ -21,12 +20,5 @@ describe("parseCoupleChartView", () => {
 
   it("tem as duas visões, com people primeiro", () => {
     expect([...COUPLE_CHART_VIEWS]).toEqual(["people", "type"]);
-  });
-});
-
-describe("buildCoupleChartViewUrl", () => {
-  it("people usa o endereço limpo e type acrescenta ?chart=type", () => {
-    expect(buildCoupleChartViewUrl("people")).toBe("/control/couple");
-    expect(buildCoupleChartViewUrl("type")).toBe("/control/couple?chart=type");
   });
 });

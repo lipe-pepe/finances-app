@@ -95,7 +95,7 @@ export const expensesStepSchema = z
 /** Confirmação: só o mês que a tela mostrou. */
 export const confirmStepSchema = z.object({ month: monthSchema });
 
-/** Grupos editáveis item a item na página livre do casal (feature 015, research R13). */
+/** Grupos editáveis item a item na aba Casal do Planejamento (feature 015, research R13). */
 export const COUPLE_PLANNED_GROUPS = ["essentials", "free", "goals"] as const;
 export type CouplePlannedGroup = (typeof COUPLE_PLANNED_GROUPS)[number];
 const groupSchema = z.enum(COUPLE_PLANNED_GROUPS);

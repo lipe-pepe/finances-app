@@ -5,11 +5,7 @@ import { PlanningTitle } from "@/features/couple-planning/components/planning-ti
 import { ReviewStep } from "@/features/couple-planning/components/review-step";
 import { getCoupleReview, getCouplePlanningState } from "@/features/couple-planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
-import {
-  COUPLE_PLANNING_STEP_PATHS,
-  HOME_COUPLE_SEARCH,
-  HOME_PATH,
-} from "@/lib/app-routes";
+import { COUPLE_PLANNING_STEP_PATHS, HOME_PATH, withView } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { canOpenStep, resolveCouplePlanningStep } from "@/lib/couple-planning-step";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
@@ -19,7 +15,7 @@ import { getCurrentPlanningMonth } from "@/lib/planning-month";
 export default async function CouplePlanningReviewPage() {
   const userId = await requireUserId();
   const month = getCurrentPlanningMonth(new Date());
-  // Sem casal volta à Home; confirmado vai à página livre do casal (feature 015, FR-015b)
+  // Sem casal volta à Home; confirmado vai à aba Casal do Planejamento (feature 015, FR-015b)
   await guardCoupleFlow(userId, month);
   const [state, review, { localizePath }] = await Promise.all([
     getCouplePlanningState(userId, month),
@@ -27,7 +23,7 @@ export default async function CouplePlanningReviewPage() {
     getI18n(),
   ]);
   if (!state || !review) {
-    redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
+    redirect(withView(localizePath(HOME_PATH), "couple"));
   }
   if (!canOpenStep(state, "review")) {
     redirect(localizePath(COUPLE_PLANNING_STEP_PATHS[resolveCouplePlanningStep(state)]));

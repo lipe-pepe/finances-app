@@ -196,6 +196,6 @@ describe("IncomeStep", () => {
     renderStep();
     await addIncome(user, "Ana", "Salário", "100");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning/couple"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning?view=couple"));
   });
 });

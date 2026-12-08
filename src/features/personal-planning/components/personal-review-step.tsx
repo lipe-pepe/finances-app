@@ -14,12 +14,7 @@ import { StepFooter } from "@/features/couple-planning/components/step-footer";
 import { confirmPersonalPlanning } from "@/features/personal-planning/actions";
 import type { PersonalReviewData } from "@/features/personal-planning/queries";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import {
-  HOME_INDIVIDUAL_SEARCH,
-  HOME_PATH,
-  PERSONAL_PLANNING_STEP_PATHS,
-  PLANNING_PATH,
-} from "@/lib/app-routes";
+import { HOME_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH, withView } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
 import type { ReviewBlock } from "@/lib/personal-review";
 import { getGoalsPercentage } from "@/lib/planning";
@@ -46,14 +41,14 @@ export function PersonalReviewStep({ data }: { data: PersonalReviewData }) {
     const outcome = await runAction(() => confirmPersonalPlanning({ month: data.month }), {
       router,
       // Depois de confirmar, volta para a aba Individual da Home (FR-015)
-      onSuccess: () => router.push(`${localizedPath(HOME_PATH)}${HOME_INDIVIDUAL_SEARCH}`),
+      onSuccess: () => router.push(withView(localizedPath(HOME_PATH), "individual")),
       onErrorCode: (code) => {
         if (code === "ALREADY_CONFIRMED") alreadyConfirmed = true;
       },
     });
     if (outcome.ok) return; // continua em carregamento até a Home abrir
     if (alreadyConfirmed) {
-      router.push(localizedPath(PLANNING_PATH));
+      router.push(localizedPath(withView(PLANNING_PATH, "individual")));
       return;
     }
     setPending(false);
