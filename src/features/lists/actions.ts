@@ -4,10 +4,9 @@ import { revalidatePath } from "next/cache";
 import {
   CONTROL_ROUTE,
   COUPLE_PLANNING_ROUTE,
-  COUPLE_PLAN_PAGE_ROUTE,
+  PLANNING_ROUTE,
   HOME_ROUTE,
   PERSONAL_PLANNING_ROUTE,
-  PLANNING_ROUTE,
   LISTS_ROUTE,
 } from "@/lib/app-routes";
 import { fail, fieldError, ok, validationError, type ActionResult } from "@/lib/action-result";
@@ -57,7 +56,6 @@ async function resolveOwner(
 function revalidateLists(): void {
   revalidatePath(LISTS_ROUTE, "page");
   revalidatePath(PLANNING_ROUTE, "page");
-  revalidatePath(COUPLE_PLAN_PAGE_ROUTE, "page");
   revalidatePath(PERSONAL_PLANNING_ROUTE, "layout");
   revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
 }
@@ -149,7 +147,7 @@ const SOURCE_SELECT = { kind: true, name: true, amount: true, categoryId: true }
 
 /**
  * Cria, no planejamento do mês atual, um gasto com o nome, o valor e a categoria do item (telas
- * `/planning` e `/planning/couple`): pendência vira gasto essencial e desejo vira gasto livre. O
+ * as duas abas de `/planning`): pendência vira gasto essencial e desejo vira gasto livre. O
  * item continua na lista. O índice único parcial impede o mesmo item duas vezes no mês.
  */
 export async function addListItemToPlanning(

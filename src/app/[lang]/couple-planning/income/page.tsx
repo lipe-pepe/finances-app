@@ -9,7 +9,7 @@ import {
   getCouplePlanningState,
 } from "@/features/couple-planning/queries";
 import { getI18n } from "@/i18n/dictionaries";
-import { HOME_COUPLE_SEARCH, HOME_PATH } from "@/lib/app-routes";
+import { HOME_PATH, withView } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
 
@@ -26,7 +26,7 @@ export default async function CouplePlanningIncomePage() {
     getI18n(),
   ]);
   if (!people || !state || !income) {
-    redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
+    redirect(withView(localizePath(HOME_PATH), "couple"));
   }
 
   return (

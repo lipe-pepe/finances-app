@@ -36,8 +36,6 @@ export function withView(path: string, view: "couple" | "individual"): string {
 // Rotas com o segmento de idioma, para revalidatePath depois de gravar (feature 008, R11)
 export const PLANNING_ROUTE = "/[lang]/planning";
 export const CONTROL_ROUTE = "/[lang]/control";
-/** Query que abre a Home na aba Casal (feature 011); vem depois do caminho da Home no idioma. */
-export const HOME_COUPLE_SEARCH = "?view=couple";
 
 /** Fluxo de planejamento do casal (feature 012): entrada e uma rota por etapa. */
 export const COUPLE_PLANNING_PATH = "/couple-planning";
@@ -63,14 +61,6 @@ export const PERSONAL_PLANNING_STEP_PATHS = {
 } as const;
 /** Rota do fluxo individual com o segmento de idioma: revalidada com "layout" nas 3 etapas. */
 export const PERSONAL_PLANNING_ROUTE = "/[lang]/personal-planning";
-/** Página livre do casal (feature 015): gastos e metas do casal depois da confirmação. */
-export const COUPLE_PLAN_PAGE_PATH = "/planning/couple";
-export const COUPLE_PLAN_PAGE_ROUTE = "/[lang]/planning/couple";
-/** Controle do casal (feature 016): gastos do casal no mês, com quem pagou cada um. */
-export const COUPLE_CONTROL_PATH = "/control/couple";
-export const COUPLE_CONTROL_ROUTE = "/[lang]/control/couple";
-/** Query que abre a Home na aba Individual (feature 015). */
-export const HOME_INDIVIDUAL_SEARCH = "?view=individual";
 
 /** Caminho de cada etapa de um fluxo de planejamento (casal ou individual). */
 export type PlanningStepPaths = Record<"income" | "expenses" | "review", string>;

@@ -14,10 +14,11 @@ vi.mock("@/features/couple-home/actions", () => ({
   updateCoupleActualExpense: vi.fn(),
   deleteCoupleActualExpense: vi.fn(),
 }));
-vi.mock("next/navigation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/navigation")>()),
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-}));
+vi.mock("next/navigation", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next/navigation")>();
+  const { navigationMock } = await import("../../setup/search-params");
+  return { ...actual, ...navigationMock({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }) };
+});
 
 import { PasswordInput } from "@/components/password-input";
 import { CoupleControlDashboard } from "@/features/couple-control/components/couple-control-dashboard";
@@ -53,7 +54,6 @@ describe("Spec 018 — Correções de interface", () => {
         partPercentages={{ essentials: 60, free: 40 }}
         presentLimitCents={1000000}
         partLimitCents={{ essentials: 600000, free: 400000 }}
-        initialView="people"
       />,
     );
     expect(screen.queryByRole("group", { name: "Quem pagou" })).not.toBeInTheDocument();

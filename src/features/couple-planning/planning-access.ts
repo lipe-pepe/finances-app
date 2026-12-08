@@ -1,10 +1,9 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import {
-  COUPLE_CONTROL_ROUTE,
-  COUPLE_PLAN_PAGE_ROUTE,
-  HOME_ROUTE,
+  CONTROL_ROUTE,
   PLANNING_ROUTE,
+  HOME_ROUTE,
 } from "@/lib/app-routes";
 import { fail } from "@/lib/action-result";
 import { toDbDate } from "@/lib/calendar";
@@ -42,8 +41,7 @@ export async function resolveConfirmedPlanning(
 
 /** A parte do casal no Planejamento individual, a Home e a própria página mudam com cada item. */
 export function revalidateCouplePlanPage(): void {
-  revalidatePath(COUPLE_PLAN_PAGE_ROUTE, "page");
-  revalidatePath(COUPLE_CONTROL_ROUTE, "page");
   revalidatePath(PLANNING_ROUTE, "page");
+  revalidatePath(CONTROL_ROUTE, "page");
   revalidatePath(HOME_ROUTE, "page");
 }

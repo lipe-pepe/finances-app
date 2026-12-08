@@ -7,7 +7,7 @@ import { guardPersonalFlow } from "@/features/personal-planning/guards";
 import { getPersonalExpensesStep, getPersonalPlanningState } from "@/features/personal-planning/queries";
 import { EMPTY_LIST_ITEMS, getListItems } from "@/features/lists/queries";
 import { getI18n } from "@/i18n/dictionaries";
-import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH } from "@/lib/app-routes";
+import { COUPLE_PLANNING_PATH, PERSONAL_PLANNING_STEP_PATHS, PLANNING_PATH, withView } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
 import { canOpenStep, resolvePlanningStep } from "@/lib/planning-step";
@@ -43,7 +43,7 @@ export default async function PersonalPlanningExpensesPage() {
         onSave={savePersonalPlannedExpenses}
         subtitleKey="personalPlanning.expenses.subtitle"
         stepPaths={PERSONAL_PLANNING_STEP_PATHS}
-        errorRedirects={{ ALREADY_CONFIRMED: PLANNING_PATH, HAS_COUPLE: COUPLE_PLANNING_PATH }}
+        errorRedirects={{ ALREADY_CONFIRMED: withView(PLANNING_PATH, "individual"), HAS_COUPLE: COUPLE_PLANNING_PATH }}
         listItems={{ scope: "individual", items: listItems ?? EMPTY_LIST_ITEMS }}
       />
     </>

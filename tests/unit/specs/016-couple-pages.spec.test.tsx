@@ -20,7 +20,6 @@ import { ActualExpenseList } from "@/features/control/components/actual-expense-
 import { HomeShortcuts } from "@/features/home/components/home-shortcuts";
 import { enUS } from "@/i18n/dictionaries/en-US";
 import { ptBR } from "@/i18n/dictionaries/pt-BR";
-import { COUPLE_CONTROL_PATH, COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
 import {
   filterByPayer,
   getCouplePartPercentages,
@@ -28,7 +27,7 @@ import {
   type CoupleControlExpense,
   type CoupleControlPerson,
 } from "@/lib/couple-control";
-import { buildCouplePlanTabUrl, parseCouplePlanTab } from "@/lib/couple-plan-tab";
+import { parseCouplePlanTab } from "@/lib/couple-plan-tab";
 import { USER_COLOR_BG_CLASSES } from "@/lib/user-color";
 import { resolveServer } from "../../setup/i18n";
 
@@ -59,10 +58,6 @@ const BY_BRUNO: CoupleControlExpense = {
 describe("Spec 016 — Planejamento do casal abre com qualquer ?tab= (US1)", () => {
   it("FR-001: o parser fica num módulo comum, sem a diretiva use client", () => {
     expect(read("src/lib/couple-plan-tab.ts")).not.toMatch(/^["']use client["']/m);
-    // A página (Server Component) importa o parser do módulo comum, não do componente cliente
-    const page = read("src/app/[lang]/planning/couple/page.tsx");
-    expect(page).toContain('from "@/lib/couple-plan-tab"');
-    expect(page).not.toMatch(/parseCouplePlanTab[^;]*couple-plan-tabs"/);
   });
 
   it("FR-001: só ?tab=future abre o Momento Futuro; ausente, inválido ou repetido abre o Presente", () => {
@@ -71,11 +66,6 @@ describe("Spec 016 — Planejamento do casal abre com qualquer ?tab= (US1)", () 
     expect(parseCouplePlanTab("present")).toBe("present");
     expect(parseCouplePlanTab("xyz")).toBe("present");
     expect(parseCouplePlanTab(["future", "present"])).toBe("present");
-  });
-
-  it("FR-004: o endereço da aba vem de buildCouplePlanTabUrl", () => {
-    expect(buildCouplePlanTabUrl("present")).toBe(COUPLE_PLAN_PAGE_PATH);
-    expect(buildCouplePlanTabUrl("future")).toBe(`${COUPLE_PLAN_PAGE_PATH}?tab=future`);
   });
 });
 
@@ -103,9 +93,10 @@ describe("Spec 016 — Controle do casal: limites, quem pagou e filtro (US2)", (
   });
 
   it("FR-005/FR-006: a página protege pelo casal e mostra o convite sem planejamento confirmado", () => {
-    const page = read("src/app/[lang]/control/couple/page.tsx");
+    const page = read("src/app/[lang]/control/page.tsx");
     expect(page).toContain("getCoupleControlData(userId, today)");
-    expect(page).toContain("HOME_INDIVIDUAL_SEARCH");
+    // Desde a feature 024, o Controle do casal é uma aba de /control, sem redirecionar
+    expect(page).toContain("NoPartnerCard");
     expect(page).toContain("UnplannedMonthCard");
   });
 
@@ -135,8 +126,8 @@ describe("Spec 016 — editar e apagar gastos do casal (US3)", () => {
     expect(remove).not.toMatch(/where:[^}]*userId/);
   });
 
-  it("FR-014: registrar, editar e apagar revalidam Home, Controle individual e Controle do casal", () => {
-    expect(actions).toMatch(/function revalidateCoupleExpensePages[\s\S]*HOME_ROUTE[\s\S]*CONTROL_ROUTE[\s\S]*COUPLE_CONTROL_ROUTE/);
+  it("FR-014: registrar, editar e apagar revalidam Home e Controle", () => {
+    expect(actions).toMatch(/function revalidateCoupleExpensePages[\s\S]*HOME_ROUTE[\s\S]*CONTROL_ROUTE/);
   });
 
   it("FR-015: no Controle individual, o gasto do casal segue com o coração e sem edição", () => {
@@ -147,16 +138,10 @@ describe("Spec 016 — editar e apagar gastos do casal (US3)", () => {
 });
 
 describe("Spec 016 — atalhos da aba Casal (US4)", () => {
-  it("FR-017: levam às páginas do casal; os padrões continuam individuais", async () => {
-    const { unmount } = render(
-      await resolveServer(<HomeShortcuts planningHref={COUPLE_PLAN_PAGE_PATH} controlHref={COUPLE_CONTROL_PATH} />),
-    );
-    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute("href", "/pt-BR/planning/couple");
-    expect(screen.getByRole("link", { name: "Ver controle completo" })).toHaveAttribute("href", "/pt-BR/control/couple");
-    unmount();
-    render(await resolveServer(<HomeShortcuts />));
-    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute("href", "/pt-BR/planning");
-    expect(screen.getByRole("link", { name: "Ver controle completo" })).toHaveAttribute("href", "/pt-BR/control");
+  it("FR-017: levam às páginas na aba Casal (rotas da feature 024)", async () => {
+    render(await resolveServer(<HomeShortcuts view="couple" />));
+    expect(screen.getByRole("link", { name: "Acessar planejamento" })).toHaveAttribute("href", "/pt-BR/planning?view=couple");
+    expect(screen.getByRole("link", { name: "Ver controle completo" })).toHaveAttribute("href", "/pt-BR/control?view=couple");
   });
 });
 

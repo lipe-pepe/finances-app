@@ -369,6 +369,12 @@ export const enUS: Dictionary = {
       incomeRequired: "Record at least one income source to continue.",
     },
   },
+  viewPages: {
+    planningTitle: "Individual plan",
+    planningTabsLabel: "Plan: couple or individual",
+    controlTitle: "Individual control",
+    controlTabsLabel: "Control: couple or individual",
+  },
   couplePlanPage: {
     title: "Couple plan",
     splitTitle: "Each person's share",

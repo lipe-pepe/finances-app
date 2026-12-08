@@ -81,27 +81,27 @@ cabeçalho.
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Testar em `tests/unit/components/view-title.test.tsx` e `tests/unit/components/view-back-link.test.tsx` que título e destino do "Voltar" acompanham a aba depois de uma troca
-- [ ] T015 [P] [US1] Atualizar `tests/unit/components/planning-tabs.test.tsx` e `tests/unit/components/couple-plan-page.test.tsx`: `?tab=` é lido do endereço, trocar de parte mantém `view`, e `tab=income` no casal abre o Momento Presente
-- [ ] T016 [P] [US1] Atualizar `tests/unit/components/couple-control-dashboard.test.tsx`: `?chart=` é lido do endereço e trocar a visão mantém `view`
-- [ ] T017 [P] [US1] Criar `tests/unit/components/planning-page.test.tsx` com os três estados da aba Casal de `/planning` (sem casal, não confirmado, confirmado), sem `redirect`, e com as abas sempre presentes (FR-008)
-- [ ] T018 [P] [US1] Criar `tests/unit/components/control-page.test.tsx` com os mesmos três estados em `/control` e o formulário de registro gravando no alvo da aba (`couple` ou `individual`)
-- [ ] T019 [P] [US1] Atualizar `tests/unit/lib/home-view.test.ts` e `tests/unit/lib/planning-flow.test.ts` com os destinos de [contracts/routes.md](contracts/routes.md) e sem o caso `couple-page`
-- [ ] T020 [P] [US1] Atualizar as rotas revalidadas em `tests/integration/couple-home.actions.test.ts` e `tests/integration/lists.actions.test.ts`: `/[lang]/planning` e `/[lang]/control` no lugar das rotas do casal
+- [X] T014 [P] [US1] Testar em `tests/unit/components/view-title.test.tsx` e `tests/unit/components/view-back-link.test.tsx` que título e destino do "Voltar" acompanham a aba depois de uma troca
+- [X] T015 [P] [US1] Atualizar `tests/unit/components/planning-tabs.test.tsx` e `tests/unit/components/couple-plan-page.test.tsx`: `?tab=` é lido do endereço, trocar de parte mantém `view`, e `tab=income` no casal abre o Momento Presente
+- [X] T016 [P] [US1] Atualizar `tests/unit/components/couple-control-dashboard.test.tsx`: `?chart=` é lido do endereço e trocar a visão mantém `view`
+- [X] T017 [P] [US1] Criar `tests/unit/components/planning-page.test.tsx` com os três estados da aba Casal de `/planning` (sem casal, não confirmado, confirmado), sem `redirect`, e com as abas sempre presentes (FR-008)
+- [X] T018 [P] [US1] Criar `tests/unit/components/control-page.test.tsx` com os mesmos três estados em `/control` e o formulário de registro gravando no alvo da aba (`couple` ou `individual`)
+- [X] T019 [P] [US1] Atualizar `tests/unit/lib/home-view.test.ts` e `tests/unit/lib/planning-flow.test.ts` com os destinos de [contracts/routes.md](contracts/routes.md) e sem o caso `couple-page`
+- [X] T020 [P] [US1] Atualizar as rotas revalidadas em `tests/integration/couple-home.actions.test.ts` e `tests/integration/lists.actions.test.ts`: `/[lang]/planning` e `/[lang]/control` no lugar das rotas do casal
 
 ### Implementation for User Story 1
 
-- [ ] T021 [P] [US1] Adicionar em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` os títulos "Planejamento individual"/"Individual plan" e "Controle individual"/"Individual control" e os rótulos das listas de abas; manter `couplePlanPage.title` e `coupleControl.title`
-- [ ] T022 [P] [US1] Criar `src/features/view/components/view-title.tsx` (props `couple`, `individual`, `subtitle`; `h2` da aba atual)
-- [ ] T023 [P] [US1] Criar `src/features/view/components/view-back-link.tsx`, com o visual de `src/components/back-link.tsx` e destino `withView(HOME_PATH, view)`
-- [ ] T024 [US1] Alterar `src/features/planning/components/planning-tabs.tsx` e `src/features/couple-planning/components/couple-plan-page/couple-plan-tabs.tsx` para derivar a parte de `useSearchParams` e trocá-la com `replaceSearchParam`; remover `buildPlanningTabUrl` de `src/lib/planning-tab.ts` e `buildCouplePlanTabUrl` de `src/lib/couple-plan-tab.ts`, com os testes correspondentes em `tests/unit/lib/`
-- [ ] T025 [US1] Fazer o mesmo com `?chart=` em `src/features/couple-control/components/couple-control-dashboard.tsx`; remover `buildCoupleChartViewUrl` de `src/lib/couple-chart-view.ts` e ajustar `tests/unit/lib/couple-chart-view.test.ts`
-- [ ] T026 [US1] Reescrever `src/app/[lang]/planning/page.tsx`: carregar em paralelo os dados das duas abas, com `ViewScope`, `ViewBackLink`, `ViewPanels` e `ViewTitle` no `leading` (mês no subtítulo). Painel Casal: `NoPartnerCard`, `UnplannedMonthCard` com `COUPLE_PLANNING_PATH` ou `CouplePlanTabs`. Painel Individual: o conteúdo atual, com `AllocationProvider` (depende de T021 a T024)
-- [ ] T027 [US1] Remover `src/app/[lang]/planning/couple/`, `src/features/planning/components/planning-heading.tsx` e `guardCouplePlanPage` de `src/features/couple-planning/guards.ts`; mover o que ainda vale de `tests/unit/components/planning-month.test.tsx` para o teste da página (depende de T026)
-- [ ] T028 [US1] Reescrever `src/app/[lang]/control/page.tsx` no mesmo formato, com um `ActualExpenseSheetProvider`, um card de registro e um `RegisterExpenseButton` por painel, e o `target` da aba; remover `src/app/[lang]/control/couple/` (depende de T021 a T023 e T025)
-- [ ] T029 [US1] Trocar os destinos pelos de [contracts/routes.md](contracts/routes.md), com `withView`, em `src/lib/home-view.ts`, `src/lib/planning-flow.ts` (sem `couple-page`), `src/features/couple-planning/guards.ts`, `src/features/personal-planning/guards.ts`, `src/app/[lang]/couple-planning/` (layout e páginas), `src/app/[lang]/personal-planning/expenses/page.tsx`, `src/features/couple-planning/components/{expenses-step,income-step,review-step}.tsx`, `src/features/personal-planning/components/{personal-income-step,personal-review-step}.tsx`, `src/features/couple-home/components/personal-planning-notice.tsx`, `src/features/home/components/home-month-states.tsx`, `src/features/settings/components/settings-shell.tsx` (o "Voltar" segue em Individual) e nos atalhos de `src/app/[lang]/page.tsx`
-- [ ] T030 [US1] Revalidar `PLANNING_ROUTE` e `CONTROL_ROUTE` no lugar das rotas do casal, sem chamadas repetidas, em `src/features/couple-home/actions.ts`, `src/features/couple-planning/{actions,planning-access}.ts`, `src/features/incomes/actions.ts` e `src/features/lists/actions.ts`
-- [ ] T031 [US1] Remover de `src/lib/app-routes.ts` `COUPLE_PLAN_PAGE_PATH`, `COUPLE_PLAN_PAGE_ROUTE`, `COUPLE_CONTROL_PATH`, `COUPLE_CONTROL_ROUTE`, `HOME_COUPLE_SEARCH` e `HOME_INDIVIDUAL_SEARCH`; corrigir o que o `npx tsc --noEmit` apontar e adaptar `tests/unit/specs/{002,003,014,015,016,017}-*` (depende de T026 a T030)
+- [X] T021 [P] [US1] Adicionar em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` os títulos "Planejamento individual"/"Individual plan" e "Controle individual"/"Individual control" e os rótulos das listas de abas; manter `couplePlanPage.title` e `coupleControl.title`
+- [X] T022 [P] [US1] Criar `src/features/view/components/view-title.tsx` (props `couple`, `individual`, `subtitle`; `h2` da aba atual)
+- [X] T023 [P] [US1] Criar `src/features/view/components/view-back-link.tsx`, com o visual de `src/components/back-link.tsx` e destino `withView(HOME_PATH, view)`
+- [X] T024 [US1] Alterar `src/features/planning/components/planning-tabs.tsx` e `src/features/couple-planning/components/couple-plan-page/couple-plan-tabs.tsx` para derivar a parte de `useSearchParams` e trocá-la com `replaceSearchParam`; remover `buildPlanningTabUrl` de `src/lib/planning-tab.ts` e `buildCouplePlanTabUrl` de `src/lib/couple-plan-tab.ts`, com os testes correspondentes em `tests/unit/lib/`
+- [X] T025 [US1] Fazer o mesmo com `?chart=` em `src/features/couple-control/components/couple-control-dashboard.tsx`; remover `buildCoupleChartViewUrl` de `src/lib/couple-chart-view.ts` e ajustar `tests/unit/lib/couple-chart-view.test.ts`
+- [X] T026 [US1] Reescrever `src/app/[lang]/planning/page.tsx`: carregar em paralelo os dados das duas abas, com `ViewScope`, `ViewBackLink`, `ViewPanels` e `ViewTitle` no `leading` (mês no subtítulo). Painel Casal: `NoPartnerCard`, `UnplannedMonthCard` com `COUPLE_PLANNING_PATH` ou `CouplePlanTabs`. Painel Individual: o conteúdo atual, com `AllocationProvider` (depende de T021 a T024)
+- [X] T027 [US1] Remover `src/app/[lang]/planning/couple/`, `src/features/planning/components/planning-heading.tsx` e `guardCouplePlanPage` de `src/features/couple-planning/guards.ts`; mover o que ainda vale de `tests/unit/components/planning-month.test.tsx` para o teste da página (depende de T026)
+- [X] T028 [US1] Reescrever `src/app/[lang]/control/page.tsx` no mesmo formato, com um `ActualExpenseSheetProvider`, um card de registro e um `RegisterExpenseButton` por painel, e o `target` da aba; remover `src/app/[lang]/control/couple/` (depende de T021 a T023 e T025)
+- [X] T029 [US1] Trocar os destinos pelos de [contracts/routes.md](contracts/routes.md), com `withView`, em `src/lib/home-view.ts`, `src/lib/planning-flow.ts` (sem `couple-page`), `src/features/couple-planning/guards.ts`, `src/features/personal-planning/guards.ts`, `src/app/[lang]/couple-planning/` (layout e páginas), `src/app/[lang]/personal-planning/expenses/page.tsx`, `src/features/couple-planning/components/{expenses-step,income-step,review-step}.tsx`, `src/features/personal-planning/components/{personal-income-step,personal-review-step}.tsx`, `src/features/couple-home/components/personal-planning-notice.tsx`, `src/features/home/components/home-month-states.tsx`, `src/features/settings/components/settings-shell.tsx` (o "Voltar" segue em Individual) e nos atalhos de `src/app/[lang]/page.tsx`
+- [X] T030 [US1] Revalidar `PLANNING_ROUTE` e `CONTROL_ROUTE` no lugar das rotas do casal, sem chamadas repetidas, em `src/features/couple-home/actions.ts`, `src/features/couple-planning/{actions,planning-access}.ts`, `src/features/incomes/actions.ts` e `src/features/lists/actions.ts`
+- [X] T031 [US1] Remover de `src/lib/app-routes.ts` `COUPLE_PLAN_PAGE_PATH`, `COUPLE_PLAN_PAGE_ROUTE`, `COUPLE_CONTROL_PATH`, `COUPLE_CONTROL_ROUTE`, `HOME_COUPLE_SEARCH` e `HOME_INDIVIDUAL_SEARCH`; corrigir o que o `npx tsc --noEmit` apontar e adaptar `tests/unit/specs/{002,003,014,015,016,017}-*` (depende de T026 a T030)
 
 **Checkpoint**: as duas páginas funcionam com abas, e `grep -rE "planning/couple|control/couple" src` só
 encontra imports de `features/`.
@@ -206,8 +206,8 @@ encontra imports de `features/`.
 
 **Independent Test**: passo 17 do quickstart.
 
-- [ ] T062 [US6] Atualizar `tests/unit/components/home-shortcuts.test.tsx` e o trecho de atalhos de `tests/unit/specs/016-couple-pages.spec.test.tsx`: sem `svg`, borda nem fundo; `min-h-11`; destinos com a `view` recebida
-- [ ] T063 [US6] Reescrever `src/features/home/components/home-shortcuts.tsx` com a prop `view` no lugar de `planningHref` e `controlHref`, e links `text-sm text-muted-foreground hover:text-foreground` com foco visível; ajustar `src/app/[lang]/page.tsx` (depende de T062)
+- [X] T062 [US6] Atualizar `tests/unit/components/home-shortcuts.test.tsx` e o trecho de atalhos de `tests/unit/specs/016-couple-pages.spec.test.tsx`: sem `svg`, borda nem fundo; `min-h-11`; destinos com a `view` recebida
+- [X] T063 [US6] Reescrever `src/features/home/components/home-shortcuts.tsx` com a prop `view` no lugar de `planningHref` e `controlHref`, e links `text-sm text-muted-foreground hover:text-foreground` com foco visível; ajustar `src/app/[lang]/page.tsx` (depende de T062)
 
 ---
 

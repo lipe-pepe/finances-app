@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseAmountToCents } from "@/lib/money";
 import { calculatePlannedCents, getGoalsPercentage, isOverBudget } from "@/lib/planning";
 import { overBudgetMessage, sectionName, sectionTotalLabel, tabName } from "@/lib/planning-labels";
-import { PLANNING_TABS, buildPlanningTabUrl, parsePlanningTab } from "@/lib/planning-tab";
+import { PLANNING_TABS, parsePlanningTab } from "@/lib/planning-tab";
 import { getTestTranslator } from "../../setup/i18n";
 
 const pt = getTestTranslator();
@@ -35,13 +35,6 @@ describe("Spec 002 — US1: navegação por abas", () => {
 
   it("edge case: aba inválida no endereço abre Receita", () => {
     expect(tabName(pt, parsePlanningTab("xyz"))).toBe("Receita");
-  });
-
-  it("FR-006a: o endereço da aba Receita é o endereço limpo", () => {
-    expect(buildPlanningTabUrl("income")).toBe("/planning");
-    expect(buildPlanningTabUrl(parsePlanningTab(buildPlanningTabUrl("future").split("=")[1]))).toBe(
-      "/planning?tab=future",
-    );
   });
 });
 

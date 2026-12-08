@@ -1,43 +1,27 @@
-import { ArrowRight, ChartLine, PieChart } from "lucide-react";
 import Link from "next/link";
 import { getI18n } from "@/i18n/dictionaries";
-import { CONTROL_PATH, PLANNING_PATH } from "@/lib/app-routes";
+import { CONTROL_PATH, PLANNING_PATH, withView } from "@/lib/app-routes";
+import type { HomeViewOption } from "@/lib/home-view";
 
-type HomeShortcutsProps = {
-  /** Destino de "Ver controle completo": o individual por padrão; `null` esconde o atalho */
-  controlHref?: string | null;
-  /** Destino de "Acessar planejamento": o individual por padrão, ou a página livre do casal */
-  planningHref?: string;
-};
-
-/** Atalhos para Planejamento e Controle no fim da Home (feature 009, FR-004). */
-export async function HomeShortcuts({
-  controlHref = CONTROL_PATH,
-  planningHref = PLANNING_PATH,
-}: HomeShortcutsProps = {}) {
+/**
+ * Atalhos para Planejamento e Controle no fim da Home (feature 009, FR-004), em texto simples e
+ * abrindo na mesma aba (feature 024).
+ */
+export async function HomeShortcuts({ view }: { view: HomeViewOption }) {
   const { t, localizePath } = await getI18n();
   const links = [
-    { href: planningHref, label: t("home.shortcuts.planning"), Icon: PieChart },
-    ...(controlHref !== null
-      ? [{ href: controlHref, label: t("home.shortcuts.control"), Icon: ChartLine }]
-      : []),
+    { path: PLANNING_PATH, label: t("home.shortcuts.planning") },
+    { path: CONTROL_PATH, label: t("home.shortcuts.control") },
   ];
   return (
-    <nav aria-label={t("home.shortcutsLabel")} className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-      {links.map(({ href, label, Icon }) => (
+    <nav aria-label={t("home.shortcutsLabel")} className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+      {links.map(({ path, label }) => (
         <Link
-          key={href}
-          href={localizePath(href)}
-          className="flex min-h-18 items-center gap-3.5 rounded-xl border bg-card px-5 py-4 font-semibold transition-colors hover:bg-muted"
+          key={path}
+          href={localizePath(withView(path, view))}
+          className="inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink"
-          >
-            <Icon className="size-5" />
-          </span>
-          <span className="min-w-0 flex-1">{label}</span>
-          <ArrowRight aria-hidden="true" className="size-4.5 shrink-0" />
+          {label}
         </Link>
       ))}
     </nav>

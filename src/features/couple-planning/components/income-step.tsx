@@ -19,7 +19,7 @@ import type { CouplePersonIncome, CouplePlanningPerson } from "@/features/couple
 import { incomeStepSchema } from "@/features/couple-planning/schemas";
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { COUPLE_PLANNING_STEP_PATHS, COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
+import { COUPLE_PLANNING_STEP_PATHS, withView, PLANNING_PATH } from "@/lib/app-routes";
 import { splitCouplePlanning } from "@/lib/couple-split";
 import { monthInSentence } from "@/lib/planning-month";
 import { runAction } from "@/lib/handle-action-result";
@@ -115,7 +115,7 @@ export function IncomeStep({ month, previousMonth, people, initial }: IncomeStep
     if (confirmedElsewhere) {
       reset(getValues());
       setSaved(true);
-      router.push(localizedPath(COUPLE_PLAN_PAGE_PATH));
+      router.push(localizedPath(withView(PLANNING_PATH, "couple")));
       return;
     }
     if (outcome.messageKey) setMessageKey(outcome.messageKey);

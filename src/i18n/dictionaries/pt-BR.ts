@@ -370,6 +370,12 @@ export const ptBR = {
       incomeRequired: "Registre ao menos uma fonte de renda para continuar.",
     },
   },
+  viewPages: {
+    planningTitle: "Planejamento individual",
+    planningTabsLabel: "Planejamento: casal ou individual",
+    controlTitle: "Controle individual",
+    controlTabsLabel: "Controle: casal ou individual",
+  },
   couplePlanPage: {
     title: "Planejamento do casal",
     splitTitle: "Quanto cabe a cada um",

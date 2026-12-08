@@ -7,11 +7,7 @@ import { PlanningTitle } from "@/features/couple-planning/components/planning-ti
 import { getCoupleExpensesStep, getCouplePlanningState } from "@/features/couple-planning/queries";
 import { EMPTY_LIST_ITEMS, getListItems } from "@/features/lists/queries";
 import { getI18n } from "@/i18n/dictionaries";
-import {
-  COUPLE_PLANNING_STEP_PATHS,
-  HOME_COUPLE_SEARCH,
-  HOME_PATH,
-} from "@/lib/app-routes";
+import { COUPLE_PLANNING_STEP_PATHS, HOME_PATH, withView } from "@/lib/app-routes";
 import { requireUserId } from "@/lib/auth";
 import { canOpenStep, resolveCouplePlanningStep } from "@/lib/couple-planning-step";
 import { getCurrentPlanningMonth } from "@/lib/planning-month";
@@ -31,7 +27,7 @@ export default async function CouplePlanningExpensesPage() {
     getI18n(),
   ]);
   if (!state || !data) {
-    redirect(`${localizePath(HOME_PATH)}${HOME_COUPLE_SEARCH}`);
+    redirect(withView(localizePath(HOME_PATH), "couple"));
   }
   if (!canOpenStep(state, "expenses")) {
     redirect(localizePath(COUPLE_PLANNING_STEP_PATHS[resolveCouplePlanningStep(state)]));

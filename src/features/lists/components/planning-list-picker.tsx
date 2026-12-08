@@ -22,7 +22,7 @@ type PlanningListPickerProps = {
 };
 
 /**
- * Seletor das telas do mês (`/planning` e `/planning/couple`): escolher grava na hora o gasto, com a
+ * Seletor das telas do mês (as duas abas de `/planning`): escolher grava na hora o gasto, com a
  * categoria do item (pendência → essencial, desejo → livre). A lista e o selo chegam atualizados
  * pela revalidação.
  */

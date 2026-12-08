@@ -13,7 +13,7 @@ vi.mock("@/features/couple-home/actions", () => ({
   updateCoupleActualExpense: vi.fn(),
   deleteCoupleActualExpense: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 // O jsdom não mede layout, então o Recharts não desenha os traços; os componentes de série
 // viram marcadores simples para conferir o que é desenhado
@@ -35,6 +35,7 @@ vi.mock("recharts", async (importOriginal) => {
 
 import { CoupleControlDashboard } from "@/features/couple-control/components/couple-control-dashboard";
 import type { CoupleControlExpense, CoupleControlPerson } from "@/lib/couple-control";
+import { setTestUrl } from "../../setup/search-params";
 
 // Painel do Controle do casal (feature 016, FR-009, FR-010, FR-010a)
 
@@ -65,6 +66,7 @@ function summaryValue(label: string) {
 }
 
 function renderDashboard(expenses = EXPENSES, initialView: "people" | "type" = "people") {
+  setTestUrl(`/pt-BR/control?view=couple&chart=${initialView}`);
   return render(
     <CoupleControlDashboard
       today="2026-11-09"
@@ -74,7 +76,6 @@ function renderDashboard(expenses = EXPENSES, initialView: "people" | "type" = "
       partPercentages={PERCENTAGES}
       presentLimitCents={1000000}
       partLimitCents={PART_LIMITS}
-      initialView={initialView}
     />,
   );
 }
@@ -170,9 +171,9 @@ describe("CoupleControlDashboard (features 016, 017 e 018)", () => {
     const replaceState = vi.spyOn(window.history, "replaceState");
     renderDashboard();
     await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple?chart=type");
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control?view=couple&chart=type");
     await userEvent.click(screen.getByRole("button", { name: "Quem gastou" }));
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple");
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control?view=couple&chart=people");
     replaceState.mockRestore();
   });
 

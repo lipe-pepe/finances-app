@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_PLANNING_TAB,
   PLANNING_TABS,
-  buildPlanningTabUrl,
   parsePlanningTab,
 } from "@/lib/planning-tab";
 
@@ -19,17 +18,6 @@ describe("parsePlanningTab", () => {
 
   it.each([["xyz"], ["Present"], [["present", "future"]]])("trata %j como inválido", (value) => {
     expect(parsePlanningTab(value)).toBe("income");
-  });
-});
-
-describe("buildPlanningTabUrl", () => {
-  it("remove o parâmetro para a aba Receita", () => {
-    expect(buildPlanningTabUrl("income")).toBe("/planning");
-  });
-
-  it("inclui o parâmetro tab para as demais abas", () => {
-    expect(buildPlanningTabUrl("present")).toBe("/planning?tab=present");
-    expect(buildPlanningTabUrl("future")).toBe("/planning?tab=future");
   });
 });
 

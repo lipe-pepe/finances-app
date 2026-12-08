@@ -18,7 +18,7 @@ import { mockAuthenticatedUser } from "../setup/mocks";
 vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock);
 
 import { getActualExpensesOfMonth } from "@/features/control/queries";
-import { CONTROL_ROUTE, COUPLE_CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
+import { CONTROL_ROUTE, HOME_ROUTE } from "@/lib/app-routes";
 import {
   createCoupleActualExpense,
   deleteCoupleActualExpense,
@@ -110,7 +110,6 @@ describe("createCoupleActualExpense", () => {
     const routes = vi.mocked(revalidatePath).mock.calls.map(([route]) => route);
     expect(routes).toContain(HOME_ROUTE);
     expect(routes).toContain(CONTROL_ROUTE);
-    expect(routes).toContain(COUPLE_CONTROL_ROUTE);
   });
 
   it("o gasto aparece só no Controle individual de quem registrou, com source couple (feature 015)", async () => {
@@ -243,7 +242,7 @@ describe("updateCoupleActualExpense e deleteCoupleActualExpense", () => {
         part: "free",
       });
       const routes = vi.mocked(revalidatePath).mock.calls.map(([route]) => route);
-      expect(routes).toEqual(expect.arrayContaining([HOME_ROUTE, CONTROL_ROUTE, COUPLE_CONTROL_ROUTE]));
+      expect(routes).toEqual(expect.arrayContaining([HOME_ROUTE, CONTROL_ROUTE]));
     });
   });
 
@@ -278,7 +277,7 @@ describe("updateCoupleActualExpense e deleteCoupleActualExpense", () => {
       await expect(deleteCoupleActualExpense(expenseOfB)).resolves.toEqual({ ok: true, data: undefined });
       expect(await prisma.coupleActualExpense.count()).toBe(0);
       const routes = vi.mocked(revalidatePath).mock.calls.map(([route]) => route);
-      expect(routes).toEqual(expect.arrayContaining([HOME_ROUTE, CONTROL_ROUTE, COUPLE_CONTROL_ROUTE]));
+      expect(routes).toEqual(expect.arrayContaining([HOME_ROUTE, CONTROL_ROUTE]));
     });
   });
 });

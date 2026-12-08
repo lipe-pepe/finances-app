@@ -130,7 +130,7 @@ describe("PersonalIncomeStep", () => {
     const user = userEvent.setup();
     renderStep({ incomes: [{ name: "Salário", amountCents: 100_000 }] });
     await user.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pt-BR/planning?view=individual"));
   });
 
   it("um erro de conexão mantém os dados e mostra o aviso", async () => {

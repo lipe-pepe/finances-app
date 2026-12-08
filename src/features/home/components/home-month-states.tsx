@@ -6,7 +6,7 @@ import { CalendarPlus, CalendarX, Lock } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
-import { PLANNING_PATH } from "@/lib/app-routes";
+import { PLANNING_PATH, withView } from "@/lib/app-routes";
 import { formatPlanningMonth, monthInSentence } from "@/lib/planning-month";
 
 /** Mês fechado: no lugar do formulário, o aviso e o botão para voltar ao mês atual (FR-018). */
@@ -35,7 +35,7 @@ export function ClosedMonthNotice({
  * Mês atual sem planejamento: convite a planejar, com o botão Planejar (FR-019). `href` é o fluxo
  * de planejamento: o individual por padrão, ou o do casal na aba Casal (feature 014).
  */
-export function UnplannedMonthCard({ month, href = PLANNING_PATH }: { month: string; href?: string }) {
+export function UnplannedMonthCard({ month, href = withView(PLANNING_PATH, "individual") }: { month: string; href?: string }) {
   const { t, locale } = useI18n();
   const localizedPath = useLocalizedPath();
   return (

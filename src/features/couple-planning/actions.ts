@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  COUPLE_CONTROL_ROUTE,
+  CONTROL_ROUTE,
   COUPLE_PLANNING_ROUTE,
   HOME_ROUTE,
   PLANNING_ROUTE,
@@ -100,7 +100,7 @@ export async function saveCoupleIncomes(input: IncomeStepInput): Promise<MonthRe
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     // Os limites do Controle do casal vêm do planejado (feature 016)
-    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ month });
   });
 }
@@ -203,7 +203,7 @@ export async function saveCouplePlannedExpenses(input: ExpensesStepInput): Promi
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     // Os limites do Controle do casal vêm do planejado (feature 016)
-    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     // O selo "No planejamento deste mês" das listas (features 021 e 023)
     revalidatePath(LISTS_ROUTE, "page");
     return ok({ month });
@@ -238,7 +238,7 @@ export async function confirmCouplePlanning(input: ConfirmStepInput): Promise<Mo
     revalidatePath(HOME_ROUTE, "page");
     revalidatePath(COUPLE_PLANNING_ROUTE, "layout");
     // Os limites do Controle do casal vêm do planejado (feature 016)
-    revalidatePath(COUPLE_CONTROL_ROUTE, "page");
+    revalidatePath(CONTROL_ROUTE, "page");
     return ok({ month });
   });
 }

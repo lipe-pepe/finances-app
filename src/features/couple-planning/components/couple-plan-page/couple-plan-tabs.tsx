@@ -3,7 +3,7 @@
 // o endereço no navegador sem recarregar (?tab=), como na página Planejamento.
 
 import { Tabs as TabsPrimitive } from "radix-ui";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CouplePlanGroup } from "@/features/couple-planning/components/couple-plan-page/couple-plan-group";
 import { CoupleSplitSummary } from "@/features/couple-planning/components/couple-plan-page/couple-split-summary";
 import { MomentCard } from "@/features/couple-planning/components/moment-card";
@@ -11,16 +11,16 @@ import type { CouplePlanPageData } from "@/features/couple-planning/queries";
 import { SummaryTabCard } from "@/features/planning/components/summary-tab-card";
 import { PlanningListPicker } from "@/features/lists/components/planning-list-picker";
 import type { ListItemsByKind } from "@/features/lists/queries";
-import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
+import { useI18n } from "@/i18n/i18n-provider";
 import {
   COUPLE_PLAN_TABS,
-  buildCouplePlanTabUrl,
   parseCouplePlanTab,
   type CouplePlanTab,
 } from "@/lib/couple-plan-tab";
+import { PLANNING_TAB_PARAM } from "@/lib/planning-tab";
+import { replaceSearchParam } from "@/lib/replace-search-param";
 
 type CouplePlanTabsProps = {
-  initialTab: CouplePlanTab;
   data: CouplePlanPageData;
   /** Listas do casal para os seletores (features 021 e 023); sem a prop, não há seletores */
   listItems?: ListItemsByKind;
@@ -30,16 +30,13 @@ type CouplePlanTabsProps = {
  * Abas Momento Presente e Momento Futuro da página livre do casal (feature 015, FR-015c), com os
  * mesmos cartões de resumo da página Planejamento e um grupo editável por item.
  */
-export function CouplePlanTabs({ initialTab, data, listItems }: CouplePlanTabsProps) {
+export function CouplePlanTabs({ data, listItems }: CouplePlanTabsProps) {
   const { t, formatMoney } = useI18n();
-  const localizedPath = useLocalizedPath();
-  const [tab, setTab] = useState<CouplePlanTab>(initialTab);
+  // A parte vem do endereço (?tab=); "Receita" não existe no casal e abre o Momento Presente
+  const tab = parseCouplePlanTab(useSearchParams().get(PLANNING_TAB_PARAM) ?? undefined);
 
   function handleTabChange(value: string) {
-    const next = parseCouplePlanTab(value);
-    setTab(next);
-    // replaceState: atualiza o endereço sem recarregar e sem nova entrada no histórico
-    window.history.replaceState(null, "", localizedPath(buildCouplePlanTabUrl(next)));
+    replaceSearchParam(PLANNING_TAB_PARAM, parseCouplePlanTab(value));
   }
 
   const cards: Record<CouplePlanTab, { label: string; amount: string; summary: string }> = {

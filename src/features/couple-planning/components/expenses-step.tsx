@@ -24,7 +24,8 @@ import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
 import type { ActionResult } from "@/lib/action-result";
 import {
   COUPLE_PLANNING_STEP_PATHS,
-  COUPLE_PLAN_PAGE_PATH,
+  PLANNING_PATH,
+  withView,
   type PlanningStepPaths,
 } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
@@ -58,7 +59,7 @@ export function ExpensesStep({
   onSave,
   subtitleKey = "couplePlanning.expenses.subtitle",
   stepPaths = COUPLE_PLANNING_STEP_PATHS,
-  errorRedirects = { ALREADY_CONFIRMED: COUPLE_PLAN_PAGE_PATH },
+  errorRedirects = { ALREADY_CONFIRMED: withView(PLANNING_PATH, "couple") },
   listItems,
 }: ExpensesStepProps) {
   const router = useRouter();

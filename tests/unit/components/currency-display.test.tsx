@@ -11,7 +11,7 @@ vi.mock("@/features/control/actions", () => ({
   updateActualExpense: vi.fn(),
   deleteActualExpense: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 import { AllocationProvider } from "@/features/allocation/components/allocation-provider";
 import { AllocationSlider } from "@/features/allocation/components/allocation-slider";
@@ -121,7 +121,6 @@ describe("valores na moeda configurada (US3)", () => {
     renderWithI18n(
       withAllocation(
         <PlanningTabs
-          initialTab="income"
           revenueCents={1000000}
           incomeCount={2}
           expensesTotalCents={275000}

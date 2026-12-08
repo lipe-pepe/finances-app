@@ -25,28 +25,15 @@ describe("resolveFlowRedirect", () => {
       expect(resolveFlowRedirect({ flow: "couple", hasCouple: true, confirmed: false })).toBeNull();
     });
   });
-
-  describe("página livre do casal", () => {
-    it("sem casal, volta à Home", () => {
-      expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: false })).toBe("home");
-    });
-    it("com casal não confirmado, vai ao fluxo do casal", () => {
-      expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: true, confirmed: false })).toBe("other-flow");
-    });
-    it("com casal confirmado, a página abre", () => {
-      expect(resolveFlowRedirect({ flow: "couple-page", hasCouple: true, confirmed: true })).toBeNull();
-    });
-  });
 });
 
 describe("flowRedirectPath", () => {
   it("o outro fluxo é sempre o fluxo do casal", () => {
     expect(flowRedirectPath("personal", "other-flow")).toBe("/couple-planning");
-    expect(flowRedirectPath("couple-page", "other-flow")).toBe("/couple-planning");
   });
 
-  it("a página livre do fluxo individual é o Planejamento; a do casal é /planning/couple", () => {
-    expect(flowRedirectPath("personal", "free-page")).toBe("/planning");
-    expect(flowRedirectPath("couple", "free-page")).toBe("/planning/couple");
+  it("a página livre é o Planejamento, na aba do fluxo (feature 024)", () => {
+    expect(flowRedirectPath("personal", "free-page")).toBe("/planning?view=individual");
+    expect(flowRedirectPath("couple", "free-page")).toBe("/planning?view=couple");
   });
 });

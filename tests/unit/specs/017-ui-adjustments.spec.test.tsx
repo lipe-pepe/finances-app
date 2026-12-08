@@ -12,7 +12,7 @@ vi.mock("@/features/couple-home/actions", () => ({
   updateCoupleActualExpense: vi.fn(),
   deleteCoupleActualExpense: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 
 import { AppLogo } from "@/components/app-logo";
@@ -21,11 +21,11 @@ import { ActualExpenseList } from "@/features/control/components/actual-expense-
 import { MonthOverview } from "@/features/control/components/month-overview";
 import { CoupleControlDashboard } from "@/features/couple-control/components/couple-control-dashboard";
 import { CoupleSplitSummary } from "@/features/couple-planning/components/couple-plan-page/couple-split-summary";
-import { HOME_COUPLE_SEARCH } from "@/lib/app-routes";
-import { buildCoupleChartViewUrl, parseCoupleChartView } from "@/lib/couple-chart-view";
+import { parseCoupleChartView } from "@/lib/couple-chart-view";
 import type { CoupleControlExpense, CoupleControlPerson } from "@/lib/couple-control";
 import { formatPlanningMonth } from "@/lib/planning-month";
 import { renderWithI18n } from "../../setup/i18n";
+import { setTestUrl } from "../../setup/search-params";
 
 // Teste unitário rastreável à spec specs/017-ui-adjustments/spec.md (Princípio II): um cenário de
 // cada história de usuário.
@@ -71,7 +71,7 @@ describe("Spec 017 — Ajustes de interface", () => {
   it("US2: abre em Quem gastou e Tipo de gasto vai para ?chart=type", async () => {
     expect(parseCoupleChartView(undefined)).toBe("people");
     expect(parseCoupleChartView("type")).toBe("type");
-    expect(buildCoupleChartViewUrl("type")).toBe("/control/couple?chart=type");
+    setTestUrl("/pt-BR/control?view=couple");
 
     const replaceState = vi.spyOn(window.history, "replaceState");
     renderWithI18n(
@@ -83,14 +83,13 @@ describe("Spec 017 — Ajustes de interface", () => {
         partPercentages={{ essentials: 60, free: 40 }}
         presentLimitCents={1000000}
         partLimitCents={{ essentials: 600000, free: 400000 }}
-        initialView={parseCoupleChartView(undefined)}
       />,
     );
     expect(screen.getByTestId(`chart-legend-${ANA}`)).toBeInTheDocument();
     expect(screen.getByTestId("chart-legend-together")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tipo de gasto" }));
     expect(screen.getByTestId("chart-legend-total")).toHaveTextContent("Tudo");
-    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control/couple?chart=type");
+    expect(replaceState).toHaveBeenLastCalledWith(null, "", "/pt-BR/control?view=couple&chart=type");
     replaceState.mockRestore();
   });
 
@@ -112,7 +111,7 @@ describe("Spec 017 — Ajustes de interface", () => {
   });
 
   it("US4: o Voltar leva à Home na aba certa", async () => {
-    render(await BackLink({ href: `/pt-BR${HOME_COUPLE_SEARCH}` }));
+    render(await BackLink({ href: "/pt-BR?view=couple" }));
     expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/pt-BR?view=couple");
   });
 

@@ -4,7 +4,6 @@ import { HOME_PATH, resolveAuthRedirect } from "@/lib/auth-redirect";
 import { getToday } from "@/lib/calendar";
 import { overLimitMessage } from "@/lib/control-labels";
 import { parseAmountToCents } from "@/lib/money";
-import { buildPlanningTabUrl } from "@/lib/planning-tab";
 import {
   buildCumulativeSeries,
   getAvailableCents,
@@ -34,11 +33,6 @@ describe("Spec 003 — US1: Planejamento e Controle", () => {
   it("cenário 6 / FR-005: Planejamento e Controle exigem login", () => {
     expect(resolveAuthRedirect("/planning", false)).toBe("/login");
     expect(resolveAuthRedirect("/control", false)).toBe("/login");
-  });
-
-  it("cenário 3 / FR-004: as abas ficam no endereço da página Planejamento", () => {
-    expect(buildPlanningTabUrl("income")).toBe("/planning");
-    expect(buildPlanningTabUrl("future")).toBe("/planning?tab=future");
   });
 });
 

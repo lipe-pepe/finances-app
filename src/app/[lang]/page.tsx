@@ -7,7 +7,6 @@ import { AppHeader } from "@/features/planning/components/app-header";
 import { getCategoryOptions } from "@/features/planning/queries";
 import { ViewScope } from "@/features/view/components/view-scope";
 import { requireUserId } from "@/lib/auth";
-import { COUPLE_CONTROL_PATH, COUPLE_PLAN_PAGE_PATH } from "@/lib/app-routes";
 import { getCouplePlanningStatus } from "@/features/couple-planning/queries";
 import { getToday } from "@/lib/calendar";
 import { resolveIndividualPlanHref } from "@/lib/home-view";
@@ -48,8 +47,8 @@ export default async function HomePage() {
           couple={couple}
           categories={categories}
           individualPlanHref={individualPlanHref}
-          individualShortcuts={<HomeShortcuts />}
-          coupleShortcuts={<HomeShortcuts planningHref={COUPLE_PLAN_PAGE_PATH} controlHref={COUPLE_CONTROL_PATH} />}
+          individualShortcuts={<HomeShortcuts view="individual" />}
+          coupleShortcuts={<HomeShortcuts view="couple" />}
         />
       </main>
     </ViewScope>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   COUPLE_PLAN_TABS,
-  buildCouplePlanTabUrl,
   parseCouplePlanTab,
 } from "@/lib/couple-plan-tab";
 
@@ -23,16 +22,6 @@ describe("parseCouplePlanTab", () => {
       expect(parseCouplePlanTab(value)).toBe("present");
     },
   );
-});
-
-describe("buildCouplePlanTabUrl", () => {
-  it("remove o parâmetro para o Momento Presente", () => {
-    expect(buildCouplePlanTabUrl("present")).toBe("/planning/couple");
-  });
-
-  it("inclui o parâmetro tab para o Momento Futuro", () => {
-    expect(buildCouplePlanTabUrl("future")).toBe("/planning/couple?tab=future");
-  });
 });
 
 describe("COUPLE_PLAN_TABS", () => {

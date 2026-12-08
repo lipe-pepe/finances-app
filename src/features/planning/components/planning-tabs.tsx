@@ -3,27 +3,27 @@
 // o endereço no navegador sem recarregar e os cards acompanham o slider em tempo real.
 
 import { Tabs as TabsPrimitive } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import { useAllocation } from "@/features/allocation/components/allocation-provider";
 import {
   SummaryTabCard,
   type PlanningPart,
 } from "@/features/planning/components/summary-tab-card";
 import { useOverBudget } from "@/features/planning/hooks/use-over-budget";
-import { useI18n, useLocalizedPath } from "@/i18n/i18n-provider";
+import { useI18n } from "@/i18n/i18n-provider";
 import { getSectionPercentage, type PlanningSection } from "@/lib/planning";
 import { incomeCountLabel, momentSummary, tabName } from "@/lib/planning-labels";
 import {
   PLANNING_TABS,
-  buildPlanningTabUrl,
+  PLANNING_TAB_PARAM,
   parsePlanningTab,
   type PlanningTab,
 } from "@/lib/planning-tab";
+import { replaceSearchParam } from "@/lib/replace-search-param";
 import { getUsageBarPercentage, getUsedPercentage } from "@/lib/spending";
 
 type PlanningTabsProps = {
-  /** Aba lida do endereço no servidor (?tab=) */
-  initialTab: PlanningTab;
   revenueCents: number;
   incomeCount: number;
   expensesTotalCents: number;
@@ -42,7 +42,6 @@ const PART_BY_TAB: Record<PlanningTab, PlanningPart> = {
 };
 
 export function PlanningTabs({
-  initialTab,
   revenueCents,
   incomeCount,
   expensesTotalCents,
@@ -51,20 +50,15 @@ export function PlanningTabs({
   present,
   future,
 }: PlanningTabsProps) {
-  // O valor do servidor só é usado na montagem: após uma Server Action a página é renderizada
-  // de novo, mas a aba escolhida pelo usuário prevalece (FR-007 da feature 002)
   const i18n = useI18n();
-  const localizedPath = useLocalizedPath();
-  const [tab, setTab] = useState<PlanningTab>(initialTab);
+  // A parte vem do endereço (?tab=), junto com a aba Casal ou Individual (feature 024)
+  const tab = parsePlanningTab(useSearchParams().get(PLANNING_TAB_PARAM) ?? undefined);
   const { essentialPercentage } = useAllocation();
   const presentBudget = useOverBudget("expenses", revenueCents, expensesTotalCents);
   const futureBudget = useOverBudget("goals", revenueCents, goalsTotalCents);
 
   function handleTabChange(value: string) {
-    const nextTab = parsePlanningTab(value);
-    setTab(nextTab);
-    // replaceState: atualiza o endereço sem recarregar e sem nova entrada no histórico
-    window.history.replaceState(null, "", localizedPath(buildPlanningTabUrl(nextTab)));
+    replaceSearchParam(PLANNING_TAB_PARAM, parsePlanningTab(value));
   }
 
   function momentCard(section: PlanningSection, totalCents: number, budget: typeof presentBudget) {

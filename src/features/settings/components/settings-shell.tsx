@@ -5,12 +5,7 @@ import { cn } from "cn";
 import { BackLink } from "@/components/back-link";
 import { AppHeader } from "@/features/planning/components/app-header";
 import { getI18n } from "@/i18n/dictionaries";
-import {
-  HOME_INDIVIDUAL_SEARCH,
-  HOME_PATH,
-  SETTINGS_SECTION_PATHS,
-  type SettingsSection,
-} from "@/lib/app-routes";
+import { HOME_PATH, SETTINGS_SECTION_PATHS, withView, type SettingsSection } from "@/lib/app-routes";
 
 type SettingsShellProps = {
   /** Seção aberta; destaca o item do menu lateral */
@@ -36,7 +31,7 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
       {/* As Configurações não são um link do cabeçalho: nenhum fica marcado (feature 021) */}
       <AppHeader current={null} />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
-        <BackLink href={`${localizePath(HOME_PATH)}${HOME_INDIVIDUAL_SEARCH}`} />
+        <BackLink href={withView(localizePath(HOME_PATH), "individual")} />
         <h1 className="text-3xl font-bold tracking-tight">{t("settings.title")}</h1>
         <div className="flex flex-col gap-6 tablet:flex-row tablet:items-start tablet:gap-8">
           <nav aria-label={t("settings.navLabel")} className="tablet:w-52 tablet:shrink-0">
