@@ -61,11 +61,14 @@ describe("Spec 013 — cores (FR-001, FR-002, FR-009)", () => {
 });
 
 describe("Spec 013 — contraste (FR-011, SC-004)", () => {
-  it.each([["claro", light], ["escuro", dark]])("as 11 cores têm ≥ 3:1 com fundo e card no tema %s", (_name, theme) => {
+  it.each([["claro", light], ["escuro", dark]])("as 11 cores, ou o contorno (feature 024), têm ≥ 3:1 com fundo e card no tema %s", (_name, theme) => {
     for (const color of USER_COLORS) {
       const value = theme[`user-${color.replace("_", "-")}`];
-      expect(contrastRatio(value, theme.background), color).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(value, theme.card), color).toBeGreaterThanOrEqual(3);
+      const edge = theme[`user-${color.replace("_", "-")}-edge`];
+      for (const surface of [theme.background, theme.card]) {
+        const best = Math.max(contrastRatio(value, surface), contrastRatio(edge, surface));
+        expect(best, color).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 });

@@ -29,19 +29,19 @@ export const userColorSchema = z.enum(USER_COLORS, { error: "validation.colorInv
 // As classes são escritas por extenso para o Tailwind encontrá-las no código (nada de montar o
 // nome da classe com template string). Os tokens `--user-*` ficam em src/app/globals.css.
 
-/** Contorno do avatar de cada cor. */
+/** Contorno do avatar de cada cor, com o filete externo (-edge) das cores claras (feature 024). */
 export const USER_COLOR_RING_CLASSES: Record<UserColor, string> = {
-  red: "ring-user-red",
-  orange: "ring-user-orange",
-  yellow: "ring-user-yellow",
-  lime: "ring-user-lime",
-  green: "ring-user-green",
-  cyan: "ring-user-cyan",
-  light_blue: "ring-user-light-blue",
-  blue: "ring-user-blue",
-  violet: "ring-user-violet",
-  purple: "ring-user-purple",
-  pink: "ring-user-pink",
+  red: "ring-user-red outline-1 outline-offset-4 outline-user-red-edge",
+  orange: "ring-user-orange outline-1 outline-offset-4 outline-user-orange-edge",
+  yellow: "ring-user-yellow outline-1 outline-offset-4 outline-user-yellow-edge",
+  lime: "ring-user-lime outline-1 outline-offset-4 outline-user-lime-edge",
+  green: "ring-user-green outline-1 outline-offset-4 outline-user-green-edge",
+  cyan: "ring-user-cyan outline-1 outline-offset-4 outline-user-cyan-edge",
+  light_blue: "ring-user-light-blue outline-1 outline-offset-4 outline-user-light-blue-edge",
+  blue: "ring-user-blue outline-1 outline-offset-4 outline-user-blue-edge",
+  violet: "ring-user-violet outline-1 outline-offset-4 outline-user-violet-edge",
+  purple: "ring-user-purple outline-1 outline-offset-4 outline-user-purple-edge",
+  pink: "ring-user-pink outline-1 outline-offset-4 outline-user-pink-edge",
 };
 
 /** Borda de cada cor (traço da legenda do gráfico). */
@@ -74,17 +74,26 @@ export const USER_COLOR_STROKES: Record<UserColor, string> = {
   pink: "var(--user-pink)",
 };
 
-/** Cor cheia (amostra, trecho da barra, faixa) de cada cor. */
+/**
+ * Traço do contorno nos gráficos, só nas cores que não têm 3:1 com o fundo no tema claro
+ * (feature 024, research R6).
+ */
+export const USER_COLOR_EDGE_STROKES: Partial<Record<UserColor, string>> = {
+  yellow: "var(--user-yellow-edge)",
+  pink: "var(--user-pink-edge)",
+};
+
+/** Cor cheia (amostra, trecho da barra, faixa) de cada cor, com o contorno interno. */
 export const USER_COLOR_BG_CLASSES: Record<UserColor, string> = {
-  red: "bg-user-red",
-  orange: "bg-user-orange",
-  yellow: "bg-user-yellow",
-  lime: "bg-user-lime",
-  green: "bg-user-green",
-  cyan: "bg-user-cyan",
-  light_blue: "bg-user-light-blue",
-  blue: "bg-user-blue",
-  violet: "bg-user-violet",
-  purple: "bg-user-purple",
-  pink: "bg-user-pink",
+  red: "bg-user-red inset-ring inset-ring-user-red-edge",
+  orange: "bg-user-orange inset-ring inset-ring-user-orange-edge",
+  yellow: "bg-user-yellow inset-ring inset-ring-user-yellow-edge",
+  lime: "bg-user-lime inset-ring inset-ring-user-lime-edge",
+  green: "bg-user-green inset-ring inset-ring-user-green-edge",
+  cyan: "bg-user-cyan inset-ring inset-ring-user-cyan-edge",
+  light_blue: "bg-user-light-blue inset-ring inset-ring-user-light-blue-edge",
+  blue: "bg-user-blue inset-ring inset-ring-user-blue-edge",
+  violet: "bg-user-violet inset-ring inset-ring-user-violet-edge",
+  purple: "bg-user-purple inset-ring inset-ring-user-purple-edge",
+  pink: "bg-user-pink inset-ring inset-ring-user-pink-edge",
 };

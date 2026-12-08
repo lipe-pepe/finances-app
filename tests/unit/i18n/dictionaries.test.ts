@@ -53,6 +53,9 @@ describe("dicionários pt-BR e en-US", () => {
       "currency.names.EUR",
       // Só o placeholder do mês, já formatado no idioma
       "planning.monthLabel",
+      // "Menu" e "Pets" são iguais nos dois idiomas (feature 024)
+      "nav.menu",
+      "categories.pets",
       // "Total" é igual nos dois idiomas (feature 023)
       "lists.goalTotal",
       "home.tabs.individual",

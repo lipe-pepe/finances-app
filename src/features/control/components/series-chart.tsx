@@ -21,6 +21,8 @@ export type ChartSeries = {
   /** Classe de borda com a mesma cor, para a legenda */
   borderClass: string;
   limitCents: number;
+  /** Contorno do traço, para cores sem contraste suficiente (feature 024) */
+  edgeStroke?: string;
   /** Frase do resumo em texto: "<nome>: gasto acumulado de X de um limite de Y." */
   summary: string;
 };
@@ -85,6 +87,38 @@ export function SeriesChart({ points, series, monthLabel }: SeriesChartProps) {
                 />
               }
             />
+            {/* O contorno é uma linha mais larga por baixo, fora da legenda e do tooltip */}
+            {series.map(
+              (item) =>
+                item.edgeStroke && (
+                  <ReferenceLine
+                    key={`limit-edge-${item.key}`}
+                    y={item.limitCents}
+                    stroke={item.edgeStroke}
+                    strokeWidth={3.5}
+                    strokeDasharray="6 5"
+                  />
+                ),
+            )}
+            {series.map(
+              (item) =>
+                item.edgeStroke && (
+                  <Line
+                    key={`edge-${item.key}`}
+                    dataKey={item.key}
+                    name={`edge-${item.key}`}
+                    type="stepAfter"
+                    stroke={item.edgeStroke}
+                    strokeWidth={4.5}
+                    dot={false}
+                    activeDot={false}
+                    legendType="none"
+                    tooltipType="none"
+                    connectNulls={false}
+                    isAnimationActive={false}
+                  />
+                ),
+            )}
             {series.map((item) => (
               <ReferenceLine
                 key={`limit-${item.key}`}
@@ -127,9 +161,17 @@ export function SeriesChart({ points, series, monthLabel }: SeriesChartProps) {
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
         {series.map((item) => (
           <li key={item.key} data-testid={`chart-legend-${item.key}`} className="flex items-center gap-2">
-            <span aria-hidden="true" className={`w-4 border-t-4 ${item.borderClass}`} />
+            <span
+              aria-hidden="true"
+              className={`w-4 border-t-4 ${item.borderClass}`}
+              style={item.edgeStroke ? { outline: `1px solid ${item.edgeStroke}` } : undefined}
+            />
             <span className="font-medium text-foreground">{item.label}</span>
-            <span aria-hidden="true" className={`w-4 border-t-2 border-dashed ${item.borderClass}`} />
+            <span
+              aria-hidden="true"
+              className={`w-4 border-t-2 border-dashed ${item.borderClass}`}
+              style={item.edgeStroke ? { borderColor: item.edgeStroke } : undefined}
+            />
             <span>
               {t("control.chartLimit")} {formatMoney(item.limitCents)}
             </span>

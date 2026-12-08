@@ -420,6 +420,11 @@ export const ptBR = {
   nav: {
     label: "Navegação principal",
     planning: "Planejamento",
+    control: "Controle",
+    openMenu: "Abrir menu",
+    menu: "Menu",
+    language: "Idioma",
+    theme: "Tema",
     lists: "Listas",
   },
   lists: {
@@ -596,6 +601,9 @@ export const ptBR = {
     bills: "Contas e Serviços",
     investments: "Investimentos",
     clothing: "Vestuário",
+    pets: "Pets",
+    work: "Trabalho",
+    shopping: "Compras",
     other: "Outros",
     none: "Sem categoria",
     placeholder: "Selecione",

@@ -80,7 +80,7 @@ describe("ActualExpenseList", () => {
       expect(label).not.toHaveClass("font-medium");
       const heart = label.querySelector("svg.lucide-heart-handshake");
       expect(heart).toHaveAttribute("aria-hidden", "true");
-      expect(heart).toHaveClass("size-3", "text-primary");
+      expect(heart).toHaveClass("size-3", "text-brand");
       expect(screen.queryByRole("button", { name: /Editar/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Apagar/ })).not.toBeInTheDocument();
       expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}|text-pink|bg-pink/i);

@@ -2,6 +2,13 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/planning/components/app-header", () => ({ AppHeader: () => <header>cabeçalho</header> }));
+vi.mock("@/features/view/components/view-scope", () => ({
+  ViewScope: ({ fixedView, children }: { fixedView: string; children: React.ReactNode }) => (
+    <div data-testid="scope" data-view={fixedView}>
+      {children}
+    </div>
+  ),
+}));
 vi.mock("@/components/back-link", () => ({
   BackLink: ({ href }: { href: string }) => <a href={href}>Voltar</a>,
 }));
@@ -31,6 +38,14 @@ describe("SettingsShell", () => {
     // Destaque além da cor: negrito no item ativo
     expect(activeLink).toHaveClass("font-semibold");
     expect(within(nav).getByRole("link", { name: other })).not.toHaveAttribute("aria-current");
+  });
+
+  it.each([
+    ["profile", "individual"],
+    ["couple", "couple"],
+  ] as const)("a seção %s tem o contexto %s (feature 024)", async (active, view) => {
+    render(await SettingsShell({ active, children: null }));
+    expect(screen.getByTestId("scope")).toHaveAttribute("data-view", view);
   });
 
   it("tem o link de voltar para a Home e alvos de 44 px", async () => {

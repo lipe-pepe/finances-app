@@ -37,7 +37,7 @@ export default async function HomePage() {
 
   return (
     <ViewScope hasCouple={hasCouple}>
-      <AppHeader />
+      <AppHeader current={null} />
       <main className="mx-auto flex w-full max-w-6xl flex-col px-4 pt-6 pb-28 tablet:px-6 tablet:py-8">
         <HomeShell
           today={today}

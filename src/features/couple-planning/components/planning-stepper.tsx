@@ -88,7 +88,7 @@ function StepBadge({ status, number }: { status: StepStatus; number: number }) {
       aria-hidden="true"
       className={cn(
         "flex size-8 items-center justify-center rounded-full text-xs font-semibold",
-        status === "current" && "border-2 border-primary bg-brand-soft text-primary",
+        status === "current" && "border-2 border-primary-edge bg-primary-soft text-primary-ink",
         status === "done" && "bg-primary text-primary-foreground",
         status === "upcoming" && "bg-muted text-muted-foreground",
       )}

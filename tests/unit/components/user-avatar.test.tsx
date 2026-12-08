@@ -24,6 +24,6 @@ describe("UserAvatar", () => {
 
   it("troca o contorno conforme a cor", () => {
     render(<UserAvatar avatarUrl={null} initials="A" alt="" size="md" color="light_blue" />);
-    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-light-blue");
+    expect(screen.getByTestId("user-avatar")).toHaveClass("ring-user-light-blue", "outline-1", "outline-user-light-blue-edge");
   });
 });

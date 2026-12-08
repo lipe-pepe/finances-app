@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { cn } from "cn";
 import { BackLink } from "@/components/back-link";
 import { AppHeader } from "@/features/planning/components/app-header";
+import { ViewScope } from "@/features/view/components/view-scope";
 import { getI18n } from "@/i18n/dictionaries";
 import { HOME_PATH, SETTINGS_SECTION_PATHS, withView, type SettingsSection } from "@/lib/app-routes";
 
@@ -27,7 +28,7 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
   const { t, localizePath } = await getI18n();
 
   return (
-    <>
+    <ViewScope fixedView={active === "profile" ? "individual" : "couple"}>
       {/* As Configurações não são um link do cabeçalho: nenhum fica marcado (feature 021) */}
       <AppHeader current={null} />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 tablet:px-6 tablet:py-10">
@@ -48,7 +49,7 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
                         "-mb-px flex min-h-11 items-center justify-center gap-2 border-b-2 px-3 text-sm transition-colors tablet:mb-0 tablet:justify-start tablet:rounded-r-lg tablet:border-b-0 tablet:border-l-2",
                         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                         isActive
-                          ? "border-primary bg-muted font-semibold text-foreground"
+                          ? "border-primary-edge bg-muted font-semibold text-foreground"
                           : "border-transparent font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
@@ -63,6 +64,6 @@ export async function SettingsShell({ active, children }: SettingsShellProps) {
           <div className="flex min-w-0 flex-1 flex-col gap-6">{children}</div>
         </div>
       </main>
-    </>
+    </ViewScope>
   );
 }

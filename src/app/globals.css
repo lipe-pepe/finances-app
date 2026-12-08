@@ -43,12 +43,17 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
   /* Marca, alerta e gráfico */
+  --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);
   --color-danger-soft: var(--danger-soft);
@@ -68,6 +73,17 @@
   --color-user-violet: var(--user-violet);
   --color-user-purple: var(--user-purple);
   --color-user-pink: var(--user-pink);
+  --color-user-red-edge: var(--user-red-edge);
+  --color-user-orange-edge: var(--user-orange-edge);
+  --color-user-yellow-edge: var(--user-yellow-edge);
+  --color-user-lime-edge: var(--user-lime-edge);
+  --color-user-green-edge: var(--user-green-edge);
+  --color-user-cyan-edge: var(--user-cyan-edge);
+  --color-user-light-blue-edge: var(--user-light-blue-edge);
+  --color-user-blue-edge: var(--user-blue-edge);
+  --color-user-violet-edge: var(--user-violet-edge);
+  --color-user-purple-edge: var(--user-purple-edge);
+  --color-user-pink-edge: var(--user-pink-edge);
   /* Juntos, na Home do casal (feature 014): cinza neutro, fora das cores que uma pessoa escolhe */
   --color-couple-together: var(--couple-together);
   /* Cinza da linha "Tudo" dos gráficos do Controle (feature 017); separado de --couple-together */
@@ -116,6 +132,12 @@
   --color-category-investments-soft: var(--category-investments-soft);
   --color-category-clothing: var(--category-clothing);
   --color-category-clothing-soft: var(--category-clothing-soft);
+  --color-category-pets: var(--category-pets);
+  --color-category-pets-soft: var(--category-pets-soft);
+  --color-category-work: var(--category-work);
+  --color-category-work-soft: var(--category-work-soft);
+  --color-category-shopping: var(--category-shopping);
+  --color-category-shopping-soft: var(--category-shopping-soft);
   --color-category-other: var(--category-other);
   --color-category-other-soft: var(--category-other-soft);
   --color-category-neutral: var(--category-neutral);
@@ -150,8 +172,17 @@
   --card-foreground: #1c1b19;
   --popover: #ffffff;
   --popover-foreground: #1c1b19;
-  --primary: #db2777;
+  /* Marca (nunca muda) e cor do contexto (feature 024): a marca por padrão; nas telas individuais,
+     as regras :root:has([data-accent]) abaixo trocam os tokens --primary* pela cor do usuário */
+  --brand: #db2777;
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
+  --primary-hover: color-mix(in srgb, var(--brand), black 12%);
+  --primary-edge: var(--brand);
+  --primary-soft: var(--brand-soft);
+  --primary-ink: var(--brand-ink);
+  /* Quanto da cor entra no fundo suave das telas individuais */
+  --primary-soft-mix: 12%;
   --secondary: #f0eee9;
   --secondary-foreground: #1c1b19;
   --muted: #eeece6;
@@ -161,11 +192,12 @@
   --destructive: #b42318;
   --border: #e4e2dc;
   --input: #e4e2dc;
-  --ring: #db2777;
-  /* Cores de pessoa (feature 013): contorno do avatar e cor nas telas do casal; ≥ 3:1 contra fundo e card */
+  --ring: var(--brand);
+  /* Cores de pessoa (feature 013): contorno do avatar, cor nas telas do casal e cor de ação
+     nas individuais. Cor ou contorno (-edge) com ≥ 3:1 contra fundo e card */
   --user-red: #dc2626;
   --user-orange: #ea580c;
-  --user-yellow: #a16207;
+  --user-yellow: #eab308;
   --user-lime: #4d7c0f;
   --user-green: #15803d;
   --user-cyan: #0e7490;
@@ -173,7 +205,51 @@
   --user-blue: #1d4ed8;
   --user-violet: #6d28d9;
   --user-purple: #9333ea;
-  --user-pink: #db2777;
+  --user-pink: #f472b6;
+  --user-red-foreground: #ffffff;
+  --user-red-hover: color-mix(in srgb, var(--user-red), black 12%);
+  --user-red-ink: #b91c1c;
+  --user-red-edge: #dc2626;
+  --user-orange-foreground: #0c0a09;
+  --user-orange-hover: color-mix(in srgb, var(--user-orange), white 12%);
+  --user-orange-ink: #9a3412;
+  --user-orange-edge: #ea580c;
+  --user-yellow-foreground: #0c0a09;
+  --user-yellow-hover: color-mix(in srgb, var(--user-yellow), white 12%);
+  --user-yellow-ink: #854d0e;
+  --user-yellow-edge: #a16207;
+  --user-lime-foreground: #ffffff;
+  --user-lime-hover: color-mix(in srgb, var(--user-lime), black 12%);
+  --user-lime-ink: #3f6212;
+  --user-lime-edge: #4d7c0f;
+  --user-green-foreground: #ffffff;
+  --user-green-hover: color-mix(in srgb, var(--user-green), black 12%);
+  --user-green-ink: #166534;
+  --user-green-edge: #15803d;
+  --user-cyan-foreground: #ffffff;
+  --user-cyan-hover: color-mix(in srgb, var(--user-cyan), black 12%);
+  --user-cyan-ink: #155e75;
+  --user-cyan-edge: #0e7490;
+  --user-light-blue-foreground: #0c0a09;
+  --user-light-blue-hover: color-mix(in srgb, var(--user-light-blue), white 12%);
+  --user-light-blue-ink: #075985;
+  --user-light-blue-edge: #0284c7;
+  --user-blue-foreground: #ffffff;
+  --user-blue-hover: color-mix(in srgb, var(--user-blue), black 12%);
+  --user-blue-ink: #1e40af;
+  --user-blue-edge: #1d4ed8;
+  --user-violet-foreground: #ffffff;
+  --user-violet-hover: color-mix(in srgb, var(--user-violet), black 12%);
+  --user-violet-ink: #5b21b6;
+  --user-violet-edge: #6d28d9;
+  --user-purple-foreground: #ffffff;
+  --user-purple-hover: color-mix(in srgb, var(--user-purple), black 12%);
+  --user-purple-ink: #7e22ce;
+  --user-purple-edge: #9333ea;
+  --user-pink-foreground: #0c0a09;
+  --user-pink-hover: color-mix(in srgb, var(--user-pink), white 12%);
+  --user-pink-ink: #9d174d;
+  --user-pink-edge: #be185d;
   --couple-together: #64748b;
   --spending-total: #64748b;
   --radius: 0.75rem;
@@ -224,6 +300,12 @@
   --category-investments-soft: #d1fae5;
   --category-clothing: #4338ca;
   --category-clothing-soft: #e0e7ff;
+  --category-pets: #78350f;
+  --category-pets-soft: #f5e6d8;
+  --category-work: #475569;
+  --category-work-soft: #e2e8f0;
+  --category-shopping: #a21caf;
+  --category-shopping-soft: #fae8ff;
   --category-other: #5f5c55;
   --category-other-soft: #f0eee9;
   --category-neutral: #5f5c55;
@@ -231,14 +313,14 @@
   --category-none: #5f5c55;
   --category-none-soft: #f0eee9;
 
-  --chart-1: var(--primary);
+  --chart-1: var(--brand);
   --chart-2: var(--future);
   --chart-3: var(--income);
   --chart-4: var(--present);
   --chart-5: var(--muted-foreground);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
   --sidebar-accent-foreground: var(--accent-foreground);
@@ -254,8 +336,10 @@
   --card-foreground: #ecebe7;
   --popover: #1b1b1f;
   --popover-foreground: #ecebe7;
-  --primary: #f472b6;
+  --brand: #f472b6;
   --primary-foreground: #2a0b19;
+  --primary-hover: color-mix(in srgb, var(--brand), white 12%);
+  --primary-soft-mix: 18%;
   --secondary: #26262b;
   --secondary-foreground: #ecebe7;
   --muted: #2e2e34;
@@ -265,7 +349,6 @@
   --destructive: #f97066;
   --border: #2e2e34;
   --input: #2e2e34;
-  --ring: #f472b6;
   --user-red: #f87171;
   --user-orange: #fb923c;
   --user-yellow: #facc15;
@@ -276,7 +359,51 @@
   --user-blue: #60a5fa;
   --user-violet: #a78bfa;
   --user-purple: #c084fc;
-  --user-pink: #f472b6;
+  --user-pink: #fbcfe8;
+  --user-red-foreground: #131315;
+  --user-red-hover: color-mix(in srgb, var(--user-red), white 12%);
+  --user-red-ink: #f87171;
+  --user-red-edge: #f87171;
+  --user-orange-foreground: #131315;
+  --user-orange-hover: color-mix(in srgb, var(--user-orange), white 12%);
+  --user-orange-ink: #fb923c;
+  --user-orange-edge: #fb923c;
+  --user-yellow-foreground: #131315;
+  --user-yellow-hover: color-mix(in srgb, var(--user-yellow), white 12%);
+  --user-yellow-ink: #facc15;
+  --user-yellow-edge: #facc15;
+  --user-lime-foreground: #131315;
+  --user-lime-hover: color-mix(in srgb, var(--user-lime), white 12%);
+  --user-lime-ink: #a3e635;
+  --user-lime-edge: #a3e635;
+  --user-green-foreground: #131315;
+  --user-green-hover: color-mix(in srgb, var(--user-green), white 12%);
+  --user-green-ink: #4ade80;
+  --user-green-edge: #4ade80;
+  --user-cyan-foreground: #131315;
+  --user-cyan-hover: color-mix(in srgb, var(--user-cyan), white 12%);
+  --user-cyan-ink: #22d3ee;
+  --user-cyan-edge: #22d3ee;
+  --user-light-blue-foreground: #131315;
+  --user-light-blue-hover: color-mix(in srgb, var(--user-light-blue), white 12%);
+  --user-light-blue-ink: #7dd3fc;
+  --user-light-blue-edge: #7dd3fc;
+  --user-blue-foreground: #131315;
+  --user-blue-hover: color-mix(in srgb, var(--user-blue), white 12%);
+  --user-blue-ink: #60a5fa;
+  --user-blue-edge: #60a5fa;
+  --user-violet-foreground: #131315;
+  --user-violet-hover: color-mix(in srgb, var(--user-violet), white 12%);
+  --user-violet-ink: #a78bfa;
+  --user-violet-edge: #a78bfa;
+  --user-purple-foreground: #131315;
+  --user-purple-hover: color-mix(in srgb, var(--user-purple), white 12%);
+  --user-purple-ink: #c084fc;
+  --user-purple-edge: #c084fc;
+  --user-pink-foreground: #131315;
+  --user-pink-hover: color-mix(in srgb, var(--user-pink), white 12%);
+  --user-pink-ink: #fbcfe8;
+  --user-pink-edge: #fbcfe8;
   --couple-together: #94a3b8;
   --spending-total: #94a3b8;
 
@@ -323,6 +450,12 @@
   --category-investments-soft: #0b2e22;
   --category-clothing: #a5b4fc;
   --category-clothing-soft: #1e1b4b;
+  --category-pets: #d6b08c;
+  --category-pets-soft: #33261a;
+  --category-work: #cbd5e1;
+  --category-work-soft: #1e293b;
+  --category-shopping: #f0abfc;
+  --category-shopping-soft: #3b0f40;
   --category-other: #a7a49c;
   --category-other-soft: #26262b;
   --category-neutral: #a7a49c;
@@ -332,12 +465,127 @@
   color-scheme: dark;
 }
 
+/*
+ * Cor do contexto individual (feature 024, research R1). Os tokens mudam no :root para alcançar
+ * também painéis e diálogos montados no body. Têm a mesma especificidade do tema escuro: precisam
+ * vir depois dele.
+ */
+:root:has([data-accent="red"]) {
+  --primary: var(--user-red);
+  --primary-foreground: var(--user-red-foreground);
+  --primary-hover: var(--user-red-hover);
+  --primary-edge: var(--user-red-edge);
+  --primary-soft: color-mix(in srgb, var(--user-red) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-red-ink);
+  --ring: var(--user-red-edge);
+}
+
+:root:has([data-accent="orange"]) {
+  --primary: var(--user-orange);
+  --primary-foreground: var(--user-orange-foreground);
+  --primary-hover: var(--user-orange-hover);
+  --primary-edge: var(--user-orange-edge);
+  --primary-soft: color-mix(in srgb, var(--user-orange) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-orange-ink);
+  --ring: var(--user-orange-edge);
+}
+
+:root:has([data-accent="yellow"]) {
+  --primary: var(--user-yellow);
+  --primary-foreground: var(--user-yellow-foreground);
+  --primary-hover: var(--user-yellow-hover);
+  --primary-edge: var(--user-yellow-edge);
+  --primary-soft: color-mix(in srgb, var(--user-yellow) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-yellow-ink);
+  --ring: var(--user-yellow-edge);
+}
+
+:root:has([data-accent="lime"]) {
+  --primary: var(--user-lime);
+  --primary-foreground: var(--user-lime-foreground);
+  --primary-hover: var(--user-lime-hover);
+  --primary-edge: var(--user-lime-edge);
+  --primary-soft: color-mix(in srgb, var(--user-lime) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-lime-ink);
+  --ring: var(--user-lime-edge);
+}
+
+:root:has([data-accent="green"]) {
+  --primary: var(--user-green);
+  --primary-foreground: var(--user-green-foreground);
+  --primary-hover: var(--user-green-hover);
+  --primary-edge: var(--user-green-edge);
+  --primary-soft: color-mix(in srgb, var(--user-green) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-green-ink);
+  --ring: var(--user-green-edge);
+}
+
+:root:has([data-accent="cyan"]) {
+  --primary: var(--user-cyan);
+  --primary-foreground: var(--user-cyan-foreground);
+  --primary-hover: var(--user-cyan-hover);
+  --primary-edge: var(--user-cyan-edge);
+  --primary-soft: color-mix(in srgb, var(--user-cyan) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-cyan-ink);
+  --ring: var(--user-cyan-edge);
+}
+
+:root:has([data-accent="light-blue"]) {
+  --primary: var(--user-light-blue);
+  --primary-foreground: var(--user-light-blue-foreground);
+  --primary-hover: var(--user-light-blue-hover);
+  --primary-edge: var(--user-light-blue-edge);
+  --primary-soft: color-mix(in srgb, var(--user-light-blue) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-light-blue-ink);
+  --ring: var(--user-light-blue-edge);
+}
+
+:root:has([data-accent="blue"]) {
+  --primary: var(--user-blue);
+  --primary-foreground: var(--user-blue-foreground);
+  --primary-hover: var(--user-blue-hover);
+  --primary-edge: var(--user-blue-edge);
+  --primary-soft: color-mix(in srgb, var(--user-blue) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-blue-ink);
+  --ring: var(--user-blue-edge);
+}
+
+:root:has([data-accent="violet"]) {
+  --primary: var(--user-violet);
+  --primary-foreground: var(--user-violet-foreground);
+  --primary-hover: var(--user-violet-hover);
+  --primary-edge: var(--user-violet-edge);
+  --primary-soft: color-mix(in srgb, var(--user-violet) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-violet-ink);
+  --ring: var(--user-violet-edge);
+}
+
+:root:has([data-accent="purple"]) {
+  --primary: var(--user-purple);
+  --primary-foreground: var(--user-purple-foreground);
+  --primary-hover: var(--user-purple-hover);
+  --primary-edge: var(--user-purple-edge);
+  --primary-soft: color-mix(in srgb, var(--user-purple) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-purple-ink);
+  --ring: var(--user-purple-edge);
+}
+
+:root:has([data-accent="pink"]) {
+  --primary: var(--user-pink);
+  --primary-foreground: var(--user-pink-foreground);
+  --primary-hover: var(--user-pink-hover);
+  --primary-edge: var(--user-pink-edge);
+  --primary-soft: color-mix(in srgb, var(--user-pink) var(--primary-soft-mix), var(--card));
+  --primary-ink: var(--user-pink-ink);
+  --ring: var(--user-pink-edge);
+}
+
 /* Cor da parte ativa: a marca por padrão e a parte aberta dentro do Planejamento */
 :root {
   --section: var(--primary);
   --section-foreground: var(--primary-foreground);
-  --section-soft: var(--brand-soft);
-  --section-ink: var(--brand-ink);
+  --section-soft: var(--primary-soft);
+  --section-ink: var(--primary-ink);
 }
 
 [data-section="income"] {

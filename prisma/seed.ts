@@ -14,6 +14,9 @@ const CATEGORY_NAMES = [
   "Reserva de Emergência",
   "Investimentos",
   "Vestuário",
+  "Pets",
+  "Trabalho",
+  "Compras",
   "Outros",
 ];
 

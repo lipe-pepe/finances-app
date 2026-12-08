@@ -45,7 +45,7 @@ export function UnplannedMonthCard({ month, href = withView(PLANNING_PATH, "indi
     >
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink"
+        className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink"
       >
         <CalendarPlus className="size-7" />
       </span>

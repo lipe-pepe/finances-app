@@ -116,20 +116,20 @@ encontra imports de `features/`.
 
 ### Tests for User Story 2
 
-- [ ] T032 [P] [US2] Criar `tests/unit/design/view-accent.test.ts`, que lê `src/app/globals.css` e confere, nas 11 cores e nos dois temas: regra `:root:has([data-accent="…"])` depois do bloco escuro; `-foreground` sobre a cor e sobre o hover ≥ 4,5:1; `-ink` sobre o fundo suave e o card ≥ 4,5:1; `-edge` sobre `background` e `card` ≥ 3:1. Conferir os mesmos pares para a marca
-- [ ] T033 [P] [US2] Criar `tests/unit/components/button.test.tsx`: o botão padrão usa `primary`, `primary-hover` e `primary-edge`, e a variante `section` não existe
-- [ ] T034 [P] [US2] Atualizar `tests/unit/components/{income-form,goal-form,planning-lists,planning-stepper,actual-expense-list}.test.tsx`: botão de adicionar sem a cor da parte, etapas com tokens do contexto e coração em `text-brand`
+- [X] T032 [P] [US2] Criar `tests/unit/design/view-accent.test.ts`, que lê `src/app/globals.css` e confere, nas 11 cores e nos dois temas: regra `:root:has([data-accent="…"])` depois do bloco escuro; `-foreground` sobre a cor e sobre o hover ≥ 4,5:1; `-ink` sobre o fundo suave e o card ≥ 4,5:1; `-edge` sobre `background` e `card` ≥ 3:1. Conferir os mesmos pares para a marca
+- [X] T033 [P] [US2] Criar `tests/unit/components/button.test.tsx`: o botão padrão usa `primary`, `primary-hover` e `primary-edge`, e a variante `section` não existe
+- [X] T034 [P] [US2] Atualizar `tests/unit/components/{income-form,goal-form,planning-lists,planning-stepper,actual-expense-list}.test.tsx`: botão de adicionar sem a cor da parte, etapas com tokens do contexto e coração em `text-brand`
 
 ### Implementation for User Story 2
 
-- [ ] T035 [US2] Em `src/app/globals.css`, criar `--brand`, fazer `--primary` e `--ring` valerem `var(--brand)`, e criar `--primary-hover`, `--primary-edge`, `--primary-soft` e `--primary-ink`, com as entradas `--color-*` do Tailwind; manter os valores da marca nos dois temas. `--chart-1` e `--sidebar-primary` passam a usar `--brand`
-- [ ] T036 [US2] Em `src/app/globals.css`, criar `-foreground`, `-ink` e `-edge` das 11 cores nos dois temas, conforme contracts/ui.md, e as regras `:root:has([data-accent="…"])` depois do bloco escuro. Até a US4, `yellow` e `pink` mantêm o tom atual, com `-foreground` branco no claro e `-edge` igual à cor (depende de T035)
-- [ ] T037 [US2] Alterar `src/components/ui/button.tsx`: variante `default` com `bg-primary`, `hover:bg-primary-hover` e `border-primary-edge`; `link` com `text-primary-ink`; remover `section`. Em `src/components/ui/radio-group.tsx`, usar `bg-primary-ink` no indicador (depende de T035)
-- [ ] T038 [P] [US2] Trocar `variant="section"` pelo botão padrão em `src/features/incomes/components/income-form.tsx`, `src/features/goals/components/goal-form.tsx`, `src/features/couple-planning/components/planned-item-form.tsx` e `src/features/lists/components/list-item-form.tsx`
-- [ ] T039 [P] [US2] Trocar `brand-soft`/`brand-ink` por `primary-soft`/`primary-ink` em `src/features/incomes/components/income-list.tsx`, `src/features/couple/components/no-partner-card.tsx` e `src/features/home/components/home-month-states.tsx`; em `src/features/lists/components/list-item-list.tsx`, usar `hover:text-primary-ink`. `src/app/[lang]/login/page.tsx` continua com `brand-*`
-- [ ] T040 [P] [US2] Em `src/features/couple-planning/components/planning-stepper.tsx`, usar `border-primary-edge`, `bg-primary-soft` e `text-primary-ink` na etapa atual; em `src/features/couple-settings/components/couple-split-form.tsx` e `src/features/settings/components/settings-shell.tsx`, usar `border-primary-edge` na seleção
-- [ ] T041 [P] [US2] Usar `text-brand` no coração de "Gasto do casal" em `src/features/control/components/actual-expense-list.tsx` (FR-012)
-- [ ] T042 [US2] Envolver com `ViewScope fixedView` os layouts `src/app/[lang]/couple-planning/layout.tsx` (`couple`) e `src/app/[lang]/personal-planning/layout.tsx` (`individual`), e `src/features/settings/components/settings-shell.tsx` (`profile` → `individual`, `couple` → `couple`); ajustar `tests/unit/components/settings-shell.test.tsx` (depende de T040)
+- [X] T035 [US2] Em `src/app/globals.css`, criar `--brand`, fazer `--primary` e `--ring` valerem `var(--brand)`, e criar `--primary-hover`, `--primary-edge`, `--primary-soft` e `--primary-ink`, com as entradas `--color-*` do Tailwind; manter os valores da marca nos dois temas. `--chart-1` e `--sidebar-primary` passam a usar `--brand`
+- [X] T036 [US2] Em `src/app/globals.css`, criar `-foreground`, `-ink` e `-edge` das 11 cores nos dois temas, conforme contracts/ui.md, e as regras `:root:has([data-accent="…"])` depois do bloco escuro. Até a US4, `yellow` e `pink` mantêm o tom atual, com `-foreground` branco no claro e `-edge` igual à cor (depende de T035)
+- [X] T037 [US2] Alterar `src/components/ui/button.tsx`: variante `default` com `bg-primary`, `hover:bg-primary-hover` e `border-primary-edge`; `link` com `text-primary-ink`; remover `section`. Em `src/components/ui/radio-group.tsx`, usar `bg-primary-ink` no indicador (depende de T035)
+- [X] T038 [P] [US2] Trocar `variant="section"` pelo botão padrão em `src/features/incomes/components/income-form.tsx`, `src/features/goals/components/goal-form.tsx`, `src/features/couple-planning/components/planned-item-form.tsx` e `src/features/lists/components/list-item-form.tsx`
+- [X] T039 [P] [US2] Trocar `brand-soft`/`brand-ink` por `primary-soft`/`primary-ink` em `src/features/incomes/components/income-list.tsx`, `src/features/couple/components/no-partner-card.tsx` e `src/features/home/components/home-month-states.tsx`; em `src/features/lists/components/list-item-list.tsx`, usar `hover:text-primary-ink`. `src/app/[lang]/login/page.tsx` continua com `brand-*`
+- [X] T040 [P] [US2] Em `src/features/couple-planning/components/planning-stepper.tsx`, usar `border-primary-edge`, `bg-primary-soft` e `text-primary-ink` na etapa atual; em `src/features/couple-settings/components/couple-split-form.tsx` e `src/features/settings/components/settings-shell.tsx`, usar `border-primary-edge` na seleção
+- [X] T041 [P] [US2] Usar `text-brand` no coração de "Gasto do casal" em `src/features/control/components/actual-expense-list.tsx` (FR-012)
+- [X] T042 [US2] Envolver com `ViewScope fixedView` os layouts `src/app/[lang]/couple-planning/layout.tsx` (`couple`) e `src/app/[lang]/personal-planning/layout.tsx` (`individual`), e `src/features/settings/components/settings-shell.tsx` (`profile` → `individual`, `couple` → `couple`); ajustar `tests/unit/components/settings-shell.test.tsx` (depende de T040)
 - [ ] T043 [US2] Conferir em `npm run dev` que sliders, barras e abas de parte mantêm as cores de Receita, Presente e Futuro, que o painel "Registrar gasto" e os diálogos seguem o contexto e que excluir continua na cor de alerta; corrigir desvios nos arquivos de `src/features/` envolvidos (FR-010, FR-012)
 
 **Checkpoint**: alternar a aba muda a cor de toda a tela, inclusive painéis, sem piscar ao carregar.
@@ -144,16 +144,16 @@ encontra imports de `features/`.
 
 ### Tests for User Story 3
 
-- [ ] T044 [P] [US3] Atualizar `tests/unit/components/app-header.test.tsx`: três links na ordem, `aria-current` por página e nenhum na Home e nas Configurações; links e logo com a `view` atual, inclusive depois de trocar a aba e com `fixedView` (FR-020, FR-021, FR-028)
-- [ ] T045 [P] [US3] Criar `tests/unit/components/header-menu.test.tsx`: botão com nome acessível; abre com links, idioma e tema; fecha ao escolher link, no botão de fechar, com Esc e quando a tela alarga; o foco volta ao botão (FR-022, FR-023)
+- [X] T044 [P] [US3] Atualizar `tests/unit/components/app-header.test.tsx`: três links na ordem, `aria-current` por página e nenhum na Home e nas Configurações; links e logo com a `view` atual, inclusive depois de trocar a aba e com `fixedView` (FR-020, FR-021, FR-028)
+- [X] T045 [P] [US3] Criar `tests/unit/components/header-menu.test.tsx`: botão com nome acessível; abre com links, idioma e tema; fecha ao escolher link, no botão de fechar, com Esc e quando a tela alarga; o foco volta ao botão (FR-022, FR-023)
 
 ### Implementation for User Story 3
 
-- [ ] T046 [P] [US3] Adicionar `nav.control` ("Controle"/"Control") e os textos do menu ("Abrir menu"/"Open menu", "Menu") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
-- [ ] T047 [US3] Criar `src/features/planning/components/header-nav.tsx`: lista única dos três links, com `withView` e `useView`, o atual em negrito com `aria-current="page"`, oculto abaixo de `tablet`; exportar também o link da logo com a aba atual (depende de T046)
-- [ ] T048 [US3] Criar `src/features/planning/components/header-menu.tsx`: botão de 44 px oculto a partir de `tablet` e `Sheet` lateral com os links de `header-nav.tsx`, `LanguageSwitcher` e `ThemeToggle`, cada um com rótulo visível; fechar com `useIsNarrow` quando a tela alargar (depende de T047)
-- [ ] T049 [US3] Reescrever `src/features/planning/components/app-header.tsx` com `HeaderNav` e `HeaderMenu`: idioma e tema fora do menu só a partir de `tablet`, avatar sempre visível, uma linha em 360 px, `current` do tipo `"planning" | "control" | "lists" | null` e obrigatório (depende de T048)
-- [ ] T050 [US3] Passar `current` em `src/app/[lang]/page.tsx` (`null`), `planning/page.tsx`, `control/page.tsx`, `lists/page.tsx`, nos layouts `couple-planning` e `personal-planning` (`planning`) e em `settings-shell.tsx` (`null`); adaptar `tests/unit/specs/{009,021,022}-*` (depende de T049)
+- [X] T046 [P] [US3] Adicionar `nav.control` ("Controle"/"Control") e os textos do menu ("Abrir menu"/"Open menu", "Menu") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`
+- [X] T047 [US3] Criar `src/features/planning/components/header-nav.tsx`: lista única dos três links, com `withView` e `useView`, o atual em negrito com `aria-current="page"`, oculto abaixo de `tablet`; exportar também o link da logo com a aba atual (depende de T046)
+- [X] T048 [US3] Criar `src/features/planning/components/header-menu.tsx`: botão de 44 px oculto a partir de `tablet` e `Sheet` lateral com os links de `header-nav.tsx`, `LanguageSwitcher` e `ThemeToggle`, cada um com rótulo visível; fechar com `useIsNarrow` quando a tela alargar (depende de T047)
+- [X] T049 [US3] Reescrever `src/features/planning/components/app-header.tsx` com `HeaderNav` e `HeaderMenu`: idioma e tema fora do menu só a partir de `tablet`, avatar sempre visível, uma linha em 360 px, `current` do tipo `"planning" | "control" | "lists" | null` e obrigatório (depende de T048)
+- [X] T050 [US3] Passar `current` em `src/app/[lang]/page.tsx` (`null`), `planning/page.tsx`, `control/page.tsx`, `lists/page.tsx`, nos layouts `couple-planning` e `personal-planning` (`planning`) e em `settings-shell.tsx` (`null`); adaptar `tests/unit/specs/{009,021,022}-*` (depende de T049)
 
 **Checkpoint**: a navegação mantém a aba em telas largas e no celular.
 
@@ -167,15 +167,15 @@ encontra imports de `features/`.
 
 ### Tests for User Story 4
 
-- [ ] T051 [P] [US4] Atualizar `tests/unit/design/user-colors.test.ts` e `tests/unit/specs/013-user-colors.spec.test.ts`: `yellow` é `#EAB308` no claro; `pink` é `#F472B6` no claro e `#FBCFE8` no escuro; nenhuma cor é igual a `--brand` no mesmo tema; a regra de 3:1 vale para a cor **ou** o `-edge`; continuam 11 opções
-- [ ] T052 [P] [US4] Atualizar `tests/unit/lib/user-color.test.ts` e os testes de componentes que conferem `bg-user-*` e estender `tests/unit/components/user-avatar.test.tsx`: amostras, barras e avatar têm o contorno
-- [ ] T053 [P] [US4] Estender `tests/unit/components/series-chart.test.tsx`: uma série com contorno desenha a linha de baixo, que não aparece na legenda nem no tooltip
+- [X] T051 [P] [US4] Atualizar `tests/unit/design/user-colors.test.ts` e `tests/unit/specs/013-user-colors.spec.test.ts`: `yellow` é `#EAB308` no claro; `pink` é `#F472B6` no claro e `#FBCFE8` no escuro; nenhuma cor é igual a `--brand` no mesmo tema; a regra de 3:1 vale para a cor **ou** o `-edge`; continuam 11 opções
+- [X] T052 [P] [US4] Atualizar `tests/unit/lib/user-color.test.ts` e os testes de componentes que conferem `bg-user-*` e estender `tests/unit/components/user-avatar.test.tsx`: amostras, barras e avatar têm o contorno
+- [X] T053 [P] [US4] Estender `tests/unit/components/series-chart.test.tsx`: uma série com contorno desenha a linha de baixo, que não aparece na legenda nem no tooltip
 
 ### Implementation for User Story 4
 
-- [ ] T054 [US4] Trocar em `src/app/globals.css` os tons de `yellow` e `pink` e seus `-foreground`, `-ink` e `-edge`, conforme contracts/ui.md, e expor `--color-user-*-edge` ao Tailwind (depende de T036)
-- [ ] T055 [US4] Em `src/lib/user-color.ts`, acrescentar o contorno (`inset-ring` com o token `-edge`) às classes de fundo, o contorno externo às do avatar e um mapa de traços `-edge`, com classes escritas por extenso; aplicar o externo em `src/features/profile/components/user-avatar.tsx` (depende de T054)
-- [ ] T056 [US4] Em `src/features/control/components/series-chart.tsx`, aceitar `edgeStroke` opcional e desenhar por baixo uma linha mais larga nessa cor, nas curvas, nos limites e na legenda; passar o valor em `src/features/couple-home/components/couple-people-chart.tsx` (depende de T055)
+- [X] T054 [US4] Trocar em `src/app/globals.css` os tons de `yellow` e `pink` e seus `-foreground`, `-ink` e `-edge`, conforme contracts/ui.md, e expor `--color-user-*-edge` ao Tailwind (depende de T036)
+- [X] T055 [US4] Em `src/lib/user-color.ts`, acrescentar o contorno (`inset-ring` com o token `-edge`) às classes de fundo, o contorno externo às do avatar e um mapa de traços `-edge`, com classes escritas por extenso; aplicar o externo em `src/features/profile/components/user-avatar.tsx` (depende de T054)
+- [X] T056 [US4] Em `src/features/control/components/series-chart.tsx`, aceitar `edgeStroke` opcional e desenhar por baixo uma linha mais larga nessa cor, nas curvas, nos limites e na legenda; passar o valor em `src/features/couple-home/components/couple-people-chart.tsx` (depende de T055)
 - [ ] T057 [US4] Conferir nos dois temas, com Amarelo e Rosa, os usos de `USER_COLOR_BG_CLASSES` em `src/features/couple-settings/`, `couple-planning/`, `couple-home/`, `control/` e `profile/`; corrigir onde o contorno for cortado por `overflow-hidden` ou ficar maior que o elemento (FR-027)
 
 **Checkpoint**: as 11 cores passam nos testes de contraste, e o Rosa se distingue da marca nos dois temas.
@@ -190,13 +190,13 @@ encontra imports de `features/`.
 
 ### Tests for User Story 5
 
-- [ ] T058 [P] [US5] Atualizar `tests/unit/lib/category-style.test.ts` (três categorias com chave, ícone e nomes nos dois idiomas; trocar "Pets" por "Jardinagem" como categoria desconhecida), `tests/unit/components/category-icon.test.tsx` e as chaves de `tests/unit/design/contrast.test.ts`
-- [ ] T059 [P] [US5] Criar `tests/integration/categories.migration.test.ts`: as três categorias existem uma única vez e repetir o `INSERT` não duplica
+- [X] T058 [P] [US5] Atualizar `tests/unit/lib/category-style.test.ts` (três categorias com chave, ícone e nomes nos dois idiomas; trocar "Pets" por "Jardinagem" como categoria desconhecida), `tests/unit/components/category-icon.test.tsx` e as chaves de `tests/unit/design/contrast.test.ts`
+- [X] T059 [P] [US5] Criar `tests/integration/categories.migration.test.ts`: as três categorias existem uma única vez e repetir o `INSERT` não duplica
 
 ### Implementation for User Story 5
 
-- [ ] T060 [P] [US5] Criar `prisma/migrations/20261208000000_new_categories/migration.sql` com `INSERT … ON CONFLICT ("name") DO NOTHING` para 'Pets', 'Trabalho' e 'Compras' e acrescentá-las a `CATEGORY_NAMES` em `prisma/seed.ts`. O `name` é único e tem até 60 caracteres. Não aplicar
-- [ ] T061 [US5] Adicionar as chaves `pets` (`PawPrint`), `work` (`Briefcase`) e `shopping` (`ShoppingBag`) em `src/lib/category-style.ts` e `src/components/category-icon.tsx`, as cores dos dois temas em `src/app/globals.css` e os nomes em `categories` de `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` ("Pets"/"Pets", "Trabalho"/"Work", "Compras"/"Shopping")
+- [X] T060 [P] [US5] Criar `prisma/migrations/20261208000000_new_categories/migration.sql` com `INSERT … ON CONFLICT ("name") DO NOTHING` para 'Pets', 'Trabalho' e 'Compras' e acrescentá-las a `CATEGORY_NAMES` em `prisma/seed.ts`. O `name` é único e tem até 60 caracteres. Não aplicar
+- [X] T061 [US5] Adicionar as chaves `pets` (`PawPrint`), `work` (`Briefcase`) e `shopping` (`ShoppingBag`) em `src/lib/category-style.ts` e `src/components/category-icon.tsx`, as cores dos dois temas em `src/app/globals.css` e os nomes em `categories` de `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts` ("Pets"/"Pets", "Trabalho"/"Work", "Compras"/"Shopping")
 
 ---
 

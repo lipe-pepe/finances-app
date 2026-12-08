@@ -419,6 +419,11 @@ export const enUS: Dictionary = {
   nav: {
     label: "Main navigation",
     planning: "Planning",
+    control: "Control",
+    openMenu: "Open menu",
+    menu: "Menu",
+    language: "Language",
+    theme: "Theme",
     lists: "Lists",
   },
   lists: {
@@ -595,6 +600,9 @@ export const enUS: Dictionary = {
     bills: "Bills and Utilities",
     investments: "Investments",
     clothing: "Clothing",
+    pets: "Pets",
+    work: "Work",
+    shopping: "Shopping",
     other: "Other",
     none: "No category",
     placeholder: "Select",

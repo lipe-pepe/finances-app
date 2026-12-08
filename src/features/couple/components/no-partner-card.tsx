@@ -18,7 +18,7 @@ export function NoPartnerCard() {
     >
       <span
         aria-hidden="true"
-        className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-ink"
+        className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink"
       >
         <HeartHandshake className="size-7" />
       </span>

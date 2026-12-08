@@ -69,4 +69,13 @@ describe("SeriesChart", () => {
     expect(caption).toHaveTextContent("Novembro de 2026. Ana: gasto acumulado de R$ 10,00");
     expect(caption).toHaveTextContent("Bruno: gasto acumulado de R$ 5,00");
   });
+
+  it("com contorno, desenha a linha de baixo, fora da legenda (feature 024)", () => {
+    const series = [{ ...SERIES[0], edgeStroke: "var(--user-pink-edge)" }, SERIES[1]];
+    renderWithI18n(<SeriesChart points={POINTS} series={series} monthLabel="Novembro de 2026" />);
+    const strokes = screen.getAllByTestId("line").map((line) => line.dataset.stroke);
+    expect(strokes).toEqual(["var(--user-pink-edge)", "var(--user-pink)", "var(--user-green)"]);
+    expect(screen.getAllByTestId("limit")).toHaveLength(3);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
 });

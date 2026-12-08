@@ -12,7 +12,7 @@ const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "ut
 /** Extrai as variáveis hex de um bloco CSS (`--nome: #hex;`). */
 function readTokens(block: string): Record<string, string> {
   const tokens: Record<string, string> = {};
-  for (const match of block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{3,6})\s*;/gi)) {
+  for (const match of block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{3,6}|var\(--[a-z0-9-]+\))\s*;/gi)) {
     tokens[match[1]] = match[2];
   }
   return tokens;
@@ -65,6 +65,9 @@ const CATEGORY_KEYS = [
   "bills",
   "investments",
   "clothing",
+  "pets",
+  "work",
+  "shopping",
   "other",
   "neutral",
   "none",
@@ -90,11 +93,17 @@ describe.each([
   ["claro", light],
   ["escuro", dark],
 ])("contraste dos tokens no tema %s", (theme, tokens) => {
+  // --primary é var(--brand) desde a feature 024
+  const value = (name: string): string | undefined => {
+    const raw = tokens[name];
+    return raw?.startsWith("var(") ? value(raw.slice(6, -1)) : raw;
+  };
+
   function ratio(a: string, b: string): number {
     if (!tokens[a] || !tokens[b]) {
       throw new Error(`Token ausente no tema ${theme}: ${tokens[a] ? b : a}`);
     }
-    return contrastRatio(tokens[a], tokens[b]);
+    return contrastRatio(value(a)!, value(b)!);
   }
 
   it.each(TEXT_PAIRS)("texto %s sobre %s tem pelo menos 4,5:1", (a, b) => {

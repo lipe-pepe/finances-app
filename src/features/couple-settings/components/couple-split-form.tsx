@@ -86,7 +86,7 @@ export function CoupleSplitForm({ people, initialMode, initialLeftPercent }: Cou
                     htmlFor={itemId}
                     className={cn(
                       "flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors hover:bg-muted",
-                      field.value === option && "border-primary bg-muted",
+                      field.value === option && "border-primary-edge bg-muted",
                     )}
                   >
                     <RadioGroupItem id={itemId} value={option} aria-describedby={descriptionId} className="mt-0.5" />

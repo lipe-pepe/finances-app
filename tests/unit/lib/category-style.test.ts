@@ -1,12 +1,15 @@
 import {
   BookOpen,
+  Briefcase,
   Car,
   CircleEllipsis,
   Heart,
   House,
+  PawPrint,
   Plane,
   ShieldCheck,
   Shirt,
+  ShoppingBag,
   Star,
   Target,
   TrendingUp,
@@ -34,13 +37,16 @@ describe("getCategoryStyle", () => {
     ["Contas e Serviços", "bills", Zap],
     ["Investimentos", "investments", TrendingUp],
     ["Vestuário", "clothing", Shirt],
+    ["Pets", "pets", PawPrint],
+    ["Trabalho", "work", Briefcase],
+    ["Compras", "shopping", ShoppingBag],
     ["Outros", "other", CircleEllipsis],
   ])("associa %s ao estilo %s", (name, key, Icon) => {
     expect(getCategoryStyle(name)).toEqual({ key, Icon });
   });
 
   it("usa o estilo neutro para categoria desconhecida", () => {
-    expect(getCategoryStyle("Pets")).toEqual({ key: "neutral", Icon: CircleEllipsis });
+    expect(getCategoryStyle("Jardinagem")).toEqual({ key: "neutral", Icon: CircleEllipsis });
   });
 
   it("usa o alvo para meta sem categoria", () => {
@@ -59,11 +65,16 @@ describe("categoryDisplayName (feature 008, research R9)", () => {
     // Categoria nova da feature 022 (FR-029)
     expect(categoryDisplayName(pt.t, "Vestuário")).toBe("Vestuário");
     expect(categoryDisplayName(en.t, "Vestuário")).toBe("Clothing");
+    // Feature 024
+    expect(categoryDisplayName(pt.t, "Trabalho")).toBe("Trabalho");
+    expect(categoryDisplayName(en.t, "Trabalho")).toBe("Work");
+    expect(categoryDisplayName(en.t, "Compras")).toBe("Shopping");
+    expect(categoryDisplayName(en.t, "Pets")).toBe("Pets");
     expect(categoryDisplayName(en.t, null)).toBe("No category");
   });
 
   it("mostra o nome do banco para categorias desconhecidas", () => {
-    expect(categoryDisplayName(en.t, "Pets")).toBe("Pets");
+    expect(categoryDisplayName(en.t, "Jardinagem")).toBe("Jardinagem");
   });
 });
 

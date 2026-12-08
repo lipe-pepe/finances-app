@@ -1,73 +1,51 @@
-import { cn } from "cn";
-import Link from "next/link";
 import { AppLogo } from "@/components/app-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { HeaderMenu } from "@/features/planning/components/header-menu";
+import {
+  HeaderHomeLink,
+  HeaderNav,
+  type AppHeaderSection,
+} from "@/features/planning/components/header-nav";
 import { AccountMenu } from "@/features/profile/components/account-menu";
 import { getProfile } from "@/features/profile/queries";
 import { requireUserId } from "@/lib/auth";
-import { HOME_PATH, LISTS_PATH } from "@/lib/app-routes";
 import { LanguageSwitcher } from "@/i18n/components/language-switcher";
-import { getI18n } from "@/i18n/dictionaries";
 
-/** Link do cabeçalho marcado como atual; `null` quando a página não é de nenhum (Configurações). */
-export type AppHeaderSection = "planning" | "lists";
+export type { AppHeaderSection };
 
 type AppHeaderProps = {
-  /** Padrão "planning": as páginas da área de planejamento não precisam passar a prop */
-  current?: AppHeaderSection | null;
+  /** Link atual; `null` quando a página não é de nenhum (Home e Configurações) */
+  current: AppHeaderSection | null;
 };
 
-// Links só com texto, sem ícone (feature 022, FR-001)
-const NAV_LINKS: { section: AppHeaderSection; path: string; labelKey: string }[] = [
-  { section: "planning", path: HOME_PATH, labelKey: "nav.planning" },
-  { section: "lists", path: LISTS_PATH, labelKey: "nav.lists" },
-];
-
 /**
- * Cabeçalho da área logada: a logo da plataforma, que leva à Home (feature 009, FR-003), os links
- * "Planejamento" e "Lista de Desejos" (feature 021, FR-001) e, no canto direito, o botão de tema
- * (feature 022), o seletor de idioma (feature 008) e o avatar com "Configurações" e "Sair" (features 005 e 020).
- * O link atual vem por prop (Server Component, sem usePathname) e tem `aria-current`, texto em
- * destaque e negrito, nunca só a cor; sem a linha rosa embaixo (feature 022, FR-002). Abaixo de `tablet`, os links vão para uma segunda linha.
+ * Cabeçalho da área logada: a logo, que leva à Home (feature 009, FR-003), os links Planejamento,
+ * Controle e Listas, o botão de tema (feature 022), o seletor de idioma (feature 008) e o avatar
+ * (features 005 e 020). Links e logo mantêm a aba Casal ou Individual (feature 024), por isso o
+ * cabeçalho precisa estar dentro de um ViewScope. Abaixo de `tablet`, fica numa linha só: logo,
+ * avatar e o menu lateral com links, idioma e tema.
  */
-export async function AppHeader({ current = "planning" }: AppHeaderProps) {
+export async function AppHeader({ current }: AppHeaderProps) {
   const userId = await requireUserId();
-  const [profile, { t, localizePath }] = await Promise.all([getProfile(userId), getI18n()]);
+  const profile = await getProfile(userId);
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 tablet:px-6">
-        <Link href={localizePath(HOME_PATH)} className="flex min-h-11 items-center text-foreground">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-x-4 px-4 py-3 tablet:px-6">
+        <HeaderHomeLink className="flex min-h-11 items-center text-foreground tablet:mr-0">
           <h1>
             <AppLogo />
           </h1>
-        </Link>
-        <nav
-          aria-label={t("nav.label")}
-          className="order-last grid w-full grid-cols-2 tablet:order-none tablet:mr-auto tablet:flex tablet:w-auto tablet:gap-2"
-        >
-          {NAV_LINKS.map(({ section, path, labelKey }) => {
-            const active = section === current;
-            return (
-              <Link
-                key={section}
-                href={localizePath(path)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center justify-center px-3 text-sm transition-colors",
-                  active ? "font-semibold text-foreground" : "font-normal text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(labelKey)}
-              </Link>
-            );
-          })}
-        </nav>
+        </HeaderHomeLink>
+        <HeaderNav current={current} />
         <div className="flex items-center gap-1">
           {/* Tema claro/escuro ao lado do idioma (feature 022, FR-003) */}
-          <ThemeToggle />
-          <LanguageSwitcher />
+          <div className="hidden items-center gap-1 tablet:flex">
+            <ThemeToggle />
+            <LanguageSwitcher />
+          </div>
           <AccountMenu profile={profile} />
+          <HeaderMenu current={current} />
         </div>
       </div>
     </header>

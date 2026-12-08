@@ -3,11 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/auth/actions", () => ({ signOut: vi.fn() }));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-  usePathname: () => "/pt-BR/lists",
-  useSearchParams: () => new URLSearchParams(),
-}));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 vi.mock("@/lib/auth", () => ({ requireUserId: vi.fn(async () => "user-1") }));
 vi.mock("@/i18n/dictionaries", async () => (await import("../../setup/i18n")).serverI18nMock());
 vi.mock("@/features/profile/queries", () => ({
@@ -39,6 +35,7 @@ import { AllocationProvider } from "@/features/allocation/components/allocation-
 import { ExpensesStep } from "@/features/couple-planning/components/expenses-step";
 import { ExpenseSection } from "@/features/expenses/components/expense-section";
 import { AppHeader } from "@/features/planning/components/app-header";
+import { ViewProvider } from "@/features/view/components/view-provider";
 import { ListItemList } from "@/features/lists/components/list-item-list";
 import { ListPicker } from "@/features/lists/components/list-picker";
 import type { ListItem } from "@/features/lists/queries";
@@ -69,13 +66,22 @@ const PLANNED: ListItem = {
   plannedThisMonth: true,
 };
 
+// O cabeçalho lê a aba atual (feature 024)
+async function header(current: "planning" | "lists") {
+  return (
+    <ViewProvider color="blue">
+      {await AppHeader({ current })}
+    </ViewProvider>
+  );
+}
+
 describe("Spec 021 — Lista de Desejos", () => {
   it("FR-001 e FR-002: o cabeçalho tem Planejamento e Listas (antes Lista de Desejos); o atual tem aria-current", async () => {
-    renderWithI18n(await AppHeader({ current: "lists" }));
+    renderWithI18n(await header("lists"));
     const nav = screen.getByRole("navigation", { name: "Navegação principal" });
-    expect(within(nav).getByRole("link", { name: "Planejamento" })).toHaveAttribute("href", "/pt-BR");
+    expect(within(nav).getByRole("link", { name: "Planejamento" })).toHaveAttribute("href", "/pt-BR/planning?view=individual");
     const wishlist = within(nav).getByRole("link", { name: "Listas" });
-    expect(wishlist).toHaveAttribute("href", "/pt-BR/lists");
+    expect(wishlist).toHaveAttribute("href", "/pt-BR/lists?view=individual");
     expect(wishlist).toHaveAttribute("aria-current", "page");
     // Sinal além da cor: o peso (a borda inferior saiu na feature 022, FR-002)
     expect(wishlist).toHaveClass("font-semibold");

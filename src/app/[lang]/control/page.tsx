@@ -110,7 +110,7 @@ export default async function ControlPage() {
 
   return (
     <ViewScope hasCouple={hasCouple}>
-      <AppHeader />
+      <AppHeader current="control" />
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-28 tablet:px-6 tablet:py-10">
         <ViewBackLink />
         <ViewPanels

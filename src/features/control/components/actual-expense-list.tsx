@@ -86,7 +86,7 @@ export function ActualExpenseList({
                     <span aria-hidden="true">·</span>
                     {/* Coração menor no rosa do botão "Registrar gasto"; o texto na cor da linha (FR-021) */}
                     <span className="inline-flex items-center gap-1">
-                      <HeartHandshake aria-hidden="true" className="size-3 shrink-0 text-primary" />
+                      <HeartHandshake aria-hidden="true" className="size-3 shrink-0 text-brand" />
                       {t("control.coupleExpenseLabel")}
                     </span>
                   </>

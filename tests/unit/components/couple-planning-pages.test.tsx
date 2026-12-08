@@ -63,6 +63,9 @@ vi.mock("@/features/couple-planning/queries", () => ({
   })),
 }));
 
+// O layout só importa o escopo da aba; o teste confere os redirecionamentos
+vi.mock("@/features/view/components/view-scope", () => ({ ViewScope: () => null }));
+
 import CouplePlanningLayout from "@/app/[lang]/couple-planning/layout";
 import CouplePlanningEntryPage from "@/app/[lang]/couple-planning/page";
 import CouplePlanningExpensesPage from "@/app/[lang]/couple-planning/expenses/page";

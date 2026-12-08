@@ -168,7 +168,7 @@ export function PlannedItemForm({
         <span aria-hidden="true" className="hidden text-sm leading-none tablet:block">
           &nbsp;
         </span>
-        <Button type="button" variant="section" onClick={() => void onSubmit()}>
+        <Button type="button" onClick={() => void onSubmit()}>
           <Plus aria-hidden="true" />
           {t("couplePlanning.actions.add")}
         </Button>

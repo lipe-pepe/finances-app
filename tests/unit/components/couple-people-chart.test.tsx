@@ -41,10 +41,14 @@ const BASE = {
   monthLabel: "Novembro de 2026",
 };
 
+/** Linhas das séries, sem as de contorno que vão por baixo (feature 024). */
+const seriesLines = () =>
+  screen.getAllByTestId("line").filter((line, index, all) => line.dataset.key !== all[index + 1]?.dataset.key);
+
 describe("CouplePeopleChart", () => {
   it("uma série por pessoa, com nome e limite, mais Juntos com o limite do casal", () => {
     renderWithI18n(<CouplePeopleChart {...BASE} activeUserId={null} />);
-    expect(screen.getAllByTestId("line").map((line) => line.dataset.key)).toEqual(["ana", "bruno", "together"]);
+    expect(seriesLines().map((line) => line.dataset.key)).toEqual(["ana", "bruno", "together"]);
     expect(screen.getByTestId("chart-legend-ana")).toHaveTextContent("Ana");
     expect(screen.getByTestId("chart-legend-ana")).toHaveTextContent("Limite R$ 6.000,00");
     expect(screen.getByTestId("chart-legend-bruno")).toHaveTextContent("Limite R$ 4.000,00");
