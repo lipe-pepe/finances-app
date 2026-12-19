@@ -642,5 +642,6 @@ export const enUS: Dictionary = {
     LIST_ITEM_ALREADY_PLANNED: "This item is already in this month's plan.",
     LIST_ITEM_NOT_FOUND: "An item from the list no longer exists. The list was updated.",
     invalidCredentials: "Invalid email or password.",
+    closedMonth: "This month is closed and can't be changed.",
   },
 };

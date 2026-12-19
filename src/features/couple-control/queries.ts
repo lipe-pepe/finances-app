@@ -19,23 +19,31 @@ import { prisma } from "@/lib/prisma";
 // Dados do Controle do casal (feature 016). Toda consulta parte do `userId` autenticado: resolve
 // o casal dele e só então lê os dados dos dois membros (Princípio V).
 
+/** Controle do casal num mês (feature 025: vale para qualquer mês, não só o corrente). */
+export type CoupleMonthControl = {
+  /** "YYYY-MM-01" */
+  month: string;
+  categories: CategoryOption[];
+  /** O usuário logado primeiro */
+  people: [CoupleControlPerson, CoupleControlPerson];
+  /** Gastos do casal no mês, mais recentes primeiro */
+  expenses: CoupleControlExpense[];
+  /** Limite de todo o Momento Presente do casal: gastos essenciais + livres planejados */
+  presentLimitCents: number;
+  partLimitCents: PartCents;
+  /** Porcentagem de cada parte sobre `presentLimitCents` (somam 100, ou 0 e 0) */
+  partPercentages: PartPercentages;
+};
+
 export type CoupleControlData =
   | { status: "unplanned" }
-  | {
+  | ({
       status: "open";
       /** Dia de hoje no fuso da aplicação, "YYYY-MM-DD" */
       today: string;
-      categories: CategoryOption[];
-      /** O usuário logado primeiro */
-      people: [CoupleControlPerson, CoupleControlPerson];
-      /** Gastos do casal no mês de `today`, mais recentes primeiro */
-      expenses: CoupleControlExpense[];
-      /** Limite de todo o Momento Presente do casal: gastos essenciais + livres planejados */
-      presentLimitCents: number;
-      partLimitCents: PartCents;
-      /** Porcentagem de cada parte sobre `presentLimitCents` (somam 100, ou 0 e 0) */
-      partPercentages: PartPercentages;
-    };
+    } & Omit<CoupleMonthControl, "month">);
+
+type MonthControlLookup = { kind: "no-couple" } | { kind: "unplanned" } | { kind: "open"; data: CoupleMonthControl };
 
 /**
  * Dados do Controle do casal para o mês de `today`. Sem casal → null; sem planejamento do casal
@@ -46,15 +54,43 @@ export async function getCoupleControlData(
   userId: string,
   today: string,
 ): Promise<CoupleControlData | null> {
-  const context = await getCoupleContext(userId);
-  if (!context) return null;
+  const lookup = await lookupCoupleMonthControl(userId, toPlanningMonth(today));
+  if (lookup.kind === "no-couple") return null;
+  if (lookup.kind === "unplanned") return { status: "unplanned" };
+  const { categories, people, expenses, presentLimitCents, partLimitCents, partPercentages } = lookup.data;
+  return {
+    status: "open",
+    today,
+    categories,
+    people,
+    expenses,
+    presentLimitCents,
+    partLimitCents,
+    partPercentages,
+  };
+}
 
-  const month = toPlanningMonth(today);
+/**
+ * Controle do casal de qualquer mês (feature 025, Fechamento). Null sem casal ou sem planejamento do
+ * casal confirmado no mês.
+ */
+export async function getCoupleMonthControl(
+  userId: string,
+  month: string,
+): Promise<CoupleMonthControl | null> {
+  const lookup = await lookupCoupleMonthControl(userId, month);
+  return lookup.kind === "open" ? lookup.data : null;
+}
+
+async function lookupCoupleMonthControl(userId: string, month: string): Promise<MonthControlLookup> {
+  const context = await getCoupleContext(userId);
+  if (!context) return { kind: "no-couple" };
+
   const planning = await prisma.couplePlanning.findUnique({
     where: { coupleId_month: { coupleId: context.coupleId, month: toDbDate(month) } },
     select: { confirmedAt: true, expenses: { select: { group: true, amount: true } } },
   });
-  if (!planning || planning.confirmedAt == null) return { status: "unplanned" };
+  if (!planning || planning.confirmedAt == null) return { kind: "unplanned" };
 
   const { first, last } = getMonthRange(month);
   const [people, categories, incomeRows, rows, rule] = await Promise.all([
@@ -71,7 +107,7 @@ export async function getCoupleControlData(
     }),
     getCoupleSplitRule(context.coupleId, month),
   ]);
-  if (!people) return null;
+  if (!people) return { kind: "no-couple" };
 
   const plannedOf = (group: "essentials" | "free") =>
     sumCents(
@@ -90,9 +126,8 @@ export async function getCoupleControlData(
     plannedCents: presentLimitCents,
   });
 
-  return {
-    status: "open",
-    today,
+  const data: CoupleMonthControl = {
+    month,
     categories,
     people: people.map(({ userId: id, firstName, color, isMe }): CoupleControlPerson => {
       const share = id === firstId ? limits.first : limits.second;
@@ -113,4 +148,5 @@ export async function getCoupleControlData(
     partLimitCents,
     partPercentages: getCouplePartPercentages(partLimitCents),
   };
+  return { kind: "open", data };
 }

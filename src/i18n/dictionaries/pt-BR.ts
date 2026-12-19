@@ -643,6 +643,7 @@ export const ptBR = {
     LIST_ITEM_ALREADY_PLANNED: "Este item já está no planejamento deste mês.",
     LIST_ITEM_NOT_FOUND: "Um item da lista não existe mais. A lista foi atualizada.",
     invalidCredentials: "Email ou senha inválidos.",
+    closedMonth: "Este mês está fechado e não pode ser alterado.",
   },
 };
 

@@ -19,6 +19,8 @@ export type ActionError =
   | { code: "LIST_ITEM_ALREADY_PLANNED" }
   // Um desejo do rascunho da etapa de gastos não existe mais (feature 021)
   | { code: "LIST_ITEM_NOT_FOUND" }
+  // Editar ou apagar um gasto de um mês já fechado (feature 025)
+  | { code: "CLOSED_MONTH" }
   | { code: "UNKNOWN" };
 
 export type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: ActionError };

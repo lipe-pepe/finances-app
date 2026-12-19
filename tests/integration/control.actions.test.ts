@@ -278,4 +278,68 @@ describe("Server Actions do Controle (gastos realizados)", () => {
     const row = await prisma.coupleActualExpense.findUniqueOrThrow({ where: { id } });
     expect(row.name).toBe("Do casal");
   });
+
+  // Mês fechado é somente leitura (feature 025, FR-004): "hoje" é 09/11/2026
+  describe("mês fechado (feature 025)", () => {
+    const CLOSED = { ok: false, error: { code: "CLOSED_MONTH" } };
+
+    it("updateActualExpense devolve CLOSED_MONTH num gasto do mês anterior e não altera", async () => {
+      const { id } = await createActualExpenseRow(users.userA, {
+        name: "Mercado de outubro",
+        amountCents: 5000,
+        categoryId,
+        spentOn: "2026-10-20",
+      });
+      const result = await updateActualExpense(id, {
+        name: "Mudou",
+        amount: "10,00",
+        categoryId,
+        spentOn: "2026-11-02",
+        part: "essentials",
+      });
+      expect(result).toEqual(CLOSED);
+      await expect(prisma.actualExpense.findUnique({ where: { id } })).resolves.toMatchObject({
+        name: "Mercado de outubro",
+      });
+    });
+
+    it("deleteActualExpense devolve CLOSED_MONTH num gasto do mês anterior e não apaga", async () => {
+      const { id } = await createActualExpenseRow(users.userA, {
+        name: "Mercado de outubro",
+        amountCents: 5000,
+        categoryId,
+        spentOn: "2026-10-31",
+      });
+      expect(await deleteActualExpense(id)).toEqual(CLOSED);
+      expect(await prisma.actualExpense.count()).toBe(1);
+    });
+
+    it("gasto do mês corrente continua editável e apagável", async () => {
+      const { id } = await createActualExpenseRow(users.userA, {
+        name: "Do mês",
+        amountCents: 5000,
+        categoryId,
+        spentOn: "2026-11-01",
+      });
+      const edited = await updateActualExpense(id, {
+        name: "Do mês, editado",
+        amount: "10,00",
+        categoryId,
+        spentOn: "2026-11-02",
+        part: "essentials",
+      });
+      expect(edited).toMatchObject({ ok: true });
+      expect(await deleteActualExpense(id)).toMatchObject({ ok: true });
+    });
+
+    it("gasto de outro usuário continua NOT_FOUND, mesmo num mês fechado", async () => {
+      const { id } = await createActualExpenseRow(users.userB, {
+        name: "Do B",
+        amountCents: 5000,
+        categoryId,
+        spentOn: "2026-10-20",
+      });
+      expect(await deleteActualExpense(id)).toEqual({ ok: false, error: { code: "NOT_FOUND" } });
+    });
+  });
 });

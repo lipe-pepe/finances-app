@@ -15,6 +15,8 @@ export const INCOME_REQUIRED_MESSAGE = "errors.INCOME_REQUIRED";
 // Lista de desejos (feature 021)
 export const LIST_ITEM_ALREADY_PLANNED_MESSAGE = "errors.LIST_ITEM_ALREADY_PLANNED";
 export const LIST_ITEM_NOT_FOUND_MESSAGE = "errors.LIST_ITEM_NOT_FOUND";
+// Mês fechado é somente leitura (feature 025)
+export const CLOSED_MONTH_MESSAGE = "errors.closedMonth";
 
 type RouterLike = { push(href: string): void };
 
@@ -64,6 +66,7 @@ function isNavigationError(error: unknown): boolean {
  * - MONTH_CHANGED → aviso de que o mês mudou (planejamento do casal)
  * - ALREADY_CONFIRMED / HAS_COUPLE / INCOME_REQUIRED → mensagem própria (planejamento individual)
  * - LIST_ITEM_ALREADY_PLANNED / LIST_ITEM_NOT_FOUND → mensagem própria (lista de desejos)
+ * - CLOSED_MONTH → mês fechado não pode ser alterado (feature 025)
  * - NOT_FOUND / UNKNOWN → mensagem genérica
  */
 export async function runAction<T>(
@@ -113,6 +116,8 @@ export async function runAction<T>(
       return { ok: false, messageKey: LIST_ITEM_ALREADY_PLANNED_MESSAGE };
     case "LIST_ITEM_NOT_FOUND":
       return { ok: false, messageKey: LIST_ITEM_NOT_FOUND_MESSAGE };
+    case "CLOSED_MONTH":
+      return { ok: false, messageKey: CLOSED_MONTH_MESSAGE };
     default:
       return { ok: false, messageKey: GENERIC_ERROR_MESSAGE };
   }

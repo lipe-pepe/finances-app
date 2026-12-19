@@ -58,12 +58,12 @@ US6 (P3).
 
 ### Banco
 
-- [ ] T002 Adicionar ao `prisma/schema.prisma`:
+- [X] T002 Adicionar ao `prisma/schema.prisma`:
   - o enum `ClosingView` (`individual`, `couple`, mapeado para `closing_view`);
   - o model `CoupleSettlement` (`@@map("couple_settlements")`): `coupleId` UUID com FK `couples.id`, ON DELETE CASCADE; `month` `@db.Date` ("Sempre o dia 1 do mês fechado"); `settledAt` TIMESTAMPTZ com DEFAULT now(); chave primária `(coupleId, month)`; relação em `Couple`;
   - o model `ClosingDismissal` (`@@map("closing_dismissals")`): `userId` UUID; `month` `@db.Date` ("Dia 1 do mês fechado cuja faixa foi dispensada"); `view ClosingView`; `createdAt` TIMESTAMPTZ com DEFAULT now(); chave primária `(userId, month, view)`.
   - Seguir o padrão de nomes `@map` snake_case dos models existentes.
-- [ ] T003 Criar `prisma/migrations/20261219000000_month_closing/migration.sql`:
+- [X] T003 Criar `prisma/migrations/20261219000000_month_closing/migration.sql`:
   - o SQL gerado pelo Prisma (`npx prisma migrate diff`, sem aplicar);
   - uma seção de SQL manual no padrão de `20261118000000_couple_home`: FK de `closing_dismissals.user_id` para `auth.users("id")` com ON DELETE CASCADE;
   - `ENABLE ROW LEVEL SECURITY` nas duas tabelas;
@@ -71,20 +71,20 @@ US6 (P3).
   - política `SELECT TO authenticated USING ("user_id" = auth.uid())` em `closing_dismissals`;
   - nenhuma política de escrita.
   - Rodar `npx prisma generate`. **Não aplicar.**
-- [ ] T004 [P] Teste de migração em `tests/integration/month-closing.migration.test.ts`, no padrão de `couple-settings.migration.test.ts`: as tabelas, as chaves primárias, o enum e o RLS ligado existem
-- [ ] T005 [P] Teste de RLS em `tests/integration/month-closing.rls.test.ts`, no padrão de `couple-home.rls.test.ts`:
+- [X] T004 [P] Teste de migração em `tests/integration/month-closing.migration.test.ts`, no padrão de `couple-settings.migration.test.ts`: as tabelas, as chaves primárias, o enum e o RLS ligado existem
+- [X] T005 [P] Teste de RLS em `tests/integration/month-closing.rls.test.ts`, no padrão de `couple-home.rls.test.ts`:
   - membro do casal lê a linha de acerto do casal, e não membro não lê;
   - usuário lê só as próprias dispensas;
   - insert, update e delete pelo cliente autenticado são negados nas duas tabelas.
 
 ### Mês fechado somente leitura (FR-004)
 
-- [ ] T006 Adicionar `{ code: "CLOSED_MONTH" }` ao `ActionError` em `src/lib/action-result.ts`. Adicionar `errors.closedMonth` ("Este mês está fechado e não pode ser alterado." / "This month is closed and can't be changed.") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`. Mapear o código para a mensagem onde os outros códigos são traduzidos (procurar `MONTH_CHANGED` em `src/`)
-- [ ] T007 [P] Testes de integração com falha esperada:
+- [X] T006 Adicionar `{ code: "CLOSED_MONTH" }` ao `ActionError` em `src/lib/action-result.ts`. Adicionar `errors.closedMonth` ("Este mês está fechado e não pode ser alterado." / "This month is closed and can't be changed.") em `src/i18n/dictionaries/pt-BR.ts` e `en-US.ts`. Mapear o código para a mensagem onde os outros códigos são traduzidos (procurar `MONTH_CHANGED` em `src/`)
+- [X] T007 [P] Testes de integração com falha esperada:
   - em `tests/integration/control.actions.test.ts`: `updateActualExpense` e `deleteActualExpense` num gasto com `spentOn` no mês anterior ao corrente devolvem `CLOSED_MONTH` e não alteram o banco;
   - em `tests/integration/couple-home.actions.test.ts`: o mesmo para `updateCoupleActualExpense` e `deleteCoupleActualExpense`;
   - gastos do mês corrente continuam editáveis.
-- [ ] T008 Implementar a guarda nas quatro actions (research R7):
+- [X] T008 Implementar a guarda nas quatro actions (research R7):
   - Em `src/features/control/actions.ts` e `src/features/couple-home/actions.ts`, ler antes o gasto pelo id e dono (`{id, userId}` ou `{id, coupleId}`).
   - Se não existir, `NOT_FOUND` como hoje.
   - Se `spentOn` for anterior a `toPlanningMonth(getToday(new Date()))`, devolver `CLOSED_MONTH`.
@@ -92,7 +92,7 @@ US6 (P3).
 
 ### Funções puras
 
-- [ ] T009 [P] Testes unitários em `tests/unit/lib/couple-settlement.test.ts`, em tabela de casos (SC-003):
+- [X] T009 [P] Testes unitários em `tests/unit/lib/couple-settlement.test.ts`, em tabela de casos (SC-003):
   - só uma pessoa passou: 60/40, limites 1800/1200, gastos 3100/0 → excesso 1300, devedor deve 1300 × 40% = R$ 520,00;
   - as duas passaram: compensação e devedor da diferença;
   - ninguém passou: `none`;
@@ -100,24 +100,24 @@ US6 (P3).
   - parte 0%;
   - arredondamento de meio centavo para cima;
   - gasto igual à parte: sem excesso.
-- [ ] T010 Implementar `computeCoupleSettlement` em `src/lib/couple-settlement.ts`, com os tipos `SettlementPerson`, `Line` e o resultado `none | zeroed | debt` exatamente como em data-model.md:
+- [X] T010 Implementar `computeCoupleSettlement` em `src/lib/couple-settlement.ts`, com os tipos `SettlementPerson`, `Line` e o resultado `none | zeroed | debt` exatamente como em data-model.md:
   - `excesso = max(0, spent − limit)`;
   - `devido(from→to) = roundHalfUp(excesso(to) × percent(from) / 100)`;
   - compensação pela diferença.
-- [ ] T011 [P] Testes unitários em `tests/unit/lib/month-closing.test.ts`:
+- [X] T011 [P] Testes unitários em `tests/unit/lib/month-closing.test.ts`:
   - `computeClosingResult`: saved, exact, over; `usedPercent` null com planejado 0; arredondamento.
   - `shouldOpenClosing`: as 8 combinações de `previousConfirmed`, `currentConfirmed` e `dismissed`; só abre com `true, false, false`.
   - `pickInitialMonth`: aba com auto → mês anterior; sem auto → mês corrente.
-- [ ] T012 Implementar `computeClosingResult`, `shouldOpenClosing` e `pickInitialMonth` em `src/lib/month-closing.ts` (research R4 e R6, data-model `ClosingResult`)
+- [X] T012 Implementar `computeClosingResult`, `shouldOpenClosing` e `pickInitialMonth` em `src/lib/month-closing.ts` (research R4 e R6, data-model `ClosingResult`)
 
 ### Dados de qualquer mês
 
-- [ ] T013 Extrair `getCoupleMonthControl(userId, month)` de `getCoupleControlData` em `src/features/couple-control/queries.ts`:
+- [X] T013 Extrair `getCoupleMonthControl(userId, month)` de `getCoupleControlData` em `src/features/couple-control/queries.ts`:
   - devolve o formato "open" do `CoupleControlData` com `month` no lugar de `today`: pessoas, gastos completos com nome, categoria, parte e quem pagou, limites por parte e percentuais;
   - ou null sem casal ou sem planejamento do casal confirmado no mês;
   - `getCoupleControlData` passa a chamá-la com o mês corrente, sem mudar o que devolve.
   - Atualizar `tests/integration/couple-control.queries.test.ts` com um caso de mês anterior.
-- [ ] T014 Criar `src/features/month-closing/queries.ts`:
+- [X] T014 Criar `src/features/month-closing/queries.ts`:
   - `isMonthSettled(coupleId, month): Promise<boolean>`;
   - `getClosingDismissals(userId, month): Promise<{ individual: boolean; couple: boolean }>`.
   - Prisma, filtrado pelo casal ou pelo usuário, com `import "server-only"`.

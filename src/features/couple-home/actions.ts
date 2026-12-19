@@ -10,6 +10,8 @@ import {
   CONTROL_ROUTE,
   HOME_ROUTE,
 } from "@/lib/app-routes";
+import { fromDbDate, getToday } from "@/lib/calendar";
+import { currentPlanningMonthDate, isClosedMonth, toPlanningMonth } from "@/lib/planning-month";
 import { prisma } from "@/lib/prisma";
 import { authenticatedAction, isValidId } from "@/lib/server-action";
 
@@ -69,9 +71,14 @@ export async function updateCoupleActualExpense(
     const parsed = await parseActualExpenseInput(input);
     if (!parsed.valid) return parsed.failure;
 
+    // Mês fechado é somente leitura (feature 025, FR-004)
+    const closed = await rejectClosedCoupleMonth(id, context.coupleId);
+    if (closed) return closed;
+
     const { name, amount, categoryId, spentOn, part } = parsed.data;
     const { count } = await prisma.coupleActualExpense.updateMany({
-      where: { id, coupleId: context.coupleId },
+      // O filtro de data protege contra corrida com a virada do mês
+      where: { id, coupleId: context.coupleId, spentOn: { gte: currentPlanningMonthDate() } },
       data: { name, amount, categoryId, spentOn, part },
     });
     if (count === 0) return fail({ code: "NOT_FOUND" });
@@ -88,12 +95,31 @@ export async function deleteCoupleActualExpense(id: string): Promise<ActionResul
     const context = await getCoupleContext(userId);
     if (!context) return fail({ code: "NOT_FOUND" });
 
+    const closed = await rejectClosedCoupleMonth(id, context.coupleId);
+    if (closed) return closed;
+
     const { count } = await prisma.coupleActualExpense.deleteMany({
-      where: { id, coupleId: context.coupleId },
+      where: { id, coupleId: context.coupleId, spentOn: { gte: currentPlanningMonthDate() } },
     });
     if (count === 0) return fail({ code: "NOT_FOUND" });
 
     revalidateCoupleExpensePages();
     return ok();
   });
+}
+
+/**
+ * Mês fechado é somente leitura (feature 025, FR-004): se o gasto do casal for de um mês anterior ao
+ * atual, devolve CLOSED_MONTH. Gasto inexistente (ou de outro casal) passa direto e cai em NOT_FOUND.
+ */
+async function rejectClosedCoupleMonth(id: string, coupleId: string) {
+  const expense = await prisma.coupleActualExpense.findFirst({
+    where: { id, coupleId },
+    select: { spentOn: true },
+  });
+  if (!expense) return null;
+  const currentMonth = toPlanningMonth(getToday(new Date()));
+  return isClosedMonth(toPlanningMonth(fromDbDate(expense.spentOn)), currentMonth)
+    ? fail({ code: "CLOSED_MONTH" })
+    : null;
 }

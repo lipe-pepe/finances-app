@@ -226,6 +226,8 @@ model Couple {
   shareSnapshots CoupleShareSnapshot[]
   // Listas do casal (features 021 e 023)
   listItems      CoupleListItem[]
+  // Acertos marcados como pagos (feature 025)
+  settlements    CoupleSettlement[]
 
   @@unique([memberLowId, memberHighId])
   @@map("couples")
@@ -444,4 +446,38 @@ model CoupleActualExpense {
 
   @@index([coupleId, spentOn])
   @@map("couple_actual_expenses")
+}
+
+// Aba do Fechamento do mês (feature 025)
+enum ClosingView {
+  individual
+  couple
+
+  @@map("closing_view")
+}
+
+// Estado "acertado" do acerto de um casal num mês fechado (feature 025). Ter linha = acertado;
+// "Desfazer" apaga a linha. A escrita passa só pelas Server Actions.
+model CoupleSettlement {
+  coupleId  String   @map("couple_id") @db.Uuid
+  couple    Couple   @relation(fields: [coupleId], references: [id], onDelete: Cascade)
+  // Sempre o dia 1 do mês fechado
+  month     DateTime @db.Date
+  settledAt DateTime @default(now()) @map("settled_at") @db.Timestamptz(6)
+
+  @@id([coupleId, month])
+  @@map("couple_settlements")
+}
+
+// Dispensa da faixa do começo do mês, por pessoa, mês e aba (feature 025). A FK de user_id para
+// auth.users fica só no SQL da migração (o schema auth não é do projeto).
+model ClosingDismissal {
+  userId    String      @map("user_id") @db.Uuid
+  // Dia 1 do mês fechado cuja faixa foi dispensada
+  month     DateTime    @db.Date
+  view      ClosingView
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([userId, month, view])
+  @@map("closing_dismissals")
 }
