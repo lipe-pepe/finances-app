@@ -178,6 +178,13 @@ export const enUS: Dictionary = {
       profile: "Profile",
       couple: "Couple",
     },
+    emails: {
+      title: "Emails",
+      toggleLabel: "Receive month closing emails",
+      description:
+        "Two emails a month: on the last day, to log your income, and on the first, with a preview of your Closing.",
+      saved: "Email preference updated.",
+    },
   },
   coupleSettings: {
     partnerTitle: "Partnership",
@@ -677,6 +684,44 @@ export const enUS: Dictionary = {
     avatarFile: "Use a JPG, PNG or WebP image of up to 2 MB.",
     currencyInvalid: "Choose one of the available currencies.",
     colorInvalid: "Choose one of the available colors.",
+  },
+  // Month closing emails and unsubscribe (feature 026). Texts from contracts/emails.md
+  closingEmails: {
+    common: {
+      greeting: "Hi, {name}!",
+      greetingNoName: "Hi!",
+      footer: "You get this email because you use {appName} to plan your month.",
+      unsubscribe: "Unsubscribe",
+      settings: "Settings",
+    },
+    lastDay: {
+      subject: "Last day of {month}! Time to close the month",
+      individual:
+        "Before {month} ends, check that all your income for the month is logged. That way your Closing comes out complete.",
+      couple:
+        "Before {month} ends, check that all of your income as a couple for the month is logged. That way your Closing comes out complete.",
+      button: "Log income",
+    },
+    firstDay: {
+      subject: "{month} is closed! Your Closing is ready",
+      savedIndividual: "You saved {amount}",
+      savedCouple: "You both saved {amount}",
+      over: "{amount} over the plan",
+      alertPrefix: "Heads up:",
+      exactIndividual: "You spent exactly what you planned",
+      exactCouple: "You both spent exactly what you planned",
+      support: "Planned {planned} · Spent {spent}",
+      button: "View closing",
+    },
+  },
+  unsubscribe: {
+    pageTitle: "Unsubscribe · {app}",
+    title: "You will no longer receive the month closing emails",
+    description: "You can turn them back on whenever you want, in Settings.",
+    invalidTitle: "This unsubscribe link is not valid",
+    invalidDescription:
+      "To stop receiving the month closing emails, turn the option off in Settings › Profile.",
+    settingsLink: "Go to Settings",
   },
   errors: {
     connection: "Could not save. Check your connection and try again.",

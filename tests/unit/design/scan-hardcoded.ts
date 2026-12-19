@@ -7,6 +7,9 @@ import { join, relative, resolve } from "node:path";
 const ROOT = resolve(__dirname, "../../..");
 const SCANNED_DIRS = ["src/app", "src/features", "src/components"];
 const IGNORED_DIRS = [join("src", "components", "ui")];
+// Único arquivo com cores escritas à mão: os emails não leem variáveis CSS (feature 026, Princípio
+// VI e Complexity Tracking). tests/unit/design/email-theme.test.ts confere a igualdade com o tema.
+const IGNORED_FILES = [join("src", "features", "closing-emails", "email-theme.ts")];
 
 const PALETTE =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
@@ -33,7 +36,7 @@ function listFiles(dir: string): string[] {
   const absolute = join(ROOT, dir);
   return readdirSync(absolute).flatMap((entry) => {
     const path = join(dir, entry);
-    if (IGNORED_DIRS.includes(path)) return [];
+    if (IGNORED_DIRS.includes(path) || IGNORED_FILES.includes(path)) return [];
     if (statSync(join(ROOT, path)).isDirectory()) return listFiles(path);
     return /\.(tsx?|css)$/.test(entry) && !entry.endsWith(".css") ? [path] : [];
   });

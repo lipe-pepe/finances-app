@@ -481,3 +481,67 @@ model ClosingDismissal {
   @@id([userId, month, view])
   @@map("closing_dismissals")
 }
+
+// Tipo de email de fechamento do mês (feature 026)
+enum ClosingEmailKind {
+  // "Último dia do mês": lembrete de registrar os ganhos
+  last_day
+  // "<mês anterior> fechou!": prévia do Fechamento
+  first_day
+
+  @@map("closing_email_kind")
+}
+
+// Situação de um envio de email de fechamento (feature 026, research R5)
+enum ClosingEmailStatus {
+  pending
+  sent
+  failed
+
+  @@map("closing_email_status")
+}
+
+// Idiomas do app guardados no banco (feature 026, FR-025)
+enum AppLocale {
+  pt_BR @map("pt-BR")
+  en_US @map("en-US")
+
+  @@map("app_locale")
+}
+
+// Preferências de email por pessoa (feature 026). Sem linha = emails ligados e idioma vazio; a linha
+// nasce sob demanda (upsert). A FK de user_id para auth.users e o RLS ficam só no SQL da migração.
+model EmailPreference {
+  userId               String     @id @map("user_id") @db.Uuid
+  closingEmailsEnabled Boolean    @default(true) @map("closing_emails_enabled")
+  // Identifica a pessoa no link de descadastro do rodapé (FR-019)
+  unsubscribeToken     String     @unique @default(dbgenerated("gen_random_uuid()")) @map("unsubscribe_token") @db.Uuid
+  // Último idioma usado no app (FR-025)
+  locale               AppLocale?
+  updatedAt            DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("email_preferences")
+}
+
+// Um envio de email de fechamento por pessoa, tipo e mês (feature 026): garante o "no máximo um"
+// (FR-014) e guarda as falhas para novas tentativas (FR-015). Só o servidor lê e grava.
+model ClosingEmailDelivery {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String             @map("user_id") @db.Uuid
+  kind              ClosingEmailKind
+  // Dia 1 do mês de referência (last_day: o mês que acaba; first_day: o mês que fechou)
+  month             DateTime           @db.Date
+  view              ClosingView
+  status            ClosingEmailStatus
+  // No máximo 5 (CLOSING_EMAIL_MAX_ATTEMPTS)
+  attempts          Int                @default(0)
+  lastError         String?            @map("last_error")
+  providerMessageId String?            @map("provider_message_id")
+  sentAt            DateTime?          @map("sent_at") @db.Timestamptz(6)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([userId, kind, month])
+  @@index([kind, month, status])
+  @@map("closing_email_deliveries")
+}

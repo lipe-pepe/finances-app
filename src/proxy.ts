@@ -45,9 +45,10 @@ export async function proxy(request: NextRequest) {
     return redirectTo(request, response, { pathname: localizePath(preferred, rest) });
   }
 
-  const target = resolveAuthRedirect(rest, Boolean(user));
+  const target = resolveAuthRedirect(rest, Boolean(user), request.nextUrl.search);
   const finalResponse = target ? redirectTo(request, response, localizeTarget(locale, target)) : response;
-  // Lembra o idioma em uso neste navegador (FR-007); o banco nunca guarda o idioma
+  // Lembra o idioma em uso neste navegador (FR-007). O banco guarda só o último idioma de quem está
+  // logado, gravado pelo layout [lang] em after(), para os emails (feature 026, R10)
   finalResponse.cookies.set(LOCALE_COOKIE, locale, {
     path: "/",
     maxAge: LOCALE_COOKIE_MAX_AGE,
@@ -84,5 +85,6 @@ function redirectTo(
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // `api/` fica de fora: as rotas de API (cron e descadastro de um clique) não têm idioma nem sessão (R11)
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

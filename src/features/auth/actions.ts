@@ -2,14 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { fail, validationError, type ActionResult } from "@/lib/action-result";
-import { HOME_PATH, LOGIN_PATH } from "@/lib/auth-redirect";
-import { isInvitePath } from "@/lib/invite-path";
+import { HOME_PATH, LOGIN_PATH, isLoginNextPath } from "@/lib/auth-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { signInSchema, type SignInInput } from "@/features/auth/schemas";
 
 /**
  * Login com email e senha. Em sucesso, grava a sessão nos cookies e redireciona para a Home, ou para
- * o link de convite em `next` (feature 011; qualquer outro destino é ignorado: sem redirecionamento
+ * o link de convite ou o botão de um email em `next` (features 011 e 026; qualquer outro destino é ignorado: sem redirecionamento
  * aberto).
  */
 export async function signIn(input: SignInInput): Promise<ActionResult> {
@@ -26,7 +25,7 @@ export async function signIn(input: SignInInput): Promise<ActionResult> {
     return fail({ code: "INVALID_CREDENTIALS" });
   }
 
-  redirect(isInvitePath(next) ? next : HOME_PATH);
+  redirect(isLoginNextPath(next) ? next : HOME_PATH);
 }
 
 /** Encerra a sessão e volta para o login. Idempotente. */

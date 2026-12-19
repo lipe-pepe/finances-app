@@ -22,6 +22,16 @@ export const SETTINGS_ROUTE = "/[lang]/settings";
 export const LISTS_PATH = "/lists";
 export const LISTS_ROUTE = "/[lang]/lists";
 
+/**
+ * Descadastro dos emails de fechamento (feature 026): página pública por idioma e rota de um clique
+ * (RFC 8058), que fica fora do segmento de idioma.
+ */
+export const UNSUBSCRIBE_PATH = "/unsubscribe";
+export const UNSUBSCRIBE_API_PATH = "/api/unsubscribe";
+
+/** Parâmetro da Home que abre o Fechamento de um mês fechado, como "YYYY-MM" (feature 026). */
+export const HOME_MONTH_PARAM = "month";
+
 /** Home: o endereço inicial da plataforma no idioma atual (feature 009, FR-001). */
 export const HOME_PATH = "/";
 
