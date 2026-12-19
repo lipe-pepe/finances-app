@@ -330,14 +330,14 @@ controle em <mês>" ("Vocês não fizeram…" no casal) e o botão. Com o mês c
   - mesmas chaves `closing.*` em pt-BR e en-US (FR-028);
   - nenhum texto de fórmula no card (FR-022);
   - nenhuma referência à parte "education".
-- [ ] T052 [P] Revisar acessibilidade e visual com o board, Rodada 9 (FR-029):
+- [X] T052 [P] Revisar acessibilidade e visual com o board, Rodada 9 (FR-029):
   - ícone e texto nos resultados;
   - nomes junto das cores das pessoas;
   - contraste AA nos dois temas;
   - 360 px sem rolagem horizontal;
   - alvos de 44 px;
   - cor de ação da aba (marca no Casal, cor do usuário no Individual).
-- [ ] T053 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`, e `npm run test:integration` se houver `.env.test` com a migração aplicada no banco de teste. Registrar o resultado, inclusive o que não rodou, nas notas deste arquivo
+- [X] T053 Rodar `npm run test:unit`, `npx tsc --noEmit`, `npm run lint` e `npm run build`, e `npm run test:integration` se houver `.env.test` com a migração aplicada no banco de teste. Registrar o resultado, inclusive o que não rodou, nas notas deste arquivo
 - [ ] T054 Percorrer o roteiro de `specs/025-month-closing/quickstart.md` em 360 px e em tela larga, nos dois temas. Registrar nas notas os passos que dependem do usuário (aplicar a migração, contas do casal, dados no mês passado)
 
 ---
@@ -401,3 +401,11 @@ Fechamento individual aparece pelo select.
 
 - **Linha de base (T001)**: `npm run test:unit` 185 arquivos / 1552 testes verdes; `npx tsc --noEmit` e `npm run lint` sem erros.
 - **Integração**: não há `.env.test` no ambiente, então `npm run test:integration` não roda. Os testes de integração são escritos mas ficam pendentes de execução até haver banco de teste com a migração aplicada.
+- **T052 (revisão no código)**: resultados com ícone e texto; cada cor de pessoa vem com o primeiro nome; só tokens (`income`, `destructive`, `danger-soft`, `brand`); botões com `min-h-11`; blocos com `flex-wrap` para 360 px. A conferência visual nos dois temas e em 360 px depende de abrir o app e fica no T054.
+- **T053 (verificação)**: `npm run test:unit` 197 arquivos / 1659 testes verdes; `npx tsc --noEmit`, `npm run lint` e `npm run build` sem erros. `npm run test:integration` **não rodou** (sem `.env.test` e sem a migração aplicada). Ficam escritos e pendentes de execução: `month-closing.migration`, `month-closing.rls`, `month-closing.actions`, e os casos novos de `control.actions`, `couple-home.actions`, `couple-control.queries`, `home.actions` e `home.queries`.
+- **Contrato**: `dismissMonthClosing` devolve erro de validação (`VALIDATION`) para `view` inválida, como no T039; o contrato foi ajustado.
+- **Pendente do usuário (T054)**:
+  1. Autorizar e aplicar a migração `20261219000000_month_closing` (`npx prisma migrate deploy`), no banco de desenvolvimento e depois no de teste (`npm run db:deploy:test`).
+  2. Criar `.env.test` e rodar `npm run test:integration`.
+  3. Preparar dados: planejamento confirmado no mês passado (individual e do casal), gastos no mês passado e duas contas de um casal 60/40.
+  4. Percorrer o `quickstart.md` em 360 px e em tela larga, nos dois temas, e conferir no navegador o `?chart=` e a faixa do começo do mês nas duas contas.
