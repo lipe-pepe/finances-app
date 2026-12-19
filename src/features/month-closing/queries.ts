@@ -28,3 +28,12 @@ export async function getClosingDismissals(
     couple: rows.some((row) => row.view === "couple"),
   };
 }
+
+/** O usuário confirmou o planejamento individual do mês? */
+export async function isPersonalPlanningConfirmed(userId: string, month: string): Promise<boolean> {
+  const row = await prisma.personalPlanning.findUnique({
+    where: { userId_month: { userId, month: toDbDate(month) } },
+    select: { confirmedAt: true },
+  });
+  return row?.confirmedAt != null;
+}

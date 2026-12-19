@@ -47,8 +47,6 @@ function monthData(month: string, status: HomeMonthStatus, spentCents = 100000):
   };
 }
 
-const onGoToCurrent = vi.fn();
-
 function renderHome(data: HomeMonthData = monthData("2026-11-01", "open"), locale?: "en-US") {
   return renderWithI18n(
     <HomeView
@@ -56,7 +54,6 @@ function renderHome(data: HomeMonthData = monthData("2026-11-01", "open"), local
       currentMonth="2026-11-01"
       data={data}
       categories={CATEGORIES}
-      onGoToCurrent={onGoToCurrent}
     />,
     { locale },
   );
@@ -64,7 +61,6 @@ function renderHome(data: HomeMonthData = monthData("2026-11-01", "open"), local
 
 beforeEach(() => {
   replace.mockReset();
-  onGoToCurrent.mockReset();
 });
 
 describe("HomeView — mês atual (US1, US2)", () => {
@@ -105,16 +101,14 @@ describe("HomeView — mês atual (US1, US2)", () => {
   });
 });
 
-describe("HomeView — mês fechado (US3)", () => {
-  it("mostra o painel e o aviso no lugar do formulário, e o botão volta ao mês atual", async () => {
+// Desde a feature 025 o mês fechado mostra o Fechamento, sem o formulário nem o aviso antigo
+describe("HomeView — mês fechado (US3, feature 025)", () => {
+  it("mostra o Fechamento no lugar do painel e do formulário", () => {
     renderHome(monthData("2026-10-01", "closed", 200000));
-    expect(screen.getByText("R$ 5.000,00")).toBeInTheDocument();
-    expect(
-      screen.getByText("Este mês está fechado. Os gastos são registrados só no mês atual."),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
+    expect(screen.getByText("Este mês está fechado. Os gastos não podem ser editados.")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Parte" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ir para Novembro de 2026" }));
-    expect(onGoToCurrent).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("heading", { name: "Registrar gasto" })).not.toBeInTheDocument();
   });
 });
 
@@ -138,9 +132,10 @@ describe("HomeView — mês sem planejamento (US4)", () => {
     expect(screen.getByRole("link", { name: "Plan" })).toHaveAttribute("href", "/en-US/planning?view=individual");
   });
 
-  it("mês fechado nunca planejado: só o aviso, sem botão Planejar (FR-019a)", () => {
+  it("mês fechado nunca planejado: aviso e botão Planejar <mês novo> (feature 025, FR-005)", () => {
     renderHome(monthData("2026-10-01", "closedUnplanned"));
-    expect(screen.getByRole("status")).toHaveTextContent("Este mês não foi planejado.");
-    expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Você não fez planejamento e controle em outubro de 2026");
+    // A feature 025 oferece "Planejar <mês novo>" se o mês atual ainda não foi planejado
+    expect(screen.getByRole("link", { name: "Planejar novembro" })).toBeInTheDocument();
   });
 });

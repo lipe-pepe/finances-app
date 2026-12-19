@@ -1,11 +1,11 @@
 import "server-only";
-import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
+import { getCoupleMonthControl, type CoupleMonthControl } from "@/features/couple-control/queries";
+import { getCoupleHomeMonthData, type CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { getCoupleContext } from "@/features/couple-planning/queries";
+import { isMonthSettled } from "@/features/month-closing/queries";
 import { getActualExpensesOfMonth, type ActualExpenseItem } from "@/features/control/queries";
-import { getMonthLimits, getPlanningMonths, type MonthLimits } from "@/features/planning/queries";
-import { fromDbDate } from "@/lib/calendar";
-import { isClosedMonth, listMonthsDescending, toPlanningMonth } from "@/lib/planning-month";
-import { prisma } from "@/lib/prisma";
+import { getMonthLimits, type MonthLimits } from "@/features/planning/queries";
+import { isClosedMonth, listMonthsSince, toPlanningMonth } from "@/lib/planning-month";
 
 // Dados da Home (feature 009), por mês. O planejamento de cada mês vem da feature 010.
 
@@ -30,35 +30,21 @@ export type HomeMonthData = {
 export type HomeMonthBundle = {
   individual: HomeMonthData;
   couple: CoupleHomeMonthData | null;
+  /**
+   * Fechamento do casal (feature 025): os gastos completos e os limites por parte, só num mês
+   * fechado com o planejamento do casal confirmado; null nos outros casos.
+   */
+  coupleClosing: CoupleMonthControl | null;
+  /** O acerto do casal no mês está marcado como acertado (feature 025) */
+  settled: boolean;
 };
 
-/** Primeiro mês com planejamento confirmado do casal do usuário, ou null sem casal ou sem planejamento. */
-async function getFirstCouplePlannedMonth(userId: string): Promise<string | null> {
-  const context = await getCoupleContext(userId);
-  if (!context) return null;
-  const first = await prisma.couplePlanning.findFirst({
-    where: { coupleId: context.coupleId, confirmedAt: { not: null } },
-    orderBy: { month: "asc" },
-    select: { month: true },
-  });
-  return first ? fromDbDate(first.month) : null;
-}
-
 /**
- * Meses do select (FR-007), valendo para as duas abas: do primeiro mês planejado, individual ou do
- * casal, até o atual; sem nenhum planejamento, só o atual.
+ * Meses do select (FR-001, feature 025), valendo para as duas abas: do mês do cadastro até o atual,
+ * do mais recente ao mais antigo, mesmo os meses sem planejamento.
  */
-export async function getHomeMonths(userId: string, today: string): Promise<string[]> {
-  const currentMonth = toPlanningMonth(today);
-  const [{ firstPlannedMonth }, firstCoupleMonth] = await Promise.all([
-    getPlanningMonths(userId),
-    getFirstCouplePlannedMonth(userId),
-  ]);
-  const candidates = [firstPlannedMonth, firstCoupleMonth].filter(
-    (month): month is string => month !== null && month <= currentMonth,
-  );
-  if (candidates.length === 0) return [currentMonth];
-  return listMonthsDescending(candidates.sort()[0], currentMonth);
+export function getHomeMonths(today: string, signupMonth: string): string[] {
+  return listMonthsSince(signupMonth, toPlanningMonth(today));
 }
 
 /** Gastos, limites e estado de um mês para a Home. Toda consulta filtra pelo usuário. */
@@ -80,4 +66,29 @@ export async function getHomeMonthData(
       ? "open"
       : "unplanned";
   return { month, status, actualExpenses, limits };
+}
+
+/**
+ * As duas abas de um mês da Home. Em mês fechado com o planejamento do casal confirmado, traz também
+ * o Fechamento do casal e o estado do acerto (feature 025). Usado pela troca de mês e pelo
+ * Fechamento automático do começo do mês.
+ */
+export async function getHomeMonthBundle(
+  userId: string,
+  month: string,
+  today: string,
+): Promise<HomeMonthBundle> {
+  const [individual, couple] = await Promise.all([
+    getHomeMonthData(userId, month, today),
+    getCoupleHomeMonthData(userId, month, today),
+  ]);
+  if (!couple || couple.status !== "closed") {
+    return { individual, couple, coupleClosing: null, settled: false };
+  }
+  const [coupleClosing, context] = await Promise.all([
+    getCoupleMonthControl(userId, month),
+    getCoupleContext(userId),
+  ]);
+  const settled = coupleClosing && context ? await isMonthSettled(context.coupleId, month) : false;
+  return { individual, couple, coupleClosing, settled };
 }

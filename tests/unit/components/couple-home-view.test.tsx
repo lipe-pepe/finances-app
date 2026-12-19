@@ -20,9 +20,10 @@ vi.mock("recharts", async (importOriginal) => {
 });
 
 vi.mock("@/features/control/actions", () => ({ createActualExpense: vi.fn(), updateActualExpense: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 import { CoupleHomeView } from "@/features/couple-home/components/couple-home-view";
+import type { CoupleMonthControl } from "@/features/couple-control/queries";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { renderWithI18n } from "../../setup/i18n";
 
@@ -32,6 +33,40 @@ const ANA = { userId: "a", firstName: "Ana", color: "pink", isMe: true, percent:
 const BRUNO = { userId: "b", firstName: "Bruno", color: "green", isMe: false, percent: 40, limitCents: 400_000 } as const;
 
 const CATEGORIES = [{ id: "0b6f9b8e-3f7e-4c9a-9d55-6f1d2c3b4a59", name: "Alimentação" }];
+
+// Controle do casal do mês fechado de outubro (feature 025)
+const CLOSING: CoupleMonthControl = {
+  month: "2026-10-01",
+  categories: CATEGORIES,
+  people: [ANA, BRUNO],
+  expenses: [
+    {
+      id: "e1",
+      name: "Mercado",
+      amountCents: 590_000,
+      categoryId: CATEGORIES[0].id,
+      categoryName: "Alimentação",
+      spentOn: "2026-10-05",
+      part: "essentials",
+      source: "couple",
+      paidByUserId: "a",
+    },
+    {
+      id: "e2",
+      name: "Cinema",
+      amountCents: 455_000,
+      categoryId: CATEGORIES[0].id,
+      categoryName: "Alimentação",
+      spentOn: "2026-10-06",
+      part: "free",
+      source: "couple",
+      paidByUserId: "b",
+    },
+  ],
+  presentLimitCents: 1_000_000,
+  partLimitCents: { essentials: 700_000, free: 300_000 },
+  partPercentages: { essentials: 70, free: 30 },
+};
 
 function makeData(overrides: Partial<CoupleHomeMonthData> = {}): CoupleHomeMonthData {
   return {
@@ -92,8 +127,6 @@ describe("CoupleHomeView — registro do gasto do casal (US3)", () => {
 });
 
 describe("CoupleHomeView — estados do mês (US4)", () => {
-  const onGoToCurrent = vi.fn();
-
   function renderState(status: CoupleHomeMonthData["status"], month = "2026-10-01") {
     return renderWithI18n(
       <CoupleHomeView
@@ -101,20 +134,18 @@ describe("CoupleHomeView — estados do mês (US4)", () => {
         today="2026-11-13"
         categories={CATEGORIES}
         currentMonth="2026-11-01"
-        onGoToCurrent={onGoToCurrent}
+        closing={status === "closed" ? CLOSING : null}
       />,
     );
   }
 
-  it("mês fechado: avisos, painel e 'Ir para <mês atual>', sem formulário nem botão fixo", async () => {
+  // Desde a feature 025 o mês fechado mostra o Fechamento do casal, sem formulário nem botão fixo
+  it("mês fechado: o Fechamento do casal, sem formulário nem botão fixo", () => {
     renderState("closed");
-    expect(screen.getByRole("status")).toHaveTextContent("Bruno gastou");
-    expect(screen.getByRole("group", { name: "Pessoas do casal" })).toBeInTheDocument();
-    expect(screen.getByText("Este mês está fechado. Os gastos são registrados só no mês atual.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cada um na sua parte" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Nome do gasto")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Registrar gasto do casal" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ir para Novembro de 2026" }));
-    expect(onGoToCurrent).toHaveBeenCalledTimes(1);
   });
 
   it("mês atual sem planejamento: 'Faça o planejamento de <mês>' e Planejar para o fluxo do casal", () => {
@@ -125,10 +156,10 @@ describe("CoupleHomeView — estados do mês (US4)", () => {
     expect(screen.queryByLabelText("Nome do gasto")).not.toBeInTheDocument();
   });
 
-  it("mês fechado nunca planejado: só o aviso, sem botão Planejar", () => {
+  it("mês fechado nunca planejado: aviso e botão Planejar <mês novo> (feature 025)", () => {
     renderState("closedUnplanned");
-    expect(screen.getByRole("status")).toHaveTextContent("Este mês não foi planejado.");
-    expect(screen.queryByRole("link", { name: "Planejar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Vocês não fizeram planejamento e controle em outubro de 2026");
+    expect(screen.getByRole("link", { name: "Planejar novembro" })).toHaveAttribute("href", "/pt-BR/couple-planning");
   });
 });
 

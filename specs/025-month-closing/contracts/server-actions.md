@@ -21,7 +21,7 @@ uma MUST ter teste de integração (Princípio II), incluindo o caso sem sessão
 ### `dismissMonthClosing(input: { month: string; view: "individual" | "couple" }): Promise<ActionResult>`
 
 - Grava a dispensa (upsert em `closing_dismissals`) para o usuário, o mês e a aba.
-- `month` diferente do mês anterior ao corrente, ou `view` inválida → `NOT_FOUND`.
+- `month` diferente do mês anterior ao corrente → `NOT_FOUND`; `view` inválida → erro de validação (`VALIDATION`).
 - `view = "couple"` sem casal → `NOT_FOUND`.
 - Revalida a Home.
 

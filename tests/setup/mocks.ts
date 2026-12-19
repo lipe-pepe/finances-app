@@ -5,7 +5,16 @@ import { vi } from "vitest";
 //   vi.mock("@/lib/auth", async () => (await import("../setup/mocks")).authModuleMock)
 // ---------------------------------------------------------------------------------------------
 
-const authState: { userId: string | null } = { userId: null };
+const authState: { userId: string | null; signupMonth: string } = {
+  userId: null,
+  // Mês do cadastro padrão dos testes (feature 025): antes de qualquer dado dos testes
+  signupMonth: "2026-07-01",
+};
+
+/** Define o mês de cadastro do usuário "logado" nos testes ("YYYY-MM-01"). */
+export function mockSignupMonth(month: string): void {
+  authState.signupMonth = month;
+}
 
 /** Define o usuário "logado" nos testes (null = sem sessão). */
 export function mockAuthenticatedUser(userId: string | null): void {
@@ -20,6 +29,7 @@ export class RedirectError extends Error {
 
 export const authModuleMock = {
   getCurrentUserId: async () => authState.userId,
+  getCurrentUserSignupMonth: async () => (authState.userId ? authState.signupMonth : null),
   requireUserId: async () => {
     if (!authState.userId) {
       throw new RedirectError("/login");

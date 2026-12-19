@@ -42,3 +42,13 @@ export function pickInitialMonth(input: {
 }): string {
   return input.autoClosing ? input.previousMonth : input.currentMonth;
 }
+
+/** Dados da Home no servidor para o Fechamento do começo do mês (data-model.md, `HomeClosingFlags`). */
+export type HomeClosingFlags = {
+  /** Mês anterior ao corrente, "YYYY-MM-01" */
+  previousMonth: string;
+  /** `shouldOpenClosing` por aba (FR-023) */
+  autoClosing: { individual: boolean; couple: boolean };
+  /** O mês corrente já está planejado na aba (FR-030) */
+  currentPlanned: { individual: boolean; couple: boolean };
+};

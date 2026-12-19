@@ -15,12 +15,16 @@ import { CouplePanel } from "@/features/couple/components/couple-panel";
 import type { CoupleView } from "@/features/couple/queries";
 import { loadHomeMonth } from "@/features/home/actions";
 import { HomeView } from "@/features/home/components/home-view";
+import { ClosingBanner } from "@/features/month-closing/components/closing-banner";
 import { HomeViewTabs } from "@/features/home/components/home-view-tabs";
 import type { HomeMonthBundle } from "@/features/home/queries";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useView } from "@/features/view/components/view-provider";
 import { useI18n } from "@/i18n/i18n-provider";
+import { COUPLE_PLANNING_PATH } from "@/lib/app-routes";
 import { runAction } from "@/lib/handle-action-result";
+import type { HomeViewOption } from "@/lib/home-view";
+import { pickInitialMonth, type HomeClosingFlags } from "@/lib/month-closing";
 import { formatPlanningMonth } from "@/lib/planning-month";
 
 type HomeShellProps = {
@@ -38,6 +42,10 @@ type HomeShellProps = {
   /** Atalhos do fim de cada aba (Server Components vindos da página) */
   individualShortcuts: ReactNode;
   coupleShortcuts: ReactNode;
+  /** Regra do Fechamento do começo do mês, por aba, calculada no servidor (feature 025) */
+  closingFlags: HomeClosingFlags;
+  /** Meses fechados já carregados no servidor, como o mês anterior do Fechamento automático */
+  initialLoaded?: Record<string, HomeMonthBundle>;
 };
 
 /**
@@ -55,25 +63,48 @@ export function HomeShell({
   individualPlanHref,
   individualShortcuts,
   coupleShortcuts,
+  closingFlags,
+  initialLoaded = {},
 }: HomeShellProps) {
   const router = useRouter();
   const { t, locale } = useI18n();
   const selectId = useId();
   const { view } = useView();
-  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  // Mês fixado por aba (feature 025): null = automático, que é o mês anterior com o Fechamento do
+  // começo do mês e o mês atual nos outros casos. Escolher no select fixa as duas abas; dispensar
+  // a faixa fixa só a aba dela.
+  const [pinned, setPinned] = useState<Record<HomeViewOption, string | null>>({
+    individual: null,
+    couple: null,
+  });
   // Meses fechados já buscados nesta visita (o mês atual vem sempre das props)
-  const [loaded, setLoaded] = useState<Record<string, HomeMonthBundle>>({});
+  const [loaded, setLoaded] = useState<Record<string, HomeMonthBundle>>(initialLoaded);
   const [loading, setLoading] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
 
+  const autoClosing = closingFlags.autoClosing[view];
+  const selectedMonth =
+    pinned[view] ??
+    pickInitialMonth({
+      autoClosing: autoClosing && loaded[closingFlags.previousMonth] !== undefined,
+      previousMonth: closingFlags.previousMonth,
+      currentMonth,
+    });
   const data = selectedMonth === currentMonth ? current : loaded[selectedMonth];
   // Um mês é fechado para as duas abas: só o mês atual fica aberto
   const closed = selectedMonth !== currentMonth;
+  // A faixa só aparece no Fechamento automático, nunca num mês escolhido no select (FR-027)
+  const showBanner = autoClosing && pinned[view] === null && closed;
+  const currentPlanned = closingFlags.currentPlanned[view];
+
+  function pinBoth(month: string) {
+    setPinned({ individual: month, couple: month });
+  }
 
   async function selectMonth(month: string) {
     setErrorKey(null);
     if (month === currentMonth || loaded[month]) {
-      setSelectedMonth(month);
+      pinBoth(month);
       return;
     }
     setLoading(true);
@@ -81,7 +112,7 @@ export function HomeShell({
       router,
       onSuccess: (bundle) => {
         setLoaded((previous) => ({ ...previous, [month]: bundle }));
-        setSelectedMonth(month);
+        pinBoth(month);
       },
     });
     setLoading(false);
@@ -116,6 +147,15 @@ export function HomeShell({
 
   return (
     <HomeViewTabs leading={monthControls}>
+      {showBanner && (
+        <ClosingBanner
+          view={view}
+          previousMonth={closingFlags.previousMonth}
+          newMonth={currentMonth}
+          planHref={view === "couple" ? COUPLE_PLANNING_PATH : individualPlanHref}
+          onDismissed={() => setPinned((previous) => ({ ...previous, [view]: currentMonth }))}
+        />
+      )}
       {errorKey && (
         <p role="alert" className="text-sm text-destructive">
           {t(errorKey)}
@@ -133,7 +173,9 @@ export function HomeShell({
                 today={today}
                 currentMonth={currentMonth}
                 categories={categories}
-                onGoToCurrent={() => void selectMonth(currentMonth)}
+                closing={data.coupleClosing}
+                settled={data.settled}
+                currentPlanned={currentPlanned}
               />
               {couple && coupleShortcuts}
             </>
@@ -146,7 +188,7 @@ export function HomeShell({
                 data={data.individual}
                 categories={categories}
                 planHref={individualPlanHref}
-                onGoToCurrent={() => void selectMonth(currentMonth)}
+                currentPlanned={currentPlanned}
               />
               {individualShortcuts}
             </>

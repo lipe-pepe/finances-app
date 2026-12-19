@@ -80,3 +80,19 @@ export function listMonthsDescending(first: string, last: string): string[] {
   }
   return months;
 }
+
+/**
+ * Mês do cadastro: o instante em que a conta foi criada (`created_at` do Supabase Auth), no fuso da
+ * aplicação, reduzido ao mês. Ex.: 01/12 à 01h UTC é 30/11 em São Paulo → "2026-11-01" (feature 025).
+ */
+export function toSignupMonth(createdAt: string | Date): string {
+  return toPlanningMonth(getToday(typeof createdAt === "string" ? new Date(createdAt) : createdAt));
+}
+
+/**
+ * Meses do select da Home (FR-001): do mês do cadastro até o mês atual, do mais recente ao mais
+ * antigo. Um cadastro depois do mês atual (relógio atrasado) cai no mês atual.
+ */
+export function listMonthsSince(signupMonth: string, currentMonth: string): string[] {
+  return listMonthsDescending(signupMonth > currentMonth ? currentMonth : signupMonth, currentMonth);
+}

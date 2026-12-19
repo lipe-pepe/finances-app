@@ -9,15 +9,13 @@ import {
   RegisterExpenseButton,
 } from "@/features/control/components/actual-expense-sheet";
 import { MonthOverview } from "@/features/control/components/month-overview";
-import {
-  ClosedMonthNotice,
-  NotPlannedMonthCard,
-  UnplannedMonthCard,
-} from "@/features/home/components/home-month-states";
+import { UnplannedMonthCard } from "@/features/home/components/home-month-states";
 import type { HomeMonthData } from "@/features/home/queries";
+import { MonthClosingView } from "@/features/month-closing/components/month-closing-view";
+import { NoPlanClosing } from "@/features/month-closing/components/no-plan-closing";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
-import { getMonthRange } from "@/lib/calendar";
+import { PLANNING_PATH, withView } from "@/lib/app-routes";
 import { formatPlanningMonth } from "@/lib/planning-month";
 import type { PresentPart } from "@/lib/present-parts";
 
@@ -27,10 +25,10 @@ type HomeViewProps = {
   /** Dados do mês escolhido no topo da Home */
   data: HomeMonthData;
   categories: CategoryOption[];
-  /** Volta ao mês atual (botão do aviso de mês fechado) */
-  onGoToCurrent: () => void;
   /** Destino do Planejar do mês sem planejamento, calculado no servidor (feature 015, FR-003) */
   planHref?: string;
+  /** O mês atual já está planejado na aba Individual (Fechamento, FR-030) */
+  currentPlanned?: boolean;
 };
 
 /**
@@ -38,7 +36,7 @@ type HomeViewProps = {
  * formulário, o aviso de mês fechado ou os convites de planejamento. O select de mês e o selo
  * FECHADO ficam na linha das abas (HomeShell, feature 014).
  */
-export function HomeView({ today, currentMonth, data, categories, onGoToCurrent, planHref }: HomeViewProps) {
+export function HomeView({ today, currentMonth, data, categories, planHref, currentPlanned = false }: HomeViewProps) {
   // A parte ativa vale só para o mês em que foi escolhida (FR-011): o pai remonta o componente
   // com `key` ao trocar de mês
   const [activePart, setActivePart] = useState<PresentPart | null>(null);
@@ -56,8 +54,8 @@ export function HomeView({ today, currentMonth, data, categories, onGoToCurrent,
         categories={categories}
         activePart={activePart}
         onTogglePart={togglePart}
-        onGoToCurrent={onGoToCurrent}
         planHref={planHref}
+        currentPlanned={currentPlanned}
       />
       {data.status === "open" && <RegisterExpenseButton />}
     </ActualExpenseSheetProvider>
@@ -71,8 +69,8 @@ type HomeMonthContentProps = {
   categories: CategoryOption[];
   activePart: PresentPart | null;
   onTogglePart: (part: PresentPart) => void;
-  onGoToCurrent: () => void;
   planHref?: string;
+  currentPlanned: boolean;
 };
 
 /** Conteúdo do mês conforme o estado (data-model.md, HomeMonthStatus). */
@@ -83,17 +81,37 @@ function HomeMonthContent({
   categories,
   activePart,
   onTogglePart,
-  onGoToCurrent,
   planHref,
+  currentPlanned,
 }: HomeMonthContentProps) {
   const { t, locale } = useI18n();
 
   if (data.status === "unplanned") return <UnplannedMonthCard month={data.month} href={planHref} />;
-  if (data.status === "closedUnplanned") return <NotPlannedMonthCard />;
+  // Mês encerrado (feature 025): o Fechamento, ou só o aviso sem planejamento
+  if (data.status === "closedUnplanned") {
+    return (
+      <NoPlanClosing
+        month={data.month}
+        newMonth={currentMonth}
+        audience="individual"
+        href={planHref ?? withView(PLANNING_PATH, "individual")}
+        currentPlanned={currentPlanned}
+      />
+    );
+  }
+  if (data.status === "closed") {
+    return (
+      <MonthClosingView
+        data={data}
+        categories={categories}
+        newMonth={currentMonth}
+        currentPlanned={currentPlanned}
+        planHref={planHref ?? withView(PLANNING_PATH, "individual")}
+      />
+    );
+  }
 
-  const isOpen = data.status === "open";
-  // No mês fechado o gráfico vai até o último dia do mês
-  const endDate = isOpen ? today : getMonthRange(data.month).last;
+  const endDate = today;
 
   return (
     <div className="flex flex-wrap items-start gap-10">
@@ -114,20 +132,12 @@ function HomeMonthContent({
       </section>
       <aside
         aria-labelledby="home-form-title"
-        className={
-          isOpen
-            ? "hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
-            : "flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5"
-        }
+        className="hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
       >
         <h2 id="home-form-title" className="font-semibold">
           {t("control.registerSheetTitle")}
         </h2>
-        {isOpen ? (
-          <ActualExpenseForm mode="create" categories={categories} />
-        ) : (
-          <ClosedMonthNotice currentMonth={currentMonth} onGoToCurrent={onGoToCurrent} />
-        )}
+        <ActualExpenseForm mode="create" categories={categories} />
       </aside>
     </div>
   );

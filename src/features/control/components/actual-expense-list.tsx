@@ -20,6 +20,11 @@ type ActualExpenseListProps = {
    * cor da pessoa, no lugar do coração. Sem este prop, a lista é a do Controle individual.
    */
   couple?: { people: CoupleControlPerson[] };
+  /**
+   * Somente leitura (feature 025, Fechamento): sem editar nem apagar, com o rodapé "Total dos gastos
+   * exibidos (N)" somando os itens recebidos.
+   */
+  readOnly?: boolean;
 };
 
 /**
@@ -33,99 +38,122 @@ export function ActualExpenseList({
   actualExpenses,
   categories,
   couple,
+  readOnly = false,
 }: ActualExpenseListProps) {
   const { t, formatMoney, formatDate } = useI18n();
   const router = useRouter();
+  const shownTotal = readOnly ? (
+    <p className="flex flex-wrap items-center justify-between gap-2 pt-3 font-semibold">
+      <span>{t("control.shownTotal", { count: actualExpenses.length })}</span>
+      <span className="tabular-nums">
+        {formatMoney(
+          actualExpenses.reduce((sum, item) => sum + item.amountCents, 0),
+        )}
+      </span>
+    </p>
+  ) : null;
   if (actualExpenses.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">{t("control.empty")}</p>
+      <>
+        <p className="text-sm text-muted-foreground">{t("control.empty")}</p>
+        {shownTotal}
+      </>
     );
   }
 
   return (
-    <ul className="divide-y border-b">
-      {actualExpenses.map((item) => {
-        const payer =
-          couple && "paidByUserId" in item
-            ? couple.people.find(
-                (person) => person.userId === item.paidByUserId,
-              )
-            : undefined;
-        return (
-          <li
-            key={item.id}
-            className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3"
-          >
-            <CategoryIconTooltip categoryName={item.categoryName} />
-            <div className="flex min-w-0 flex-1 basis-40 flex-col">
-              <span className="truncate font-semibold">{item.name}</span>
-              <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <time dateTime={item.spentOn}>{formatDate(item.spentOn)}</time>
-                {/* O nome da categoria fica só no tooltip do ícone (feature 017, FR-015) */}
-                <span aria-hidden="true">·</span>
-                <PartBadge part={item.part} />
-                {payer && (
-                  // A cor da pessoa vem sempre com o primeiro nome (FR-010)
-                  <>
-                    <span aria-hidden="true">·</span>
-                    {/* Mesma cor e tamanho dos textos ao lado (feature 022, FR-020) */}
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className={`size-2.5 shrink-0 rounded-full ${USER_COLOR_BG_CLASSES[payer.color]}`}
-                      />
-                      <span>
-                        {t("coupleControl.paidBy", { name: payer.firstName })}
+    <>
+      <ul className="divide-y border-b">
+        {actualExpenses.map((item) => {
+          const payer =
+            couple && "paidByUserId" in item
+              ? couple.people.find(
+                  (person) => person.userId === item.paidByUserId,
+                )
+              : undefined;
+          return (
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3"
+            >
+              <CategoryIconTooltip categoryName={item.categoryName} />
+              <div className="flex min-w-0 flex-1 basis-40 flex-col">
+                <span className="truncate font-semibold">{item.name}</span>
+                <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                  <time dateTime={item.spentOn}>
+                    {formatDate(item.spentOn)}
+                  </time>
+                  {/* O nome da categoria fica só no tooltip do ícone (feature 017, FR-015) */}
+                  <span aria-hidden="true">·</span>
+                  <PartBadge part={item.part} />
+                  {payer && (
+                    // A cor da pessoa vem sempre com o primeiro nome (FR-010)
+                    <>
+                      <span aria-hidden="true">·</span>
+                      {/* Mesma cor e tamanho dos textos ao lado (feature 022, FR-020) */}
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          aria-hidden="true"
+                          className={`size-2.5 shrink-0 rounded-full ${USER_COLOR_BG_CLASSES[payer.color]}`}
+                        />
+                        <span>
+                          {t("coupleControl.paidBy", { name: payer.firstName })}
+                        </span>
                       </span>
-                    </span>
-                  </>
-                )}
-                {!couple && item.source === "couple" && (
-                  // O coração vem sempre com o texto, para não depender só da cor
-                  <>
-                    <span aria-hidden="true">·</span>
-                    {/* Coração menor no rosa do botão "Registrar gasto"; o texto na cor da linha (FR-021) */}
-                    <span className="inline-flex items-center gap-1">
-                      <HeartHandshake aria-hidden="true" className="size-3 shrink-0 text-brand" />
-                      {t("control.coupleExpenseLabel")}
-                    </span>
-                  </>
-                )}
-              </span>
-            </div>
-            <span className="font-semibold tabular-nums">
-              {formatMoney(item.amountCents)}
-            </span>
-            {(couple
-              ? item.source === "couple"
-              : item.source === "personal") && (
-              <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
-                <ActualExpenseForm
-                  mode="edit"
-                  actualExpense={item}
-                  categories={categories}
-                  target={couple ? "couple" : "individual"}
-                />
-                <DeleteConfirmDialog
-                  itemName={item.name}
-                  action={(couple
-                    ? deleteCoupleActualExpense
-                    : deleteActualExpense
-                  ).bind(null, item.id)}
-                  // Gasto do casal já apagado pelo outro membro: atualiza a lista (research R10)
-                  onErrorCode={
-                    couple
-                      ? (code) => {
-                          if (code === "NOT_FOUND") router.refresh();
-                        }
-                      : undefined
-                  }
-                />
+                    </>
+                  )}
+                  {!couple && item.source === "couple" && (
+                    // O coração vem sempre com o texto, para não depender só da cor
+                    <>
+                      <span aria-hidden="true">·</span>
+                      {/* Coração menor no rosa do botão "Registrar gasto"; o texto na cor da linha (FR-021) */}
+                      <span className="inline-flex items-center gap-1">
+                        <HeartHandshake
+                          aria-hidden="true"
+                          className="size-3 shrink-0 text-brand"
+                        />
+                        {t("control.coupleExpenseLabel")}
+                      </span>
+                    </>
+                  )}
+                </span>
               </div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              <span className="font-semibold tabular-nums">
+                {formatMoney(item.amountCents)}
+              </span>
+              {!readOnly &&
+                (couple
+                  ? item.source === "couple"
+                  : item.source === "personal") && (
+                  <div className="flex flex-wrap items-center justify-end gap-1 has-[form]:w-full">
+                    <ActualExpenseForm
+                      mode="edit"
+                      actualExpense={item}
+                      categories={categories}
+                      target={couple ? "couple" : "individual"}
+                    />
+                    <DeleteConfirmDialog
+                      itemName={item.name}
+                      action={(couple
+                        ? deleteCoupleActualExpense
+                        : deleteActualExpense
+                      ).bind(null, item.id)}
+                      // Gasto do casal já apagado pelo outro membro: atualiza a lista (research R10)
+                      onErrorCode={
+                        couple
+                          ? (code) => {
+                              if (code === "NOT_FOUND") router.refresh();
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
+                )}
+            </li>
+          );
+        })}
+      </ul>
+      {shownTotal}
+    </>
   );
 }

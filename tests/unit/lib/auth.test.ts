@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-import { getCurrentUserId, requireUserId } from "@/lib/auth";
+import { getCurrentUserId, getCurrentUserSignupMonth, requireUserId } from "@/lib/auth";
 
 describe("auth", () => {
   beforeEach(() => {
@@ -41,5 +41,18 @@ describe("auth", () => {
   it("requireUserId retorna o id com usuário", async () => {
     getUser.mockResolvedValue({ data: { user: { id: "user-a" } }, error: null });
     await expect(requireUserId()).resolves.toBe("user-a");
+  });
+
+  it("getCurrentUserSignupMonth devolve o mês do cadastro no fuso da aplicação (feature 025)", async () => {
+    getUser.mockResolvedValue({
+      data: { user: { id: "user-a", created_at: "2026-12-01T01:00:00Z" } },
+      error: null,
+    });
+    await expect(getCurrentUserSignupMonth()).resolves.toBe("2026-11-01");
+  });
+
+  it("getCurrentUserSignupMonth devolve null sem usuário", async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: null });
+    await expect(getCurrentUserSignupMonth()).resolves.toBeNull();
   });
 });

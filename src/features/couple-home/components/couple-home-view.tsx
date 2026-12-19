@@ -10,16 +10,14 @@ import {
 import { CoupleMonthOverview } from "@/features/couple-home/components/couple-month-overview";
 import { OverLimitAlerts } from "@/features/couple-home/components/over-limit-alerts";
 import { PersonalPlanningNotice } from "@/features/couple-home/components/personal-planning-notice";
+import type { CoupleMonthControl } from "@/features/couple-control/queries";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
-import {
-  ClosedMonthNotice,
-  NotPlannedMonthCard,
-  UnplannedMonthCard,
-} from "@/features/home/components/home-month-states";
+import { UnplannedMonthCard } from "@/features/home/components/home-month-states";
+import { CoupleMonthClosingView } from "@/features/month-closing/components/couple-month-closing-view";
+import { NoPlanClosing } from "@/features/month-closing/components/no-plan-closing";
 import type { CategoryOption } from "@/features/planning/queries";
 import { useI18n } from "@/i18n/i18n-provider";
 import { COUPLE_PLANNING_PATH } from "@/lib/app-routes";
-import { getMonthRange } from "@/lib/calendar";
 import { getOverLimitAlerts } from "@/lib/couple-limits";
 import { formatPlanningMonth } from "@/lib/planning-month";
 
@@ -30,8 +28,12 @@ type CoupleHomeViewProps = {
   categories: CategoryOption[];
   /** Mês atual, "YYYY-MM-01", para o aviso de mês fechado */
   currentMonth?: string;
-  /** Volta ao mês atual (botão do aviso de mês fechado) */
-  onGoToCurrent?: () => void;
+  /** Fechamento do casal no mês fechado com planejamento confirmado (feature 025) */
+  closing?: CoupleMonthControl | null;
+  /** O acerto do mês está marcado como acertado (feature 025) */
+  settled?: boolean;
+  /** O mês atual já está planejado pelo casal (Fechamento, FR-030) */
+  currentPlanned?: boolean;
 };
 
 /**
@@ -45,7 +47,9 @@ export function CoupleHomeView({
   today,
   categories,
   currentMonth = data.month,
-  onGoToCurrent = () => undefined,
+  closing = null,
+  settled = false,
+  currentPlanned = false,
 }: CoupleHomeViewProps) {
   const { t, locale } = useI18n();
   const [activeUserId, setActiveUserId] = useState<string | null>(null);
@@ -61,12 +65,31 @@ export function CoupleHomeView({
   if (data.status === "unplanned") {
     return <UnplannedMonthCard month={data.month} href={COUPLE_PLANNING_PATH} />;
   }
-  if (data.status === "closedUnplanned") return <NotPlannedMonthCard />;
+  // Mês encerrado (feature 025): o Fechamento do casal, ou só o aviso sem planejamento
+  if (data.status === "closedUnplanned" || (data.status === "closed" && !closing)) {
+    return (
+      <NoPlanClosing
+        month={data.month}
+        newMonth={currentMonth}
+        audience="couple"
+        href={COUPLE_PLANNING_PATH}
+        currentPlanned={currentPlanned}
+      />
+    );
+  }
+  if (data.status === "closed" && closing) {
+    return (
+      <CoupleMonthClosingView
+        control={closing}
+        settled={settled}
+        newMonth={currentMonth}
+        currentPlanned={currentPlanned}
+      />
+    );
+  }
 
-  const isOpen = data.status === "open";
   const monthLabel = formatPlanningMonth(data.month, locale);
-  // No mês atual o gráfico vai até hoje; num mês fechado, até o último dia do mês
-  const endDate = isOpen ? today : getMonthRange(data.month).last;
+  const endDate = today;
 
   return (
     <ActualExpenseSheetProvider categories={categories} target="couple">
@@ -87,23 +110,15 @@ export function CoupleHomeView({
         </section>
         <aside
           aria-labelledby="couple-form-title"
-          className={
-            isOpen
-              ? "hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
-              : "flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5"
-          }
+          className="hidden min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5 tablet:flex"
         >
           <h2 id="couple-form-title" className="font-semibold">
             {t("couple.home.registerTitle")}
           </h2>
-          {isOpen ? (
-            <ActualExpenseForm mode="create" categories={categories} target="couple" />
-          ) : (
-            <ClosedMonthNotice currentMonth={currentMonth} onGoToCurrent={onGoToCurrent} />
-          )}
+          <ActualExpenseForm mode="create" categories={categories} target="couple" />
         </aside>
       </div>
-      {isOpen && <RegisterExpenseButton target="couple" />}
+      <RegisterExpenseButton target="couple" />
     </ActualExpenseSheetProvider>
   );
 }

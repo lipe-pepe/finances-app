@@ -138,12 +138,12 @@ Usado, e a lista sem editar nem apagar. O mês corrente mostra a Home normal.
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Atualizar `tests/integration/home.queries.test.ts` e `tests/integration/home.actions.test.ts`:
+- [X] T015 [P] [US1] Atualizar `tests/integration/home.queries.test.ts` e `tests/integration/home.actions.test.ts`:
   - `getHomeMonths(today, signupMonth)` lista do mês do cadastro até o corrente, em ordem decrescente, mesmo sem planejamento;
   - `loadHomeMonth` recusa um mês anterior ao cadastro;
   - o bundle de mês fechado traz `coupleClosing` e `settled`.
-- [ ] T016 [P] [US1] Testes de componente em `tests/unit/components/closing-result.test.tsx`: as três mensagens do FR-007 com o valor formatado, o estilo positivo ou de alerta com ícone (FR-008), e Planejado, Gasto e Usado, com "—" quando o planejado é 0
-- [ ] T017 [P] [US1] Testes de componente em `tests/unit/components/month-closing-view.test.tsx`:
+- [X] T016 [P] [US1] Testes de componente em `tests/unit/components/closing-result.test.tsx`: as três mensagens do FR-007 com o valor formatado, o estilo positivo ou de alerta com ícone (FR-008), e Planejado, Gasto e Usado, com "—" quando o planejado é 0
+- [X] T017 [P] [US1] Testes de componente em `tests/unit/components/month-closing-view.test.tsx`:
   - a ordem do FR-006: título com o total, resultado, gráfico, lista, CTA;
   - o aviso de mês fechado (FR-013);
   - a lista sem botões de editar ou apagar;
@@ -151,18 +151,18 @@ Usado, e a lista sem editar nem apagar. O mês corrente mostra a Home normal.
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Adicionar `getCurrentUserSignupMonth()` em `src/lib/auth.ts`: lê `user.created_at` de `supabase.auth.getUser()`, converte para `APP_TIME_ZONE` e devolve "YYYY-MM-01" (research R8). Teste unitário da conversão de fuso (por exemplo, 01/12 às 01h UTC é novembro em São Paulo) em `tests/unit/lib/signup-month.test.ts`, extraindo a conversão para uma função pura `toSignupMonth(createdAt)` em `src/lib/planning-month.ts`
-- [ ] T019 [US1] Alterar `getHomeMonths` em `src/features/home/queries.ts` para receber `signupMonth` e listar do mês do cadastro até o corrente (FR-001). Ajustar `loadHomeMonth` em `src/features/home/actions.ts` e a página `src/app/[lang]/page.tsx` para passarem o mês do cadastro
-- [ ] T020 [US1] Ampliar `HomeMonthBundle` em `src/features/home/queries.ts` com `coupleClosing: CoupleMonthControl | null` e `settled: boolean`, preenchidos só para mês fechado (`getCoupleMonthControl` e `isMonthSettled`). Devolver no `loadHomeMonth`
-- [ ] T021 [P] [US1] Adicionar a `ActualExpenseList` (`src/features/control/components/actual-expense-list.tsx`) o prop `readOnly`, que esconde editar e apagar, e o rodapé "Total dos gastos exibidos (N)" com a soma dos itens recebidos (FR-012). Chaves `control.shownTotal` nos dois dicionários
-- [ ] T022 [US1] Adicionar a `ControlDashboard` (`src/features/control/components/control-dashboard.tsx`) os props `endDate` (data usada no lugar de `today` para o título e o gráfico; padrão `today`) e `readOnly` (repassado à lista). O Controle atual não muda
-- [ ] T023 [P] [US1] Criar `src/features/month-closing/components/closing-result.tsx`: o bloco de resultado, sem subtítulo, a partir de `computeClosingResult`. Plural "Vocês" via prop `audience: "individual" | "couple"`. Chaves `closing.result.*` nos dois dicionários
-- [ ] T024 [P] [US1] Criar `src/features/month-closing/components/closing-plan-cta.tsx`: o bloco final com "Planejar <mês novo>", que leva a `individualPlanHref` na aba Individual e a `COUPLE_PLANNING_PATH` na Casal. Não renderiza nada com `currentPlanned` (FR-030)
-- [ ] T025 [US1] Criar `src/features/month-closing/components/month-closing-view.tsx`:
+- [X] T018 [US1] Adicionar `getCurrentUserSignupMonth()` em `src/lib/auth.ts`: lê `user.created_at` de `supabase.auth.getUser()`, converte para `APP_TIME_ZONE` e devolve "YYYY-MM-01" (research R8). Teste unitário da conversão de fuso (por exemplo, 01/12 às 01h UTC é novembro em São Paulo) em `tests/unit/lib/signup-month.test.ts`, extraindo a conversão para uma função pura `toSignupMonth(createdAt)` em `src/lib/planning-month.ts`
+- [X] T019 [US1] Alterar `getHomeMonths` em `src/features/home/queries.ts` para receber `signupMonth` e listar do mês do cadastro até o corrente (FR-001). Ajustar `loadHomeMonth` em `src/features/home/actions.ts` e a página `src/app/[lang]/page.tsx` para passarem o mês do cadastro
+- [X] T020 [US1] Ampliar `HomeMonthBundle` em `src/features/home/queries.ts` com `coupleClosing: CoupleMonthControl | null` e `settled: boolean`, preenchidos só para mês fechado (`getCoupleMonthControl` e `isMonthSettled`). Devolver no `loadHomeMonth`
+- [X] T021 [P] [US1] Adicionar a `ActualExpenseList` (`src/features/control/components/actual-expense-list.tsx`) o prop `readOnly`, que esconde editar e apagar, e o rodapé "Total dos gastos exibidos (N)" com a soma dos itens recebidos (FR-012). Chaves `control.shownTotal` nos dois dicionários
+- [X] T022 [US1] Adicionar a `ControlDashboard` (`src/features/control/components/control-dashboard.tsx`) os props `endDate` (data usada no lugar de `today` para o título e o gráfico; padrão `today`) e `readOnly` (repassado à lista). O Controle atual não muda
+- [X] T023 [P] [US1] Criar `src/features/month-closing/components/closing-result.tsx`: o bloco de resultado, sem subtítulo, a partir de `computeClosingResult`. Plural "Vocês" via prop `audience: "individual" | "couple"`. Chaves `closing.result.*` nos dois dicionários
+- [X] T024 [P] [US1] Criar `src/features/month-closing/components/closing-plan-cta.tsx`: o bloco final com "Planejar <mês novo>", que leva a `individualPlanHref` na aba Individual e a `COUPLE_PLANNING_PATH` na Casal. Não renderiza nada com `currentPlanned` (FR-030)
+- [X] T025 [US1] Criar `src/features/month-closing/components/month-closing-view.tsx`:
   - recebe `HomeMonthData` do mês fechado, categorias, `newMonth` e `currentPlanned`;
   - mostra "Fechamento de <mês>" com o total, o aviso de mês fechado (FR-013), `ClosingResult` com `presentLimitCents` e o total gasto, `ControlDashboard` com `endDate` no último dia do mês e `readOnly`, e `ClosingPlanCta`.
   - Chaves `closing.title`, `closing.lockedNotice` e `closing.planCta`.
-- [ ] T026 [US1] Em `src/features/home/components/home-view.tsx` e `home-month-states.tsx`, trocar o conteúdo do status `closed` da aba Individual por `MonthClosingView`, sem o formulário de registro (FR-002). Remover o que ficar sem uso de `ClosedMonthNotice`, ajustando os testes antigos com a citação da feature 025
+- [X] T026 [US1] Em `src/features/home/components/home-view.tsx` e `home-month-states.tsx`, trocar o conteúdo do status `closed` da aba Individual por `MonthClosingView`, sem o formulário de registro (FR-002). Remover o que ficar sem uso de `ClosedMonthNotice`, ajustando os testes antigos com a citação da feature 025
 
 **Checkpoint**: US1 funciona e é testável sozinha (MVP).
 
@@ -178,11 +178,11 @@ mostra "<devedor> deve R$ X a <credor>", com X = excesso × percentual de quem d
 
 ### Tests for User Story 2
 
-- [ ] T027 [P] [US2] Testes de componente em `tests/unit/components/couple-shares.test.tsx`: cada pessoa com primeiro nome, %, quanto pagou, parte, e "R$ X abaixo da parte" ou "R$ X além da parte" (com estilo de alerta e ícone), na cor da pessoa com o nome ao lado (FR-015)
-- [ ] T028 [P] [US2] Testes de componente em `tests/unit/components/settlement-card.test.tsx`, só no estado pendente:
+- [X] T027 [P] [US2] Testes de componente em `tests/unit/components/couple-shares.test.tsx`: cada pessoa com primeiro nome, %, quanto pagou, parte, e "R$ X abaixo da parte" ou "R$ X além da parte" (com estilo de alerta e ícone), na cor da pessoa com o nome ao lado (FR-015)
+- [X] T028 [P] [US2] Testes de componente em `tests/unit/components/settlement-card.test.tsx`, só no estado pendente:
   - `debt` mostra "<devedor> deve R$ X a <credor>", a linha que explica a origem e o botão "Marcar como acertado", sem a fórmula (FR-017, FR-022);
   - `none` mostra "Sem acerto este mês" e `zeroed` mostra "Acerto zerado", sem botão (FR-019).
-- [ ] T029 [P] [US2] Testes de componente em `tests/unit/components/couple-month-closing-view.test.tsx`:
+- [X] T029 [P] [US2] Testes de componente em `tests/unit/components/couple-month-closing-view.test.tsx`:
   - a ordem do FR-006 com os blocos do casal;
   - "Vocês economizaram/gastaram…";
   - "Ver gráfico por" presente;
@@ -190,16 +190,16 @@ mostra "<devedor> deve R$ X a <credor>", com X = excesso × percentual de quem d
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Adicionar a `CoupleControlDashboard` (`src/features/couple-control/components/couple-control-dashboard.tsx`) os props `endDate` e `readOnly`, repassados ao gráfico e à `ActualExpenseList`, com o rodapé do total exibido. O Controle do casal não muda
-- [ ] T031 [P] [US2] Criar `src/features/month-closing/components/couple-shares.tsx`: "Cada um na sua parte", a partir das pessoas de `CoupleMonthControl` e da soma dos gastos por quem pagou (`ClosingPerson` do data-model). Chaves `closing.shares.*`
-- [ ] T032 [US2] Criar `src/features/month-closing/components/settlement-card.tsx` como `"use client"` (justificativa: botão que chama a action e mostra o estado otimista):
+- [X] T030 [US2] Adicionar a `CoupleControlDashboard` (`src/features/couple-control/components/couple-control-dashboard.tsx`) os props `endDate` e `readOnly`, repassados ao gráfico e à `ActualExpenseList`, com o rodapé do total exibido. O Controle do casal não muda
+- [X] T031 [P] [US2] Criar `src/features/month-closing/components/couple-shares.tsx`: "Cada um na sua parte", a partir das pessoas de `CoupleMonthControl` e da soma dos gastos por quem pagou (`ClosingPerson` do data-model). Chaves `closing.shares.*`
+- [X] T032 [US2] Criar `src/features/month-closing/components/settlement-card.tsx` como `"use client"` (justificativa: botão que chama a action e mostra o estado otimista):
   - recebe `CoupleSettlementResult`, os nomes e `settled`;
   - nesta fase, só o estado pendente e os estados `none` e `zeroed`;
   - chaves `closing.settlement.*`.
-- [ ] T033 [US2] Criar `src/features/month-closing/components/couple-month-closing-view.tsx`:
+- [X] T033 [US2] Criar `src/features/month-closing/components/couple-month-closing-view.tsx`:
   - recebe `CoupleMonthControl`, `settled`, `newMonth` e `currentPlanned`;
   - mostra o título com o total, o aviso, `ClosingResult` (audience couple, planejado = limite de Juntos, gasto = total do casal), `CoupleShares`, `SettlementCard` com `computeCoupleSettlement`, `CoupleControlDashboard` com `endDate` e `readOnly` (o `?chart=` funciona como no Controle) e `ClosingPlanCta`.
-- [ ] T034 [US2] Em `src/features/couple-home/components/couple-home-view.tsx` (ou onde a aba Casal trata o status `closed`), renderizar `CoupleMonthClosingView` com `bundle.coupleClosing` no mês fechado com planejamento do casal. Sem casal, a aba Casal continua não existindo (FR-003)
+- [X] T034 [US2] Em `src/features/couple-home/components/couple-home-view.tsx` (ou onde a aba Casal trata o status `closed`), renderizar `CoupleMonthClosingView` com `bundle.coupleClosing` no mês fechado com planejamento do casal. Sem casal, a aba Casal continua não existindo (FR-003)
 
 **Checkpoint**: US1 e US2 funcionam de forma independente.
 
@@ -215,7 +215,7 @@ acertado. "Desfazer" volta ao pendente.
 
 ### Tests for User Story 3
 
-- [ ] T035 [P] [US3] Testes de integração em `tests/integration/month-closing.actions.test.ts`, para `markCoupleSettlement` e `undoCoupleSettlement`:
+- [X] T035 [P] [US3] Testes de integração em `tests/integration/month-closing.actions.test.ts`, para `markCoupleSettlement` e `undoCoupleSettlement`:
   - sem sessão → `UNAUTHENTICATED`;
   - mês inválido, corrente, futuro ou anterior ao cadastro → `NOT_FOUND`;
   - sem casal ou sem planejamento do casal confirmado → `NOT_FOUND`;
@@ -223,20 +223,20 @@ acertado. "Desfazer" volta ao pendente.
   - a outra pessoa do casal desfaz o que a primeira marcou;
   - marcar ou desfazer de novo → `ok` (idempotente);
   - outro casal não enxerga nem altera a linha.
-- [ ] T036 [P] [US3] Ampliar `tests/unit/components/settlement-card.test.tsx`:
+- [X] T036 [P] [US3] Ampliar `tests/unit/components/settlement-card.test.tsx`:
   - estado acertado: card discreto, "<devedor> pagou R$ X a <credor>", "Desfazer", sem quem marcou nem quando (FR-020);
   - o clique chama a action e troca o estado;
   - em erro, volta ao estado anterior e mostra a mensagem.
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Criar `src/features/month-closing/schemas.ts` (Zod: `month` "YYYY-MM-01", `view` enum) e as actions `markCoupleSettlement` e `undoCoupleSettlement` em `src/features/month-closing/actions.ts`, com `authenticatedAction`:
+- [X] T037 [US3] Criar `src/features/month-closing/schemas.ts` (Zod: `month` "YYYY-MM-01", `view` enum) e as actions `markCoupleSettlement` e `undoCoupleSettlement` em `src/features/month-closing/actions.ts`, com `authenticatedAction`:
   - validar que o mês é fechado e está na lista desde o cadastro;
   - validar que o casal existe e que `computeCoupleSettlement` sobre `getCoupleMonthControl` dá `debt`;
   - upsert ou delete em `couple_settlements`;
   - `revalidatePath(HOME_ROUTE, "page")`.
   - O último a agir vale (FR-021).
-- [ ] T038 [US3] Completar `SettlementCard`:
+- [X] T038 [US3] Completar `SettlementCard`:
   - estado acertado discreto com "Desfazer";
   - chamada às actions com estado otimista (`useOptimistic` ou `useTransition`);
   - erro com rollback;
@@ -259,18 +259,18 @@ muda só essa aba.
 
 ### Tests for User Story 4
 
-- [ ] T039 [P] [US4] Ampliar `tests/integration/month-closing.actions.test.ts` com `dismissMonthClosing`:
+- [X] T039 [P] [US4] Ampliar `tests/integration/month-closing.actions.test.ts` com `dismissMonthClosing`:
   - sem sessão → `UNAUTHENTICATED`;
   - `month` diferente do mês anterior ao corrente → `NOT_FOUND`;
   - `view` inválida → erro de validação;
   - `view: "couple"` sem casal → `NOT_FOUND`;
   - grava uma linha e repetir não falha;
   - a dispensa de uma pessoa não afeta a outra do casal (FR-025).
-- [ ] T040 [P] [US4] Testes de componente em `tests/unit/components/closing-banner.test.tsx`:
+- [X] T040 [P] [US4] Testes de componente em `tests/unit/components/closing-banner.test.tsx`:
   - o texto "<mês anterior> acabou. Hora de planejar <mês novo>.";
   - o botão "Planejar <mês novo>" com o destino da aba;
   - "Dispensar" chama a action e avisa o pai.
-- [ ] T041 [P] [US4] Atualizar `tests/unit/components/home-shell.test.tsx`:
+- [X] T041 [P] [US4] Atualizar `tests/unit/components/home-shell.test.tsx`:
   - aba com `autoClosing` abre no mês anterior com a faixa;
   - sem `autoClosing`, abre no mês corrente;
   - Individual no corrente e Casal no Fechamento ao mesmo tempo;
@@ -279,20 +279,20 @@ muda só essa aba.
 
 ### Implementation for User Story 4
 
-- [ ] T042 [US4] Implementar `dismissMonthClosing` em `src/features/month-closing/actions.ts`: upsert em `closing_dismissals` e `revalidatePath(HOME_ROUTE, "page")`
-- [ ] T043 [P] [US4] Criar `src/features/month-closing/components/closing-banner.tsx` como `"use client"` (justificativa: botão "Dispensar" chama a action e muda o mês mostrado). Chaves `closing.banner.*`
-- [ ] T044 [US4] Em `src/app/[lang]/page.tsx`, calcular `HomeClosingFlags` (data-model):
+- [X] T042 [US4] Implementar `dismissMonthClosing` em `src/features/month-closing/actions.ts`: upsert em `closing_dismissals` e `revalidatePath(HOME_ROUTE, "page")`
+- [X] T043 [P] [US4] Criar `src/features/month-closing/components/closing-banner.tsx` como `"use client"` (justificativa: botão "Dispensar" chama a action e muda o mês mostrado). Chaves `closing.banner.*`
+- [X] T044 [US4] Em `src/app/[lang]/page.tsx`, calcular `HomeClosingFlags` (data-model):
   - `previousMonth`;
   - `autoClosing` por aba com `shouldOpenClosing`, a partir do `confirmedAt` do planejamento pessoal e do casal no mês anterior e no corrente e de `getClosingDismissals`;
   - `currentPlanned` por aba.
   - Carregar o bundle do mês anterior na primeira rodada quando alguma aba tiver `autoClosing`, para abrir sem esperar. Tudo no mesmo `Promise.all`.
-- [ ] T045 [US4] Em `src/features/home/components/home-shell.tsx`:
+- [X] T045 [US4] Em `src/features/home/components/home-shell.tsx`:
   - o mês selecionado começa "automático";
   - em cada aba, o automático vem de `pickInitialMonth`;
   - escolher no select ou dispensar fixa o mês;
   - mostrar `ClosingBanner` só quando o mês exibido é o automático do Fechamento.
   - Passar `currentPlanned` e o mês novo para as views de Fechamento.
-- [ ] T046 [US4] Conferir que `confirmPersonalPlanning` e `confirmCouplePlanning` revalidam a Home (`revalidatePath(HOME_ROUTE, "page")`). Se não revalidarem, adicionar a revalidação e ajustar os testes de integração correspondentes (FR-026)
+- [X] T046 [US4] Conferir que `confirmPersonalPlanning` e `confirmCouplePlanning` revalidam a Home (`revalidatePath(HOME_ROUTE, "page")`). Se não revalidarem, adicionar a revalidação e ajustar os testes de integração correspondentes (FR-026)
 
 **Checkpoint**: US1–US4 funcionando.
 
@@ -306,8 +306,8 @@ juntos.
 **Independent Test**: trocar os filtros no Fechamento muda o gráfico, o resumo, a lista e "Total dos
 gastos exibidos (N)" de forma coerente.
 
-- [ ] T047 [P] [US5] Testes de componente em `tests/unit/components/month-closing-filters.test.tsx` (SC-006): no Individual, combinações de categoria e parte; no Casal, "Quem gastou" e "Tipo de gasto". O total e o N do rodapé conferem com os itens exibidos, e o gráfico não passa do último dia do mês fechado
-- [ ] T048 [US5] Corrigir em `ControlDashboard` e `CoupleControlDashboard` o que T047 apontar (por exemplo, um eixo do gráfico que use `today` em vez de `endDate`), sem mudar o comportamento do Controle
+- [X] T047 [P] [US5] Testes de componente em `tests/unit/components/month-closing-filters.test.tsx` (SC-006): no Individual, combinações de categoria e parte; no Casal, "Quem gastou" e "Tipo de gasto". O total e o N do rodapé conferem com os itens exibidos, e o gráfico não passa do último dia do mês fechado
+- [X] T048 [US5] Corrigir em `ControlDashboard` e `CoupleControlDashboard` o que T047 apontar (por exemplo, um eixo do gráfico que use `today` em vez de `endDate`), sem mudar o comportamento do Controle
 
 ---
 
@@ -319,14 +319,14 @@ novo>", que some se o mês corrente já estiver planejado.
 **Independent Test**: escolher um mês fechado sem planejamento mostra "Você não fez planejamento e
 controle em <mês>" ("Vocês não fizeram…" no casal) e o botão. Com o mês corrente planejado, só a mensagem.
 
-- [ ] T049 [P] [US6] Testes de componente em `tests/unit/components/no-plan-closing.test.tsx`: as duas variantes de texto (FR-005), o botão com o destino da aba e o botão ausente com `currentPlanned` (FR-030)
-- [ ] T050 [US6] Criar `src/features/month-closing/components/no-plan-closing.tsx` e usá-lo no status `closedUnplanned` das duas abas (`home-month-states.tsx` e a aba Casal), no lugar de `UnplannedMonthCard`/`NotPlannedMonthCard` para meses fechados. Chaves `closing.noPlan.*`. Ajustar os testes antigos com a citação da feature 025
+- [X] T049 [P] [US6] Testes de componente em `tests/unit/components/no-plan-closing.test.tsx`: as duas variantes de texto (FR-005), o botão com o destino da aba e o botão ausente com `currentPlanned` (FR-030)
+- [X] T050 [US6] Criar `src/features/month-closing/components/no-plan-closing.tsx` e usá-lo no status `closedUnplanned` das duas abas (`home-month-states.tsx` e a aba Casal), no lugar de `UnplannedMonthCard`/`NotPlannedMonthCard` para meses fechados. Chaves `closing.noPlan.*`. Ajustar os testes antigos com a citação da feature 025
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T051 Criar o teste rastreável `tests/unit/specs/025-month-closing.spec.test.tsx`, com ao menos um caso por história e as regras transversais:
+- [X] T051 Criar o teste rastreável `tests/unit/specs/025-month-closing.spec.test.tsx`, com ao menos um caso por história e as regras transversais:
   - mesmas chaves `closing.*` em pt-BR e en-US (FR-028);
   - nenhum texto de fórmula no card (FR-022);
   - nenhuma referência à parte "education".
