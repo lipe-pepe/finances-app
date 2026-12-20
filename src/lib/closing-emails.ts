@@ -79,3 +79,10 @@ export function closingEmailLinks(input: {
     settings: `${localized}${SETTINGS_SECTION_PATHS.profile}`,
   };
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Token do link de descadastro: um UUID. Qualquer outra coisa é tratada como inexistente (FR-019). */
+export function isUnsubscribeToken(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}

@@ -94,6 +94,9 @@ Decisões técnicas do plano. Cada item: Decisão, Motivo, Alternativas consider
   `supported-color-schemes`, mais fundos explícitos em cada bloco.
 - **Alternativas**: `react-email` (dependência nova sem ganho real para dois emails); HTML em string
   (difícil de manter e de testar).
+- **Ajuste na implementação**: o Next 16 recusa `react-dom/server` na camada de servidor (inclusive em
+  Route Handler). Os componentes continuam em JSX, mas o HTML sai de um renderizador próprio
+  (`render-markup.ts`), testado contra o `react-dom/server`. Ver as Notas da implementação do `tasks.md`.
 
 ## R7. Logo nos emails e no app
 

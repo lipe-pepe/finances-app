@@ -1,17 +1,11 @@
 import "server-only";
 import type { AppLocale } from "@/generated/prisma/client";
 import { hasLocale, type Locale } from "@/i18n/locales";
+import { isUnsubscribeToken } from "@/lib/closing-emails";
 import { prisma } from "@/lib/prisma";
 
 // Preferências de email por pessoa (feature 026, data-model.md). Sem linha = emails ligados e idioma
 // vazio; a linha nasce sob demanda (upsert). Toda escrita passa pelo servidor.
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Token do link de descadastro: um UUID. Qualquer outra coisa é tratada como inexistente. */
-export function isUnsubscribeToken(value: unknown): value is string {
-  return typeof value === "string" && UUID_PATTERN.test(value);
-}
 
 function toAppLocale(locale: Locale): AppLocale {
   return locale === "pt-BR" ? "pt_BR" : "en_US";

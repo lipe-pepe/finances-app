@@ -1,8 +1,9 @@
 import "server-only";
 import type { ReactElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderNode } from "@/features/closing-emails/render-markup";
 
-// Monta o HTML e o texto puro de um email de fechamento (feature 026, research R6, FR-016).
+// Monta o HTML e o texto puro de um email de fechamento (feature 026, research R6, FR-016). O HTML
+// vem do renderizador próprio de render-markup.ts: o Next 16 não aceita `react-dom/server` aqui.
 
 export type RenderedEmail = { html: string; text: string };
 
@@ -12,7 +13,7 @@ export type RenderedEmail = { html: string; text: string };
  */
 export function renderClosingEmail(element: ReactElement, textLines: string[]): RenderedEmail {
   return {
-    html: `<!doctype html>${renderToStaticMarkup(element)}`,
+    html: `<!doctype html>${renderNode(element)}`,
     text: `${textLines.join("\n")}\n`,
   };
 }
