@@ -179,6 +179,13 @@ export const ptBR = {
       profile: "Perfil",
       couple: "Casal",
     },
+    emails: {
+      title: "Emails",
+      toggleLabel: "Receber emails de fechamento do mês",
+      description:
+        "Dois emails por mês: no último dia, para registrar os ganhos, e no primeiro, com a prévia do Fechamento.",
+      saved: "Preferência de emails atualizada.",
+    },
   },
   coupleSettings: {
     partnerTitle: "Parceria",
@@ -678,6 +685,44 @@ export const ptBR = {
     avatarFile: "Use uma imagem JPG, PNG ou WebP de até 2 MB.",
     currencyInvalid: "Escolha uma das moedas disponíveis.",
     colorInvalid: "Escolha uma das cores disponíveis.",
+  },
+  // Emails de fechamento do mês e descadastro (feature 026). Textos de contracts/emails.md
+  closingEmails: {
+    common: {
+      greeting: "Oi, {name}!",
+      greetingNoName: "Oi!",
+      footer: "Você recebe este email porque usa o {appName} para planejar o seu mês.",
+      unsubscribe: "Descadastrar",
+      settings: "Configurações",
+    },
+    lastDay: {
+      subject: "Último dia de {month}! Hora de fechar o mês",
+      individual:
+        "Antes de {month} acabar, confira se todos os seus ganhos do mês estão registrados. Assim o seu Fechamento sai completo.",
+      couple:
+        "Antes de {month} acabar, confira se todos os ganhos de vocês do mês estão registrados. Assim o Fechamento de vocês sai completo.",
+      button: "Registrar ganhos",
+    },
+    firstDay: {
+      subject: "{month} fechou! Seu Fechamento está pronto",
+      savedIndividual: "Você economizou {amount}",
+      savedCouple: "Vocês economizaram {amount}",
+      over: "{amount} além do planejado",
+      alertPrefix: "Atenção:",
+      exactIndividual: "Você gastou exatamente o planejado",
+      exactCouple: "Vocês gastaram exatamente o planejado",
+      support: "Planejado {planned} · Gasto {spent}",
+      button: "Ver fechamento",
+    },
+  },
+  unsubscribe: {
+    pageTitle: "Descadastrar · {app}",
+    title: "Você não vai mais receber os emails de fechamento do mês",
+    description: "Você pode voltar a recebê-los quando quiser, em Configurações.",
+    invalidTitle: "Este link de descadastro não é válido",
+    invalidDescription:
+      "Para parar de receber os emails de fechamento do mês, desligue a opção em Configurações › Perfil.",
+    settingsLink: "Ir para Configurações",
   },
   errors: {
     connection: "Não foi possível salvar. Verifique sua conexão e tente novamente.",

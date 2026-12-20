@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AppLogo } from "@/components/app-logo";
@@ -30,5 +32,20 @@ describe("AppLogo", () => {
       expect(image).not.toHaveAttribute("fetchpriority", "high");
     }
     expect(document.querySelector('link[rel="preload"]')).toBeNull();
+  });
+
+  // Feature 026 (FR-023): clara no tema claro, escura no escuro, seguindo o tema escolhido
+  it("o `dark:` segue o data-theme escolhido pela pessoa, não só o tema do sistema", () => {
+    const css = readFileSync(resolve(__dirname, "../../../src/app/globals.css"), "utf8");
+    expect(css).toContain("@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));");
+  });
+
+  it("a logo clara mostra o nome do produto e a escura é decorativa", () => {
+    const { container } = render(<AppLogo />);
+    const [bright, dark] = [...container.querySelectorAll("img")];
+    expect(bright.getAttribute("src")).toContain(encodeURIComponent("/logoBright.png"));
+    expect(bright.getAttribute("alt")).toBe("Duplan");
+    expect(dark.getAttribute("src")).toContain(encodeURIComponent("/logoDark.png"));
+    expect(dark.getAttribute("alt")).toBe("");
   });
 });

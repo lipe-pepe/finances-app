@@ -125,6 +125,7 @@ function renderShell(
     individualPlanHref?: string;
     closingFlags?: HomeClosingFlags;
     initialLoaded?: Record<string, HomeMonthBundle>;
+    initialMonth?: string | null;
   } = {},
 ) {
   const { initialView = "individual", current = bundle("2026-11-01", "open"), couple = COUPLE } = options;
@@ -144,6 +145,7 @@ function renderShell(
       coupleShortcuts={<nav aria-label="atalhos do casal" />}
       closingFlags={options.closingFlags ?? NO_CLOSING}
       initialLoaded={options.initialLoaded}
+      initialMonth={options.initialMonth}
     />
     </ViewProvider>
     </ToastProvider>,
@@ -360,5 +362,39 @@ describe("HomeShell — Fechamento do começo do mês (feature 025)", () => {
   it("sem o mês anterior carregado, abre no mês corrente em vez de ficar vazio", () => {
     renderShell({ closingFlags: flags(true, true) });
     expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+  });
+});
+
+describe("HomeShell — ?month= dos emails de fechamento (feature 026)", () => {
+  const REQUESTED = "2026-09-01";
+  const loaded = { [REQUESTED]: bundle(REQUESTED, "closed") };
+
+  it("abre no mês fechado pedido, sem a faixa do começo do mês", () => {
+    renderShell({
+      initialMonth: REQUESTED,
+      initialLoaded: loaded,
+      closingFlags: {
+        previousMonth: "2026-10-01",
+        autoClosing: { individual: true, couple: true },
+        currentPlanned: { individual: false, couple: false },
+      },
+    });
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Setembro de 2026");
+    expect(screen.getByRole("heading", { name: "Fechamento de Setembro de 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Dispensar" })).not.toBeInTheDocument();
+  });
+
+  it("vale para as duas abas", async () => {
+    renderShell({ initialMonth: REQUESTED, initialLoaded: loaded });
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Setembro de 2026");
+    expect(screen.getByRole("heading", { name: "Cada um na sua parte" })).toBeInTheDocument();
+  });
+
+  it("sem pedido, ou com o mês pedido sem dados carregados, abre como sempre", () => {
+    renderShell({ initialMonth: null, initialLoaded: loaded });
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+    renderShell({ initialMonth: REQUESTED });
+    expect(screen.getAllByRole("combobox", { name: "Mês" }).at(-1)).toHaveTextContent("Novembro de 2026");
   });
 });

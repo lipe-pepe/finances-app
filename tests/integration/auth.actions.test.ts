@@ -36,8 +36,17 @@ describe("signIn / signOut", () => {
     );
   });
 
-  it.each(["https://x.com", "//x.com", "/control", "/invite/curto"])(
-    "ignora next fora da regra de convite (%s)",
+  it.each(["/?view=couple&month=2026-11", "/planning?view=individual&tab=income"])(
+    "com next de botão de email, redireciona para ele (feature 026): %s",
+    async (next) => {
+      await expect(signIn({ email: TEST_USERS.a, password: TEST_PASSWORD, next })).rejects.toEqual(
+        new RedirectError(next),
+      );
+    },
+  );
+
+  it.each(["https://outro.site", "//outro.site", "/settings", "/control", "/invite/curto"])(
+    "ignora next fora das regras de convite e de email (%s)",
     async (next) => {
       await expect(signIn({ email: TEST_USERS.a, password: TEST_PASSWORD, next })).rejects.toEqual(
         new RedirectError("/"),

@@ -179,6 +179,57 @@ Regras do projeto: [`.specify/memory/constitution.md`](.specify/memory/constitut
   enum `present_part` ficou só com `essentials` e `free`.
 - O limite do corpo das Server Actions é de 3 MB (`next.config.ts`), para caber a foto de 2 MB.
 
+## Emails de fechamento do mês
+
+Dois emails por mês (feature 026): **"Último dia do mês"** (lembrete de registrar os ganhos) e
+**"Primeiro dia do mês"** (prévia do Fechamento). O **Supabase Cron** (`pg_cron` + `pg_net`) chama,
+de hora em hora das 9h às 18h de Brasília, a rota `POST /api/cron/closing-emails` do app. A rota
+decide pelo dia qual email sai, calcula a prévia com o mesmo código do Fechamento e entrega pelo
+[Resend](https://resend.com). Uma tabela de envios garante no máximo um email por pessoa, tipo e mês.
+
+1. **Resend**: crie a conta, verifique o domínio de envio e gere uma chave de API.
+2. **Variáveis de ambiente** (só no servidor, veja `.env.example`):
+
+   | Variável | O que é |
+   |---|---|
+   | `APP_URL` | Endereço público do app, sem barra no fim (links e logo dos emails) |
+   | `RESEND_API_KEY` | Chave da API do Resend |
+   | `EMAIL_FROM` | Remetente, ex.: `Duplan <fechamento@seu-dominio>` |
+   | `CRON_SECRET` | Segredo da rota do cron (texto longo e aleatório) |
+
+   Sem alguma delas, a rota responde `500 misconfigured`.
+3. **Migração**: `npm run db:deploy` cria as tabelas, liga `pg_cron` e `pg_net` e agenda o job
+   `closing-emails` (`0 12-21 * * *` em UTC). Aplique no banco remoto só com a decisão de quem
+   administra o projeto.
+4. **Segredos no Vault do Supabase** (SQL Editor). O job só chama a rota se os dois existirem:
+
+   ```sql
+   select vault.create_secret('https://<seu-dominio>/api/cron/closing-emails', 'closing_emails_url');
+   select vault.create_secret('<o mesmo valor de CRON_SECRET>', 'closing_emails_secret');
+   ```
+
+5. **Conferir o job**:
+
+   ```sql
+   select jobname, schedule, active from cron.job where jobname = 'closing-emails';
+   select status, return_message from cron.job_run_details order by start_time desc limit 5;
+   ```
+
+6. **Envio manual** (teste ou reenvio; `today` é opcional e só vale com o segredo):
+
+   ```bash
+   curl -X POST "$APP_URL/api/cron/closing-emails" \
+     -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
+     -d '{"today":"2026-12-31"}'   # último dia; use "2027-01-01" para o primeiro dia
+   ```
+
+   Responde `200` com `{ kind, month, sent, failed, skipped }`, ou `204` se o dia não tem email.
+   Repetir a chamada não manda nada em dobro.
+
+O descadastro vale para os dois emails: link no rodapé (página pública, sem login), botão do próprio
+leitor (RFC 8058) e interruptor em Configurações › Perfil. Mais detalhes em
+[`specs/026-closing-emails/quickstart.md`](specs/026-closing-emails/quickstart.md).
+
 ## Testes
 
 ```bash

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { after } from "next/server";
 import { DM_Sans } from "next/font/google";
-import { getI18n } from "@/i18n/dictionaries";
+import { getI18n, getRequestUserId } from "@/i18n/dictionaries";
+import { saveLastLocale } from "@/features/closing-emails/preferences";
 import { ToastProvider } from "@/components/toast";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { LOCALES } from "@/i18n/locales";
@@ -28,6 +30,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { locale, dict, currency } = await getI18n();
+
+  // Guarda o último idioma de quem está logado, para os emails de fechamento saírem nele (feature
+  // 026, FR-025 e research R10). O usuário e o idioma são lidos aqui, na renderização (Server
+  // Components não leem cookies dentro de after), e a gravação roda depois da resposta.
+  const userId = await getRequestUserId();
+  if (userId) {
+    after(() =>
+      saveLastLocale(userId, locale).catch((error: unknown) => {
+        console.error("Falha ao guardar o idioma:", error instanceof Error ? error.name : error);
+      }),
+    );
+  }
+
   return (
     // O idioma da página é anunciado ao navegador e aos leitores de tela (FR-012). O data-theme não
     // vem do JSX: o script do <head> o coloca antes da hidratação (por isso o suppressHydrationWarning)

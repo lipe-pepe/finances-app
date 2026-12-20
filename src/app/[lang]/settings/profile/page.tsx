@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/dictionaries";
 import { Card } from "@/components/ui/card";
+import { getEmailPreference } from "@/features/closing-emails/preferences";
+import { ClosingEmailsToggle } from "@/features/closing-emails/components/closing-emails-toggle";
 import { CurrencySelect } from "@/features/profile/components/currency-select";
 import { ProfileEditor } from "@/features/profile/components/profile-editor";
 import { getPartnerColor, getProfile } from "@/features/profile/queries";
@@ -17,7 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // (feature 005), renderizado no servidor a cada requisição. Sem sessão, o proxy leva ao login.
 export default async function SettingsProfilePage() {
   const userId = await requireUserId();
-  const [profile, partner] = await Promise.all([getProfile(userId), getPartnerColor(userId)]);
+  const [profile, partner, emailPreference, { t }] = await Promise.all([
+    getProfile(userId),
+    getPartnerColor(userId),
+    getEmailPreference(userId),
+    getI18n(),
+  ]);
 
   return (
     <SettingsShell active="profile">
@@ -25,6 +32,15 @@ export default async function SettingsProfilePage() {
       {/* Moeda fora do formulário de nome e sobrenome, sempre editável (feature 008, FR-015) */}
       <Card className="p-6">
         <CurrencySelect currency={profile.currency} />
+      </Card>
+      {/* Emails de fechamento do mês (feature 026, FR-020): vale para os dois emails */}
+      <Card className="p-6">
+        <section aria-labelledby="emails-title" className="flex flex-col gap-3">
+          <h2 id="emails-title" className="text-lg font-semibold">
+            {t("settings.emails.title")}
+          </h2>
+          <ClosingEmailsToggle enabled={emailPreference.enabled} />
+        </section>
       </Card>
     </SettingsShell>
   );

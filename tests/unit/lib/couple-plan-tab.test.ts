@@ -29,3 +29,11 @@ describe("COUPLE_PLAN_TABS", () => {
     expect(COUPLE_PLAN_TABS).toEqual(["present", "future"]);
   });
 });
+
+// Feature 026 (T041): o botão "Registrar ganhos" do email do casal usa ?tab=income. A página do casal
+// não tem a parte Receita, então o valor cai no Momento Presente em vez de quebrar.
+describe("parseCouplePlanTab com ?tab=income (feature 026)", () => {
+  it("abre o Momento Presente", () => {
+    expect(parseCouplePlanTab("income")).toBe("present");
+  });
+});
