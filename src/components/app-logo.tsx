@@ -9,8 +9,9 @@ type AppLogoProps = {
 
 /**
  * Logo da plataforma nos dois temas (feature 017, FR-018 a FR-021): duas imagens, e o CSS mostra a
- * do tema do sistema (`dark:` é `prefers-color-scheme` neste projeto), como no exemplo "Theme
- * detection" da documentação do `next/image`. Sem `preload`, para não baixar as duas. Só a imagem
+ * do tema em uso: `dark:` segue o `data-theme` do <html>, que reflete a escolha da pessoa ou, sem
+ * escolha, o tema do sistema (feature 022; ver `@custom-variant dark` em globals.css), como no
+ * exemplo "Theme detection" da documentação do `next/image`. Sem `preload`, para não baixar as duas. Só a imagem
  * visível tem texto alternativo, para o leitor de tela não ler o nome duas vezes.
  */
 export function AppLogo({ className = "h-8 w-auto" }: AppLogoProps) {

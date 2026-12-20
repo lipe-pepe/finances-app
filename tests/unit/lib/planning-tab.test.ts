@@ -26,3 +26,10 @@ describe("PLANNING_TABS", () => {
     expect(PLANNING_TABS).toEqual(["income", "present", "future"]);
   });
 });
+
+// Feature 026 (T041): o botão "Registrar ganhos" do email individual usa ?tab=income
+describe("parsePlanningTab com ?tab=income (feature 026)", () => {
+  it("abre a parte Receita", () => {
+    expect(parsePlanningTab("income")).toBe("income");
+  });
+});

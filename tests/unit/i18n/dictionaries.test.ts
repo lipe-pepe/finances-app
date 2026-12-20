@@ -57,6 +57,8 @@ describe("dicionários pt-BR e en-US", () => {
       // "Total" é igual nos dois idiomas (feature 023)
       "lists.goalTotal",
       "home.tabs.individual",
+      // "Emails" é igual nos dois idiomas (feature 026)
+      "settings.emails.title",
       // Só placeholders ("{name} {percent}% · {amount}")
       "couplePlanning.income.legend",
       // Só placeholders do slider da divisão do casal (feature 020)

@@ -46,6 +46,8 @@ type HomeShellProps = {
   closingFlags: HomeClosingFlags;
   /** Meses fechados já carregados no servidor, como o mês anterior do Fechamento automático */
   initialLoaded?: Record<string, HomeMonthBundle>;
+  /** Mês fechado pedido em `?month=` (feature 026): abre nele nas duas abas, sem a faixa */
+  initialMonth?: string | null;
 };
 
 /**
@@ -65,6 +67,7 @@ export function HomeShell({
   coupleShortcuts,
   closingFlags,
   initialLoaded = {},
+  initialMonth = null,
 }: HomeShellProps) {
   const router = useRouter();
   const { t, locale } = useI18n();
@@ -73,9 +76,11 @@ export function HomeShell({
   // Mês fixado por aba (feature 025): null = automático, que é o mês anterior com o Fechamento do
   // começo do mês e o mês atual nos outros casos. Escolher no select fixa as duas abas; dispensar
   // a faixa fixa só a aba dela.
+  // `?month=` (feature 026) começa com o mês pedido fixado nas duas abas, se ele veio carregado
+  const requestedStart = initialMonth && initialLoaded[initialMonth] ? initialMonth : null;
   const [pinned, setPinned] = useState<Record<HomeViewOption, string | null>>({
-    individual: null,
-    couple: null,
+    individual: requestedStart,
+    couple: requestedStart,
   });
   // Meses fechados já buscados nesta visita (o mês atual vem sempre das props)
   const [loaded, setLoaded] = useState<Record<string, HomeMonthBundle>>(initialLoaded);

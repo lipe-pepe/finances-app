@@ -27,9 +27,15 @@ export async function getDictionary() {
   return loadDictionary(await getLocale());
 }
 
+/**
+ * Usuário logado da requisição, uma consulta ao Supabase Auth por requisição. Usado pela moeda e
+ * pela gravação do último idioma no layout (feature 026), sem uma segunda ida ao Auth.
+ */
+export const getRequestUserId = cache(async (): Promise<string | null> => getCurrentUserId());
+
 /** Moeda do usuário logado (FR-019); sem sessão (ex.: login), a moeda padrão. */
 const getRequestCurrency = cache(async (): Promise<Currency> => {
-  const userId = await getCurrentUserId();
+  const userId = await getRequestUserId();
   if (!userId) {
     return DEFAULT_CURRENCY;
   }

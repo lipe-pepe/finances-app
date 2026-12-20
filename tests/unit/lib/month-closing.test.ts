@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { computeClosingResult, pickInitialMonth, shouldOpenClosing } from "@/lib/month-closing";
+import {
+  computeClosingResult,
+  parseRequestedClosingMonth,
+  pickInitialMonth,
+  shouldOpenClosing,
+} from "@/lib/month-closing";
 
 // Spec 025 (FR-007, FR-023): resultado do mês e regra da faixa do começo do mês.
 
@@ -84,5 +89,26 @@ describe("pickInitialMonth", () => {
 
   it("sem o automático abre o mês corrente", () => {
     expect(pickInitialMonth({ autoClosing: false, ...months })).toBe("2026-12-01");
+  });
+});
+
+// Feature 026: ?month=YYYY-MM da Home, aberto pelo botão "Ver fechamento" dos emails
+describe("parseRequestedClosingMonth", () => {
+  const months = ["2026-12-01", "2026-11-01", "2026-10-01"];
+
+  it("mês fechado da lista → dia 1", () => {
+    expect(parseRequestedClosingMonth("2026-11", months, "2026-12-01")).toBe("2026-11-01");
+  });
+
+  it.each(["2026-12", "2027-01", "2026-09", "2026-13", "2026-1", "novembro", "2026-11-01", ""])(
+    "ignora %s (corrente, futuro, fora da lista ou inválido)",
+    (value) => {
+      expect(parseRequestedClosingMonth(value, months, "2026-12-01")).toBeNull();
+    },
+  );
+
+  it("ausente ou repetido → ignorado", () => {
+    expect(parseRequestedClosingMonth(undefined, months, "2026-12-01")).toBeNull();
+    expect(parseRequestedClosingMonth(["2026-11", "2026-10"], months, "2026-12-01")).toBeNull();
   });
 });

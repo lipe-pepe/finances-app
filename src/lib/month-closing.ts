@@ -52,3 +52,21 @@ export type HomeClosingFlags = {
   /** O mês corrente já está planejado na aba (FR-030) */
   currentPlanned: { individual: boolean; couple: boolean };
 };
+
+const REQUESTED_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * Mês pedido em `?month=YYYY-MM` na Home (feature 026, botão "Ver fechamento" dos emails): devolve
+ * "YYYY-MM-01" só se for um mês fechado da lista do select. Valor inválido, fora da lista, o mês
+ * corrente ou um mês futuro → `null`, e a Home abre como sempre.
+ */
+export function parseRequestedClosingMonth(
+  value: string | string[] | undefined,
+  months: readonly string[],
+  currentMonth: string,
+): string | null {
+  if (typeof value !== "string" || !REQUESTED_MONTH_PATTERN.test(value)) return null;
+  const month = `${value}-01`;
+  // Strings ISO "YYYY-MM-01" comparam na ordem cronológica
+  return months.includes(month) && month < currentMonth ? month : null;
+}
