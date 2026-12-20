@@ -167,6 +167,7 @@ export const ptBR = {
     datePicker: "Escolher data",
     add: "Adicionar gasto",
     overLimit: "Acima do limite em {amount}",
+    shownTotal: "Total dos gastos exibidos ({count})",
     coupleExpenseLabel: "Gasto do casal",
   },
   settings: {
@@ -417,6 +418,50 @@ export const ptBR = {
       individual: "Individual",
     },
   },
+  closing: {
+    title: "Fechamento de {month}",
+    totalLabel: "Total gasto",
+    lockedNotice: "Este mês está fechado. Os gastos não podem ser editados.",
+    planCta: "Planejar {month}",
+    result: {
+      saved: "Você economizou {amount}, gastando menos que o planejado",
+      over: "Você gastou {amount} além do planejado",
+      exact: "Você gastou exatamente o planejado",
+      coupleSaved: "Vocês economizaram {amount}, gastando menos que o planejado",
+      coupleOver: "Vocês gastaram {amount} além do planejado",
+      coupleExact: "Vocês gastaram exatamente o planejado",
+      planned: "Planejado",
+      spent: "Gasto",
+      used: "Usado",
+    },
+    shares: {
+      title: "Cada um na sua parte",
+      paid: "Pagou {amount}",
+      share: "Parte {amount}",
+      below: "{amount} abaixo da parte",
+      above: "{amount} além da parte",
+    },
+    settlement: {
+      title: "Acerto entre vocês",
+      owes: "{debtor} deve {amount} a {creditor}",
+      origin: "{name} gastou {amount} além da sua parte",
+      difference: "Diferença entre os dois valores: {amount}",
+      markSettled: "Marcar como acertado",
+      settledTitle: "Dívida acertada",
+      paid: "{debtor} pagou {amount} a {creditor}",
+      undo: "Desfazer",
+      none: "Sem acerto este mês",
+      zeroed: "Acerto zerado",
+    },
+    banner: {
+      text: "{previous} acabou. Hora de planejar {next}.",
+      dismiss: "Dispensar",
+    },
+    noPlan: {
+      individual: "Você não fez planejamento e controle em {month}",
+      couple: "Vocês não fizeram planejamento e controle em {month}",
+    },
+  },
   nav: {
     label: "Navegação principal",
     planning: "Planejamento",
@@ -643,6 +688,7 @@ export const ptBR = {
     LIST_ITEM_ALREADY_PLANNED: "Este item já está no planejamento deste mês.",
     LIST_ITEM_NOT_FOUND: "Um item da lista não existe mais. A lista foi atualizada.",
     invalidCredentials: "Email ou senha inválidos.",
+    closedMonth: "Este mês está fechado e não pode ser alterado.",
   },
 };
 

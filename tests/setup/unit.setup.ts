@@ -25,6 +25,14 @@ vi.mock("@/features/control/actions", () => ({
   deleteActualExpense: vi.fn(),
 }));
 
+// As actions do Fechamento do mês (feature 025) também acessam o banco: o card do acerto e a faixa
+// as importam. Testes que conferem a chamada declaram o próprio mock.
+vi.mock("@/features/month-closing/actions", () => ({
+  markCoupleSettlement: vi.fn(),
+  undoCoupleSettlement: vi.fn(),
+  dismissMonthClosing: vi.fn(),
+}));
+
 afterEach(() => {
   cleanup();
 });

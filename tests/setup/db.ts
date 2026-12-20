@@ -72,6 +72,9 @@ export async function resetDatabase(): Promise<void> {
     // Divisão e partes congeladas do casal (feature 020)
     prisma.coupleShareSnapshot.deleteMany(),
     prisma.coupleSplitSetting.deleteMany(),
+    // Fechamento do mês (feature 025)
+    prisma.coupleSettlement.deleteMany(),
+    prisma.closingDismissal.deleteMany(),
     // Casal e convites (feature 011)
     prisma.partnerInvite.deleteMany(),
     prisma.coupleMember.deleteMany(),

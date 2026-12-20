@@ -113,7 +113,8 @@ describe("Spec 016 — editar e apagar gastos do casal (US3)", () => {
 
   it("FR-013: a edição filtra por id e coupleId da sessão e nunca altera quem pagou", () => {
     const update = actions.slice(actions.indexOf("export async function updateCoupleActualExpense"));
-    expect(update).toContain("where: { id, coupleId: context.coupleId }");
+    // Desde a feature 025 o filtro também protege o mês fechado (spentOn no mês corrente)
+    expect(update).toContain("where: { id, coupleId: context.coupleId, spentOn:");
     expect(update).toContain("data: { name, amount, categoryId, spentOn, part }");
     expect(update.slice(0, update.indexOf("export async function deleteCoupleActualExpense"))).not.toMatch(
       /data:[^}]*userId/,
@@ -122,7 +123,7 @@ describe("Spec 016 — editar e apagar gastos do casal (US3)", () => {
 
   it("FR-012/FR-016: a exclusão filtra por id e coupleId da sessão, sem depender do autor", () => {
     const remove = actions.slice(actions.indexOf("export async function deleteCoupleActualExpense"));
-    expect(remove).toContain("where: { id, coupleId: context.coupleId }");
+    expect(remove).toContain("where: { id, coupleId: context.coupleId, spentOn:");
     expect(remove).not.toMatch(/where:[^}]*userId/);
   });
 

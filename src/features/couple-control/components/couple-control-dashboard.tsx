@@ -42,6 +42,10 @@ type CoupleControlDashboardProps = {
   partPercentages: PartPercentages;
   presentLimitCents: number;
   partLimitCents: PartCents;
+  /** Último dia do gráfico e do título; padrão `today`. O Fechamento passa o último dia do mês (feature 025) */
+  endDate?: string;
+  /** Lista sem editar nem apagar e com o total exibido (Fechamento, feature 025) */
+  readOnly?: boolean;
 };
 
 /**
@@ -57,6 +61,8 @@ export function CoupleControlDashboard({
   partPercentages,
   presentLimitCents,
   partLimitCents,
+  endDate = today,
+  readOnly = false,
 }: CoupleControlDashboardProps) {
   const { t, formatMonth } = useI18n();
   const selectId = useId();
@@ -123,7 +129,7 @@ export function CoupleControlDashboard({
       <section aria-labelledby={headingId} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
-            {formatMonth(today)}
+            {formatMonth(endDate)}
           </h2>
           <CoupleChartViewToggle value={view} onChange={changeView} />
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
@@ -140,16 +146,16 @@ export function CoupleControlDashboard({
         {view === "people" ? (
           <CoupleMonthOverview
             data={{ people, togetherLimitCents: presentLimitCents, expenses: peopleExpenses }}
-            endDate={today}
-            monthLabel={formatMonth(today)}
+            endDate={endDate}
+            monthLabel={formatMonth(endDate)}
             activeUserId={activePerson}
             onSelect={setPerson}
           />
         ) : (
           <MonthOverview
             actualExpenses={byCategory}
-            endDate={today}
-            monthLabel={formatMonth(today)}
+            endDate={endDate}
+            monthLabel={formatMonth(endDate)}
             partPercentages={partPercentages}
             percentBase="limit"
             presentLimitCents={presentLimitCents}
@@ -168,6 +174,7 @@ export function CoupleControlDashboard({
           actualExpenses={items}
           categories={categories}
           couple={{ people }}
+          readOnly={readOnly}
         />
       </section>
     </div>

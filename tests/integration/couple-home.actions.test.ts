@@ -280,4 +280,44 @@ describe("updateCoupleActualExpense e deleteCoupleActualExpense", () => {
       expect(routes).toEqual(expect.arrayContaining([HOME_ROUTE, CONTROL_ROUTE]));
     });
   });
+
+  // Mês fechado é somente leitura (feature 025, FR-004): "hoje" é 09/11/2026
+  describe("mês fechado (feature 025)", () => {
+    const CLOSED = { ok: false, error: { code: "CLOSED_MONTH" } };
+
+    it("updateCoupleActualExpense devolve CLOSED_MONTH num gasto do mês anterior e não altera", async () => {
+      const { id } = await createCoupleActualExpenseRow(coupleId, users.userB, {
+        name: "Jantar de outubro",
+        amountCents: 9000,
+        categoryId,
+        spentOn: "2026-10-18",
+        part: "free",
+      });
+      await expect(
+        updateCoupleActualExpense(id, { ...EDIT, categoryId, spentOn: "2026-11-02" }),
+      ).resolves.toEqual(CLOSED);
+      await expect(prisma.coupleActualExpense.findUnique({ where: { id } })).resolves.toMatchObject({
+        name: "Jantar de outubro",
+      });
+    });
+
+    it("deleteCoupleActualExpense devolve CLOSED_MONTH num gasto do mês anterior e não apaga", async () => {
+      const { id } = await createCoupleActualExpenseRow(coupleId, users.userB, {
+        name: "Jantar de outubro",
+        amountCents: 9000,
+        categoryId,
+        spentOn: "2026-10-31",
+        part: "free",
+      });
+      await expect(deleteCoupleActualExpense(id)).resolves.toEqual(CLOSED);
+      expect(await prisma.coupleActualExpense.count()).toBe(2);
+    });
+
+    it("gasto do mês corrente continua editável e apagável", async () => {
+      await expect(
+        updateCoupleActualExpense(expenseOfB, { ...EDIT, categoryId, spentOn: "2026-11-02" }),
+      ).resolves.toMatchObject({ ok: true });
+      await expect(deleteCoupleActualExpense(expenseOfB)).resolves.toMatchObject({ ok: true });
+    });
+  });
 });

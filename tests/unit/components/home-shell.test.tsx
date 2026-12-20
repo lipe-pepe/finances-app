@@ -27,10 +27,13 @@ vi.mock("@/features/couple/actions", () => ({ createPartnerInvite: vi.fn() }));
 vi.mock("next/navigation", async () => (await import("../../setup/search-params")).navigationMock());
 
 import { ToastProvider } from "@/components/toast";
+import type { CoupleMonthControl } from "@/features/couple-control/queries";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { HomeShell } from "@/features/home/components/home-shell";
 import type { HomeMonthBundle, HomeMonthData, HomeMonthStatus } from "@/features/home/queries";
+import { dismissMonthClosing } from "@/features/month-closing/actions";
 import { ViewProvider } from "@/features/view/components/view-provider";
+import type { HomeClosingFlags } from "@/lib/month-closing";
 import { renderWithI18n } from "../../setup/i18n";
 import { setTestUrl } from "../../setup/search-params";
 
@@ -75,9 +78,44 @@ function coupleData(month: string, status: HomeMonthStatus): CoupleHomeMonthData
   };
 }
 
-function bundle(month: string, status: HomeMonthStatus): HomeMonthBundle {
-  return { individual: individualData(month, status), couple: coupleData(month, status) };
+// Controle do casal do mês fechado, para o Fechamento da aba Casal (feature 025)
+function coupleClosingData(month: string): CoupleMonthControl {
+  const couple = coupleData(month, "closed");
+  return {
+    month,
+    categories: CATEGORIES,
+    people: couple.people,
+    expenses: couple.expenses.map((expense, index) => ({
+      id: `${month}-c${index}`,
+      name: "Mercado",
+      amountCents: expense.amountCents,
+      categoryId: CATEGORIES[0].id,
+      categoryName: "Moradia",
+      spentOn: expense.spentOn,
+      part: expense.part,
+      source: "couple" as const,
+      paidByUserId: expense.userId,
+    })),
+    presentLimitCents: couple.togetherLimitCents,
+    partLimitCents: { essentials: 600_000, free: 400_000 },
+    partPercentages: { essentials: 60, free: 40 },
+  };
 }
+
+function bundle(month: string, status: HomeMonthStatus): HomeMonthBundle {
+  return {
+    individual: individualData(month, status),
+    couple: coupleData(month, status),
+    coupleClosing: status === "closed" ? coupleClosingData(month) : null,
+    settled: false,
+  };
+}
+
+const NO_CLOSING: HomeClosingFlags = {
+  previousMonth: "2026-10-01",
+  autoClosing: { individual: false, couple: false },
+  currentPlanned: { individual: true, couple: true },
+};
 
 function renderShell(
   options: {
@@ -85,6 +123,8 @@ function renderShell(
     current?: HomeMonthBundle;
     couple?: typeof COUPLE | null;
     individualPlanHref?: string;
+    closingFlags?: HomeClosingFlags;
+    initialLoaded?: Record<string, HomeMonthBundle>;
   } = {},
 ) {
   const { initialView = "individual", current = bundle("2026-11-01", "open"), couple = COUPLE } = options;
@@ -102,6 +142,8 @@ function renderShell(
       individualPlanHref={options.individualPlanHref ?? "/planning"}
       individualShortcuts={<nav aria-label="atalhos individuais" />}
       coupleShortcuts={<nav aria-label="atalhos do casal" />}
+      closingFlags={options.closingFlags ?? NO_CLOSING}
+      initialLoaded={options.initialLoaded}
     />
     </ViewProvider>
     </ToastProvider>,
@@ -141,7 +183,7 @@ describe("HomeShell — linha do topo", () => {
   });
 
   it("sem casal, a aba Casal mostra o convite e nenhum atalho do casal", async () => {
-    renderShell({ initialView: "couple", couple: null, current: { individual: individualData("2026-11-01", "open"), couple: null } });
+    renderShell({ initialView: "couple", couple: null, current: { individual: individualData("2026-11-01", "open"), couple: null, coupleClosing: null, settled: false } });
     expect(screen.getByText("Você ainda não tem um parceiro")).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "atalhos do casal" })).not.toBeInTheDocument();
   });
@@ -179,22 +221,22 @@ describe("HomeShell — troca de mês nas duas abas", () => {
     await chooseMonth("Outubro de 2026");
     expect(loadHomeMonth).toHaveBeenCalledWith("2026-10-01");
     expect(await screen.findByText("FECHADO")).toBeInTheDocument();
-    expect(
-      screen.getByText("Este mês está fechado. Os gastos são registrados só no mês atual."),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
     expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Outubro de 2026");
     expect(screen.getByText("FECHADO")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Gastos do casal no mês" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Cada um na sua parte" })).toBeInTheDocument();
     expect(loadHomeMonth).toHaveBeenCalledTimes(1);
   });
 
-  it("volta ao mês atual pelo botão, sem nova busca", async () => {
+  it("volta ao mês atual pelo select, sem nova busca", async () => {
     loadHomeMonth.mockResolvedValue({ ok: true, data: bundle("2026-10-01", "closed") });
     renderShell();
     await chooseMonth("Outubro de 2026");
-    await userEvent.click(await screen.findByRole("button", { name: "Ir para Novembro de 2026" }));
+    await screen.findByText("FECHADO");
+    await chooseMonth("Novembro de 2026");
     expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
     expect(screen.queryByText("FECHADO")).not.toBeInTheDocument();
     expect(loadHomeMonth).toHaveBeenCalledTimes(1);
@@ -250,6 +292,73 @@ describe("HomeShell — setas do teclado", () => {
     await userEvent.keyboard("{ArrowLeft}");
     expect(screen.getByRole("tab", { name: "Casal" })).toHaveFocus();
     expect(screen.getByRole("tab", { name: "Casal" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+  });
+});
+
+// Fechamento automático do começo do mês (feature 025, US4)
+describe("HomeShell — Fechamento do começo do mês (feature 025)", () => {
+  const PREVIOUS = "2026-10-01";
+  const flags = (individual: boolean, couple: boolean): HomeClosingFlags => ({
+    previousMonth: PREVIOUS,
+    autoClosing: { individual, couple },
+    currentPlanned: { individual: false, couple: false },
+  });
+  const loadedPrevious = { [PREVIOUS]: bundle(PREVIOUS, "closed") };
+
+  beforeEach(() => {
+    vi.mocked(dismissMonthClosing).mockReset();
+  });
+
+  it("a aba com o Fechamento automático abre no mês anterior, com a faixa", () => {
+    renderShell({ closingFlags: flags(true, true), initialLoaded: loadedPrevious });
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Outubro de 2026");
+    expect(screen.getByText("outubro acabou. Hora de planejar novembro.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+  });
+
+  it("sem o automático, a aba abre no mês corrente e sem faixa", () => {
+    renderShell({ closingFlags: flags(false, false), initialLoaded: loadedPrevious });
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+    expect(screen.queryByText(/acabou\. Hora de planejar/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Dispensar" })).not.toBeInTheDocument();
+  });
+
+  it("cada aba decide sozinha: Individual no mês corrente e Casal no Fechamento", async () => {
+    renderShell({ closingFlags: flags(false, true), initialLoaded: loadedPrevious });
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Outubro de 2026");
+    expect(screen.getByRole("heading", { name: "Cada um na sua parte" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+  });
+
+  it("escolher um mês pelo select fixa a escolha e não mostra a faixa (FR-027)", async () => {
+    renderShell({ closingFlags: flags(true, true), initialLoaded: loadedPrevious });
+    await chooseMonth("Novembro de 2026");
+    await chooseMonth("Outubro de 2026");
+    expect(screen.getByRole("heading", { name: "Fechamento de Outubro de 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Dispensar" })).not.toBeInTheDocument();
+  });
+
+  it("'Dispensar' leva ao mês corrente só da aba em que foi usado", async () => {
+    vi.mocked(dismissMonthClosing).mockResolvedValue({ ok: true, data: undefined });
+    renderShell({ closingFlags: flags(true, true), initialLoaded: loadedPrevious });
+    await userEvent.click(screen.getByRole("button", { name: "Dispensar" }));
+    expect(dismissMonthClosing).toHaveBeenCalledWith({ month: PREVIOUS, view: "individual" });
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026"),
+    );
+    expect(screen.queryByRole("button", { name: "Dispensar" })).not.toBeInTheDocument();
+    // A aba Casal continua no Fechamento com a faixa
+    await userEvent.click(screen.getByRole("tab", { name: "Casal" }));
+    expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Outubro de 2026");
+    expect(screen.getByRole("button", { name: "Dispensar" })).toBeInTheDocument();
+  });
+
+  it("sem o mês anterior carregado, abre no mês corrente em vez de ficar vazio", () => {
+    renderShell({ closingFlags: flags(true, true) });
     expect(screen.getByRole("combobox", { name: "Mês" })).toHaveTextContent("Novembro de 2026");
   });
 });

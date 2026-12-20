@@ -15,7 +15,7 @@ import {
   resetDatabase,
   type TestUsers,
 } from "../setup/db";
-import { getCoupleControlData } from "@/features/couple-control/queries";
+import { getCoupleControlData, getCoupleMonthControl } from "@/features/couple-control/queries";
 import { getCoupleHomeMonthData } from "@/features/couple-home/queries";
 
 // Consultas do Controle do casal (feature 016). A usuária A convidou e o B aceitou.
@@ -126,5 +126,49 @@ describe("getCoupleControlData", () => {
       if (control?.status !== "open") throw new Error("dados esperados");
       expect(control.people.map((person) => person.percent)).toEqual([50, 50]);
     });
+  });
+});
+
+// Fechamento do mês (feature 025, T013): o mesmo formato, para qualquer mês
+describe("getCoupleMonthControl", () => {
+  let users: TestUsers;
+  let categoryId: string;
+  let coupleId: string;
+
+  beforeAll(async () => {
+    users = await createTestUsers();
+    categoryId = (await getAnyCategory()).id;
+  });
+
+  beforeEach(async () => {
+    freezeTestClock();
+    await resetDatabase();
+    ({ coupleId } = await createCoupleWithInvite(users.userA, users.userB));
+    await createProfileRow(users.userA, { firstName: "Ana", color: "pink" });
+    await createProfileRow(users.userB, { firstName: "Bruno", color: "green" });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("sem casal ou sem planejamento confirmado no mês → null", async () => {
+    expect(await getCoupleMonthControl(users.userA, "2026-10-01")).toBeNull();
+    await createCouplePlanningRow(coupleId, "2026-10-01", { incomeSaved: true, expensesSaved: true });
+    expect(await getCoupleMonthControl(users.userA, "2026-10-01")).toBeNull();
+    await resetDatabase();
+    expect(await getCoupleMonthControl(users.userA, "2026-10-01")).toBeNull();
+  });
+
+  it("devolve gastos, limites e pessoas de um mês anterior ao corrente", async () => {
+    const planning = await createCouplePlanningRow(coupleId, "2026-10-01", { confirmed: true });
+    await createCoupleExpenseRow(planning.id, { name: "Aluguel", amountCents: 100_000, categoryId, group: "essentials" });
+    await createCoupleActualExpenseRow(coupleId, users.userB, { name: "Cinema", amountCents: 3000, categoryId, spentOn: "2026-10-06", part: "free" });
+    await createCoupleActualExpenseRow(coupleId, users.userA, { name: "Do mês corrente", amountCents: 9000, categoryId, spentOn: "2026-11-05" });
+
+    const control = await getCoupleMonthControl(users.userA, "2026-10-01");
+    expect(control).toMatchObject({ month: "2026-10-01", presentLimitCents: 100_000 });
+    expect(control?.expenses.map((item) => [item.name, item.paidByUserId])).toEqual([["Cinema", users.userB]]);
+    expect(control?.people.map((person) => person.firstName)).toEqual(["Ana", "Bruno"]);
   });
 });

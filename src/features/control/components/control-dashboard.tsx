@@ -26,6 +26,10 @@ type ControlDashboardProps = {
   partPercentages: PartPercentages;
   presentLimitCents: number;
   partLimitCents: PartCents;
+  /** Último dia do gráfico e do título; padrão `today`. O Fechamento passa o último dia do mês (feature 025) */
+  endDate?: string;
+  /** Lista sem editar nem apagar e com o total exibido (Fechamento, feature 025) */
+  readOnly?: boolean;
 };
 
 /**
@@ -39,6 +43,8 @@ export function ControlDashboard({
   partPercentages,
   presentLimitCents,
   partLimitCents,
+  endDate = today,
+  readOnly = false,
 }: ControlDashboardProps) {
   const { t, formatMonth } = useI18n();
   const selectId = useId();
@@ -77,7 +83,7 @@ export function ControlDashboard({
       <section aria-labelledby={headingId} className="flex flex-col gap-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id={headingId} className="text-sm font-medium text-muted-foreground">
-            {formatMonth(today)}
+            {formatMonth(endDate)}
           </h2>
           <div className="flex w-full flex-col gap-1.5 sm:w-56">
             <Label htmlFor={selectId}>{t("control.categoryLabel")}</Label>
@@ -92,8 +98,8 @@ export function ControlDashboard({
         </div>
         <MonthOverview
           actualExpenses={byCategory}
-          endDate={today}
-          monthLabel={formatMonth(today)}
+          endDate={endDate}
+          monthLabel={formatMonth(endDate)}
           partPercentages={partPercentages}
           presentLimitCents={presentLimitCents}
           partLimitCents={partLimitCents}
@@ -109,6 +115,7 @@ export function ControlDashboard({
         <ActualExpenseList
           actualExpenses={items}
           categories={categories}
+          readOnly={readOnly}
         />
       </section>
     </div>

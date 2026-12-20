@@ -2,6 +2,7 @@
 // Client Component: contém o NoPartnerCard e o painel do mês do casal, que dependem do navegador.
 
 import { CoupleHeader } from "@/features/couple/components/couple-header";
+import type { CoupleMonthControl } from "@/features/couple-control/queries";
 import { CoupleHomeView } from "@/features/couple-home/components/couple-home-view";
 import type { CoupleHomeMonthData } from "@/features/couple-home/queries";
 import { NoPartnerCard } from "@/features/couple/components/no-partner-card";
@@ -19,8 +20,12 @@ type CouplePanelProps = {
   categories?: CategoryOption[];
   /** Mês atual, "YYYY-MM-01", para o aviso de mês fechado */
   currentMonth?: string;
-  /** Volta ao mês atual (botão do aviso de mês fechado) */
-  onGoToCurrent?: () => void;
+  /** Fechamento do casal, em mês fechado com planejamento confirmado (feature 025) */
+  closing?: CoupleMonthControl | null;
+  /** O acerto do mês está marcado como acertado (feature 025) */
+  settled?: boolean;
+  /** O mês atual já está planejado pelo casal (Fechamento, FR-030) */
+  currentPlanned?: boolean;
 };
 
 /** Painel da aba Casal (feature 011, contracts/ui.md). */
@@ -30,7 +35,9 @@ export function CouplePanel({
   today = "",
   categories = [],
   currentMonth = "",
-  onGoToCurrent = () => undefined,
+  closing = null,
+  settled = false,
+  currentPlanned = false,
 }: CouplePanelProps) {
   if (!couple) return <NoPartnerCard />;
   // Com casal: o cabeçalho e o conteúdo do mês, conforme o estado dele (feature 014)
@@ -43,7 +50,9 @@ export function CouplePanel({
           today={today}
           categories={categories}
           currentMonth={currentMonth}
-          onGoToCurrent={onGoToCurrent}
+          closing={closing}
+          settled={settled}
+          currentPlanned={currentPlanned}
         />
       )}
     </div>
